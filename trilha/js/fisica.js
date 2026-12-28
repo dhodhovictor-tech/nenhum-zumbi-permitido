@@ -153,8 +153,9 @@ export class Jipe {
       const barro = s.m, mole = s.w, m0 = s.m0;
       r.barro = barro; let Fx = 0, N = 0, vl = 0;
       if (r.comp > 0) {
-        const comp = Math.min(r.comp, e.curso + 0.12), dc = lim((r.comp - comp0 + r.cedeu) / dt, -3, 3);
-        N = e.mola * comp + e.massa * 2.1 * e.amort * dc + (comp > e.curso - 0.06 ? (comp - e.curso + 0.06) * e.mola * 5 : 0);
+        const curso = r.frente ? e.cursoD ?? e.curso : e.curso, comp = Math.min(r.comp, curso + 0.12), dc = lim((r.comp - comp0 + r.cedeu) / dt, -3, 3);
+        N = e.mola * comp + e.massa * 2.1 * e.amort * dc + (comp > curso - 0.06 ? (comp - curso + 0.06) * e.mola * 5 : 0);
+        if (r.frente && e.barra) N += e.barra * lim(comp - this.rodas[this.rodas.indexOf(r) ^ 1].comp, -0.2, 0.2); // barra estabilizadora
         N = lim(N, 0, this.peso * 5); r.comp = comp;
       } else r.comp = 0;
       r.chao = N > 0;
@@ -232,7 +233,7 @@ export class Jipe {
       if (b[3] && fy > 0) pan += fy;
     }
     for (let k = 0; k < 2; k++) {
-      const A = this.rodas[k * 2], B = this.rodas[k * 2 + 1], y = -(this.solta - (A.comp + B.comp) / 2) - (k ? e.bolaT : e.bolaD), P = this.mundo(0.14, y, A.z); t.amostra(P[0], P[2], s, P[1] + 0.3);
+      const A = this.rodas[k * 2], B = this.rodas[k * 2 + 1], y = !k && e.ifs ? e.raio + e.alto - this.cg - e.bolaD : -(this.solta - (A.comp + B.comp) / 2) - (k ? e.bolaT : e.bolaD), P = this.mundo(0.14, y, A.z); t.amostra(P[0], P[2], s, P[1] + 0.3);
       const ph = s.h - P[1], pm = s.h + s.m - P[1]; if (pm <= 0) continue; const V = this.velEm(P), vh = Math.hypot(V[0], V[2]), q = vh > 0.01 ? Math.min(1, vh / 0.25) / vh : 0;
       const fy = ph > 0 ? lim(38000 * ph - 1500 * V[1], 0, 26000) : 0, arr = fy * 0.55 + Math.min(pm, s.m) * e.massa * 0.9; this.forca(P, -V[0] * q * arr, fy, -V[2] * q * arr); pan += fy * 0.6;
     }

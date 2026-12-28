@@ -67,4 +67,18 @@ export const JIPES = [
     orig: { motor: 'bf161', cambio: 't90l', caixa: 'dana18', dianteiro: 'dana27', traseiro: 'dana44', relacao: 4.88, pneu: 'mil28', embreagem: 'emb0' },
     vao: { c: 88, max: 96, kg: 340, larg: 74, cambio: 110 }, semRel: 32, pneuMax: 35, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['ohc23'], cambio: ['clark260', 't90'] },
   },
+  {
+    id: 'hilux', nome: 'Hilux 98', base: 'Toyota Hilux SR5 cabine dupla 2.8 diesel 4x4, 1998', tipo: 'longo', carroceria: 'hilux', aro: 15, roda: { furos: 6, liga: 5 }, corRoda: '#c9cdce', cor: '#1f3f47', preco: 0, ifs: 1, rigido: 'etoy8',
+    desc: 'Não anda, mas chega. Diesel aspirado que nunca reclama e cabine para cinco. A frente independente é macia na estrada e curta na valeta; dá para trocar pelo eixo rígido da Hilux antiga.',
+    massa: 1685, entre: 2.855, bitola: 1.44, larg: 1.69, comp: 4.86, livre: 0.45, raio0: 0.37, mola: 37000, boca: 1.0,
+    orig: { motor: 't3l', cambio: 'g52', caixa: 'vf1a', dianteiro: 'ifstoy', traseiro: 'etoy8', relacao: 4.56, pneu: 'at29', embreagem: 'emb0' },
+    vao: { c: 70, max: 80, kg: 290, larg: 66, cambio: 95 }, semRel: 31, pneuMax: 35, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['t5l'] },
+  },
+  {
+    id: 'l200', nome: 'L200 Outdoor', base: 'Mitsubishi L200 Outdoor HPE 2.5 turbodiesel 4x4, 2007', tipo: 'longo', carroceria: 'l200', aro: 16, roda: { furos: 6, liga: 6 }, corRoda: '#c4c8c9', cor: '#1f2422', preco: 0, ifs: 1,
+    desc: 'Feita em Catalão, turbodiesel esperto e autoblocante atrás de fábrica. Sobra motor e falta curso na frente: a roda levanta cedo na valeta.',
+    massa: 1830, entre: 2.96, bitola: 1.48, larg: 1.78, comp: 4.94, livre: 0.46, raio0: 0.38, mola: 40500, boca: 0.98,
+    orig: { motor: '4d56', cambio: 'v5mt1', caixa: 'easysel', dianteiro: 'ifsmit', traseiro: 'emit9', relacao: 4.88, pneu: 'at30h', embreagem: 'emb0', bloqT: 'bl1' },
+    vao: { c: 70, max: 78, kg: 300, larg: 66, cambio: 95 }, semRel: 32, pneuMax: 35, capota: 'te3', tetos: ['te0', 'te3'],
+  },
 ];

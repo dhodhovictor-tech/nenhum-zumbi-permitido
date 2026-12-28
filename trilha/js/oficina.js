@@ -88,7 +88,7 @@ export class Oficina {
         const nota = nao ? `<em class="nao">Não cabe. ${x.t}</em>` : x.n === 1 ? `<em class="ad">Com adaptação: ${x.itens.map(a => a.t).join('; ')}.</em>` : '', junto = !nao && !usa && x.foi.length ? `<em class="ad">Vai junto: ${x.foi.map(c => peca(c, x.m[c]).nome).join(', ')}.</em>` : '';
         return [nao, `<button data-campo="${campo}" data-p="${p.id}" aria-pressed="${usa}"${nao ? ' aria-disabled="true"' : ''}><b>${p.medida || p.nome}</b><span>${this.dado(campo, p)}</span>${nota}${junto}<i>${usa ? 'Montado' : nao ? 'Não cabe' : x.total && !this.d.livre ? real(x.total) : 'Montar'}${orig ? ', original' : ''}</i></button>`];
       };
-      const li = ab && campo !== 'pneu' ? listaDe(campo).map(linha) : [], lista = !ab ? '' : campo === 'pneu' ? this.pneus(m, linha) : `<div class="lista">${li.filter(q => !q[0]).map(q => q[1]).join('')}${li.filter(q => q[0]).map(q => q[1]).join('')}</div>`;
+      const li = ab && campo !== 'pneu' ? listaDe(campo).filter(p => !p.so || p.so === campo).map(linha) : [], lista = !ab ? '' : campo === 'pneu' ? this.pneus(m, linha) : `<div class="lista">${li.filter(q => !q[0]).map(q => q[1]).join('')}${li.filter(q => q[0]).map(q => q[1]).join('')}</div>`;
       return `<div class="campo"><button class="cab" data-campo="${campo}" aria-expanded="${ab}"><span>${nome}</span><b>${at.nome}</b></button>${av[campo] ? `<p class="aviso">${av[campo]}</p>` : ''}${lista}</div>`;
     }).join('');
     let extra = ''; const kit = this.d.livre || this.d.tem[this.j.id]?.kit;

@@ -30,16 +30,28 @@ export function confere(j, m) {
   if (!C.casa.includes(X.id)) ad(`caixa:${C.id}:${X.id}`, 'caixa', X.solta ? 'cardã curto e travessa para a caixa separada' : `adaptador entre ${curto(C)} e ${X.nome}`, X.solta ? 1500 : 2400, X.solta ? 6 : 9);
   const s = carda(j, m); if (s < 16) nao(['caixa', 'cambio', 'motor'], `Motor, câmbio e caixa somados ficam compridos: sobra ${Math.max(0, s)} cm para o cardã traseiro, e o mínimo é 16.`); else if (s < 30) ad('junta', 'cambio', `cardã traseiro de ${s} cm precisa de junta dupla`, 1800, 2);
   // eixos
-  for (const [c, nome] of [['dianteiro', 'dianteiro'], ['traseiro', 'traseiro']]) {
-    const e = peca(c, m[c]); if (dir(c, e.id)) continue; const b = j.bitola * 100, teto = j.massa * 0.135;
+  const ed = peca('dianteiro', m.dianteiro), ifs = !!ed.ifs, sobeu = peca('altura', m.altura).sobe;
+  for (const c of ['dianteiro', 'traseiro']) {
+    const e = peca(c, m[c]); if (e.so && e.so !== c) { nao([c], e.ifs ? 'Este conjunto é da frente: leva homocinética para esterçar e fica preso no chassi.' : 'Eixo traseiro não esterça: não tem munhão nem homocinética.'); continue; }
+    if (dir(c, e.id)) continue; const b = j.bitola * 100, teto = j.massa * 0.135;
+    if (e.ifs) { nao([c], j.ifs ? 'A carcaça e as bandejas só encaixam no chassi da picape de origem.' : 'Suspensão independente não se adapta em chassi de eixo rígido: faltam torre, bandeja e berço do diferencial.'); continue; }
     if (e.massa > teto) { nao([c], `Eixo de ${e.massa} kg: a suspensão deste jipe controla até uns ${Math.round(teto)} kg.`); continue; }
     if (e.larg - (e.corte ?? CORTE) > b + SOBRA) { nao([c], `Tem ${e.larg} cm de bitola e não dá para encurtar: sobraria roda para fora.`); continue; }
-    ad(`suporte:${c}:${e.id}`, c, `suportes ${j.molas === 'heli' || (j.molas === 'mista' && c === 'dianteiro') ? 'de mola e braço' : 'de feixe'} soldados${c === 'dianteiro' ? ' e direção refeita' : ''}`, 2400, 6);
+    if (j.ifs && c === 'dianteiro') ad('rigido:' + e.id, c, j.rigido === e.id ? 'eixo rígido no lugar da independente, com feixe e suportes da versão antiga' : 'tirar bandejas e torres e soldar feixe para eixo rígido, com direção refeita', j.rigido === e.id ? 5200 : 9800, j.rigido === e.id ? 22 : 34);
+    else ad(`suporte:${c}:${e.id}`, c, `suportes ${j.molas === 'heli' || (j.molas === 'mista' && c === 'dianteiro') ? 'de mola e braço' : 'de feixe'} soldados${c === 'dianteiro' ? ' e direção refeita' : ''}`, 2400, 6);
     if (e.corte !== 0 && e.larg > b + 6) ad(`encurta:${c}:${e.id}`, c, `encurtar ${Math.min(CORTE, Math.round(e.larg - b))} cm, com semieixo novo`, 1900); else if (e.larg < b - 6) ad(`espaca:${c}:${e.id}`, c, `espaçador de roda, eixo ${Math.round(b - e.larg)} cm mais estreito`, 700, 4);
   }
   if (!!peca('dianteiro', m.dianteiro).sobe !== !!peca('traseiro', m.traseiro).sobe) nao(['dianteiro', 'traseiro'], 'Pórtico só funciona nos dois eixos.');
   { const [a, b] = relacoes(m), r = +m.relacao; if (r < a || r > b) nao(['relacao', 'dianteiro', 'traseiro'], a > b ? 'Esses dois eixos não têm nenhuma coroa e pinhão em comum.' : `Não existe para estes eixos: vão de ${(a + 0.02).toFixed(2).replace('.', ',')} a ${(b - 0.02).toFixed(2).replace('.', ',')}.`); }
   if (m.semieixo === 'se1' && ![m.dianteiro, m.traseiro].some(id => peca('dianteiro', id).hd)) nao(['semieixo'], 'Ninguém fabrica semieixo cromo-moly para estes eixos.');
+  // suspensão independente: a homocinética trabalha torta quando a picape sobe
+  if (ifs) {
+    if (sobeu > 4) nao(['altura', 'dianteiro'], 'Com suspensão independente vai até 4": acima disso a homocinética trabalha torta e quebra. Lift de 6" só com eixo rígido na frente.');
+    else if (sobeu > 2) ad('rebaixa', 'altura', 'rebaixar o diferencial e trocar as mangas de eixo da suspensão independente', 5600, 24); else if (sobeu) ad('torcao', 'altura', 'reapertar a barra de torção e alinhar', 450);
+    if (pn.d > 35.6) nao(['pneu', 'dianteiro'], `Pneu de ${Math.round(pn.d)}" com suspensão independente não dura: só com eixo rígido na frente.`);
+    else if (pn.d > 33.6 && (sobeu < 4 || m.semieixo !== 'se1')) nao(['pneu', 'altura', 'semieixo', 'dianteiro'], `Pneu de ${Math.round(pn.d)}" com suspensão independente pede lift de 4" com diferencial rebaixado e homocinética de cromo-moly.`);
+    if (m.direcao === 'di1') nao(['direcao', 'dianteiro'], 'Hidráulica total empurra as duas rodas por uma barra só: precisa de eixo rígido na frente.');
+  }
   // pneu no para-lama
   const r = pn.d * POL / 2, teto4 = (j.pneuCorte || j.pneuMax + 4) + 0.1, forte = [m.dianteiro, m.traseiro].every(id => peca('dianteiro', id).pn >= 38);
   if (pn.d > j.pneuMax + 0.6 && pn.d <= teto4) { // jipe cortado
@@ -50,7 +62,7 @@ export function confere(j, m) {
   // miudezas
   if (['gu2', 'gu3', 'gu5', 'gu6'].includes(m.guincho)) if (m.parachoque === 'pc0') ad('base', 'guincho', 'base reforçada: o para-choque original não segura', 900, 9);
   if (m.guincho === 'gu6') ad('tdf:' + C.id, 'guincho', `tomada de força no ${curto(C)} e cardã até a frente`, 1900, 12); if (m.guincho === 'gu5') ad('bomba', 'guincho', 'bomba e mangueiras de alta pressão', 1300, 6);
-  if (m.amortecedor === 'am3') ad('4link', 'amortecedor', j.molas === 'heli' ? 'torres e braços longos' : 'trocar feixe de mola por 4-link, com torres novas', j.molas === 'heli' ? 3200 : 6500, 15);
+  if (m.amortecedor === 'am3') ad('4link', 'amortecedor', ifs ? 'torre de coilover no lugar da barra de torção e 4-link atrás' : j.molas === 'heli' ? 'torres e braços longos' : 'trocar feixe de mola por 4-link, com torres novas', j.molas === 'heli' ? 3200 : 6500, 15);
   if (m.direcao === 'di1' && peca('altura', m.altura).sobe < 2) ad('pistao', 'direcao', 'reposicionar o pistão: com altura original ele pega no cárter', 800, 2);
   if (m.amortecedor === 'am2' && peca('altura', m.altura).sobe < 4) ad('torre', 'amortecedor', 'torre nova para caber o curso maior', 1100, 5);
   const teto = m.teto === 'te0' ? j.capota : m.teto; if (j.tetos && !j.tetos.includes(m.teto)) nao(['teto'], 'A cabine é fechada de fábrica: o teto faz parte da lataria.');

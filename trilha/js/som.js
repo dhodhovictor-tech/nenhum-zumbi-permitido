@@ -26,10 +26,11 @@ export class Som {
     if (ativo && this.tAnt - j.turbo > 0.02 && j.turbo > 0.35 && j.acel < 0.35 && t - (this.ue || 0) > 1.2) { this.ue = t; this.espirra(); } this.tAnt = j.turbo;
     let b = 0; for (const q of j.rodas) b += (q.barro > 0.05 || q.fundo > 0.08 ? 1 : 0.12) * Math.min(1, (Math.abs(q.desliza) * 0.25 + Math.abs(j.frente) * 0.05)) / 4;
     S(this.barro.v, ativo ? b * 0.9 : 0); S(this.barro.f, 300 + b * 500 + Math.random() * 160, 0.03);
-    S(this.agua.v, ativo ? Math.min(1, j.agua * 3) * Math.min(0.5, 0.06 + Math.abs(j.frente) * 0.12) : 0); S(this.chuva.v, clima === 'chuva' ? 0.075 : 0.004); S(this.chao.v, ativo ? Math.min(0.5, Math.abs(j.frente) * 0.045) : 0);
+    S(this.agua.v, ativo ? Math.min(1, j.agua * 3) * Math.min(0.5, 0.06 + Math.abs(j.frente) * 0.12) : 0); const mar = clima === 'praia' || clima === 'tarde'; S(this.chuva.v, clima === 'chuva' ? 0.075 : mar ? 0.012 + 0.014 * (1 + Math.sin(t * 0.7)) : 0.004, mar ? 0.3 : 0.06); // vento e onda vão e vêm
+     S(this.chao.v, ativo ? Math.min(0.5, Math.abs(j.frente) * 0.045) : 0);
     S(this.gg.gain, ativo && j.guincho ? 0.09 : 0); if (j.guincho) S(this.og.frequency, 340 - Math.min(110, j.guincho.tensao * 0.008));
     if (ativo && j.batida > 1.2 && t - (this.ub || 0) > 0.18) { this.ub = t; this.pancada(Math.min(1, j.batida / 5)); }
-    if (clima !== 'chuva' && t > (this.pio || 0)) { this.pio = t + 1.5 + Math.random() * 5; this.passaro(); }
+    if (clima !== 'chuva' && !mar && t > (this.pio || 0)) { this.pio = t + 1.5 + Math.random() * 5; this.passaro(); }
   }
   env(v, d, para = this.sai) { const g = this.x.createGain(), t = this.x.currentTime; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d); g.connect(para); return g; }
   pancada(f) { const x = this.x, o = x.createOscillator(); o.frequency.setValueAtTime(130, x.currentTime); o.frequency.exponentialRampToValueAtTime(38, x.currentTime + 0.14); o.connect(this.env(0.55 * f, 0.2)); o.start(); o.stop(x.currentTime + 0.25); const s = x.createBufferSource(); s.buffer = this.ruido; const k = x.createBiquadFilter(); k.type = 'lowpass'; k.frequency.value = 900; s.connect(k); k.connect(this.env(0.35 * f, 0.12)); s.start(0, Math.random()); s.stop(x.currentTime + 0.2); }

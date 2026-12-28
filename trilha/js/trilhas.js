@@ -12,6 +12,10 @@
 //   troncos   estiva de troncos no chão    { len, raio }
 //   degraus   lajes de pedra em escada   { len, alt, sobe }
 //   ovos      buracos alternados que levantam roda { len, fundo, sobe }
+//   Só com areia: true (praia e dunas; praia: true põe o mar à direita, falesia de 0 a 1, fofo de 0 a 1):
+//   duna      sobe pelo lado do vento, cai do outro { len, alt, queda (parte do comprimento que desce), torta (quanto a crista entorta) }
+//   areiao    areia fofa no plano        { len, w }
+//   lagoa     água presa entre as dunas  { len, fundo }
 //   pinguela  duas pranchas sobre a vala   { len }
 export const TRILHAS = [
   {
@@ -191,10 +195,48 @@ export const TRILHAS = [
       { t: 'livre', len: 40, sobe: 5 },
     ],
   },
+  {
+    uf: 'CE', id: 'canoa', nome: 'Praia de Canoa Quebrada', nivel: 'Leve', semente: 15, premio: 2000, km: 20, estrelas: 2, fim: 'Barraca',
+    desc: 'Maré baixa, falésia de um lado e mar do outro. Perto da água a areia é firme; na parte seca, murche o pneu.',
+    areia: true, praia: true, falesia: 0.75, fofo: 0.42, largura: 6.5, coqueiros: 0.5, eolicas: 6, clima: 'praia', molhado: 0.05, curva: 0.28, lados: [0, 0], medalhas: [80, 105, 160],
+    secoes: [
+      { t: 'livre', len: 60 }, { t: 'rio', len: 16, fundo: 0.22 }, { t: 'livre', len: 50 }, { t: 'areiao', len: 44, w: 0.72 }, { t: 'livre', len: 40 },
+      { t: 'duna', len: 46, alt: 4.2, queda: 0.4 }, { t: 'livre', len: 46 }, { t: 'rio', len: 22, fundo: 0.32 }, { t: 'livre', len: 40 }, { t: 'areiao', len: 50, w: 0.8 }, { t: 'livre', len: 60 },
+    ],
+  },
+  {
+    uf: 'CE', id: 'jeri', nome: 'Dunas de Jericoacoara', nivel: 'Média', semente: 27, premio: 3200, km: 34, estrelas: 4, fim: 'Barraca',
+    desc: 'Duna atrás de duna, com lagoa no meio. Suba com embalo e de frente, sem parar na ladeira. Pneu largo e murcho vale mais que cravo.',
+    areia: true, fofo: 0.52, largura: 6, coqueiros: 0.12, clima: 'praia', molhado: 0.03, curva: 0.42, lados: [0.02, -0.03], medalhas: [105, 140, 210],
+    secoes: [
+      { t: 'livre', len: 40, sobe: 1 }, { t: 'duna', len: 54, alt: 6.5 }, { t: 'livre', len: 24 }, { t: 'duna', len: 58, alt: 8.5, torta: 0.3 }, { t: 'livre', len: 16 }, { t: 'lagoa', len: 26, fundo: 0.34 },
+      { t: 'areiao', len: 34, w: 0.85 }, { t: 'duna', len: 52, alt: 8, torta: -0.35 }, { t: 'livre', len: 14 }, { t: 'lateral', len: 46, tomba: 0.24 }, { t: 'livre', len: 14 }, { t: 'lagoa', len: 30, fundo: 0.44 }, { t: 'livre', len: 20, sobe: 1 },
+      { t: 'duna', len: 64, alt: 11, queda: 0.36 }, { t: 'livre', len: 46 },
+    ],
+  },
+  {
+    uf: 'CE', id: 'sertao', nome: 'Serrote do Sertão', nivel: 'Pedra', semente: 58, premio: 3800, km: 52, estrelas: 6, fim: 'Fazenda',
+    desc: 'Longe do mar: caatinga, mandacaru e pedra seca no sol a pino. Laje e degrau pedem reduzida; o motor esquenta.',
+    seco: true, densa: 0.42, clima: 'sertao', molhado: 0.02, curva: 0.6, mata: { araucaria: 0.12, folhosa: 0.6, xaxim: 0.28 }, pocas: 0, raizes: 0, pedra: 1.3, capim: 0.35, lados: [0.3, -0.06], medalhas: [170, 225, 320],
+    secoes: [
+      { t: 'livre', len: 40, sobe: 3 }, { t: 'pedras', len: 28, alt: 0.22, sobe: 5 }, { t: 'livre', len: 26, sobe: -4 }, { t: 'valeta', len: 26, fundo: 0.28, sobe: 4 }, { t: 'livre', len: 24, sobe: 2 },
+      { t: 'degraus', len: 24, alt: 0.24, sobe: 2 }, { t: 'livre', len: 30, sobe: -7 }, { t: 'ovos', len: 22, fundo: 0.32, sobe: 0 }, { t: 'livre', len: 22, sobe: 3 }, { t: 'pedras', len: 36, alt: 0.34, sobe: 9 },
+      { t: 'lateral', len: 26, tomba: 0.24, sobe: 0 }, { t: 'livre', len: 32, sobe: -8 }, { t: 'degraus', len: 28, alt: 0.3, sobe: 3 }, { t: 'livre', len: 44, sobe: -2 },
+    ],
+  },
+  {
+    uf: 'CE', id: 'funil', nome: 'Duna do Funil', nivel: 'Bruta', semente: 71, premio: 5000, km: 48, estrelas: 8, fim: 'Barraca',
+    desc: 'Fim de tarde nas dunas mais altas. Areia solta até o eixo e ladeira que só cai no embalo. 10 libras, com beadlock.',
+    areia: true, fofo: 0.68, largura: 6, coqueiros: 0.05, clima: 'tarde', molhado: 0.02, curva: 0.45, lados: [0.05, -0.05], medalhas: [130, 175, 260],
+    secoes: [
+      { t: 'livre', len: 40 }, { t: 'duna', len: 56, alt: 11 }, { t: 'areiao', len: 36, w: 0.95 }, { t: 'duna', len: 60, alt: 13, torta: 0.35 }, { t: 'livre', len: 18 }, { t: 'lateral', len: 50, tomba: 0.33 }, { t: 'duna', len: 50, alt: 11.5, torta: -0.3 }, { t: 'livre', len: 18 },
+      { t: 'lagoa', len: 34, fundo: 0.58 }, { t: 'areiao', len: 40, w: 1 }, { t: 'duna', len: 74, alt: 16, queda: 0.4 }, { t: 'livre', len: 50 },
+    ],
+  },
 ];
 
 export const NOMES = {
   atoleiro: 'Atoleiro', rio: 'Rio', pedras: 'Pedras', valeta: 'Valeta',
-  lateral: 'Inclinação', troncos: 'Troncos', degraus: 'Degraus', ovos: 'Caixa de ovos', pinguela: 'Pinguela',
+  duna: 'Duna', areiao: 'Areião', lagoa: 'Lagoa', lateral: 'Inclinação', troncos: 'Troncos', degraus: 'Degraus', ovos: 'Caixa de ovos', pinguela: 'Pinguela',
 };
 

@@ -202,7 +202,9 @@ export class Jipe {
         // quanto afunda: peso, moleza, pressão do pneu, patinada; velocidade ajuda a flutuar
         const anda = Math.hypot(V[0], V[2]);
         const flut = 1 / (1 + (anda / 6) ** 2 * 0.5), carga = N / 2900 * (1 - 0.7 * mur + 0.19 * mur * mur - (e.pn.diag ? 0.05 * mur : 0)) * 0.21 / e.pn.larg * (0.4 / R);
-        const quer = barro * lim(mole * (0.75 * carga * flut + 0.25) * 1.15 + lim(Math.abs(desl) - 0.8, 0, 7) / 7 * 0.6, 0, 1) * (tap ? 0.12 : 1);
+        // areia não tem fundo: afunda pelo peso em cada palmo de borracha, e roda que patina cava (pneu cravudo cava mais)
+        const cavado = Math.max(0, m0 - barro), quer = s.a ? lim(mole * (0.17 * carga * (0.35 + 0.65 * flut) + lim(Math.abs(desl) - 0.8, 0, 5) * 0.085 * (1.75 - e.pn.areia)) - cavado, 0, barro)
+          : barro * lim(mole * (0.75 * carga * flut + 0.25) * 1.15 + lim(Math.abs(desl) - 0.8, 0, 7) / 7 * 0.6, 0, 1) * (tap ? 0.12 : 1);
         const af0 = r.afunda; r.afunda += lim(quer - r.afunda, -0.7 * dt, (0.7 + anda * 0.42) * dt); r.afunda = lim(r.afunda, 0, barro);
         r.cedeu = r.afunda - af0; // o chão cedeu: não conta como amortecedor abrindo
         const mexe = Math.abs(r.w * R) + anda;
@@ -213,6 +215,7 @@ export class Jipe {
         const liso = lim(mole * 1.1, 0, 1), atola = lim(fundo / 0.3, 0, 1) * mole;
         const pedra = s.p > 0.5 || s.duro; let mu = (0.95 - 0.36 * liso) * (pedra ? 0.88 * e.pn.pedra : e.pn.chao * (1 - liso + liso * e.pn.barro)); mu = mu * (1 - atola) + (0.47 + 0.19 * mur) * e.pn.barro * atola;
         mu += 0.11 * mur; if (barro < 0.06 && fundo > 0.2) mu += 0.08; // achou o chão firme
+        if (s.a) { const f = lim(mole * 1.6, 0, 1); mu = 0.86 * e.pn.chao * (1 - f) + 0.62 * e.pn.areia * f + 0.15 * mur; }
         if (tap) mu = Math.max(mu, 1.05); if (r.fora) mu *= 0.62;
         const queima = Math.abs(desl) > 3.5 ? 0.88 : 1, maxF = mu * N * queima; r.agarra = mu * N;
         Fx = desl * Math.min(9000, 0.8 / (dt * (R * R / I + 4 / e.massa)));
@@ -234,7 +237,7 @@ export class Jipe {
         r.carga += ((Math.abs(Fx) * R + tranco) * torto / ((r.frente ? e.capD : e.capT) * 0.34) - r.carga) * Math.min(1, dt * 25);
         if (r.carga > 1 && !r.quebrou && this.acel > 0.2) { r.cansa += (r.carga - 1) * dt * 2.6; if (r.cansa > 1) { r.quebrou = true; this.quebras.push(!r.frente ? 'o semieixo traseiro' : e.ifs ? 'a homocinética dianteira' : 'o semieixo dianteiro'); } }
         // o barro segura a roda
-        const arr = (tap ? 0.2 : 1) * fundo * mole * (e.massa * ARR * (0.8 + e.pn.larg * 0.9) + anda * 210) * Math.min(1, anda / 0.35) + (0.042 + 0.031 * mur + (r.fora ? 0.14 : 0)) * N * Math.min(1, anda), ia = anda > 0.01 ? 1 / anda : 0;
+        const arr = s.a ? N * (lim(fundo * 2.3, 0, 0.62) * (0.35 + 0.65 * mole) + 0.035 + 0.02 * mur + (r.fora ? 0.14 : 0)) * Math.min(1, anda / 0.35) : (tap ? 0.2 : 1) * fundo * mole * (e.massa * ARR * (0.8 + e.pn.larg * 0.9) + anda * 210) * Math.min(1, anda / 0.35) + (0.042 + 0.031 * mur + (r.fora ? 0.14 : 0)) * N * Math.min(1, anda), ia = anda > 0.01 ? 1 / anda : 0;
         this.forca(P, nx * N + ax * Fx + bx * Fs - V[0] * ia * arr, ny * N + ay * Fx + by * Fs, nz * N + az * Fx + bz * Fs - V[2] * ia * arr);
         r.px = P[0]; r.py = P[1]; r.pz = P[2];
       } else { r.desliza = 0; r.agarra = 0; r.carga *= 1 - 5 * dt; r.cedeu = 0; r.afunda = Math.max(0, r.afunda - dt); r.fundo = 0; r.w *= 1 - 0.6 * dt; }
@@ -254,7 +257,7 @@ export class Jipe {
       const topo = s.h + s.m, pm = topo - P[1]; if (pm <= 0) continue;
       const V = this.velEm(P), ph = s.h - P[1]; let fy = 0, at = 0;
       if (ph > 0) { fy += lim(52000 * ph - 1900 * V[1], 0, 60000); at = e.atrito; if (V[1] < -1.2) this.batida = Math.max(this.batida, -V[1]); }
-      const lama = Math.min(pm, s.m); fy += Math.max(0, 6500 * lama * (1.25 - s.w * 0.5) - 260 * V[1]); 
+      const lama = Math.min(pm, s.m); fy += Math.max(0, (s.a ? 24000 : 6500) * lama * (1.25 - s.w * 0.5) - 260 * V[1]); 
       const vh = Math.hypot(V[0], V[2]), k = vh > 0.01 ? Math.min(1, vh / 0.25) / vh : 0;
       const arr = at * fy + lama * e.massa * (0.9 + e.atrito) * (1 + vh * 0.25);
       this.forca(P, -V[0] * k * arr, fy, -V[2] * k * arr);

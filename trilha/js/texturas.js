@@ -64,6 +64,15 @@ export function atlas() {
   });
   em(8, () => { for (let k = 0; k < 13; k++) { const x0 = 128 + (r() - .5) * 90, y0 = 20 + r() * 110, d = r() < .5 ? -1 : 1, x1 = x0 + d * (30 + r() * 60), y1 = y0 + 30 + r() * 70; g.strokeStyle = tom(70, 30, 30); g.lineWidth = 2; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo((x0 + x1) / 2, y0 + 4, x1, y1); g.stroke(); for (let q = 0; q < 9; q++) { const f = q / 8; folha(x0 + (x1 - x0) * f, y0 + (y1 - y0) * f * f, 1.57 - d * (.75 - f * .5) + (r() - .5) * .9, 38 + r() * 26, 5.5, tom(76 + r() * 24, 46, 26 + r() * 18)); } } }); // taquara
   em(6, () => { for (let k = 0; k < 40; k++) { const y = 246 - k * 6, L = 58 * Math.sin(Math.min(1, k / 40 * .95 + .1) * 3.0 + .05) + 4; for (const s of [-1, 1]) { if (r() < .07) continue; g.fillStyle = tom(84 + r() * 6, 50, 34 + r() * 6); g.beginPath(); g.moveTo(128, y + 4); g.lineTo(128 + s * L, y - 14); g.lineTo(128 + s * L, y - 20.5); g.lineTo(128, y - 4); g.fill(); } } g.strokeStyle = tom(70, 50, 56); g.lineWidth = 5; g.beginPath(); g.moveTo(128, 256); g.lineTo(128, 8); g.stroke(); });
+  em(9, () => { // palha de coqueiro: talo no meio e folíolos compridos caindo
+    g.strokeStyle = tom(58, 45, 40); g.lineWidth = 6; g.beginPath(); g.moveTo(128, 256); g.lineTo(128, 10); g.stroke();
+    for (let y = 238; y > 8; y -= 4.6) { const f = y / 256, L = 112 * Math.sin(Math.min(1, (1 - f) * 2.2 + .25) * 1.57) * Math.min(1, f * 1.5 + .12); for (const s of [-1, 1]) if (r() > .06) folha(128, y, (s > 0 ? -.55 : Math.PI + .55) + (r() - .5) * .16, L * (.85 + r() * .2), 4.2, tom(74 + r() * 16, 46, 27 + r() * 17)); }
+  });
+  em(10, () => { for (let k = 0; k < 30; k++) { const a = -1.57 + (k / 29 - .5) * 4.3; folha(128, 168, a, 108 + r() * 18, 8, tom(82 + r() * 18, 28, 36 + r() * 16)); } g.strokeStyle = tom(60, 30, 40); g.lineWidth = 6; g.beginPath(); g.moveTo(128, 256); g.lineTo(128, 160); g.stroke(); }); // leque da carnaúba
+  em(11, () => { // galho seco da caatinga, com pouca folha
+    const galho = (x, y, a, l, w) => { if (w < .8) return; const x1 = x + Math.cos(a) * l, y1 = y + Math.sin(a) * l; g.strokeStyle = tom(26, 14, 40 + r() * 16); g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.lineTo(x1, y1); g.stroke(); if (w < 3) for (let q = 0; q < 5; q++) folha(x1 + (r() - .5) * 14, y1 + (r() - .5) * 14, r() * 6.28, 13 + r() * 8, 5, tom(64 + r() * 34, 34, 30 + r() * 20)); for (const s of [-1, 0, 1]) if (r() < .86) galho(x1, y1, a + s * (.45 + r() * .4), l * .74, w * .62); };
+    for (const a of [-2.3, -1.57, -.85]) galho(128, 236, a, 62, 7);
+  });
   // cor nos pixels transparentes, para a borda da folha não ficar escura
   const d = g.getImageData(0, 0, T * 4, T * 4), p = d.data;
   for (let i = 0; i < p.length; i += 4) if (p[i + 3] < 8) { p[i] = 48; p[i + 1] = 66; p[i + 2] = 30; p[i + 3] = 0; }
@@ -100,5 +109,7 @@ export function solo() {
   // folhas caídas e grimpa, uma por cima da outra
   for (let k = 0; k < 900; k++) { const cx = r() * n, cy = r() * n, a = r() * 6.283, c = Math.cos(a), s = Math.sin(a), gr = r() < .35, Lx = gr ? 16 + r() * 16 : 9 + r() * 11, Ly = gr ? 2 : 4 + r() * 4, al = .3 + k / 900 * .45, tom = .42 + r() * .5, inc = (r() - .5) * .16;
     for (let y = -Lx | 0; y <= Lx; y++) for (let x = -Lx | 0; x <= Lx; x++) { const u = (x * c + y * s) / Lx, v = (-x * s + y * c) / Ly, q = Math.abs(v) - (1 - u * u); if (q > 0 || Math.abs(u) > 1) continue; const o = ((cy + y + n * 2 | 0) % n) * n + (cx + x + n * 2 | 0) % n; mato[o] = al + (1 - Math.abs(v)) * .05 + u * inc; ml[o] = tom * (Math.abs(v) < .14 ? .8 : 1) + fino[o] * .08; } }
-  return { terra: embala(n, terra, tl, 5), barro: embala(n, barro, bl, 7), pedra: embala(n, pedra, pl, 6), mato: embala(n, mato, ml, 4) };
+  // areia: ondinhas do vento, tortas e emendadas, com grão fino
+  const areia = H(), al = H(); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = y * n + x, q = (y / n * 13 + grande[i] * .55 + medio[i] * .1) % 1, f = q < 0 ? q + 1 : q, o = f < .7 ? f / .7 : (1 - f) / .3; areia[i] = .3 + o * o * (3 - 2 * o) * .3 + fino[i] * .05; al[i] = .5 + (o - .5) * .3 + fino[i] * .3; }
+  return { areia: embala(n, areia, al, 6), terra: embala(n, terra, tl, 5), barro: embala(n, barro, bl, 7), pedra: embala(n, pedra, pl, 6), mato: embala(n, mato, ml, 4) };
 }

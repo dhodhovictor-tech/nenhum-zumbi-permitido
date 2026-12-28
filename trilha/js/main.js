@@ -54,6 +54,7 @@ function areaLivre() { const W = innerWidth, H = innerHeight, p = $($('loja').hi
 let base, def, esp, terreno, mundo, jipe, modelo, estado = 'menu', corrida, camModo = 0, orb = { a: 0, b: 0, t: 0 }, camPos = new THREE.Vector3(), camAlvo = new THREE.Vector3();
 const CAMS = [{ nome: 'perto', d: 5.4, h: 2.1 }, { nome: 'longe', d: 8.6, h: 3.6 }, { nome: 'capô', d: 0, h: 0 }];
 
+const claro = () => ['sol', 'praia', 'tarde', 'sertao'].includes(def.clima);
 function abreTrilha() {
   def = TRILHAS.find(t => t.id === escolha.trilha); mundo?.descarta();
   terreno = new Terreno(def); mundo = new Mundo(terreno, render, matchMedia('(pointer: coarse)').matches); render.toneMappingExposure = mundo.clima.exp;
@@ -66,7 +67,7 @@ function mostraJipe(j, m) {
   esp = monta(j, m);
   if (modelo) { modelo.descarta(); mundo.cena.remove(modelo.grupo, modelo.cabo, modelo.cinta); }
   jipe = new Jipe(esp, terreno); modelo = new ModeloJipe(esp, esp.m.cor, jipe.cg);
-  jipe.manual = guarda.le('manual', false); modelo.farol.intensity = 2.2 * (def.clima === 'noite' ? 60 * esp.luz : def.clima === 'sol' ? 0 : 9 * esp.luz); modelo.farol.angle = 0.5 + esp.luz * 0.08; modelo.M.farol.emissiveIntensity = def.clima === 'sol' ? 0.5 : 2.5; modelo.M.lente.emissiveIntensity = def.clima === 'sol' ? 0.12 : 1.6; mundo.cena.add(modelo.grupo, modelo.cabo, modelo.cinta);
+  jipe.manual = guarda.le('manual', false); modelo.farol.intensity = 2.2 * (def.clima === 'noite' ? 60 * esp.luz : claro() ? 0 : 9 * esp.luz); modelo.farol.angle = 0.5 + esp.luz * 0.08; modelo.M.farol.emissiveIntensity = claro() ? 0.5 : 2.5; modelo.M.lente.emissiveIntensity = claro() ? 0.12 : 1.6; mundo.cena.add(modelo.grupo, modelo.cabo, modelo.cinta);
 }
 function posiciona() {
   jipe.poe(terreno.largada - 1); for (let k = 0; k < 90; k++) jipe.anda(1 / 60, { gas: 0, re: 0, vira: 0, mao: true });
@@ -93,7 +94,7 @@ function desenhaMenu() {
   $('caixa').hidden = d.livre; $('caixa').innerHTML = `<b>${real(d.din)}</b><span>★ ${total(d.est)} de ${TRILHAS.length * 3}</span>`;
   if (modelo) modelo.grupo.visible = meu; $('jipeAtual').classList.toggle('so', js.length < 2);
   $('jNome').textContent = meu ? esp.nome : 'Garagem vazia'; $('jipeDesc').textContent = meu ? `${Math.round(esp.numeros.cv)} cv, ${esp.numeros.kgfm.toFixed(1).replace('.', ',')} kgfm, ${Math.round(esp.numeros.massa).toLocaleString('pt-BR')} kg, pneu de ${Math.round(esp.pn?.d || oficina.abreChave('pneu:' + esp.m.pneu).p.d)}"` : `Você tem ${real(d.din)}. Compre o primeiro jipe na loja.`;
-  const prontos = [...new Set(TRILHAS.map(t => t.uf))].map(u => doEstado(u).nome).join(', ');
+  const prontos = [...new Set(TRILHAS.map(t => t.uf))].map(u => doEstado(u).nome).join(', ').replace(/, ([^,]*)$/, ' e $1');
   S('abreMapa', `${prontos}: ${d.livre ? TRILHAS.length : TRILHAS.filter(acesso).length + ' de ' + TRILHAS.length} trilhas abertas`.replace(/(\d+) trilhas abertas/, d.livre ? '$1 trilhas' : '$1 trilhas abertas'), meu);
   S('abreLoja', d.livre ? 'No modo livre tudo já é seu' : 'Jipes, peças e acessórios', !meu); $('abreLoja').disabled = $('ofLoja').hidden = d.livre; $('abreOf').disabled = !meu;
   S('abreOf', d.livre ? 'Monte com qualquer peça' : n ? `Montar e ver o galpão: ${n} ${n > 1 ? 'peças guardadas' : 'peça guardada'}` : 'Montar e ver o galpão'); desenhaMapa();
@@ -152,7 +153,7 @@ function termina() {
   $('fMed').textContent = `${def.nome} com o ${esp.nome}.` + (!ant ? '' : t < ant.t ? ` Recorde novo: ${relogio(ant.t - t)} a menos.` : ` Seu melhor é ${relogio(ant.t)}.`) + (prox ? ` Faça ${relogio(prox)} para ${MED[MED.indexOf(m) - 1] || 'bronze'}.` : '') + (corrida.pedido && conta && !conta.fez ? ' A encomenda não deu certo desta vez.' : '');
   $('fNum').innerHTML = [['Tempo', relogio(t)], ['Guinchadas', corrida.guinchos], ['Resgates', corrida.resgates], ['Quebras', corrida.quebras]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
   const val = v => (v < 0 ? '− ' : '+ ') + real(Math.abs(v)); $('fConta').innerHTML = !conta ? '' : `<tbody>${conta.linhas.map(([a, v]) => `<tr${v < 0 ? ' class="gasto"' : ''}><th scope="row">${a}</th><td>${val(v)}</td></tr>`).join('')}</tbody><tfoot><tr><th scope="row">Sobrou para você</th><td>${val(conta.total)}</td></tr><tr class="cx"><th scope="row">Em caixa</th><td>${real(d.din)}</td></tr></tfoot>`;
-  $('fAbriu').textContent = abriu.length ? `Abriu trilha nova: ${abriu.map(q => q.nome).join(' e ')}!` : ''; $('fProx').hidden = !seguinte(); $('fMenu').textContent = 'Menu';
+  $('fAbriu').textContent = abriu.length ? `Abriu trilha nova: ${abriu.map(q => q.nome).join(', ').replace(/, ([^,]*)$/, ' e $1')}!` : ''; $('fProx').hidden = !seguinte(); $('fMenu').textContent = 'Menu';
   som.nota(m ? [523, 659, 784, 1047] : [392, 523]); setTimeout(() => { if (estado === 'fim') { solta(); $('fim').showModal(); $('fim').scrollTop = 0; } }, 1600);
 }
 
@@ -200,11 +201,13 @@ const uma = (k, t, s) => { if (corrida.dito[k]) return false; corrida.dito[k] = 
 const AVISOS = {
   atoleiro: ['Atoleiro na frente! Reduzida, embalo e não para no meio.', 'Barro! Olha se tem um lado mais seco para passar.', 'Barro na baixada. Pneu murcho ajuda.'], rio: ['Rio! Entra devagar e mantém o ritmo.', 'Água! Não acelera demais.'],
   pedras: ['Pedra solta. Reduzida e pé leve.'], valeta: ['Valeta! Bota a roda no alto, não no buraco.'], ovos: ['Caixa de ovos: uma roda vai para o ar. Devagar, e trava o diferencial se tiver.'], degraus: ['Degrau de pedra. Encosta a roda e sobe no torque, sem pancada.'],
+  duna: ['Duna! Embalo de longe, reto para cima e não vira na ladeira.', 'Duna na frente. Não para no meio: areia mole não deixa sair.'], areiao: ['Areião! Pneu murcho, giro alto e nada de patinar.'], lagoa: ['Lagoa! Entra devagar, no raso.'],
   lateral: ['Vai tombar de lado. Devagar e sem virar para cima.'], troncos: ['Estiva de tronco. Passa reto.'], pinguela: ['Pinguela! Alinha as rodas nas pranchas e vai reto.'],
 };
 function zequinha(dt) {
   const z = jipe.p[2], c = corrida; let n = {};
   for (const t of terreno.trechos) { if (t.t === 'livre') continue; const i = n[t.t] = (n[t.t] ?? -1) + 1; if (!i && z > t.z0 - 15 && z < t.z0) uma('a' + t.t, AVISOS[t.t][Math.random() * AVISOS[t.t].length | 0], 4.5); if (z > t.z1 + 4 && t.z1 + 4 > c.volta && !jipe.capotado) c.volta = t.z1 + 4; }
+  if (terreno.areia && c.t > 2 && jipe.libras > 30 && !c.dito.areia && performance.now() > falaFim) uma('areia', `Areia! Murcha o pneu${ehToque ? ' no botão Pneu' : ' (E)'} antes da duna.`, 4.5);
   if (Math.abs(jipe.frente) < 0.35 && (ctrl.gas > 0.3 || ctrl.re > 0.3)) c.preso += dt; else c.preso = Math.max(0, c.preso - dt * 2);
   const k = c.preso; $('bGuincho').classList.toggle('chama', k > 1.6 && !jipe.guincho && !!esp.guincho.forca);
   if (jipe.quebras.length > c.nq) { const q = jipe.quebras.at(-1); c.nq = jipe.quebras.length; c.quebras++; c.partes.push(q); som.x && som.pancada(1); fala(`Quebrou ${q}! ${/semi|homo/.test(q) ? 'Esse eixo perdeu a força.' : ''} O resgate conserta.`, 5); return; }
@@ -216,7 +219,7 @@ function zequinha(dt) {
   if (jipe.fritou > 0.3 && !c.dito.fritou) return uma('fritou', 'Cheiro de embreagem! Essa não segura o motor.', 4);
   if (jipe.capotado && Math.hypot(...jipe.v) < 1) { if (!c.cap) { c.cap = 1; fala(`Capotou! Pede resgate${ehToque ? '' : ' (R)'}.`, 5); } } else c.cap = 0;
   if (!jipe.motor && !c.afo) { c.afo = 1; fala(jipe.calco ? 'Calço hidráulico: entrou água no motor. Só resgate.' : 'Molhou o distribuidor! Espera secar fora da água ou puxa no guincho.', 5); } else if (jipe.motor) c.afo = 0;
-  if (k > 1.6 && !jipe.guincho) { c.preso = -4; const T = ehToque ? '' : ' (G)', F = (!esp.guincho.forca && jipe.marcha === 'baixa' && jipe.libras < 30 ? ['Sem guincho o jeito é balançar: ré, embalo e tenta de novo.', `Dá uma ré e escolhe outro lado. Se não sair, pede resgate${ehToque ? '' : ' (R)'}.`] : jipe.pancou > 0.25 ? ['Pançou! O assoalho sentou no barro. Guincho' + T + '.'] : jipe.marcha === 'alta' ? [`Engata a reduzida${ehToque ? '' : ' (Q)'}!`] : jipe.libras > 30 ? [`Murcha o pneu${ehToque ? '' : ' (E)'}, ele agarra mais.`] : ['Só está cavando. Dá uma ré ou usa o guincho' + T + '.', 'Mira numa árvore e chama o guincho' + T + '.']); fala(F[Math.random() * F.length | 0], 4); }
+  if (k > 1.6 && !jipe.guincho) { c.preso = -4; const T = ehToque ? '' : ' (G)', F = (terreno.areia ? (jipe.libras > 18 ? [`Está enterrando! Murcha o pneu${ehToque ? '' : ' (E)'} e sai devagar, sem patinar.`] : ['Alivia o gás: patinar só enterra. Dá uma ré e pega embalo.', `Desce de ré, reto, e tenta com mais embalo. Prancha também ajuda${ehToque ? '' : ' (F)'}.`]) : !esp.guincho.forca && jipe.marcha === 'baixa' && jipe.libras < 30 ? ['Sem guincho o jeito é balançar: ré, embalo e tenta de novo.', `Dá uma ré e escolhe outro lado. Se não sair, pede resgate${ehToque ? '' : ' (R)'}.`] : jipe.pancou > 0.25 ? ['Pançou! O assoalho sentou no barro. Guincho' + T + '.'] : jipe.marcha === 'alta' ? [`Engata a reduzida${ehToque ? '' : ' (Q)'}!`] : jipe.libras > 30 ? [`Murcha o pneu${ehToque ? '' : ' (E)'}, ele agarra mais.`] : ['Só está cavando. Dá uma ré ou usa o guincho' + T + '.', 'Mira numa árvore e chama o guincho' + T + '.']); fala(F[Math.random() * F.length | 0], 4); }
   else if (Math.abs(rolagem) > 27 && !jipe.capotado && performance.now() - (c.tomba || 0) > 6000) { c.tomba = performance.now(); fala('Olha o tombo! Vira para o lado de baixo.', 2.5); }
 }
 
@@ -244,7 +247,7 @@ function leControles() {
 
 // ---- quadro a quadro ---------------------------------------------------------
 let rolagem = 0, tremor = 0;
-function efeitos(dt) {
+const GRAO = [0.62, 0.48, 0.31]; function efeitos(dt) {
   const w = terreno.nivelAgua(jipe.p[0], jipe.p[2]);
   for (const r of jipe.rodas) if (r.chao) {
     const pat = Math.abs(r.desliza), v = Math.abs(jipe.frente), molh = w > r.py + 0.03, barro = Math.max(r.barro, r.fundo), dir = Math.sign(r.desliza || 1);
@@ -252,8 +255,9 @@ function efeitos(dt) {
     if (molh) { if (v > 0.8 || pat > 1) part.solta(Math.min(3, v * 0.5 + pat * 0.3) * dt * 60 * 0.6, () => ({ x: r.px + X[0] * s * 0.1, y: w, z: r.pz + X[2] * s * 0.1, vx: X[0] * s * (0.6 + Math.random() * v * 0.5) + Z[0] * v * 0.3, vy: 1 + Math.random() * (0.8 + v * 0.4), vz: X[2] * s * (0.6 + Math.random() * v * 0.5) + Z[2] * v * 0.3, tam: 0.05 + Math.random() * 0.1, cor: [0.5, 0.5, 0.44], a: 0.5, vida: 0.6, g: 7 })); }
     else if (barro > 0.05 && (pat > 1.2 || v > 2.5)) {
       const f = Math.min(1, pat / 7 + v * 0.03);
-      part.solta(f * dt * 60 * 1.7, () => { const q = Math.random(), k = dir * (1.5 + pat * 0.55) * (0.5 + q); return { x: r.px - Z[0] * dir * 0.25, y: r.py + 0.12, z: r.pz - Z[2] * dir * 0.25, vx: -Z[0] * k + X[0] * (Math.random() - 0.5 + s * 0.35) * 1.6 + jipe.v[0] * 0.5, vy: 1.2 + Math.random() * (1.5 + pat * 0.42), vz: -Z[2] * k + X[2] * (Math.random() - 0.5 + s * 0.35) * 1.6 + jipe.v[2] * 0.5, tam: 0.02 + Math.random() ** 3 * 0.07, cor: [0.055 + q * 0.04, 0.022 + q * 0.018, 0.01 + q * 0.008], a: 1, vida: 1.1, g: 9.8, duro: 1 }; });
-      modelo.suj.value = Math.min(1, modelo.suj.value + dt * f * 0.05); modelo.sujRoda.value = Math.min(1, modelo.sujRoda.value + dt * 0.7);
+      part.solta(f * dt * 60 * 1.7, () => { const q = Math.random(), k = dir * (1.5 + pat * 0.55) * (0.5 + q); return { x: r.px - Z[0] * dir * 0.25, y: r.py + 0.12, z: r.pz - Z[2] * dir * 0.25, vx: -Z[0] * k + X[0] * (Math.random() - 0.5 + s * 0.35) * 1.6 + jipe.v[0] * 0.5, vy: 1.2 + Math.random() * (1.5 + pat * 0.42), vz: -Z[2] * k + X[2] * (Math.random() - 0.5 + s * 0.35) * 1.6 + jipe.v[2] * 0.5, tam: 0.02 + Math.random() ** 3 * 0.07, cor: terreno.areia ? GRAO.map(v => v * (0.75 + q * 0.4)) : [0.055 + q * 0.04, 0.022 + q * 0.018, 0.01 + q * 0.008], a: 1, vida: 1.1, g: 9.8, duro: 1 }; });
+      if (terreno.areia) { if (jipe.agua < 0.01) part.solta(f * dt * 60 * 0.5, () => ({ x: r.px, y: r.py + 0.15, z: r.pz, vx: jipe.v[0] * 0.25 + (Math.random() - 0.5), vy: 0.5 + Math.random(), vz: jipe.v[2] * 0.25 + (Math.random() - 0.5), tam: 0.3 + Math.random() * 0.4, cor: GRAO, a: 0.2, vida: 1.1, g: 0.6, cresce: 1.1 })); }
+      else modelo.suj.value = Math.min(1, modelo.suj.value + dt * f * 0.05), modelo.sujRoda.value = Math.min(1, modelo.sujRoda.value + dt * 0.7);
     } else if (def.molhado < 0.2 && v > 4) part.solta(v * 0.02 * dt * 60 * 0.4, () => ({ x: r.px, y: r.py + 0.1, z: r.pz, vx: (Math.random() - 0.5) * 0.6, vy: 0.3 + Math.random() * 0.5, vz: (Math.random() - 0.5) * 0.6, tam: 0.35 + Math.random() * 0.4, cor: [0.55, 0.4, 0.29], a: 0.13, vida: 1.4, g: -0.1, cresce: 0.8 }));
     if (!molh && barro < 0.05) modelo.sujRoda.value = Math.max(0.35 * modelo.suj.value + def.molhado * 0.5, modelo.sujRoda.value - dt * 0.012);
     if (molh) { modelo.sujRoda.value = Math.max(0, modelo.sujRoda.value - dt * 0.09); modelo.suj.value = Math.max(0, modelo.suj.value - dt * 0.005); }
@@ -309,7 +313,7 @@ function quadro(agora) {
     if (estado === 'jogo') {
       if (!corrida.valendo && jipe.p[2] > terreno.largada + 3) corrida.valendo = true; if (corrida.valendo) corrida.t += dt;
       painel(); if (corrida.valendo && !jipe.capotado) corrida.tombo = Math.max(corrida.tombo, Math.abs(rolagem)); zequinha(dt); if (jipe.p[2] > terreno.chegada) termina();
-      if (Math.abs(jipe.p[0] - terreno.centro(jipe.p[2])) > 26 || jipe.p[2] < 3) { fala('Perdeu a trilha!', 3); resgate(); }
+      if (Math.abs(jipe.p[0] - terreno.centro(jipe.p[2])) > terreno.folga || jipe.p[2] < 3) { fala('Perdeu a trilha!', 3); resgate(); }
     }
   }
   if (performance.now() > falaFim) $('fala').classList.remove('on');

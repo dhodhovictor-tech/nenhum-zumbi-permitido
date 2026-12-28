@@ -100,7 +100,7 @@ export class Oficina {
   }
   // pneus: por tipo, depois marca e modelo, e só então as medidas
   pneus(m, linha) {
-    const usa = peca('pneu', m.pneu), nota = q => `Barro ${nf(q.barro * 100)}, de lado ${nf(q.lado * 100)}, pedra ${nf(q.pedra * 100)}, asfalto ${nf(q.chao * 100)}`;
+    const usa = peca('pneu', m.pneu), nota = q => ['Barro', 'pedra', 'areia', 'asfalto', 'contra furo', 'inércia'].map((n, i) => `${n} ${q.notas[i]}`).join(', ');
     return '<div class="lista">' + TIPOS.map(([tipo, nome]) => `<h4>${nome}</h4>` + (tipo === 'fabrica' ? [{ id: 'fabrica', nome: 'Medidas originais', info: 'Os pneus que vieram nos jipes' }] : MODELOS.filter(q => q.tipo === tipo)).map(q => {
       const ps = listaDe('pneu').filter(p => p.mod === q.id), ab = this.mod === q.id, li = ab ? ps.map(linha) : [], cabe = ps.some(p => p.id === m.pneu || this.conta('pneu', p.id, m).n < 2);
       return `<button class="mod" data-mod="${q.id}" aria-expanded="${ab}"><b>${q.nome}</b><span>${q.info}${q.barro ? '. ' + nota(q) : ''}</span><i>${usa.mod === q.id ? 'Montado' : cabe ? ps.length + (ps.length > 1 ? ' medidas' : ' medida') : 'Não cabe agora'}</i></button>` + (ab ? `<div class="medidas">${li.map(x => x[1]).join('')}</div>` : '');
@@ -112,7 +112,7 @@ export class Oficina {
     if (c === 'cambio') return `${p.info}. ${p.m.map(v => nf(v, 2)).join(' / ')}. Aguenta ${nf(p.seg)} kgfm${ap}`;
     if (c === 'caixa') return `${p.info}. Alta ${nf(p.alta, 2)}, reduzida ${nf(p.baixa, 2)}${ap}`;
     if (c === 'dianteiro' || c === 'traseiro') return `${p.info}. Pneu até ${p.pn}"${p.hd && p.hd > p.pn ? ` (${p.hd}" com cromo-moly)` : ''}. Resistência ${nf(p.cap / 1000, 1)} de 26, ${p.massa} kg`;
-    if (c === 'pneu') return `${p.medida ? '' : p.info + '. '}${nf(p.d, 1)}" de altura, aro ${p.aro}, ${nf(p.massa, 1)} kg cada. Barro ${nf(p.barro * 100)}, pedra ${nf(p.pedra * 100)}`;
+    if (c === 'pneu') return `${p.medida ? '' : p.info + '. '}${nf(p.d, 1)}" de altura, aro ${p.aro}, ${nf(p.massa, 1)} kg cada`;
     return p.info || '';
   }
   pintura(m) {

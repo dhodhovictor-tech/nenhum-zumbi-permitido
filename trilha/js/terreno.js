@@ -46,7 +46,7 @@ export class Terreno {
     this.C = new Float32Array(n); this.E = new Float32Array(n); this.larg = new Float32Array(n);
     this.H = new Float32Array(n * m); this.M = new Float32Array(n * m); this.M0 = new Float32Array(n * m);
     this.W = new Float32Array(n * m); this.P = new Float32Array(n * m); // P = pedra (cor)
-    this.troncos = []; this.pranchas = []; this.aguas = []; this.pocas = []; this.seixos = [];
+    this.troncos = []; this.pranchas = []; this.aguas = []; this.pocas = []; this.seixos = []; this.tapetes = []; // tapetes = pranchas de desatolar que o jogador pôs
     this.sujo0 = Infinity; this.sujo1 = -1;
 
     this.#eixo(S); this.#relevo(S); this.#coisas(S); this.#arvores(S);
@@ -220,7 +220,8 @@ export class Terreno {
     o.m = M[v] * p + M[v + 1] * q + M[v + m] * r + M[v + m + 1] * s;
     o.m0 = M0[v] * p + M0[v + 1] * q + M0[v + m] * r + M0[v + m + 1] * s;
     o.w = W[v] * p + W[v + 1] * q + W[v + m] * r + W[v + m + 1] * s;
-    o.duro = 0; o.p = this.P[v];
+    o.duro = 0; o.p = this.P[v]; o.tap = 0;
+    for (const t of this.tapetes) { const dx = x - t.x, dz = z - t.z, a = dx * t.fx + dz * t.fz, c = dx * t.fz - dz * t.fx; if (a < 0.62 && a > -0.62 && c < 0.3 && c > -0.3) { const y = t.y0 - 0.25 * (1 - t.k) + (t.y1 - t.y0) * (a / 1.24 + 0.5); if (y > o.h) { o.h = y; o.m = o.m0 = 0; o.w = 0.2; o.duro = o.tap = 1; } } }
     for (const t of this.troncos) { const d = z - t.z; if (d < t.r && d > -t.r && Math.abs(x - t.x) < t.len / 2) {
       const y = t.y + Math.sqrt(t.r * t.r - d * d); if (y > o.h + o.m && yRef > t.y - 0.1) { o.h = y; o.m = o.m0 = 0; o.w = Math.max(0.35, this.def.molhado); o.duro = 1; } } }
     for (const t of this.pranchas) if (z > t.z0 && z < t.z1 && Math.abs(x - t.x) < t.meia && yRef > t.y - 0.12) { o.h = t.y; o.m = o.m0 = 0; o.w = Math.max(0.2, this.def.molhado * 0.7); o.duro = 1; }
@@ -228,6 +229,21 @@ export class Terreno {
   }
   altura(x, z) { const o = this.amostra(x, z, {}); return o.h + o.m; }
   nivelAgua(x, z) { for (const a of this.aguas) if (z > a.z0 && z < a.z1) return a.y; return -Infinity; }
+
+  // cava a vala onde a prancha vai entrar, para ela ficar à mostra
+  abre(t) {
+    const { m, U, H, M, C } = this, i0 = Math.round(t.z / DZ);
+    for (let i = Math.max(0, i0 - 4); i <= Math.min(this.n - 1, i0 + 4); i++) { const j0 = this.coluna(t.x - C[i]);
+      for (let j = Math.max(0, j0 - 5); j <= Math.min(m - 1, j0 + 6); j++) { const v = i * m + j, dx = C[i] + U[j] - t.x, dz = i * DZ - t.z, a = dx * t.fx + dz * t.fz, c = Math.abs(dx * t.fz - dz * t.fx); if (a < -0.75 || a > 1 || c > 0.5) continue; M[v] = Math.max(0, Math.min(M[v], t.y0 + (t.y1 - t.y0) * (Math.min(a, 0.62) / 1.24 + 0.5) - 0.05 - H[v])); } }
+    this.sujo0 = Math.min(this.sujo0, i0 - 5); this.sujo1 = Math.max(this.sujo1, i0 + 5);
+  }
+  // Hi-Lift: com o jipe erguido, enche o buraco da roda com pedra
+  calca(x, z) {
+    const { m, U, H, M, M0, W, C } = this, i0 = Math.round(z / DZ);
+    for (let i = Math.max(0, i0 - 3); i <= Math.min(this.n - 1, i0 + 3); i++) { const u = x - C[i], j0 = this.coluna(u), dz = i * DZ - z;
+      for (let j = Math.max(0, j0 - 3); j <= Math.min(m - 1, j0 + 4); j++) { const v = i * m + j, k = 1 - passo(0.45, 0.95, Math.hypot(U[j] - u, dz)); if (!k) continue; const sobe = k * M0[v] * 0.8; H[v] += sobe; M[v] = Math.max(0, M[v] - sobe); M0[v] -= sobe; W[v] *= 1 - 0.7 * k; } }
+    this.sujo0 = Math.min(this.sujo0, i0 - 4); this.sujo1 = Math.max(this.sujo1, i0 + 4);
+  }
 
   // Tira barro debaixo da roda e joga para os lados
   cava(x, z, dm) {

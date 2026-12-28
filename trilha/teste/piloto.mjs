@@ -9,8 +9,8 @@ import { Jipe } from '../js/fisica.js';
 export function pilota(def, esp, { marcha = 'baixa', murcho = true, guincho = true, embalo = 1, log = false } = {}) {
   const t = new Terreno(def), j = new Jipe(esp, t); j.poe(t.largada - 6);
   for (let k = 0; k < 200; k++) j.anda(1 / 60, { gas: 0, re: 0, vira: 0 });
-  j.marcha = marcha; j.libras = murcho ? 0 : 1;
-  let T = 0, preso = 0, usos = 0, resets = 0, nq = 0, solto = 0, zmax = 0; const onde = [];
+  j.marcha = marcha; j.libras = !murcho ? 32 : esp.bead ? 10 : 18;
+  let T = 0, preso = 0, usos = 0, resets = 0, nq = 0, solto = 0, zmax = 0, parou = 0; const onde = [];
   while (T < 900 && j.p[2] < t.chegada) {
     const alvo = j.p[2] + 4 + Math.abs(j.frente) * 0.5, dx = t.centro(alvo) - j.p[0], dz = alvo - j.p[2];
     const l = dx * j.X[0] + dz * j.X[2], f = dx * j.Z[0] + dz * j.Z[2];
@@ -19,13 +19,14 @@ export function pilota(def, esp, { marcha = 'baixa', murcho = true, guincho = tr
     j.anda(1 / 60, { gas, re: 0, vira: Math.max(-1, Math.min(1, Math.atan2(l, f) * 2.2)) }); T += 1 / 60;
     if (!j.p.every(Number.isFinite)) throw Error('NaN em ' + T);
     if (j.p[2] > zmax + 0.4) { zmax = j.p[2]; preso = 0; } else preso += 1 / 60;
+    if (j.pneuFora) { onde.push('P' + j.pneus.at(-1)[0]); j.arrumaPneu(); T += 8; } if (!j.motor) parou = (parou || 0) + 1 / 60;
     if (preso > 1.5) { j.trava = true; solto = 0; } else if ((solto += 1 / 60) > 5) j.trava = false; if (f < 0) preso += 1 / 20; // de costas para a trilha
     if (j.quebras.length > nq) { nq = j.quebras.length; onde.push('!' + j.quebras.at(-1)); if (nq > 1) preso = 13; }
     if (preso > 3 && guincho && !j.guincho && usos < 60) { if (j.engata()) { usos++; onde.push(tr[0] + Math.round(j.p[2])); preso = 0; } }
     if (preso > 12) { resets++; onde.push('R' + tr[0] + Math.round(j.p[2])); j.poe(j.p[2] + (resets > 2 ? 6 : 3)); preso = 0; j.conserta(); if (resets > 14) break; }
     if (log && Math.round(T * 60) % 60 === 0) console.log(T.toFixed(0), tr, 'z', j.p[2].toFixed(1), 'v', j.frente.toFixed(1), 'fundo', j.rodas.map(r => r.fundo.toFixed(2)).join(' '), 'pan', j.pancou.toFixed(2), 'g', j.g, 'rpm', j.giro.toFixed(0), 'T', j.temp.toFixed(0), 'x', (j.p[0]-t.centro(j.p[2])).toFixed(1), 'pat', j.patina.toFixed(1), 'up', j.Y[1].toFixed(2), 'y', (j.p[1] - t.altura(j.p[0], j.p[2])).toFixed(2));
   }
-  return { fim: j.p[2] >= t.chegada, T: Math.round(T), z: Math.round(j.p[2]), de: Math.round(t.chegada), guincho: usos, resets, onde: onde.join(' ') };
+  return { fim: j.p[2] >= t.chegada, T: Math.round(T), z: Math.round(j.p[2]), de: Math.round(t.chegada), guincho: usos, resets, parou: Math.round(parou), bat: +j.bat.toFixed(2), onde: onde.join(' ') };
 }
 if (process.argv[1]?.endsWith('piloto.mjs')) {
   const so = process.argv[2]; // opcional: id de uma trilha só, para rodar em paralelo

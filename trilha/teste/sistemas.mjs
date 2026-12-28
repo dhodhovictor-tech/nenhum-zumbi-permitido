@@ -1,0 +1,35 @@
+// Confere um por um os sistemas de quebra, calibragem, auto-resgate e preparação: node trilha/teste/sistemas.mjs
+import { TRILHAS } from '../js/trilhas.js';
+import { JIPES } from '../js/jipes.js';
+import { monta, montagemOriginal } from '../js/pecas.js';
+import { confere, encaixa } from '../js/encaixe.js';
+import { Terreno } from '../js/terreno.js';
+import { Jipe } from '../js/fisica.js';
+let ruins = 0; const ok = (n, v, x = '') => { if (!v) ruins++; console.log(v ? 'ok   ' : 'FALHA', n, x); };
+const faz = (id, mt = {}, secoes = [{ t: 'livre', len: 120 }], z = 40) => { const b = JIPES.find(j => j.id === id), t = new Terreno({ ...TRILHAS[0], curva: 0, molhado: 0, secoes }), e = monta(b, { ...montagemOriginal(b), ...mt }), j = new Jipe(e, t); j.poe(z); anda(j, 1.5, { mao: true }); return j; };
+const anda = (j, s, c = {}, f) => { for (let k = 0; k < s * 60; k++) { j.anda(1 / 60, { gas: 0, re: 0, vira: 0, mao: false, ...(typeof c === 'function' ? c(k / 60) : c) }); if (f?.(j)) return k / 60; } return s; };
+const curva = (mt, libras) => { const j = faz('troller', mt); j.libras = libras; anda(j, 14, t => ({ gas: 0.9, vira: t < 3 ? 0 : Math.sin(t * 1.3) > 0 ? 1 : -1 }), q => q.pneuFora || q.capotado); return j; };
+// calibragem
+ok('10 libras sem beadlock destalona na curva forçada', curva({}, 10).pneus[0] === 'destalonou'); ok('10 libras com beadlock não destalona', !curva({ rodas: 'ro3' }, 10).pneuFora); ok('18 libras não destalona', !curva({}, 18).pneuFora);
+{ const L = [32, 18, 10].map(p => { const j = faz('troller', {}, [{ t: 'livre', len: 20 }, { t: 'atoleiro', len: 60, fundo: 0.6, w: 1, larg: 8 }, { t: 'livre', len: 20 }], 60); j.libras = p; anda(j, 6, { gas: 0.5 }); return j.rodas.reduce((s, r) => s + r.fundo, 0) / 4; }); ok('menos libras afunda menos', L[0] > L[1] && L[1] > L[2], L.map(v => v.toFixed(2)).join(' > ')); }
+// quebra
+{ const força = v => { const j = faz('l200', { bloqD: 'bl2', bloqT: 'bl2', pneu: 'razr-328', altura: 'al4' }, [{ t: 'livre', len: 20 }, { t: 'pedras', len: 60, alt: 0.45 }, { t: 'livre', len: 20 }], 50); j.marcha = 'baixa'; j.trava = true; let mx = 0; anda(j, 7, t => ({ gas: 1, re: 0, vira: v }), q => { mx = Math.max(mx, q.rodas[0].carga, q.rodas[1].carga); }); return mx; }, a = força(0), b = força(1); ok('homocinética sofre mais com a roda virada', b > a * 1.15, `${a.toFixed(2)} e ${b.toFixed(2)}`); }
+// embreagem
+{ const j = faz('hilux', {}); j.guincho = null; for (let k = 0; k < 600; k++) { j.anda(1 / 60, { gas: 1, re: 0, vira: 0 }); j.v = [0, 0, 0]; for (const r of j.rodas) r.w = 0; } ok('embreagem frita segurando o carro no pé', j.fritou > 0.6, j.fritou.toFixed(2)); }
+// guincho e bateria
+const puxa = (mt, s, gas = 0) => { const j = faz('bandeira', mt); j.guincho = { A: [j.p[0], j.p[1], j.p[2] + 25], L: 24, tensao: 0, raio: 0.3 }; let mx = 0; const z = j.p[2]; anda(j, s, { gas, mao: true }, q => { q.p[2] = z; q.v = [0, 0, 0]; if (q.guincho) mx = Math.max(mx, q.guincho.tensao); }); return { j, mx }; };
+{ const a = puxa({ guincho: 'gu2', parachoque: 'pc1' }, 60).j, b = puxa({ guincho: 'gu6', parachoque: 'pc1' }, 60).j, c = puxa({ guincho: 'gu2', parachoque: 'pc1', bateria: 'bt1' }, 25).j, d = puxa({ guincho: 'gu2', parachoque: 'pc1' }, 25).j; ok('guincho elétrico arria a bateria', a.semBat || a.bat < 0.25, a.bat.toFixed(2)); ok('mecânico não usa bateria', b.bat > 0.99); ok('bateria dupla dura mais', c.bat > d.bat + 0.15, `${d.bat.toFixed(2)} e ${c.bat.toFixed(2)}`); }
+{ const j = faz('bandeira', {}); j.bat = 0; j.semBat = true; anda(j, 12, { gas: 1, mao: true }); ok('acelerar em neutro recarrega', j.bat > 0.2 && Math.abs(j.frente) < 0.5, j.bat.toFixed(2)); }
+{ const j = faz('cinquentao', { patesca: 'pt1' }), a = j.engata(), b = j.engata(), d = j.guincho?.dupla, c = j.engata(); ok('patesca entra no segundo toque', a === true && b === 'dupla' && d && c === false && !j.guincho); }
+// pranchas e Hi-Lift tiram do atoleiro
+{ const S = [{ t: 'livre', len: 20 }, { t: 'atoleiro', len: 60, fundo: 0.5, w: 1, larg: 8 }, { t: 'livre', len: 20 }], tira = f => { const j = faz('hilux', {}, S, 65); j.marcha = 'baixa'; anda(j, 5, { gas: 1 }); anda(j, 1); const z = j.p[2]; f(j); anda(j, 4, { gas: 0.6 }); return j.p[2] - z; }, n = tira(() => {}), p = tira(j => j.poePranchas()), h = tira(j => j.calca()); ok('prancha ajuda a sair', p > n + 0.2, `${n.toFixed(2)} m, com prancha ${p.toFixed(2)} m`); ok('Hi-Lift ajuda a sair', h > n + 0.2, h.toFixed(2) + ' m'); }
+// água
+const agua = (id, mt, fundo) => { const j = faz(id, mt, [{ t: 'livre', len: 20 }, { t: 'rio', len: 30, fundo }, { t: 'livre', len: 30 }], 58); anda(j, 4, { gas: 0.3 }); return j; };
+ok('água na admissão dá calço hidráulico', agua('hilux', {}, 1.3).calco); ok('snorkel evita o calço', !agua('hilux', { snorkel: 'sn1' }, 1.3).calco);
+{ const a = agua('cinquentao', { snorkel: 'sn1' }, 1.15), b = agua('cinquentao', { snorkel: 'sn1', vedacao: 'vd1' }, 1.15); ok('distribuidor sem vedação falha na água', !a.motor && !a.calco && b.motor); }
+// diesel
+const pico = (id, mt) => { const b = JIPES.find(j => j.id === id); return monta(b, { ...montagemOriginal(b), ...mt }); };
+{ const a = pico('hilux', {}), b = pico('hilux', { bomba: 'bo1' }); ok('bomba aberta dá torque', b.curva.T(1500) > a.curva.T(1500) * 1.12, `${a.curva.T(1500).toFixed(1)} e ${b.curva.T(1500).toFixed(1)} kgfm a 1.500 rpm`);
+  const q = mt => { const j = faz('hilux', mt); for (let k = 0; k < 60 * 60; k++) { j.anda(1 / 60, { gas: 1, re: 0, vira: 0 }); j.p[2] = 40; j.giro = 3800; } return j; }, x = q({ bomba: 'bo1' }), y = q({}); ok('bomba aberta sem turbina superaquece o escape', x.egt > 800 && y.egt < 800, `${y.egt.toFixed(0)} e ${x.egt.toFixed(0)} graus`); }
+{ const j = JIPES.find(q => q.id === 'marrua'), h = JIPES.find(q => q.id === 'hilux'), m = montagemOriginal(j); ok('remap só no eletrônico, bomba só no mecânico', encaixa(j, m, 'bomba', 'bo2').n === 0 && encaixa(j, m, 'bomba', 'bo1').n === 2 && encaixa(h, montagemOriginal(h), 'bomba', 'bo2').n === 2); const s2 = encaixa(j, m, 'bomba', 'bo3'); ok('Stage 2 leva o escape junto', s2.n === 0 && s2.m.escape === 'es1' && !confere(j, s2.m).some(a => a.n === 2)); }
+console.log(ruins ? ruins + ' falha(s)' : 'tudo certo'); process.exit(ruins ? 1 : 0);

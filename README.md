@@ -28,7 +28,7 @@ Outro jogo, independente do Cidade Barricada: trilha de jipe em 3D e 3ª pessoa,
 
 - `js/jipes.js`: os jipes de base. Para adicionar um modelo, copie um bloco e troque medidas e peças originais.
 - `js/pecas.js`: catálogo de peças (motor, turbo, câmbio, caixa, eixo, pneu...) e a conta que junta tudo. Peça nova é uma linha na lista. `ok: 1` marca número conferido em ficha técnica; sem isso, a oficina mostra como aproximado.
-- `js/pneus.js`: catálogo de pneus por marca, modelo e medida, com peso e aderência (barro, de lado, pedra, asfalto). Para adicionar um pneu, inclua uma linha em `MODELOS`.
+- `js/pneus.js`: catálogo de pneus por marca, modelo e medida, com peso e as notas de 1 a 100 (barro, pedra, areia, asfalto, furo, inércia). Para adicionar um pneu, inclua uma linha em `MODELOS`. `js/banda.js` desenha a banda e as letras da lateral.
 - `js/encaixe.js`: o que cabe de verdade em cada jipe. Cada combinação encaixa direto, pede adaptação (com preço e peso) ou não cabe (com o motivo). Os limites de cada jipe ficam em `jipes.js` (`vao`, `semRel`, `pneuMax`, `direto`, `ifs` para frente independente) e as medidas das peças em `pecas.js`.
 - `js/oficina.js`: tela da oficina, com dinamômetro, oficina livre e carreira.
 - `js/trilhas.js`: trilhas. Uma trilha é uma lista de trechos; para criar outra, copie e mude.
@@ -37,6 +37,6 @@ Outro jogo, independente do Cidade Barricada: trilha de jipe em 3D e 3ª pessoa,
 - `js/mundo.js`, `js/modelo.js`, `js/texturas.js`, `js/particulas.js`: o que se vê.
 - `js/som.js`: som sintetizado. `js/main.js`: menu, controles, câmera e regras.
 - `lib/`: three.js r180 (licença MIT), já incluído.
-- `node trilha/teste/piloto.mjs`: piloto automático que confere se todas as trilhas dão para completar, com jipe original e preparado. `node trilha/teste/arrancada.mjs`: mede a aceleração de cada jipe.
+- `node trilha/teste/piloto.mjs`: piloto automático que confere se todas as trilhas dão para completar, com jipe original e preparado. `node trilha/teste/arrancada.mjs`: mede a aceleração de cada jipe. `node trilha/teste/sistemas.mjs`: confere calibragem, quebra, guincho, bateria, pranchas, Hi-Lift, água e preparação de diesel.
 
 Para rodar no computador: `python3 -m http.server` na raiz do repositório e abrir `http://localhost:8000/trilha/` (abrir o arquivo direto não funciona).

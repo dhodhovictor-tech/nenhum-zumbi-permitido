@@ -2,7 +2,7 @@
 // O desenho segue o morro: barro e rio ficam no fundo das baixadas, pedra e valeta nas subidas.
 // sobe = metros que sobe (ou desce) no trecho: 6 em 24 já é uma ladeira de 25%.
 // Soltos pela trilha toda: pocas (a cada 10 m), fundoPoca (m), raizes (grupos a cada 10 m), pedra (pedras enterradas por metro), capim (mato no meio, 0 a 1).
-// estrelas = quantas precisa na carreira para abrir. km = distância da cidade até a trilha.
+// uf = estado onde a trilha aparece no mapa. estrelas = quantas precisa na carreira para abrir. km = distância da cidade até a trilha.
 //   livre     caminho de terra             { len, sobe }
 //   atoleiro  poço de barro                { len, fundo (m), w (0 a 1, quão mole), larg (m), lado (m, desloca o poço e deixa um desvio) }
 //   rio       travessia de água            { len, fundo (m de água) }
@@ -15,7 +15,7 @@
 //   pinguela  duas pranchas sobre a vala   { len }
 export const TRILHAS = [
   {
-    id: 'rancho', nome: 'Estrada do Rancho', nivel: 'Passeio', semente: 7, premio: 1200, km: 12, estrelas: 0,
+    uf: 'SC', id: 'rancho', nome: 'Estrada do Rancho', nivel: 'Passeio', semente: 7, premio: 1200, km: 12, estrelas: 0,
     desc: 'O caminho velho até o rancho, no meio do mato. Jipe original passa sem guincho: boa para começar.',
     clima: 'sol', molhado: 0.08, curva: 0.5, mata: { araucaria: 0.35, folhosa: 0.52, xaxim: 0.13 }, pocas: 0.5, fundoPoca: 0.05, raizes: 0.25, pedra: 0.35, capim: 1,
     lados: [0.34, 0.02], medalhas: [85, 110, 170],
@@ -39,7 +39,7 @@ export const TRILHAS = [
     ],
   },
   {
-    id: 'nono', nome: 'Picada do Nono', nivel: 'Leve', semente: 11, premio: 1800, km: 18, estrelas: 1,
+    uf: 'SC', id: 'nono', nome: 'Picada do Nono', nivel: 'Leve', semente: 11, premio: 1800, km: 18, estrelas: 1,
     desc: 'Sobe e desce no meio da araucária. O barro ainda tem fundo firme: reduzida, pneu murcho e vai.',
     clima: 'sol', molhado: 0.12, curva: 0.6, mata: { araucaria: 0.6, folhosa: 0.3, xaxim: 0.1 }, pocas: 0.7, fundoPoca: 0.08, raizes: 0.45, pedra: 0.5, capim: 0.7,
     lados: [0.36, -0.06], medalhas: [115, 150, 220],
@@ -65,7 +65,7 @@ export const TRILHAS = [
     ],
   },
   {
-    id: 'cascata', nome: 'Trilha da Cascata', nivel: 'Leve', semente: 19, premio: 2300, km: 26, estrelas: 3,
+    uf: 'SC', id: 'cascata', nome: 'Trilha da Cascata', nivel: 'Leve', semente: 19, premio: 2300, km: 26, estrelas: 3,
     desc: 'Mata fechada, samambaia e três passagens de água. Raiz molhada escorrega: sobe devagar.',
     clima: 'neblina', molhado: 0.2, curva: 0.65, mata: { araucaria: 0.12, folhosa: 0.58, xaxim: 0.3 }, pocas: 0.9, fundoPoca: 0.09, raizes: 0.8, pedra: 0.6, capim: 0.5,
     lados: [0.44, -0.1], medalhas: [130, 170, 250],
@@ -93,7 +93,7 @@ export const TRILHAS = [
     ],
   },
   {
-    id: 'rio', nome: 'Passo do Rio Bonito', nivel: 'Média', semente: 29, premio: 3400, km: 38, estrelas: 5,
+    uf: 'SC', id: 'rio', nome: 'Passo do Rio Bonito', nivel: 'Média', semente: 29, premio: 3400, km: 38, estrelas: 5,
     desc: 'Neblina de fim de tarde, água no assoalho e uma pinguela de duas pranchas. Daqui para a frente o guincho ajuda.',
     clima: 'neblina', molhado: 0.28, curva: 0.62, mata: { araucaria: 0.15, folhosa: 0.55, xaxim: 0.3 }, pocas: 0.9, fundoPoca: 0.12, raizes: 0.6, pedra: 0.7, capim: 0.35,
     lados: [0.46, -0.12], medalhas: [210, 280, 380],
@@ -119,7 +119,7 @@ export const TRILHAS = [
     ],
   },
   {
-    id: 'pedreira', nome: 'Pedreira do Alemão', nivel: 'Pedra', semente: 83, premio: 4600, km: 45, estrelas: 7,
+    uf: 'SC', id: 'pedreira', nome: 'Pedreira do Alemão', nivel: 'Pedra', semente: 83, premio: 4600, km: 45, estrelas: 7,
     desc: 'Laje, degrau e pedra solta morro acima. Redução funda e bloqueio valem mais que motor.',
     clima: 'sol', molhado: 0.1, curva: 0.55, mata: { araucaria: 0.6, folhosa: 0.3, xaxim: 0.1 }, pocas: 0.2, fundoPoca: 0.08, raizes: 0.5, pedra: 1.6, capim: 0.4,
     lados: [0.55, -0.1], medalhas: [220, 295, 400],
@@ -143,7 +143,7 @@ export const TRILHAS = [
     ],
   },
   {
-    id: 'serra', nome: 'Serra do Barro Preto', nivel: 'Bruta', semente: 47, premio: 5400, km: 60, estrelas: 9,
+    uf: 'SC', id: 'serra', nome: 'Serra do Barro Preto', nivel: 'Bruta', semente: 47, premio: 5400, km: 60, estrelas: 9,
     desc: 'Chuva, subida lisa e atoleiro sem fundo. Aqui ninguém passa sem guincho.',
     clima: 'chuva', molhado: 0.55, curva: 0.6, mata: { araucaria: 0.42, folhosa: 0.4, xaxim: 0.18 }, pocas: 1.1, fundoPoca: 0.16, raizes: 0.7, pedra: 0.8, capim: 0.2,
     lados: [0.52, -0.22], medalhas: [280, 375, 500],
@@ -171,7 +171,7 @@ export const TRILHAS = [
     ],
   },
   {
-    id: 'banhado', nome: 'Banhado da Lua', nivel: 'Barro puro', semente: 61, premio: 6500, km: 72, estrelas: 12,
+    uf: 'SC', id: 'banhado', nome: 'Banhado da Lua', nivel: 'Barro puro', semente: 61, premio: 6500, km: 72, estrelas: 12,
     desc: 'De noite, no farol, um atoleiro atrás do outro. Pneu lameiro e guincho forte.',
     clima: 'noite', molhado: 0.48, curva: 0.55, mata: { araucaria: 0.3, folhosa: 0.45, xaxim: 0.25 }, pocas: 1.6, fundoPoca: 0.2, raizes: 0.6, pedra: 0.3, capim: 0.3,
     lados: [0.24, -0.05], medalhas: [250, 335, 460],

@@ -1,0 +1,107 @@
+// O que é seu: dinheiro, jipes e peças. Sem tela, roda no Node.
+// Peça não pertence a jipe nenhum: ou está montada em um deles, ou está na prateleira do galpão. Montar tira da prateleira e devolve a que saiu.
+// Peça de preço zero ("sem turbo", "original") é a ausência de peça: não ocupa prateleira.
+import { GRUPOS, listaDe, nomeLista, camposDe, peca, acerta, montagemOriginal } from './pecas.js';
+import { JIPES } from './jipes.js';
+import { PNEU_ANTIGO } from './pneus.js';
+import { encaixa } from './encaixe.js';
+import { INICIO, LEI } from './carreira.js';
+const CAMPOS = GRUPOS.flatMap(g => g.campos.map(c => c[0])), cem = v => Math.round(v / 10) * 10;
+
+export class Garagem {
+  constructor(guarda) {
+    this.g = guarda; const s = guarda.le('oficina', null), d = s || {};
+    this.d = { livre: !!s && d.livre !== false, din: Number.isFinite(d.din) ? d.din : INICIO, meus: d.meus, galpao: d.galpao, est: d.est || {}, n: d.n || 0, feitas: d.feitas || {}, m: { livre: d.m?.livre || {}, carreira: d.m?.carreira || {} }, tem: d.tem || {} };
+    this.confereSalvos(); this.migra(!!s);
+  }
+  salva() { this.g.poe('oficina', this.d); }
+  // Montagem salva antes das regras de encaixe: tira o que não cabe na vida real e, na carreira, devolve o dinheiro
+  confereSalvos() {
+    this.voltou = {}; let volta = 0, mudou = false;
+    for (const modo of ['livre', 'carreira']) for (const j of JIPES) {
+      const a = this.d.m[modo][j.id]; if (!a || a.v >= 5) continue; const b = acerta(j, a), tem = this.d.tem[j.id] || {}; mudou = true;
+      if (PNEU_ANTIGO[a.pneu]) a.pneu = PNEU_ANTIGO[a.pneu]; for (const [x, y] of Object.entries(PNEU_ANTIGO)) if (tem['pneu:' + x]) { delete tem['pneu:' + x]; tem['pneu:' + y] = 1; }
+      if (tem['relacao:4.89']) { delete tem['relacao:4.89']; tem['relacao:4.88'] = 1; }
+      for (const g of GRUPOS) for (const [c] of g.campos) if (a[c] !== undefined && a[c] !== b[c] && a[c] !== 4.89 && c !== 'frente' && listaDe(c).some(q => q.id === a[c])) { (this.voltou[j.id] ||= new Set()).add(peca(c, a[c]).nome); if (modo === 'carreira' && tem[c + ':' + a[c]]) { delete tem[c + ':' + a[c]]; volta += peca(c, a[c]).preco; } }
+      this.d.m[modo][j.id] = b;
+    }
+    this.d.din += volta; this.devolvido = volta; if (mudou) this.salva();
+  }
+  // saves antigos: primeiro ganham a lista de jipes, depois as peças compradas por jipe viram peças soltas
+  migra(havia) {
+    const d = this.d, eu = d.livre; d.livre = false;
+    if (Array.isArray(d.meus)) d.meus = d.meus.filter(i => JIPES.some(j => j.id === i));
+    else {
+      d.meus = JIPES.filter(j => Object.keys(d.tem[j.id] || {}).length).map(j => j.id); for (const i of d.meus) d.tem[i]['guincho:gu1'] = 1;
+      for (const i of Object.keys(d.m.carreira)) if (!d.meus.includes(i)) delete d.m.carreira[i];
+      if (!d.meus.length && havia) d.din = Math.max(INICIO, INICIO + d.din - 8000);
+    }
+    if (!d.galpao) {
+      d.galpao = {};
+      for (const i of d.meus) {
+        const j = JIPES.find(q => q.id === i), m = this.montagem(j), o = this.original(j), tem = d.tem[i] || {};
+        for (const k of Object.keys(tem)) { if (k === 'kit' || k.startsWith('ad:')) continue; const [c, x] = k.split(':'), id = c === 'relacao' ? +x : x; delete tem[k]; if (nomeLista(c) && listaDe(c).some(p => p.id === id) && m[c] !== id && o[c] !== id) this.guardaPeca(this.chave(c, id), 1); }
+        for (const c of CAMPOS) if (m[c] !== o[c]) this.guardaPeca(this.chave(c, o[c]), 1);
+      }
+    }
+    d.livre = eu;
+  }
+
+  // ---- jipes
+  get modo() { return this.d.livre ? 'livre' : 'carreira'; }
+  get jipes() { return this.d.livre ? JIPES : JIPES.filter(j => this.d.meus.includes(j.id)); }
+  meu(j) { return this.d.livre || this.d.meus.includes(j.id); }
+  // na carreira o jipe vem pelado: sem guincho
+  original(j = this.j) { return { ...montagemOriginal(j), ...(this.d.livre ? {} : { guincho: 'gu0' }) }; }
+  montagem(j = this.j) { return acerta(j, (this.meu(j) && this.d.m[this.modo][j.id]) || this.original(j)); }
+  recebe(v) { this.d.din = Math.max(0, this.d.din + Math.round(v)); this.salva(); }
+  compraJipe(j) { if (this.meu(j) || this.d.din < j.preco) return false; this.d.din -= j.preco; this.d.meus.push(j.id); delete this.d.m.carreira[j.id]; delete this.d.tem[j.id]; this.salva(); return true; }
+  // o jipe vai embora com o que estiver montado: peça melhor que a de fábrica soma, pior desconta
+  valeJipe(j) { const m = this.montagem(j), o = this.original(j); return Math.max(0, Math.round((j.preco * LEI.revendeJipe + CAMPOS.reduce((s, c) => s + (this.preco(c, m[c]) - this.preco(c, o[c])) * LEI.revendePeca, 0)) / 50) * 50); }
+  vendeJipe(j) { if (this.d.livre || this.d.meus.length < 2 || !this.meu(j)) return 0; const v = this.valeJipe(j); this.d.din += v; this.d.meus = this.d.meus.filter(i => i !== j.id); delete this.d.m.carreira[j.id]; delete this.d.tem[j.id]; this.salva(); return v; }
+
+  // ---- peças soltas. chave = 'lista:id'
+  preco(c, id) { return id === 'gu1' && !this.d.livre ? LEI.guincho : peca(c, id).preco; }
+  chave(c, id) { return nomeLista(c) + ':' + id; }
+  abreChave(k) { const [l, x] = k.split(':'), c = camposDe(l)[0], id = l === 'relacao' ? +x : x; return { k, l, c, id, p: peca(c, id), preco: this.preco(c, id) }; }
+  guardaPeca(k, n) { const q = this.abreChave(k); if (!q.preco) return; const v = (this.d.galpao[k] || 0) + n; if (v > 0) this.d.galpao[k] = v; else delete this.d.galpao[k]; }
+  soltas(lista) { return Object.keys(this.d.galpao).map(k => ({ ...this.abreChave(k), n: this.d.galpao[k] })).filter(q => !lista || q.l === lista); }
+  compraPeca(k) { const q = this.abreChave(k); if (this.d.livre || !q.preco || this.d.din < q.preco) return false; this.d.din -= q.preco; this.guardaPeca(k, 1); this.salva(); return true; }
+  vale(k) { return cem(this.abreChave(k).preco * LEI.revendePeca); }
+  vendePeca(k) { if (this.d.livre || !this.d.galpao[k]) return 0; const v = this.vale(k); this.guardaPeca(k, -1); this.d.din += v; this.salva(); return v; }
+  quemUsa(k) { const r = []; if (!this.d.livre) for (const j of this.jipes) { const m = this.montagem(j); for (const c of camposDe(k.split(':')[0])) if (this.chave(c, m[c]) === k) r.push({ j, c }); } return r; }
+
+  // ---- montar
+  temAd(j) { return k => this.d.livre || !!this.d.tem[j.id]?.['ad:' + k]; }
+  // o que falta na prateleira para o jipe sair de A e ficar em B
+  falta(A, B) {
+    const dif = {}; if (this.d.livre) return [];
+    for (const c of CAMPOS) if (A[c] !== B[c]) { const a = this.chave(c, A[c]), b = this.chave(c, B[c]); dif[a] = (dif[a] || 0) + 1; dif[b] = (dif[b] || 0) - 1; }
+    return Object.keys(dif).map(k => ({ ...this.abreChave(k), n: -(dif[k] + (this.d.galpao[k] || 0)) })).filter(q => q.preco && q.n > 0 && dif[q.k] < 0);
+  }
+  // e se eu montar? n: 0 encaixa, 1 com adaptação, 2 não cabe; custo = mão de obra da adaptação; faltam = peças que não estão no galpão
+  plano(j, campo, id) { const m = this.montagem(j), x = encaixa(j, m, campo, id, this.temAd(j)); if (x.n === 2) return x; x.faltam = this.falta(m, x.m); if (this.d.livre) x.custo = 0; return x; }
+  poe(j, N, itens = []) {
+    const A = this.montagem(j); if (!this.d.livre) { for (const c of CAMPOS) if (A[c] !== N[c]) { this.guardaPeca(this.chave(c, A[c]), 1); } for (const c of CAMPOS) if (A[c] !== N[c]) this.guardaPeca(this.chave(c, N[c]), -1); const t = this.d.tem[j.id] ||= {}; for (const a of itens) t['ad:' + a.k] = 1; }
+    if (A.cambio !== N.cambio) N.marchas = null; if (A.caixa !== N.caixa) N.reduzida = null; if (A.turbo !== N.turbo) { const b = peca('turbo', N.turbo).bar; N.pressao = Math.min(b || 0.7, Math.max(0.5, (b || 1) * 0.7)); }
+    this.d.m[this.modo][j.id] = N;
+  }
+  instala(j, campo, id) { const x = this.plano(j, campo, id); x.ok = x.n < 2 && !x.faltam.length && x.custo <= this.d.din; if (x.ok) { this.d.din -= x.custo; this.poe(j, x.m, x.itens); this.salva(); } return x; }
+  // tira a peça e põe no lugar a de fábrica ou outra que esteja guardada, sem gastar nada
+  tira(j, campo) {
+    const m = this.montagem(j), l = nomeLista(campo), ids = [this.original(j)[campo], ...listaDe(campo).filter(p => !this.preco(campo, p.id)).map(p => p.id), ...this.soltas(l).sort((a, b) => b.preco - a.preco).map(q => q.id)];
+    for (const id of ids) { if (id === m[campo]) continue; const x = this.plano(j, campo, id); if (x.n < 2 && !x.faltam.length && !x.custo) { this.poe(j, x.m, x.itens); return { id, x }; } } return null;
+  }
+  // a peça está em outro jipe: tira de lá e monta aqui. Se o outro ficar sem, os dois trocam entre si
+  puxa(j, campo, id) {
+    const k = this.chave(campo, id), antes = JSON.stringify(this.d), minha = this.chave(campo, this.montagem(j)[campo]); let preso = null, x = null;
+    for (const u of this.quemUsa(k).filter(u => u.j !== j)) {
+      this.guardaPeca(minha, 1); const t = this.tira(u.j, u.c);
+      if (t) { x = this.instala(j, campo, id); if (x.ok) { this.guardaPeca(minha, -1); this.salva(); return { ...x, de: u.j, ficou: peca(u.c, t.id) }; } } else preso ||= u.j;
+      this.d = JSON.parse(antes);
+    }
+    this.salva(); return { ok: false, preso, ...(x || {}) , ...(x ? { ok: false } : {}) };
+  }
+  // tudo de fábrica outra vez, se as peças ainda forem suas
+  volta(j) { const N = this.original(j), f = this.falta(this.montagem(j), N); if (!f.length) { this.poe(j, N); this.salva(); } return f; }
+}

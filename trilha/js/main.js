@@ -3,6 +3,8 @@ import { TRILHAS } from './trilhas.js';
 import { JIPES } from './jipes.js';
 import { monta } from './pecas.js';
 import { Oficina } from './oficina.js';
+import { Loja } from './loja.js';
+import { Mapa, estado as doEstado, pronto } from './mapa.js';
 import { aberta, total, encomendas, estrelasDe, recibo } from './carreira.js';
 import { Estudio } from './estudio.js';
 import { Terreno, lerp, DZ } from './terreno.js';
@@ -30,14 +32,25 @@ let escolha = guarda.le('escolha', { trilha: 'rancho', jipe: 'cinquentao' });
 if (!TRILHAS.some(t => t.id === escolha.trilha)) escolha.trilha = 'rancho'; if (!JIPES.some(t => t.id === escolha.jipe)) escolha.jipe = 'cinquentao'; 
 let recordes = guarda.le('recordes2', {}); // 2: a física mudou, tempo antigo não compara
 const oficina = new Oficina(guarda, () => { abreJipe(); posiciona(); desenhaMenu(); if (naOficina()) { estudio.poe(modelo, jipe, esp); verBotoes(); } }, som);
+if (!oficina.jipes.some(j => j.id === escolha.jipe) && oficina.jipes.length) escolha.jipe = oficina.jipes[0].id;
 // ---- galpão da oficina: a câmera vai até a peça aberta
 let estudio; const naOficina = () => document.body.classList.contains('of');
 oficina.aoVer = c => { estudio?.original(false); estudio?.campo(c); verBotoes(); };
 function verBotoes() { document.querySelectorAll('#ofVer button').forEach(b => { const v = b.dataset.v; b.setAttribute('aria-pressed', v === 'erguer' ? !!estudio.qh : v === 'rodas' ? estudio.sem : v === 'original' ? !!estudio.vendo : v === 'amplo' ? document.body.classList.contains('amplo') : estudio.jeito === v); }); $('ofSelo').hidden = !estudio.vendo; }
 function entraOficina() { estudio ||= new Estudio(render, cel0); if (!estudio.ligada) { estudio.ligada = 1; estudio.liga($('tela'), naOficina); } render.toneMappingExposure = 1.0; estudio.poe(modelo, jipe, esp); estudio.vista('carro'); verBotoes(); }
 function saiOficina() { estudio.sai(); document.body.classList.remove('amplo'); mundo.cena.add(modelo.grupo); modelo.grupo.visible = true; render.toneMappingExposure = mundo.clima.exp; posiciona(); tamanho(); }
-$('ofVer').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const v = b.dataset.v; if (v === 'erguer') { estudio.qh = estudio.qh ? 0 : 1; estudio.mudou = 9; } else if (v === 'rodas') { estudio.sem = !estudio.sem; estudio.mudou = 9; } else if (v === 'original') { if (!estudio.base) { const m = monta(base, oficina.original(base)), j = new Jipe(m, terreno); estudio.compara(new ModeloJipe(m, m.m.cor, j.cg), j, m); } estudio.original(!estudio.vendo); } else if (v === 'amplo') document.body.classList.toggle('amplo'); else estudio.vista(v); verBotoes(); });
-function areaLivre() { const W = innerWidth, H = innerHeight, p = $('oficina').getBoundingClientRect(), f = $('ofFaixa').getBoundingClientRect(); return p.top > 40 ? [0, Math.round(f.bottom), W, Math.max(80, Math.round(p.top - f.bottom + 12))] : [Math.round(p.right), 0, Math.max(80, Math.round(W - p.right)), Math.round(f.top) - 40]; }
+// loja e oficina dividem o mesmo galpão: muda só o painel da esquerda
+function vai(q, onde) {
+  const B = document.body, dentro = naOficina(); $('mapa').hidden = q !== 'mapa'; B.classList.toggle('mp', q === 'mapa'); $('oficina').hidden = q !== 'oficina'; $('loja').hidden = q !== 'loja'; B.classList.toggle('of', q === 'oficina' || q === 'loja');
+  if (q === 'oficina' || q === 'loja') { estudio?.esquece(); abreJipe(); posiciona(); entraOficina(); if (q === 'oficina') { oficina.abre(base); $('ofSai').focus(); } else { loja.abre(base, onde); document.querySelector('#loja [data-vai=menu]').focus(); } oficina.faixa(esp); tamanho(); return; }
+  if (dentro) { abreJipe(); saiOficina(); } desenhaMenu(); if (q === 'mapa') $('mpSai').focus();
+}
+for (const b of document.querySelectorAll('[data-vai]')) b.addEventListener('click', e => { e.stopPropagation(); const de = b.closest('section').id; vai(b.dataset.vai); if (b.dataset.vai === 'menu') $(de === 'loja' ? 'abreLoja' : 'abreOf').focus(); });
+const loja = new Loja(oficina, (j, m, campo) => { estudio.esquece(); mostraJipe(j, m); estudio.poe(modelo, jipe, esp); estudio.vista('carro'); if (campo) estudio.campo(campo); oficina.faixa(esp); verBotoes(); }, j => { escolha.jipe = j.id; guarda.poe('escolha', escolha); abreJipe(); });
+loja.som = () => som.x && som.nota([523, 659, 784]);
+oficina.aoLoja = onde => vai('loja', onde); oficina.aoTrocar = j => { escolha.jipe = j.id; guarda.poe('escolha', escolha); estudio.esquece(); abreJipe(); oficina.j = base; estudio.poe(modelo, jipe, esp); estudio.vista('carro'); verBotoes(); };
+$('ofVer').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const v = b.dataset.v; if (v === 'erguer') { estudio.qh = estudio.qh ? 0 : 1; estudio.mudou = 9; } else if (v === 'rodas') { estudio.sem = !estudio.sem; estudio.mudou = 9; } else if (v === 'original') { if (!estudio.base) { const J = JIPES.find(q => q.id === esp.id), m = monta(J, oficina.original(J)), j = new Jipe(m, terreno); estudio.compara(new ModeloJipe(m, m.m.cor, j.cg), j, m); } estudio.original(!estudio.vendo); } else if (v === 'amplo') document.body.classList.toggle('amplo'); else estudio.vista(v); verBotoes(); });
+function areaLivre() { const W = innerWidth, H = innerHeight, p = $($('loja').hidden ? 'oficina' : 'loja').getBoundingClientRect(), f = $('ofFaixa').getBoundingClientRect(); return p.top > 40 ? [0, Math.round(f.bottom), W, Math.max(80, Math.round(p.top - f.bottom + 12))] : [Math.round(p.right), 0, Math.max(80, Math.round(W - p.right)), Math.round(f.top) - 40]; }
 let base, def, esp, terreno, mundo, jipe, modelo, estado = 'menu', corrida, camModo = 0, orb = { a: 0, b: 0, t: 0 }, camPos = new THREE.Vector3(), camAlvo = new THREE.Vector3();
 const CAMS = [{ nome: 'perto', d: 5.4, h: 2.1 }, { nome: 'longe', d: 8.6, h: 3.6 }, { nome: 'capô', d: 0, h: 0 }];
 
@@ -47,8 +60,10 @@ function abreTrilha() {
   pranchas.length = 0; mundo.cena.add(part.malha); part.limpa(mundo.clima.neblina, mundo.clima.perto, mundo.clima.longe); if (modelo) mundo.cena.add(modelo.grupo, modelo.cabo, modelo.cinta);
   montaRota();
 }
-function abreJipe() {
-  base = JIPES.find(j => j.id === escolha.jipe); esp = monta(base, oficina.montagem(base));
+function abreJipe() { base = JIPES.find(j => j.id === escolha.jipe); mostraJipe(base, oficina.montagem(base)); }
+// monta na cena um jipe qualquer, com qualquer montagem (a loja usa para provar peça)
+function mostraJipe(j, m) {
+  esp = monta(j, m);
   if (modelo) { modelo.descarta(); mundo.cena.remove(modelo.grupo, modelo.cabo, modelo.cinta); }
   jipe = new Jipe(esp, terreno); modelo = new ModeloJipe(esp, esp.m.cor, jipe.cg);
   jipe.manual = guarda.le('manual', false); modelo.farol.intensity = 2.2 * (def.clima === 'noite' ? 60 * esp.luz : def.clima === 'sol' ? 0 : 9 * esp.luz); modelo.farol.angle = 0.5 + esp.luz * 0.08; modelo.M.farol.emissiveIntensity = def.clima === 'sol' ? 0.5 : 2.5; modelo.M.lente.emissiveIntensity = def.clima === 'sol' ? 0.12 : 1.6; mundo.cena.add(modelo.grupo, modelo.cabo, modelo.cinta);
@@ -62,37 +77,41 @@ function cola() { const { p, Z } = jipe, n = Math.hypot(Z[0], Z[2]) || 1, c = CA
 // ---- menu ------------------------------------------------------------------
 const MED = ['ouro', 'prata', 'bronze'], medalha = (t, s) => MED[t.medalhas.findIndex(m => s <= m)] || null;
 const real = v => 'R$ ' + v.toLocaleString('pt-BR'), acesso = t => oficina.d.livre || aberta(t, oficina.d.est), pedidos = () => oficina.d.livre ? {} : encomendas(TRILHAS, oficina.d.est, oficina.d.n, oficina.d.meus);
-let vendendo = null;
+const cartao = t => {
+  const d = oficina.d, r = recordes[t.id], ab = acesso(t), p = pedidos()[t.id], e = d.est[t.id] || 0;
+  const canto = !ab ? `Abre com ★ ${t.estrelas}` : d.livre ? (r ? relogio(r.t) : t.nivel) : `${t.nivel} <em aria-label="${e} de 3 estrelas">${'★'.repeat(e)}${'☆'.repeat(3 - e)}</em>`;
+  return `<button role="radio" data-t="${t.id}" aria-checked="${t.id === escolha.trilha}"${ab ? '' : ' class="fechada"'}><b>${t.nome}</b><span class="n">${canto}</span><p>${t.desc}${r ? ` Seu melhor: ${relogio(r.t)}${medalha(t, r.t) ? ', ' + medalha(t, r.t) : ''}.` : ` Ouro em ${relogio(t.medalhas[0])}.`}${d.livre ? '' : ` Paga ${real(t.premio)}${d.feitas[t.id] ? '' : ', em dobro na primeira vez'}.`}</p>${p && ab ? `<span class="ped">Encomenda: ${p.t}. +${real(p.valor)}</span>` : ''}</button>`;
+};
+const mapa = new Mapa(TRILHAS.find(t => t.id === escolha.trilha).uf, cartao, () => { const l = TRILHAS.filter(t => t.uf === mapa.uf); if (l.length && !l.some(t => t.id === escolha.trilha)) escolha.trilha = l[0].id; desenhaMapa(); });
+function desenhaMapa() {
+  mapa.desenha(); const g = $('largar'), t = TRILHAS.find(t => t.id === escolha.trilha), n = t.estrelas - total(oficina.d.est), tem = oficina.meu(base); g.hidden = !pronto(mapa.uf);
+  g.disabled = tem && !acesso(t); g.textContent = !tem ? 'Comprar um jipe na loja' : acesso(t) ? 'Entrar na trilha' : n === 1 ? 'Falta 1 estrela' : `Faltam ${n} estrelas`;
+}
 function desenhaMenu() {
-  const d = oficina.d, ped = pedidos(), meu = oficina.meu(base);
+  const d = oficina.d, meu = oficina.meu(base), js = oficina.jipes, n = oficina.soltas().reduce((s, q) => s + q.n, 0), S = (i, t, forte) => { $(i).querySelector('span').textContent = t; $(i).classList.toggle('forte', !!forte); };
   document.querySelectorAll('#modo button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.m === 'livre') === d.livre));
   $('caixa').hidden = d.livre; $('caixa').innerHTML = `<b>${real(d.din)}</b><span>★ ${total(d.est)} de ${TRILHAS.length * 3}</span>`;
-  $('trilhas').innerHTML = TRILHAS.map(t => {
-    const r = recordes[t.id], ab = acesso(t), p = ped[t.id], e = d.est[t.id] || 0;
-    const canto = !ab ? `Abre com ★ ${t.estrelas}` : d.livre ? (r ? relogio(r.t) : t.nivel) : `${t.nivel} <em aria-label="${e} de 3 estrelas">${'★'.repeat(e)}${'☆'.repeat(3 - e)}</em>`;
-    return `<button role="radio" data-t="${t.id}" aria-checked="${t.id === escolha.trilha}"${ab ? '' : ' class="fechada"'}><b>${t.nome}</b><span class="n">${canto}</span><p>${t.desc}${r ? ` Seu melhor: ${relogio(r.t)}${medalha(t, r.t) ? ', ' + medalha(t, r.t) : ''}.` : ` Ouro em ${relogio(t.medalhas[0])}.`}${d.livre ? '' : ` Paga ${real(t.premio)}${d.feitas[t.id] ? '' : ', em dobro na primeira vez'}.`}</p>${p && ab ? `<span class="ped">Encomenda: ${p.t}. +${real(p.valor)}</span>` : ''}</button>`;
-  }).join('');
-  $('jipes').innerHTML = (d.livre ? JIPES : [...JIPES].sort((a, b) => oficina.meu(b) - oficina.meu(a) || a.preco - b.preco)).map(j => `<button role="radio" data-j="${j.id}" aria-checked="${j.id === escolha.jipe}"${oficina.meu(j) ? '' : ' class="loja"'}>${j.nome}${d.livre ? '' : `<small>${oficina.meu(j) ? 'seu' : real(j.preco)}</small>`}</button>`).join('');
-  $('jipeDesc').textContent = `${d.livre || d.meus.length ? '' : `Escolha seu primeiro jipe: você tem ${real(d.din)}. Ele vem original, sem guincho. `}${esp.desc} ${Math.round(esp.numeros.cv)} cv, ${esp.numeros.kgfm.toFixed(1).replace('.', ',')} kgfm, ${Math.round(esp.numeros.massa)} kg.`;
-  if (vendendo !== base.id) vendendo = null; const vd = $('vender'); vd.hidden = d.livre || !meu || d.meus.length < 2; vd.textContent = vendendo ? `Confirmar: vender o ${base.nome} por ${real(oficina.valeJipe(base))}` : `Vender o ${base.nome} por ${real(oficina.valeJipe(base))}`; vd.classList.toggle('forte', !!vendendo);
-  // o botão grande faz o que falta: comprar, juntar estrela ou entrar
-  const g = $('largar'), falta = base.preco - d.din, a = !meu ? (falta > 0 ? `Faltam ${real(falta)}` : `Comprar por ${real(base.preco)}`) : !acesso(def) ? `Faltam ${def.estrelas - total(d.est)} estrelas` : 'Entrar na trilha';
-  g.textContent = a.replace(/Faltam 1 estrelas/, 'Falta 1 estrela'); g.disabled = meu ? !acesso(def) : falta > 0; g.dataset.a = meu ? 'entra' : 'compra'; $('abreOf').disabled = !meu;
+  if (modelo) modelo.grupo.visible = meu; $('jipeAtual').classList.toggle('so', js.length < 2);
+  $('jNome').textContent = meu ? esp.nome : 'Garagem vazia'; $('jipeDesc').textContent = meu ? `${Math.round(esp.numeros.cv)} cv, ${esp.numeros.kgfm.toFixed(1).replace('.', ',')} kgfm, ${Math.round(esp.numeros.massa).toLocaleString('pt-BR')} kg, pneu de ${Math.round(esp.pn?.d || oficina.abreChave('pneu:' + esp.m.pneu).p.d)}"` : `Você tem ${real(d.din)}. Compre o primeiro jipe na loja.`;
+  const prontos = [...new Set(TRILHAS.map(t => t.uf))].map(u => doEstado(u).nome).join(', ');
+  S('abreMapa', `${prontos}: ${d.livre ? TRILHAS.length : TRILHAS.filter(acesso).length + ' de ' + TRILHAS.length} trilhas abertas`.replace(/(\d+) trilhas abertas/, d.livre ? '$1 trilhas' : '$1 trilhas abertas'), meu);
+  S('abreLoja', d.livre ? 'No modo livre tudo já é seu' : 'Jipes, peças e acessórios', !meu); $('abreLoja').disabled = $('ofLoja').hidden = d.livre; $('abreOf').disabled = !meu;
+  S('abreOf', d.livre ? 'Monte com qualquer peça' : n ? `Montar e ver o galpão: ${n} ${n > 1 ? 'peças guardadas' : 'peça guardada'}` : 'Montar e ver o galpão'); desenhaMapa();
 }
 const espera = f => { $('carga').classList.remove('sai'); setTimeout(() => { f(); render.compile(mundo.cena, cam); $('carga').classList.add('sai'); }, 40); };
 $('menu').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; som.liga();
-  if (b.dataset.m) { oficina.d.livre = b.dataset.m === 'livre'; oficina.salva(); if (!oficina.meu(base) && oficina.d.meus.length) escolha.jipe = oficina.d.meus[0]; if (!acesso(def)) escolha.trilha = 'rancho'; guarda.poe('escolha', escolha); espera(() => { abreTrilha(); abreJipe(); posiciona(); desenhaMenu(); }); return; }
-  if (b.id === 'vender') { if (vendendo !== base.id) { vendendo = base.id; desenhaMenu(); return; } vendendo = null; oficina.vende(base); som.x && som.nota([660, 880]); escolha.jipe = oficina.d.meus[0]; guarda.poe('escolha', escolha); abreJipe(); posiciona(); desenhaMenu(); return; }
-  if (b.id === 'largar' && b.dataset.a === 'compra') { if (oficina.compra(base)) { som.x && som.nota([523, 659, 784]); guarda.poe('escolha', escolha); abreJipe(); posiciona(); desenhaMenu(); } return; }
-  if (b.dataset.t && b.dataset.t !== escolha.trilha) { escolha.trilha = b.dataset.t; def = TRILHAS.find(t => t.id === b.dataset.t); desenhaMenu(); espera(() => { abreTrilha(); abreJipe(); posiciona(); }); }
-  if (b.dataset.j) { escolha.jipe = b.dataset.j; abreJipe(); posiciona(); desenhaMenu(); }
-  if (b.id === 'abreOf') { oficina.abre(base); document.body.classList.add('of'); oficina.desenha(); entraOficina(); $('ofSai').focus(); return; }
-  guarda.poe('escolha', escolha); if (b.id === 'largar') comeca();
-  if (!b.isConnected) document.querySelector(`[data-${b.dataset.t ? 't' : 'j'}="${b.dataset.t || b.dataset.j}"]`)?.focus();
+  if (b.dataset.m) { oficina.d.livre = b.dataset.m === 'livre'; oficina.salva(); if (!oficina.meu(base) && oficina.d.meus.length) escolha.jipe = oficina.d.meus[0]; if (!acesso(TRILHAS.find(t => t.id === escolha.trilha))) escolha.trilha = 'rancho'; guarda.poe('escolha', escolha); abreJipe(); posiciona(); desenhaMenu(); return; }
+  if (b.id === 'jAnt' || b.id === 'jProx') { const l = oficina.jipes, i = l.indexOf(base); escolha.jipe = l[(i + (b.id === 'jProx' ? 1 : l.length - 1)) % l.length].id; guarda.poe('escolha', escolha); abreJipe(); posiciona(); desenhaMenu(); return; }
+  if (b.id === 'abreMapa') vai('mapa'); if (b.id === 'abreLoja') vai('loja', oficina.d.meus.length ? undefined : 'jipes'); if (b.id === 'abreOf') vai('oficina');
 });
-$('ofSai').onclick = () => { document.body.classList.remove('of'); saiOficina(); desenhaMenu(); $('abreOf').focus(); };
-addEventListener('keydown', e => { if (e.code === 'Escape' && document.body.classList.contains('of')) $('ofSai').click(); });
+$('mapa').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; som.liga(); if (b.id === 'mpSai') { vai('menu'); $('abreMapa').focus(); return; }
+  if (b.dataset.t) { escolha.trilha = b.dataset.t; guarda.poe('escolha', escolha); desenhaMapa(); document.querySelector(`#trilhas [data-t="${b.dataset.t}"]`)?.focus({ preventScroll: true }); }
+  if (b.id === 'largar' && !oficina.meu(base)) return vai('loja', 'jipes');
+  if (b.id === 'largar') { guarda.poe('escolha', escolha); if (def.id === escolha.trilha && !terreno.usado) comeca(); else espera(() => { abreTrilha(); comeca(); }); }
+});
+addEventListener('keydown', e => { if (e.code !== 'Escape' || estado !== 'menu') return; if (naOficina()) vai('menu'); else if (!$('mapa').hidden) $('mpSai').click(); });
 let rotaE = () => 0;
 function montaRota() {
   const a = terreno.largada, L = terreno.chegada - a;
@@ -106,7 +125,7 @@ function comeca() {
   if (terreno.usado) abreTrilha(); abreJipe(); terreno.usado = true;
   camModo = camModo === 2 ? 0 : camModo; posiciona(); modelo.suj.value = modelo.sujRoda.value = 0;
   corrida = { t: 0, multa: 0, guinchos: 0, resgates: 0, quebras: 0, partes: [], furos: 0, tombo: 0, pedido: pedidos()[def.id], nq: 0, np: 0, arvores: 0, volta: terreno.largada - 1, preso: 0, dito: {}, ocupado: 0, valendo: false };
-  document.body.className = 'jogo' + (ehToque ? ' toque' : '') + (jipe.manual ? ' manual' : ''); $('bTrava').hidden = !(esp.blD.liga || esp.blT.liga); $('bPrancha').hidden = !esp.prancha; $('bHilift').hidden = !esp.hilift; tiraPranchas(); estado = 'jogo'; solta(); atualizaFerr();
+  $('mapa').hidden = true; document.body.className = 'jogo' + (ehToque ? ' toque' : '') + (jipe.manual ? ' manual' : ''); $('bTrava').hidden = !(esp.blD.liga || esp.blT.liga); $('bPrancha').hidden = !esp.prancha; $('bHilift').hidden = !esp.hilift; tiraPranchas(); estado = 'jogo'; solta(); atualizaFerr();
   fala((ehToque ? 'Bora! Arraste o volante e pise no gás.' : 'Bora! W acelera, A e D viram.') + (corrida.pedido ? ` Encomenda: ${corrida.pedido.t}.` : ''), corrida.pedido ? 7 : 5);
 }
 function menu() { estado = 'menu'; jipe.guincho = null; $('pausa').close(); $('fim').close(); document.body.className = 'menu'; espera(() => { abreTrilha(); abreJipe(); posiciona(); desenhaMenu(); }); }
@@ -133,14 +152,14 @@ function termina() {
   $('fMed').textContent = `${def.nome} com o ${esp.nome}.` + (!ant ? '' : t < ant.t ? ` Recorde novo: ${relogio(ant.t - t)} a menos.` : ` Seu melhor é ${relogio(ant.t)}.`) + (prox ? ` Faça ${relogio(prox)} para ${MED[MED.indexOf(m) - 1] || 'bronze'}.` : '') + (corrida.pedido && conta && !conta.fez ? ' A encomenda não deu certo desta vez.' : '');
   $('fNum').innerHTML = [['Tempo', relogio(t)], ['Guinchadas', corrida.guinchos], ['Resgates', corrida.resgates], ['Quebras', corrida.quebras]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
   const val = v => (v < 0 ? '− ' : '+ ') + real(Math.abs(v)); $('fConta').innerHTML = !conta ? '' : `<tbody>${conta.linhas.map(([a, v]) => `<tr${v < 0 ? ' class="gasto"' : ''}><th scope="row">${a}</th><td>${val(v)}</td></tr>`).join('')}</tbody><tfoot><tr><th scope="row">Sobrou para você</th><td>${val(conta.total)}</td></tr><tr class="cx"><th scope="row">Em caixa</th><td>${real(d.din)}</td></tr></tfoot>`;
-  $('fAbriu').textContent = abriu.length ? `Abriu trilha nova: ${abriu.map(q => q.nome).join(' e ')}!` : ''; $('fProx').hidden = !seguinte(); $('fMenu').textContent = d.livre ? 'Trocar jipe' : 'Oficina e menu';
+  $('fAbriu').textContent = abriu.length ? `Abriu trilha nova: ${abriu.map(q => q.nome).join(' e ')}!` : ''; $('fProx').hidden = !seguinte(); $('fMenu').textContent = 'Menu';
   som.nota(m ? [523, 659, 784, 1047] : [392, 523]); setTimeout(() => { if (estado === 'fim') { solta(); $('fim').showModal(); $('fim').scrollTop = 0; } }, 1600);
 }
 
 // ---- ferramentas -----------------------------------------------------------
 function guincho() {
   if (estado !== 'jogo') return; const r = jipe.engata();
-  if (r === 0) fala('Este jipe está sem guincho. Monta um na oficina.', 3); else if (r === null) fala('Não tem árvore boa na frente. Vira a direção ou dá uma ré.', 3); else if (r === 'dupla') fala('Patesca montada: o dobro da força, metade da velocidade.', 3); else if (r) { corrida.guinchos++; if (esp.cinta) fala('Guincho preso na cinta! Vai com pouco gás.', 3); else { corrida.multa += 5; corrida.arvores++; fala('Sem cinta o cabo machuca a árvore: mais 5 segundos. Tem cinta na oficina.', 4); } } atualizaFerr();
+  if (r === 0) fala('Este jipe está sem guincho. Compre um na loja.', 3); else if (r === null) fala('Não tem árvore boa na frente. Vira a direção ou dá uma ré.', 3); else if (r === 'dupla') fala('Patesca montada: o dobro da força, metade da velocidade.', 3); else if (r) { corrida.guinchos++; if (esp.cinta) fala('Guincho preso na cinta! Vai com pouco gás.', 3); else { corrida.multa += 5; corrida.arvores++; fala('Sem cinta o cabo machuca a árvore: mais 5 segundos. Tem cinta na loja.', 4); } } atualizaFerr();
 }
 function marcha() { if (estado !== 'jogo') return; if (Math.abs(jipe.frente) > 3.5) return fala('Segura! Reduzida só engata devagar.', 2.5); jipe.marcha = jipe.marcha === 'alta' ? 'baixa' : 'alta'; if (jipe.g > 0) jipe.engrena(jipe.marcha === 'baixa' && jipe.reducao(0) > 48 ? 2 : 1); som.x && som.pancada(0.3); atualizaFerr(); }
 function trava() { if (estado !== 'jogo') return; if (!(esp.blD.liga || esp.blT.liga)) return fala('Sem bloqueio a ar neste jipe.', 2.5); jipe.trava = !jipe.trava; som.x && som.pancada(0.25); atualizaFerr(); }
@@ -275,7 +294,7 @@ function quadro(agora) {
   requestAnimationFrame(quadro); const real = agora - antes, dt = Math.min(0.05, Math.max(0.001, real / 1000)); antes = agora;
   if (!mundo || !jipe) return;
   // aparelho sofrendo: baixa a resolução aos poucos
-  if (naOficina()) { estudio.quadro(dt, areaLivre()); return; }
+  if (naOficina()) { estudio.quadro(dt, areaLivre()); return; } if (!$('mapa').hidden) return; // o mapa tapa a tela toda
   // um engasgo isolado não conta; três quadros muito lentos seguidos, sim
   if (real < 200) { media += (real - media) * 0.03; lentos = 0; } else if (++lentos > 2) media = 40;
   if (estado === 'jogo' && agora > ajuste) {

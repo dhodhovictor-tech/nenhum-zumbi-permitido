@@ -65,5 +65,6 @@ export class Estudio {
     if (this.esc !== alvo) { this.esc = alvo; this.render.setPixelRatio(alvo); this.render.setSize(W, H, false); }
     c.setViewOffset(livre[2], livre[3], -livre[0], -livre[1], W, H); c.lookAt(this.alvo); c.updateMatrixWorld(); this.render.render(this.cena, c);
   }
-  sai() { this.original(false); if (this.base) { this.cena.remove(this.base.modelo.grupo); this.base.modelo.descarta(); this.base = null; } if (this.modelo) { for (const g of this.modelo.rodas) g.roda.visible = true; this.modelo.zeca.visible = this.modelo.piloto.visible = true; this.modelo.u.uPo.value = 1; this.modelo.sombraFina(false); this.cena.remove(this.modelo.grupo); this.modelo = null; } this.esc = 0; this.dedos.clear(); }
+  esquece() { this.original(false); if (this.base) { this.cena.remove(this.base.modelo.grupo); this.base.modelo.descarta(); this.base = null; } }
+  sai() { this.esquece(); if (this.modelo) { for (const g of this.modelo.rodas) g.roda.visible = true; this.modelo.zeca.visible = this.modelo.piloto.visible = true; this.modelo.u.uPo.value = 1; this.modelo.sombraFina(false); this.cena.remove(this.modelo.grupo); this.modelo = null; } this.esc = 0; this.dedos.clear(); }
 }

@@ -23,21 +23,39 @@
   <p class="sub">Trilha, atoleiro e guincho na serra catarinense.</p>
   <div id="modo" role="group" aria-label="Modo de jogo"><button data-m="carreira">Carreira</button><button data-m="livre">Livre</button></div>
   <p id="caixa" hidden></p>
-  <h2>Jipe</h2>
-  <div id="jipes" role="radiogroup" aria-label="Jipe"></div>
-  <p id="jipeDesc"></p>
-  <button id="vender" hidden></button>
-  <h2>Trilha</h2>
-  <div id="trilhas" role="radiogroup" aria-label="Trilha"></div>
-  <div id="pe"><button id="abreOf">Oficina</button><button id="largar" class="forte">Entrar na trilha</button></div>
+  <div id="jipeAtual"><button id="jAnt" aria-label="Jipe anterior">‹</button><div><b id="jNome"></b><p id="jipeDesc"></p></div><button id="jProx" aria-label="Próximo jipe">›</button></div>
+  <nav id="portas" aria-label="Onde ir">
+    <button id="abreMapa"><b>Mapa</b><span></span></button>
+    <button id="abreLoja"><b>Loja</b><span></span></button>
+    <button id="abreOf"><b>Oficina</b><span></span></button>
+  </nav>
 </main>
 
-<section id="oficina" aria-label="Oficina">
-  <header><div><h2 id="ofNome"></h2><p id="ofBase"></p></div><button id="ofSai" class="forte">Pronto</button></header>
-  <p id="ofModo"></p>
-  <nav id="ofAbas" aria-label="Partes do jipe"></nav>
-  <p id="ofRecado" role="status"></p>
-  <div id="ofCorpo"></div>
+<section id="mapa" aria-label="Mapa do Brasil" hidden>
+  <div id="mpTela"><p id="mpLeg"><i class="ab"></i><span>Com trilhas</span><i></i><span>Em breve</span></p><svg id="brasil" role="group" aria-label="Estados do Brasil"></svg><p id="mpFonte">Contornos: @svg-maps/brazil, Victor Cazanave, CC BY 4.0, simplificados</p></div>
+  <div id="mpPainel">
+    <header><h2 id="mpNome"></h2><button id="mpSai">Voltar</button></header>
+    <p id="mpTipo"></p><p id="mpSolo"></p>
+    <p id="mpBreve"><b>Em breve</b> As trilhas daqui ainda não estão prontas. Por enquanto dá para correr em Santa Catarina.</p>
+    <div id="trilhas" role="radiogroup" aria-label="Trilhas do estado"></div>
+    <button id="largar" class="forte">Entrar na trilha</button>
+  </div>
+</section>
+
+<section id="loja" class="bancada" aria-label="Loja" hidden>
+  <header><div><h2>Loja</h2><p id="ljCaixa" class="caixa"></p></div><div class="sai"><button data-vai="oficina">Oficina</button><button data-vai="menu" class="forte">Voltar</button></div></header>
+  <div id="ljAlas" role="group" aria-label="Ala da loja"></div>
+  <nav id="ljAbas" class="abas" aria-label="Seções"></nav>
+  <p id="ljRecado" class="recado" role="status"></p>
+  <div id="ljCorpo" class="corpo"></div>
+</section>
+
+<section id="oficina" class="bancada" aria-label="Oficina" hidden>
+  <header><div><h2 id="ofNome"></h2><p id="ofBase"></p></div><div class="sai"><button data-vai="loja" id="ofLoja">Loja</button><button id="ofSai" data-vai="menu" class="forte">Voltar</button></div></header>
+  <p id="ofModo" class="caixa"></p>
+  <nav id="ofAbas" class="abas" aria-label="Partes do jipe"></nav>
+  <p id="ofRecado" class="recado" role="status"></p>
+  <div id="ofCorpo" class="corpo"></div>
 </section>
 <div id="ofFaixa" aria-label="Resumo da montagem"></div>
 <p id="ofSelo" hidden>Original de fábrica</p>
@@ -86,7 +104,7 @@
     <p><b>Barro</b> chegue com embalo e não patine: roda girando no lugar cava buraco.</p>
   </div>
   <p id="teclas">W A S D ou setas para dirigir, espaço para o freio de mão, H para a buzina, arraste o mouse para olhar em volta. Controle também funciona.</p>
-  <div class="linha"><button class="forte" id="cont">Continuar</button><button id="denovo">Recomeçar</button><button id="somb">Som: ligado</button><button id="sair">Trocar trilha</button></div>
+  <div class="linha"><button class="forte" id="cont">Continuar</button><button id="denovo">Recomeçar</button><button id="somb">Som: ligado</button><button id="sair">Sair para o menu</button></div>
 </dialog>
 
 <dialog id="fim">

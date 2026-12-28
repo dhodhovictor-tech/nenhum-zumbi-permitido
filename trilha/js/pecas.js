@@ -245,6 +245,8 @@ export const GRUPOS = [
   { nome: 'Visual', campos: [['teto', 'Teto'], ['bagageiro', 'Bagageiro'], ['frente', 'Frente', 'frente', 'bandeirante']] },
 ];
 const LISTA = {}; for (const g of GRUPOS) for (const [c, , l] of g.campos) LISTA[c] = l || c;
+export const nomeLista = campo => LISTA[campo]; // eixo da frente e de trás saem da mesma prateleira
+export const camposDe = lista => Object.keys(LISTA).filter(c => LISTA[c] === lista);
 export const listaDe = campo => PECAS[LISTA[campo]];
 export const peca = (campo, id) => { const l = listaDe(campo); return l.find(p => p.id === id) || l[0]; };
 

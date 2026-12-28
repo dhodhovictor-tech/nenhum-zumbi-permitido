@@ -1,6 +1,6 @@
 // Guarda o jogo para funcionar sem internet. Com internet, a versão mais nova sempre ganha.
 // Fica nesta pasta para não se misturar com o cache do Cidade Barricada.
-const CACHE = 'barro-catarina-v6';
+const CACHE = 'barro-catarina-v7';
 const ARQ = ['./', 'index.html', 'estilo.css', 'app.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'lib/three.module.min.js', 'lib/three.core.min.js', 'lib/BufferGeometryUtils.js', 'lib/RoundedBoxGeometry.js',
   ...['main', 'trilhas', 'jipes', 'pecas', 'encaixe', 'pneus', 'oficina', 'terreno', 'fisica', 'mundo', 'modelo', 'carrocerias', 'texturas', 'particulas', 'som'].map(n => `js/${n}.js`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQ)).then(() => self.skipWaiting())));

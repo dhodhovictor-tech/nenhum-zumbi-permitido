@@ -31,6 +31,7 @@ Outro jogo, independente do Cidade Barricada: trilha de jipe em 3D e 3ª pessoa,
 - `js/oficina.js`: tela da oficina, com dinamômetro, oficina livre e carreira.
 - `js/trilhas.js`: trilhas. Uma trilha é uma lista de trechos; para criar outra, copie e mude.
 - `js/terreno.js` e `js/fisica.js`: chão, barro e jipe, sem nada de desenho. A constante `ARR` em `fisica.js` é o botão geral de dificuldade do barro.
+- `js/carrocerias.js`: a lataria de cada jipe, desenhada em metros. Modelo novo com cara própria é uma função aqui, ligada pelo campo `carroceria` em `jipes.js`.
 - `js/mundo.js`, `js/modelo.js`, `js/texturas.js`, `js/particulas.js`: o que se vê.
 - `js/som.js`: som sintetizado. `js/main.js`: menu, controles, câmera e regras.
 - `lib/`: three.js r180 (licença MIT), já incluído.

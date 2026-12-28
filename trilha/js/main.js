@@ -31,7 +31,7 @@ const CAMS = [{ nome: 'perto', d: 5.4, h: 2.1 }, { nome: 'longe', d: 8.6, h: 3.6
 
 function abreTrilha() {
   def = TRILHAS.find(t => t.id === escolha.trilha); mundo?.descarta();
-  terreno = new Terreno(def); mundo = new Mundo(terreno, render); render.toneMappingExposure = mundo.clima.exp;
+  terreno = new Terreno(def); mundo = new Mundo(terreno, render, matchMedia('(pointer: coarse)').matches); render.toneMappingExposure = mundo.clima.exp;
   mundo.cena.add(part.malha); part.limpa(mundo.clima.neblina, mundo.clima.perto, mundo.clima.longe); if (modelo) mundo.cena.add(modelo.grupo, modelo.cabo, modelo.cinta);
   montaRota();
 }
@@ -39,7 +39,7 @@ function abreJipe() {
   base = JIPES.find(j => j.id === escolha.jipe); esp = monta(base, oficina.montagem(base));
   if (modelo) { modelo.descarta(); mundo.cena.remove(modelo.grupo, modelo.cabo, modelo.cinta); }
   jipe = new Jipe(esp, terreno); modelo = new ModeloJipe(esp, esp.m.cor, jipe.cg);
-  jipe.manual = guarda.le('manual', false); modelo.farol.intensity = def.clima === 'noite' ? 60 * esp.luz : def.clima === 'sol' ? 0 : 9 * esp.luz; modelo.farol.angle = 0.5 + esp.luz * 0.08; modelo.M.farol.emissiveIntensity = def.clima === 'sol' ? 0.5 : 2.5; mundo.cena.add(modelo.grupo, modelo.cabo, modelo.cinta);
+  jipe.manual = guarda.le('manual', false); modelo.farol.intensity = 2.2 * (def.clima === 'noite' ? 60 * esp.luz : def.clima === 'sol' ? 0 : 9 * esp.luz); modelo.farol.angle = 0.5 + esp.luz * 0.08; modelo.M.farol.emissiveIntensity = def.clima === 'sol' ? 0.5 : 2.5; modelo.M.lente.emissiveIntensity = def.clima === 'sol' ? 0.12 : 1.6; mundo.cena.add(modelo.grupo, modelo.cabo, modelo.cinta);
 }
 function posiciona() {
   jipe.poe(terreno.largada - 1); for (let k = 0; k < 90; k++) jipe.anda(1 / 60, { gas: 0, re: 0, vira: 0, mao: true });

@@ -2,8 +2,9 @@
 import * as THREE from 'three';
 import { DZ, passo, lerp, ruido, sorteio } from './terreno.js';
 import * as Tex from './texturas.js';
+import { mergeVertices, toCreasedNormals } from '../lib/BufferGeometryUtils.js';
 
-let tx; const texturas = () => tx || (tx = { chao: Tex.chao(), ondas: Tex.ondas(), folhas: Tex.atlas() });
+let tx; const texturas = () => tx || (tx = { chao: Tex.chao(), solo: Tex.solo(), ondas: Tex.ondas(), folhas: Tex.atlas() });
 export const CLIMAS = {
   sol: { topo: '#3f7fc4', meio: '#a9cdea', baixo: '#e6ead9', sol: '#fff0d0', forca: 3.4, luz: 0.85, dir: [-0.55, 0.62, 0.35], neblina: '#c4d5d3', perto: 45, longe: 190, nuvem: 0.45, exp: 1.0 },
   neblina: { topo: '#7f8fa0', meio: '#d9bfa4', baixo: '#e8cfae', sol: '#ffc78a', forca: 2.6, luz: 0.8, dir: [0.75, 0.34, 0.5], neblina: '#cdb9a3', perto: 14, longe: 105, nuvem: 0.6, exp: 1.0 },
@@ -13,10 +14,11 @@ export const CLIMAS = {
 const K = h => new THREE.Color(h);
 
 export class Mundo {
-  constructor(terreno, render) {
+  constructor(terreno, render, leve) {
+    this.leve = leve; // celular: chão com menos leituras de textura
     this.t = terreno; this.cena = new THREE.Scene(); this.clima = CLIMAS[terreno.def.clima];
     this.tempo = { value: 0 }; this.lixo = [];
-    this.#ceu(render); this.#chao(); this.#agua(); this.#mata(); this.#objetos();
+    this.#ceu(render); this.#chao(); this.#pedras(); this.#agua(); this.#mata(); this.#objetos();
     if (terreno.def.clima === 'chuva') this.#chuva();
   }
   guarda(...x) { this.lixo.push(...x); return x[0]; }
@@ -63,24 +65,52 @@ export class Mundo {
 
   #chao() {
     const { t } = this, { n, m, U, C } = t, LIN = 90; this.LIN = LIN; this.pedacos = [];
-    this.tinta = { terra: K('#9a5c36'), mole: K('#7d4526'), poco: K('#7a4526'), mato: K('#5c6c30'), folhas: K('#5a4426'), pedra: K('#7d7a72') };
-    const { cor, normal } = texturas().chao;
-    const mat = this.guarda(new THREE.MeshStandardMaterial({ vertexColors: true, map: cor, normalMap: normal, normalScale: new THREE.Vector2(0.75, 0.75), roughness: 0.95 }));
+const T = texturas().solo;
+    const mat = this.guarda(new THREE.MeshStandardMaterial({ roughness: 0.95, envMapIntensity: 0.8 })), molha = { value: t.def.clima === 'chuva' ? 0.35 : t.def.clima === 'neblina' ? 0.12 : 0 };
+    // tipo = quanto há de barro, pedra, mato e marca de pneu em cada vértice; a textura decide quem aparece em cada pixel pela altura
     mat.onBeforeCompile = s => {
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float brilho; varying float vB;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvB=brilho;');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vB;')
-        .replace('#include <map_fragment>', 'vec4 d1=texture2D(map,vMapUv); vec4 d2=texture2D(map,vMapUv*.17+.3); diffuseColor.rgb*=d1.rgb*(.55+d2.rgb*.7);')
-        .replace('#include <normal_fragment_maps>', 'vec3 mapN=texture2D(normalMap,vNormalMapUv).xyz*2.-1.; mapN.xy*=normalScale*mix(1.,.42,vB); normal=normalize(tbn*mapN);')
-        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.97,.46,vB)+(1.-d1.r)*.4*vB;');
+      Object.assign(s.uniforms, { tTerra: { value: T.terra }, tBarro: { value: T.barro }, tPedra: { value: T.pedra }, tMato: { value: T.mato }, uMolha: molha, uT: this.tempo });
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 tipo; attribute vec3 tom; varying vec4 vTipo; varying vec3 vTom, vW, vN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvTipo=tipo; vTom=tom; vW=position; vN=normal;');
+      s.fragmentShader = (this.leve ? '#define LEVE\n' : '') + s.fragmentShader.replace('#include <common>', `#include <common>
+        varying vec4 vTipo; varying vec3 vTom, vW, vN; uniform sampler2D tTerra,tBarro,tPedra,tMato; uniform float uMolha,uT; float agua,altB; vec3 nW;
+        // duas escalas giradas para não repetir o desenho
+        vec4 am(sampler2D t, vec2 u){
+        #ifdef LEVE
+          vec4 l=texture2D(t,u); l.xy=(l.xy*2.-1.)*1.3; return l;
+        #endif
+          vec4 a=texture2D(t,u), b=texture2D(t,mat2(.8,-.6,.6,.8)*u*.37+.31); a.xy=a.xy*2.-1.; b.xy=mat2(.8,.6,-.6,.8)*(b.xy*2.-1.); return vec4(a.xy+b.xy*.55, a.z*.62+b.z*.38, a.w*.68+b.w*.32); }`)
+        .replace('#include <map_fragment>', `
+        vec3 V=normalize(cameraPosition-vW); float lj=length(cameraPosition-vW), pt=smoothstep(26.,5.,lj);
+        // paralaxe: o relevo do barro e da pedra tem fundo de verdade perto da câmera
+        vec2 uv=vW.xz, dv=V.xz/max(V.y,.32); float mole=vTipo.x, pd=vTipo.y;
+        
+        #ifndef LEVE
+        if(pt>0.&&(mole>.05||pd>.05)){ float e=(mole*.085+pd*.05)*pt; for(int i=0;i<3;i++){ float h=mole>pd?texture2D(tBarro,uv/1.7).a:texture2D(tPedra,uv/2.1).a; uv=vW.xz-dv*(.62-h)*e; } }
+        #endif
+        vec4 A=am(tTerra,uv/1.55), B=am(tBarro,uv/1.7), M=am(tMato,uv/1.3), P;
+        vec3 pn=pow(abs(normalize(vN)),vec3(5.)); pn/=pn.x+pn.y+pn.z; P=am(tPedra,uv/2.1)*pn.y; if(pn.x>.03) P+=am(tPedra,vW.zy/2.1)*pn.x; if(pn.z>.03) P+=am(tPedra,vW.xy/2.1)*pn.z;
+        float wB=smoothstep(.0,.3,mole*1.3-A.a*.55+B.a*.25-.02), wP=smoothstep(.36,.62,pd+(P.a-A.a)*.5), wM=smoothstep(.3,.62,vTipo.z+(M.a-A.a)*.7);
+        // marca do pneu impressa no barro
+        float ga=0.; vec2 gn=vec2(0.); if(vTipo.w>.02&&pt>0.){ vec2 q=vec2(vW.x*7.5,vW.z*5.5); float zz=q.y+abs(fract(q.x)-.5)*1.5; ga=smoothstep(.12,.3,abs(fract(zz)-.5)); gn=vec2(sign(fract(q.x)-.5)*.6,1.)*(smoothstep(.1,.2,abs(fract(zz)-.5))-smoothstep(.2,.34,abs(fract(zz)-.5)))*sign(fract(zz)-.5); float k=vTipo.w*pt*.75; ga*=k; gn*=k; }
+        vec3 cTerra=mix(vec3(.2,.088,.04),vec3(.47,.25,.135),A.b)*(.72+A.a*.5), cBarro=mix(vec3(.05,.021,.01),vec3(.25,.115,.056),B.b)*(.6+B.a*.7), cPedra=mix(vec3(.06,.05,.036),vec3(.52,.43,.31),P.b)*(.42+P.a*.95), cMato=mix(vec3(.055,.075,.022),vec3(.32,.17,.07),smoothstep(.22,.72,M.b))*(.6+M.a*.8);
+        cPedra=mix(cPedra,vec3(.1,.13,.035)*(.5+P.b),smoothstep(.62,.85,normalize(vN).y)*smoothstep(.52,.75,P.a*.5+am(tMato,uv/5.).a*.7)*.55*(1.-mole));
+        vec3 c=mix(cTerra,cMato,wM); c=mix(c,cPedra,wP); c=mix(c,cBarro,wB); c*=vTom*(1.-ga*.3*(1.-wP));
+        // água que empoça nos baixos do barro
+        float um=clamp(vTipo.x*1.05+uMolha*(1.-wM*.6),0.,1.); altB=mix(mix(A.a,P.a,wP),B.a,wB)-ga*.1; agua=smoothstep(.0,.06,um*.47-altB-.03)*(1.-smoothstep(.12,.3,1.-normalize(vN).y)*.9)*(1.-wM);
+        c*=mix(1.,.62,um*(1.-wB*.4)*(1.-agua)); c=mix(c,vec3(.085,.042,.021)*vTom,agua*.7);
+        nW=vec3(mix(mix(mix(A.xy*.8,M.xy*.8,wM),P.xy*1.15,wP),B.xy*1.25,wB)+gn*.55,0.)*mix(.45,1.,pt)*(1.-agua);
+        diffuseColor.rgb=c; `)
+        .replace('#include <normal_fragment_maps>', 'vec3 wn=inverseTransformDirection(normal,viewMatrix); wn=normalize(mix(wn,vec3(0.,1.,0.),agua*.7)); wn=normalize(wn+vec3(nW.x,0.,nW.y)*mix(1.,.55,1.-wn.y)+vec3(0.,(1.-wn.y)*nW.y*.4,0.)); normal=normalize((viewMatrix*vec4(wn,0.)).xyz);')
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(.96,.74,wP),mix(.62,.3,smoothstep(.35,1.,um)),max(wB,um*.75*(1.-wM))); roughnessFactor=mix(roughnessFactor,.07,agua);');
     };
     const ix = []; for (let i = 0; i < LIN; i++) for (let j = 0; j < m - 1; j++) { const a = i * m + j; ix.push(a, a + m, a + 1, a + 1, a + m, a + m + 1); }
     const indice = new THREE.BufferAttribute(new Uint16Array(ix), 1);
     for (let i0 = 0; i0 < n - 1; i0 += LIN) {
       const nl = Math.min(LIN, n - 1 - i0) + 1, N = nl * m, g = this.guarda(new THREE.BufferGeometry());
-      const p = new Float32Array(N * 3), uv = new Float32Array(N * 2);
-      for (let i = 0; i < nl; i++) for (let j = 0; j < m; j++) { const k = i * m + j, x = C[i0 + i] + U[j], z = (i0 + i) * DZ; p[k * 3] = x; p[k * 3 + 2] = z; uv[k * 2] = x / 2.6; uv[k * 2 + 1] = z / 2.6; }
+      const p = new Float32Array(N * 3);
+      for (let i = 0; i < nl; i++) for (let j = 0; j < m; j++) { const k = i * m + j, x = C[i0 + i] + U[j], z = (i0 + i) * DZ; p[k * 3] = x; p[k * 3 + 2] = z; }
       const at = (a, s) => { const b = new THREE.BufferAttribute(a, s); b.setUsage(THREE.DynamicDrawUsage); return b; };
-      g.setAttribute('position', at(p, 3)); g.setAttribute('normal', at(new Float32Array(N * 3), 3)); g.setAttribute('color', at(new Float32Array(N * 3), 3)); g.setAttribute('brilho', at(new Float32Array(N), 1)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+      g.setAttribute('position', at(p, 3)); g.setAttribute('normal', at(new Float32Array(N * 3), 3)); g.setAttribute('tom', at(new Float32Array(N * 3), 3)); g.setAttribute('tipo', at(new Float32Array(N * 4), 4));
       if (nl === LIN + 1) g.setIndex(indice); else g.setIndex(ix.slice(0, (nl - 1) * (m - 1) * 6));
       const q = { g, i0, nl }; this.pedacos.push(q); this.#pinta(q, 0, nl - 1); g.computeBoundingSphere();
       const me = new THREE.Mesh(g, mat); me.receiveShadow = true; this.cena.add(me);
@@ -88,7 +118,7 @@ export class Mundo {
   }
   // recalcula altura, normal e cor das linhas i0..i1 de um pedaço
   #pinta(q, a, b) {
-    const { t, tinta: T } = this, { n, m, U, C, H, M, M0, W, P, larg } = t, A = q.g.attributes, p = A.position.array, nn = A.normal.array, co = A.color.array, br = A.brilho.array;
+    const { t } = this, { n, m, U, C, H, M, M0, W, P, larg } = t, A = q.g.attributes, p = A.position.array, nn = A.normal.array, co = A.tom.array, ti = A.tipo.array;
     const h = v => H[v] + M[v];
     for (let r = a; r <= b; r++) {
       const i = q.i0 + r, hw = larg[i], ia = Math.max(0, i - 1), ib = Math.min(n - 1, i + 1);
@@ -101,14 +131,10 @@ export class Mundo {
         const au = Math.abs(U[j]), x = C[i] + U[j], z = i * DZ, w = W[v], out = au - hw;
         const mancha = ruido(x / 1.9, z / 1.9, 71) * 0.5 + 0.5, fora = passo(-0.35 + mancha * 0.5, 0.5 + mancha * 0.9, out);
         const cavou = Math.max(0, M0[v] - M[v]), poco = passo(0.06, 0.2, M0[v]);
-        let R = lerp(T.terra.r, T.mole.r, w), G = lerp(T.terra.g, T.mole.g, w), B = lerp(T.terra.b, T.mole.b, w);
-        const e = Math.min(1, poco * 0.75 + passo(0.01, 0.22, cavou) * 0.7); R = lerp(R, T.poco.r, e); G = lerp(G, T.poco.g, e); B = lerp(B, T.poco.b, e);
-        if (fora > 0 && poco < 1) { const f = fora * (1 - poco), s = mancha > 0.62 ? T.folhas : T.mato, c = 0.8 + mancha * 0.4; R = lerp(R, s.r * c, f); G = lerp(G, s.g * c, f); B = lerp(B, s.b * c, f); }
-        // barranco íngreme mostra a terra vermelha
-        const ing = passo(0.86, 0.66, 0) ? 0 : passo(0.14, 0.4, 1 - ny * l) * (out < 6 ? 1 : 0.2); R = lerp(R, T.terra.r * 1.1, ing * 0.7); G = lerp(G, T.terra.g * 0.98, ing * 0.7); B = lerp(B, T.terra.b * 0.92, ing * 0.7);
-        if (P[v]) { const f = P[v], c = 0.75 + mancha * 0.5; R = lerp(R, T.pedra.r * c, f); G = lerp(G, T.pedra.g * c, f); B = lerp(B, T.pedra.b * c, f); }
-        co[k3] = R; co[k3 + 1] = G; co[k3 + 2] = B;
-        br[k] = Math.min(1, (poco * 0.55 + passo(0.4, 1, w) * 0.4 + (P[v] ? 0.06 : 0) + passo(0.02, 0.2, cavou) * 0.3) * (1 - fora * 0.8));
+        const ing = passo(0.14, 0.4, 1 - ny * l) * (out < 6 ? 1 : 0.2), k4 = k * 4, c = 0.86 + mancha * 0.28;
+        co[k3] = c; co[k3 + 1] = c * (1 - 0.05 * mancha); co[k3 + 2] = c * (1 - 0.08 * mancha);
+        ti[k4] = Math.min(1, (poco * 0.95 + passo(0.32, 0.9, w) * 0.55 * (P[v] ? 0.4 : 1) + passo(0.02, 0.2, cavou) * 0.4) * (1 - fora * 0.85));
+        ti[k4 + 1] = P[v] * (1 - poco); ti[k4 + 2] = fora * (1 - poco) * (1 - ing * 0.85); ti[k4 + 3] = Math.min(1, passo(0.008, 0.05, cavou));
       }
     }
   }
@@ -118,22 +144,52 @@ export class Mundo {
     for (const q of this.pedacos) {
       const r0 = Math.max(0, a - q.i0), r1 = Math.min(q.nl - 1, b - q.i0); if (r0 > r1) continue;
       this.#pinta(q, r0, r1);
-      for (const [k, s] of [['position', 3], ['normal', 3], ['color', 3], ['brilho', 1]]) { const at = q.g.attributes[k]; at.clearUpdateRanges(); at.addUpdateRange(r0 * m * s, (r1 - r0 + 1) * m * s); at.needsUpdate = true; }
+      for (const [k, s] of [['position', 3], ['normal', 3], ['tom', 3], ['tipo', 4]]) { const at = q.g.attributes[k]; at.clearUpdateRanges(); at.addUpdateRange(r0 * m * s, (r1 - r0 + 1) * m * s); at.needsUpdate = true; }
     }
+  }
+
+  // pedras de verdade por cima do relevo: a física usa a mesma posição, raio e altura
+  #pedras() {
+    const { t } = this, r = sorteio(t.def.semente * 9), T = texturas().solo;
+    const mat = this.guarda(new THREE.MeshStandardMaterial({ roughness: 0.85, envMapIntensity: 0.65 })), umido = t.def.clima === 'chuva' ? 0.6 : 0.1 + t.def.molhado * 0.5;
+    mat.onBeforeCompile = s => {
+      Object.assign(s.uniforms, { tPedra: { value: T.pedra }, tBarro: { value: T.barro }, uU: { value: umido } });
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO, vNo; varying float vY, vH, vE; varying vec3 vTi;').replace('#include <begin_vertex>', '#include <begin_vertex>\n{ vec4 q=instanceMatrix*vec4(position,1.); vO=q.xyz; vNo=normalize(mat3(instanceMatrix)*(normal/vec3(dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz),dot(instanceMatrix[1].xyz,instanceMatrix[1].xyz),dot(instanceMatrix[2].xyz,instanceMatrix[2].xyz)))); vE=length(instanceMatrix[1].xyz); vH=position.y; vY=vH*vE; vTi=vec3(fract(instanceMatrix[3].x*3.7),fract(instanceMatrix[3].z*5.3),0.); }');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vO, vNo, vTi; varying float vY, vH, vE; uniform sampler2D tPedra,tBarro; uniform float uU; vec3 nR;')
+        .replace('#include <map_fragment>', `vec3 n0=normalize(vNo), pn=pow(abs(n0),vec3(4.)); pn/=pn.x+pn.y+pn.z; vec3 o=vO/1.25+vTi*3.; vec4 a=texture2D(tPedra,o.zy), b=texture2D(tPedra,o.xz), c=texture2D(tPedra,o.xy), g=a*pn.x+b*pn.y+c*pn.z, d=texture2D(tPedra,o.xz*3.1+o.y);
+          a.xy=a.xy*2.-1.; b.xy=b.xy*2.-1.; c.xy=c.xy*2.-1.; d.xy=d.xy*2.-1.; nR=vec3(d.x,0.,d.y)*.45*pn.y+vec3(0.,a.y,a.x)*pn.x+vec3(b.x,0.,b.y)*pn.y+vec3(c.x,c.y,0.)*pn.z;
+          vec3 k=mix(vec3(.055,.053,.048),mix(vec3(.5,.45,.37),vec3(.43,.33,.235),vTi.x),smoothstep(.08,.85,g.b*.62+d.b*.38))*(.35+g.a*1.05);
+          float mu=smoothstep(.45,.8,n0.y)*smoothstep(.42,.62,texture2D(tBarro,o.xz*.6).a*.55+g.a*.35+vTi.y*.18); k=mix(k,mix(vec3(.035,.055,.012),vec3(.13,.17,.04),d.b),mu*.8);
+          float su=smoothstep(min(.17,vE*.4),.0,vY-g.a*min(.14,vE*.3)); k=mix(k,mix(vec3(.1,.045,.02),vec3(.3,.15,.075),g.b),su*.9); k*=vec3(1.1,1.,.84)*mix(1.,.62,uU)*mix(.5,1.,smoothstep(-.15,.4,vH)); diffuseColor.rgb=k;`)
+        .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(normalize(n0+nR*1.35),0.)).xyz);')
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.88,.36,uU*(1.-mu))+su*.1;');
+    };
+    // três pedras-modelo: bola lascada por planos, sempre um pouco por dentro da medida da física
+    const geo = [0, 1, 2].map(q => { const g = new THREE.IcosahedronGeometry(1, q === 2 ? 2 : 5), p = g.attributes.position, pl = []; for (let i = 0; i < 13; i++) { const y = r() * 1.5 - 0.5, a = r() * 6.283, h = Math.sqrt(Math.max(0, 1 - y * y)); pl.push([Math.cos(a) * h, Math.max(-1, Math.min(1, y)), Math.sin(a) * h, 0.8 + r() * 0.16]); }
+      for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i), z = p.getZ(i), l = 1; for (const [a, b, c, d] of pl) { const e = (x * a + y * b + z * c); if (e > 0) l = Math.min(l, d / e); } l = l * 0.75 + 0.25 * Math.min(1, l) - Math.abs(ruido(x * 2.3 + q * 9, y * 2.3 + z * 1.9, 31)) * 0.045 - Math.abs(ruido(x * 6 + z * 2, y * 6 + q, 32)) * 0.02; p.setXYZ(i, x * l, y * l, z * l); }
+      g.deleteAttribute('uv'); const h = mergeVertices(g, 1e-4); h.computeVertexNormals(); return this.guarda(toCreasedNormals(h, 0.5)); });
+    const lotes = {}, poe = (g, x, y, z, a, b, c, giro) => { const k = g + '|' + Math.floor(z / 30); (lotes[k] ||= []).push([x, y, z, a, b, c, giro]); };
+    for (const s of t.trechos) if (s.lista) for (const p of s.lista) { const x = t.centro(p.z) + p.u, i = Math.round(p.z / DZ); poe(r() * 2 | 0, x, t.E[i] - 0.03, p.z, p.r * 1.02, p.a + 0.035, p.r * 1.02, r() * 6.28); }
+    // soltas: miúdas na trilha, maiores na beira e no rio
+    const solta = (z, u, e) => { const x = t.centro(z) + u, o = t.amostra(x, z, {}); if (o.m > 0.12) return; poe(e < 0.16 ? 2 : r() * 2 | 0, x, o.h + o.m - e * 0.2, z, e * (0.8 + r() * 0.5), e * (0.5 + r() * 0.35), e * (0.8 + r() * 0.5), r() * 6.28); };
+    for (let z = 3; z < t.fim - 3; z += 0.42) { const hw = t.meia(z), l = r() < 0.5 ? -1 : 1, k = t.trecho(z).t; solta(z, (r() * 2 - 1) * hw, 0.018 + r() * r() * 0.045); if (r() < 0.5) solta(z, l * (hw + 0.3 + r() * 2.5), 0.05 + r() * r() * (k === 'pedras' || k === 'degraus' ? 0.6 : 0.22)); if (['pedras', 'degraus', 'rio', 'ovos'].includes(k)) for (let q = 0; q < 3; q++) solta(z + r() * 0.4, (r() * 2 - 1) * (hw + 1.5), 0.03 + r() * 0.055); if (k === 'rio') { solta(z, l * (3 + r() * 11), 0.15 + r() * 0.55); solta(z, -l * (3 + r() * 14), 0.1 + r() * 0.4); } }
+    const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), Z = new THREE.Vector3(); this.rochas = [];
+    for (const [k, l] of Object.entries(lotes)) { const im = new THREE.InstancedMesh(geo[+k[0]], mat, l.length); l.forEach(([x, y, z, a, b, c, g], i) => im.setMatrixAt(i, M.compose(V.set(x, y, z), Q.setFromAxisAngle(Y, g), Z.set(a, b, c)))); im.computeBoundingSphere(); im.castShadow = k[0] !== '2'; im.receiveShadow = true; this.cena.add(im); this.guarda(im); this.rochas.push({ im, z: (+k.split('|')[1] + 0.5) * 30, miuda: k[0] === '2' }); }
   }
 
   #agua() {
     const { t } = this, nm = texturas().ondas; this.aguaTempo = [];
     const faz = (cor, op, vel, esc, forca) => {
       const mat = this.guarda(new THREE.MeshStandardMaterial({ color: cor, transparent: true, opacity: op, roughness: 0.07, metalness: 0, normalMap: nm, normalScale: new THREE.Vector2(forca, forca), envMapIntensity: 1 }));
-      mat.onBeforeCompile = s => { s.uniforms.uT = this.tempo; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uT;').replace('#include <normal_fragment_maps>', `vec3 na=texture2D(normalMap,vNormalMapUv*${esc}+vec2(uT*${vel},uT*.02)).xyz*2.-1.; vec3 nb=texture2D(normalMap,vNormalMapUv*${esc}*.6+vec2(uT*${vel}*.7,-uT*.03)+.4).xyz*2.-1.; normal=normalize(vNormal+(viewMatrix*vec4(na.x+nb.x,0.,na.y+nb.y,0.)).xyz*normalScale.x);`); };
+      mat.onBeforeCompile = s => { s.uniforms.uT = this.tempo; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float fundo; varying float vF;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvF=fundo;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uT; varying float vF;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.a*=mix(.0,1.,smoothstep(.0,.85,vF));').replace('#include <normal_fragment_maps>', `vec3 na=texture2D(normalMap,vNormalMapUv*${esc}+vec2(uT*${vel},uT*.02)).xyz*2.-1.; vec3 nb=texture2D(normalMap,vNormalMapUv*${esc}*.6+vec2(uT*${vel}*.7,-uT*.03)+.4).xyz*2.-1.; normal=normalize(vNormal+(viewMatrix*vec4(na.x+nb.x,0.,na.y+nb.y,0.)).xyz*normalScale.x);`); };
       mat.customProgramCacheKey = () => 'agua' + vel + esc; return mat;
     };
     const rio = faz('#4d5a48', 0.78, '.11', '1.', 0.16), poca = faz('#7a4c2c', 0.82, '.006', '1.6', 0.03);
     const tira = (z0, z1, y, l0, l1, mat) => {
-      const N = Math.max(2, Math.ceil((z1 - z0) / 1)), p = [], uv = [], no = [], ix = [];
-      for (let i = 0; i <= N; i++) { const z = lerp(z0, z1, i / N), c = t.centro(z); for (const l of [l0, l1]) { const x = c + l; p.push(x, y, z); uv.push(x / 5, z / 5); no.push(0, 1, 0); } if (i < N) { const a = i * 2; ix.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
-      const g = this.guarda(new THREE.BufferGeometry()); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(no, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix);
+      const dz = l1 - l0 > 60 ? 1.2 : 0.6, N = Math.max(2, Math.ceil((z1 - z0) / dz)), us = []; for (let u = l0; u < l1; u += Math.max(0.5, (Math.abs(u) - 8) * 0.45)) us.push(u); us.push(l1);
+      const p = [], uv = [], no = [], ix = [], f = [], K = us.length;
+      for (let i = 0; i <= N; i++) { const z = lerp(z0, z1, i / N), c = t.centro(z); us.forEach((l, k) => { const x = c + l; p.push(x, y, z); uv.push(x / 5, z / 5); no.push(0, 1, 0); f.push(Math.max(0, Math.min(1, (y - t.altura(x, z) + 0.015) / 0.12))); if (i < N && k < K - 1) { const a = i * K + k; ix.push(a, a + K, a + 1, a + 1, a + K, a + K + 1); } }); }
+      const g = this.guarda(new THREE.BufferGeometry()); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(no, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('fundo', new THREE.Float32BufferAttribute(f, 1)); g.setIndex(ix);
       const me = new THREE.Mesh(g, mat); me.receiveShadow = true; me.renderOrder = 2; this.cena.add(me);
     };
     for (const a of t.aguas) tira(a.z0, a.z1, a.y, a.vala ? -9 : -148, a.vala ? 9 : 148, a.vala ? poca : rio);
@@ -211,6 +267,7 @@ export class Mundo {
     const g = 48 / 2048 * 8, x = Math.round(alvo.x / g) * g, z = Math.round(alvo.z / g) * g;
     this.sol.target.position.set(x, alvo.y, z); this.sol.position.set(x, alvo.y, z).addScaledVector(this.dirSol, 60);
     const L = this.clima.longe + 30; for (const m of this.moitas) m.im.visible = Math.abs(m.z - cam.position.z) < (m.baixo ? Math.min(L, 70) : L);
+    for (const m of this.rochas) m.im.visible = Math.abs(m.z - cam.position.z) < (m.miuda ? 45 : L);
     this.atualizaChao();
   }
 }
@@ -227,10 +284,11 @@ function modelosMata() {
       const uv = (a, h) => [x + e + a * (s - 2 * e), y + e + (1 - h) * (s - 2 * e)];
       const q = [this.v(P(-.5, 0), n, uv(0, v0), c), this.v(P(.5, 0), n, uv(1, v0), c), this.v(P(.5, 1), n, uv(1, v1), c), this.v(P(-.5, 1), n, uv(0, v1), c)]; this.i.push(q[0], q[1], q[2], q[0], q[2], q[3]); return this;
     }
-    tubo(a, b, ra, rb, c, N = 6) {
+    tubo(a, b, ra, rb, c, N = 6, S = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / 1.9))) {
+      if (S > 1) { const em = f => [0, 1, 2].map(k => a[k] + (b[k] - a[k]) * f); for (let i = 0; i < S; i++) this.tubo(em(i / S), em((i + 1) / S), ra + (rb - ra) * i / S, ra + (rb - ra) * (i + 1) / S, c, N, 1); return this; }
       const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d), z = d.map(k => k / l), h = Math.abs(z[1]) > .9 ? [1, 0, 0] : [0, 1, 0];
       let s = [h[1] * z[2] - h[2] * z[1], h[2] * z[0] - h[0] * z[2], h[0] * z[1] - h[1] * z[0]]; const m = Math.hypot(...s); s = s.map(k => k / m); const t = [z[1] * s[2] - z[2] * s[1], z[2] * s[0] - z[0] * s[2], z[0] * s[1] - z[1] * s[0]], o = this.p.length / 3;
-      for (let i = 0; i <= N; i++) { const g = i / N * 6.2832, n = [0, 1, 2].map(k => s[k] * Math.cos(g) + t[k] * Math.sin(g)), f = 0.8 + 0.4 * ((i * 7) % 3) / 2, cc = c.map(k => k * f); this.v(n.map((k, q) => a[q] + k * ra), n, [.125, .375], cc); this.v(n.map((k, q) => b[q] + k * rb), n, [.125, .375], cc); }
+      for (let i = 0; i <= N; i++) { const g = i / N * 6.2832, n = [0, 1, 2].map(k => s[k] * Math.cos(g) + t[k] * Math.sin(g)), u = 0.752 + 0.246 * Math.abs(1 - 2 * i / N), cc = c.map(k => k * 2.1); this.v(n.map((k, q) => a[q] + k * ra), n, [u, .498], cc); this.v(n.map((k, q) => b[q] + k * rb), n, [u, .254], cc); }
       for (let i = 0; i < N; i++) { const q = o + i * 2; this.i.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); } return this;
     }
     fim() { const g = new THREE.BufferGeometry(); for (const [k, a, s] of [['position', this.p, 3], ['normal', this.n, 3], ['uv', this.u, 2], ['color', this.c, 3]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, s)); g.setIndex(this.i); return g; }

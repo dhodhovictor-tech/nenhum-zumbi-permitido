@@ -146,7 +146,8 @@ export const PECAS = {
   parachoque: [{ id: 'pc0', nome: 'Original', preco: 0 }, { id: 'pc1', nome: 'Aço com gancho', info: 'Quina cortada: sobe degrau melhor', quina: 0.12, massa: 28, preco: 1900 }, { id: 'pc2', nome: 'Tubular', info: 'Leve, com quebra-mato', quina: 0.08, massa: 16, preco: 1400 }],
   teto: [{ id: 'te0', nome: 'De fábrica', preco: 0 }, { id: 'te1', nome: 'Sem capota', info: 'Só o santantônio', massa: -25, preco: 0 }, { id: 'te2', nome: 'Capota de lona', massa: 8, preco: 900 }, { id: 'te3', nome: 'Teto rígido', massa: 45, preco: 2800 }],
   luz: [{ id: 'lu0', nome: 'Farol original', forca: 1, preco: 0 }, { id: 'lu1', nome: 'Farol de milha', info: 'Dois faróis no para-choque', forca: 2, preco: 700 }, { id: 'lu2', nome: 'Barra de LED', info: 'Noite vira dia', forca: 3.6, preco: 1500 }],
-  bagageiro: [{ id: 'ba0', nome: 'De fábrica', preco: 0 }, { id: 'ba1', nome: 'Sem bagageiro', massa: -15, preco: 0 }, { id: 'ba2', nome: 'Bagageiro de teto', info: 'Precisa de teto rígido', massa: 30, preco: 1600 }],
+  frente: [{ id: 'fr0', nome: 'Farol quadrado', info: 'Bandeirante de 1990 em diante', preco: 0 }, { id: 'fr1', nome: 'Farol redondo', info: 'Bandeirante mais antiga, grade com o nome', preco: 1200 }],
+  bagageiro: [{ id: 'ba0', nome: 'Sem bagageiro', preco: 0 }, { id: 'ba2', nome: 'Bagageiro de teto', info: 'Precisa de teto rígido', massa: 30, preco: 1600 }],
 };
 export const CORES = ['#5d6b3a', '#c9c3ae', '#d8842a', '#a5281e', '#2f6f8f', '#e0b52c', '#f0eee6', '#1f2422', '#4a7a4a', '#6d3b2a', '#7d8a92', '#c65a8a'];
 export const NOMES_COR = ['verde oliva', 'areia', 'laranja', 'vermelho', 'azul', 'amarelo', 'branco', 'preto', 'verde', 'marrom', 'cinza', 'rosa'];
@@ -159,7 +160,7 @@ export const GRUPOS = [
   { nome: 'Diferencial', campos: [['dianteiro', 'Eixo dianteiro', 'eixo'], ['traseiro', 'Eixo traseiro', 'eixo'], ['relacao', 'Coroa e pinhão'], ['bloqD', 'Bloqueio dianteiro', 'bloqueio'], ['bloqT', 'Bloqueio traseiro', 'bloqueio']] },
   { nome: 'Rodas e suspensão', campos: [['pneu', 'Pneu'], ['altura', 'Altura'], ['amortecedor', 'Amortecedor']] },
   { nome: 'Trilha', campos: [['guincho', 'Guincho'], ['snorkel', 'Snorkel'], ['assoalho', 'Proteção de assoalho'], ['parachoque', 'Para-choque'], ['luz', 'Luz']] },
-  { nome: 'Visual', campos: [['teto', 'Teto'], ['bagageiro', 'Bagageiro']] },
+  { nome: 'Visual', campos: [['teto', 'Teto'], ['bagageiro', 'Bagageiro'], ['frente', 'Frente', 'frente', 'bandeirante']] },
 ];
 const LISTA = {}; for (const g of GRUPOS) for (const [c, , l] of g.campos) LISTA[c] = l || c;
 export const listaDe = campo => PECAS[LISTA[campo]];
@@ -167,7 +168,7 @@ export const peca = (campo, id) => { const l = listaDe(campo); return l.find(p =
 
 export function montagemOriginal(j) {
   const m = {}; for (const c in LISTA) m[c] = listaDe(c)[0].id;
-  return { ...m, guincho: 'gu1', bloqD: 'bl0', bloqT: 'bl0', ...j.orig, marchas: null, reduzida: null, pressao: 0.7, mola: 1, cor: j.cor, corRoda: '#d9d0b4' };
+  return { ...m, guincho: 'gu1', bloqD: 'bl0', bloqT: 'bl0', ...j.orig, marchas: null, reduzida: null, pressao: 0.7, mola: 1, cor: j.cor, corRoda: j.corRoda || '#d9d0b4' };
 }
 // Conserta montagem salva: peça que sumiu do catálogo volta para a original
 export function acerta(j, m) {
@@ -223,7 +224,7 @@ export function monta(j, mt) {
   return {
     ...j, r0, bitola: j.bitola + (pn.larg - O('pneu').larg) * 0.9, m, massa: Math.round(massa), raio, dy, boca: j.boca + dy + sn.boca, livreEixo: raio + portal - Math.max(ed.bola, et.bola), livre: j.livre + dy,
     mola: j.mola * m.mola * (0.5 + 0.5 * massa / j.massa) * (P('altura').sobe > 3 ? 0.94 : 1), curso: amo.curso, amort: amo.amort, curva: cv, marchas, re: cx.re, alta: ct.alta, baixa, rel,
-    capD: ed.cap, capT: et.cap, bolaD: ed.bola - (ed.sobe || 0), bolaT: et.bola - (et.sobe || 0), blD: P('bloqD'), blT: P('bloqT'), pn, segEmb, segCambio: cx.seg, segCaixa: ct.seg, frio: P('radiador').frio, ic: m.intercooler === 'ic1',
+    capD: ed.cap, capT: et.cap, bolaBD: ed.bola, bolaBT: et.bola, bolaD: ed.bola - (ed.sobe || 0), bolaT: et.bola - (et.sobe || 0), blD: P('bloqD'), blT: P('bloqT'), pn, segEmb, segCambio: cx.seg, segCaixa: ct.seg, frio: P('radiador').frio, ic: m.intercooler === 'ic1',
     guincho: P('guincho'), atrito: P('assoalho').atrito, quina: P('parachoque').quina || 0, luz: P('luz').forca, avisos, cabe,
     numeros: { cv: cv.cv, kgfm: cv.kgfm, massa, crawl: marchas[0] * baixa * rel, final: finalReal, vel: marchas.map(k => [final(k, ct.alta), final(k, baixa)]), forca: trator / raio / 9.81, livre: raio + portal - Math.max(ed.bola, et.bola) },
   };

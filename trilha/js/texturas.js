@@ -56,10 +56,48 @@ export function atlas() {
     for (let k = 0; k < 90; k++) { const a = r() * 6.283, d = Math.sqrt(r()) * 92; folha(128 + Math.cos(a) * d, 132 + Math.sin(a) * d, a, 30, 13, tom(104 + r() * 14, 40, 22 + r() * 14)); }
     for (let k = 0; k < 8; k++) { const cx = 50 + r() * 156, cy = 44 + r() * 140, h = 214 + r() * 34; for (let q = 0; q < 46; q++) { const a = r() * 6.283, d = Math.sqrt(r()) * 25; g.fillStyle = tom(h + r() * 12, 52, 58 + r() * 20 - d * .4); g.beginPath(); g.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d * .85, 4.6, 0, 7); g.fill(); } }
   });
+  em(7, () => { // casca: fendas na vertical, placas e líquen
+    g.fillStyle = tom(28, 9, 52); g.fillRect(0, 0, T, T);
+    for (let k = 0; k < 420; k++) { const x = r() * T, y = r() * T, h = 14 + r() * 60; g.strokeStyle = r() < .6 ? `rgba(30,22,16,${.2 + r() * .45})` : `rgba(225,210,190,${.1 + r() * .22})`; g.lineWidth = 1 + r() * 3.5; for (const o of [0, -T]) { g.beginPath(); g.moveTo(x, y + o); g.quadraticCurveTo(x + (r() - .5) * 9, y + h / 2 + o, x + (r() - .5) * 7, y + h + o); g.stroke(); } }
+    for (let k = 0; k < 70; k++) { const x = r() * T, y = r() * T; g.strokeStyle = 'rgba(28,20,15,.4)'; g.lineWidth = 1 + r() * 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 10 + r() * 16, y + (r() - .5) * 8); g.stroke(); }
+    for (let k = 0; k < 26; k++) { g.fillStyle = `hsla(${80 + r() * 50},22%,${55 + r() * 18}%,.3)`; g.beginPath(); g.ellipse(r() * T, r() * T, 4 + r() * 13, 5 + r() * 18, r(), 0, 7); g.fill(); }
+  });
   em(6, () => { for (let k = 0; k < 40; k++) { const y = 246 - k * 6, L = 58 * Math.sin(Math.min(1, k / 40 * .95 + .1) * 3.0 + .05) + 4; for (const s of [-1, 1]) { if (r() < .07) continue; g.fillStyle = tom(84 + r() * 6, 50, 34 + r() * 6); g.beginPath(); g.moveTo(128, y + 4); g.lineTo(128 + s * L, y - 14); g.lineTo(128 + s * L, y - 20.5); g.lineTo(128, y - 4); g.fill(); } } g.strokeStyle = tom(70, 50, 56); g.lineWidth = 5; g.beginPath(); g.moveTo(128, 256); g.lineTo(128, 8); g.stroke(); });
   // cor nos pixels transparentes, para a borda da folha não ficar escura
   const d = g.getImageData(0, 0, T * 4, T * 4), p = d.data;
   for (let i = 0; i < p.length; i += 4) if (p[i + 3] < 8) { p[i] = 48; p[i + 1] = 66; p[i + 2] = 30; p[i + 3] = 0; }
   const t = new THREE.DataTexture(new Uint8Array(p.buffer), T * 4, T * 4); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true;
   return t;
+}
+
+// ---- chão: cada material é uma textura só, com relevo (rg), claro/escuro (b) e altura (a)
+function celulas(n, g, r) { // distância à pedrinha mais perto e à segunda, emendando nas bordas
+  const X = Float32Array.from({ length: g * g }, () => r()), Y = Float32Array.from({ length: g * g }, () => r()), a = new Float32Array(n * n), b = new Float32Array(n * n), id = new Float32Array(n * n);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const fx = x / n * g, fy = y / n * g, xi = fx | 0, yi = fy | 0; let d1 = 9, d2 = 9, q = 0; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const k = ((yi + j + g) % g) * g + (xi + i + g) % g, dx = xi + i + X[k] - fx, dy = yi + j + Y[k] - fy, d = dx * dx + dy * dy; if (d < d1) { d2 = d1; d1 = d; q = k; } else if (d < d2) d2 = d; } const o = y * n + x; a[o] = Math.sqrt(d1); b[o] = Math.sqrt(d2); id[o] = (q * 0.618) % 1; }
+  return [a, b, id];
+}
+const L01 = v => v < 0 ? 0 : v > 1 ? 1 : v, liso = (a, b, x) => { x = L01((x - a) / (b - a)); return x * x * (3 - 2 * x); };
+function embala(n, h, lum, forca) {
+  const d = new Uint8Array(n * n * 4);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = y * n + x, dx = (h[y * n + (x + 1) % n] - h[y * n + (x + n - 1) % n]) * forca, dy = (h[((y + 1) % n) * n + x] - h[((y + n - 1) % n) * n + x]) * forca, l = Math.hypot(dx, dy, 1); d[i * 4] = 127.5 - dx / l * 127; d[i * 4 + 1] = 127.5 - dy / l * 127; d[i * 4 + 2] = L01(lum[i]) * 255; d[i * 4 + 3] = L01(h[i]) * 255; }
+  const t = new THREE.DataTexture(d, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 8; t.needsUpdate = true; return t;
+}
+export function solo() {
+  const n = 512, N = n * n, r = sorteio(12), H = () => new Float32Array(N);
+  const fino = campo(n, r, [[32, .5], [64, .35], [128, .3], [256, .25]]), medio = campo(n, r, [[6, .6], [13, .4], [27, .25]]), grande = campo(n, r, [[3, .6], [7, .4]]);
+  const [p1, , i1] = celulas(n, 22, r), [q1, q2, iq] = celulas(n, 9, r), [m1, m2] = celulas(n, 15, r), [c1] = celulas(n, 60, r);
+  const terra = H(), tl = H(), barro = H(), bl = H(), pedra = H(), pl = H(), mato = H(), ml = H();
+  for (let i = 0; i < N; i++) {
+    // terra batida com pedrisco enterrado
+    const seixo = i1[i] > .62 ? liso(.34, .1, p1[i]) * (.5 + i1[i] * .5) : 0; terra[i] = .38 + medio[i] * .16 + fino[i] * .12 + seixo * .32; tl[i] = .5 + fino[i] * .16 + medio[i] * .1 + seixo * (.16 + (i1[i] - .8) * .7);
+    // barro: calombo mole, sulco e fundo liso onde junta água
+    const cal = 1 - liso(.0, .75, m1[i]), sul = 1 - Math.abs(medio[i]) * 1.7; let b = .16 + cal * .34 + sul * .2 + grande[i] * .22 + fino[i] * .07 + (1 - liso(0, .5, c1[i])) * .07; barro[i] = b < .3 ? .3 - (.3 - b) * .25 : b; bl[i] = .3 + barro[i] * .55 + fino[i] * .1;
+    // pedra: lascas, trincas e grão
+    const lasca = iq[i] * .35 + (q2[i] - q1[i]) * .1, trinca = liso(.0, .07, q2[i] - q1[i] + fino[i] * .035), rid = 1 - Math.abs(medio[i] + fino[i] * .4); pedra[i] = (.22 + lasca + rid * .24 + fino[i] * .13) * (.55 + .45 * trinca); const liq = liso(.12, .4, medio[(i * 1 + n * 97 + 131) % N] + fino[i] * .5); pl[i] = (.36 + iq[i] * .16 + rid * .12 + fino[i] * .26) * (.55 + .45 * trinca) + liq * .16;
+    mato[i] = .2 + medio[i] * .12 + fino[i] * .14; ml[i] = .2 + fino[i] * .14;
+  }
+  // folhas caídas e grimpa, uma por cima da outra
+  for (let k = 0; k < 900; k++) { const cx = r() * n, cy = r() * n, a = r() * 6.283, c = Math.cos(a), s = Math.sin(a), gr = r() < .35, Lx = gr ? 16 + r() * 16 : 9 + r() * 11, Ly = gr ? 2 : 4 + r() * 4, al = .3 + k / 900 * .45, tom = .42 + r() * .5, inc = (r() - .5) * .16;
+    for (let y = -Lx | 0; y <= Lx; y++) for (let x = -Lx | 0; x <= Lx; x++) { const u = (x * c + y * s) / Lx, v = (-x * s + y * c) / Ly, q = Math.abs(v) - (1 - u * u); if (q > 0 || Math.abs(u) > 1) continue; const o = ((cy + y + n * 2 | 0) % n) * n + (cx + x + n * 2 | 0) % n; mato[o] = al + (1 - Math.abs(v)) * .05 + u * inc; ml[o] = tom * (Math.abs(v) < .14 ? .8 : 1) + fino[o] * .08; } }
+  return { terra: embala(n, terra, tl, 5), barro: embala(n, barro, bl, 7), pedra: embala(n, pedra, pl, 6), mato: embala(n, mato, ml, 4) };
 }

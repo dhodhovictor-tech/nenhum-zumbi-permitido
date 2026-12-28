@@ -56,7 +56,7 @@ export class Oficina {
     if (this.grupo === 'Ficha') this.graficos(e, m); this.faixa(e);
   }
   pecas(g, m, e, av) {
-    const linhas = g.campos.map(([campo, nome]) => {
+    const linhas = g.campos.filter(c => !c[3] || c[3] === this.j.carroceria).map(([campo, nome]) => {
       const at = peca(campo, m[campo]), ab = this.aberto === campo;
       const lista = !ab ? '' : `<div class="lista">` + listaDe(campo).map(p => { const tem = this.tem(campo, p.id), usa = p.id === m[campo], orig = montagemOriginal(this.j)[campo] === p.id; return `<button data-campo="${campo}" data-p="${p.id}" aria-pressed="${usa}"><b>${p.nome}</b><span>${this.dado(campo, p)}</span><i>${usa ? 'Montado' : tem ? 'Montar' : real(p.preco)}${orig ? ', original' : ''}</i></button>`; }).join('') + '</div>';
       return `<div class="campo"><button class="cab" data-campo="${campo}" aria-expanded="${ab}"><span>${nome}</span><b>${at.nome}</b></button>${av[campo] ? `<p class="aviso">${av[campo]}</p>` : ''}${lista}</div>`;

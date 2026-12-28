@@ -7,7 +7,7 @@ export class Particulas {
     for (const [k, a, s] of [['position', this.p, 3], ['cor', this.c, 4], ['t', this.t, 2]]) { const b = new THREE.BufferAttribute(a, s); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, b); }
     this.m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { alt: { value: 1 }, f: { value: new THREE.Color() }, n: { value: new THREE.Vector2(10, 100) } },
       vertexShader: 'attribute vec4 cor; attribute vec2 t; varying vec4 c; varying float d,q; uniform vec2 n; uniform float alt; void main(){ vec4 v=modelViewMatrix*vec4(position,1.); c=cor; d=t.y; q=smoothstep(n.x,n.y,-v.z); gl_Position=projectionMatrix*v; gl_PointSize=t.x*alt/max(.3,-v.z); }',
-      fragmentShader: 'varying vec4 c; varying float d,q; uniform vec3 f; void main(){ vec2 p=gl_PointCoord*2.-1.; float r=dot(p,p); if(r>1.) discard; float a=mix((1.-r)*(1.-r),smoothstep(1.,.6,r),d); vec3 k=c.rgb*(d>.5?1.15-.5*(p.y*.5+.5):1.); gl_FragColor=vec4(mix(k,f,q),c.a*a); \n#include <colorspace_fragment>\n}' });
+      fragmentShader: 'varying vec4 c; varying float d,q; uniform vec3 f; void main(){ vec2 p=gl_PointCoord*2.-1.; if(d>.5){ float g=atan(p.y,p.x); p*=1.12+.2*sin(g*3.+c.r*90.)+.13*sin(g*5.+c.g*140.); } float r=dot(p,p); if(r>1.) discard; float a=mix((1.-r)*(1.-r),smoothstep(1.,.6,r),d); vec3 k=c.rgb*(d>.5?.95-.7*(p.y*.5+.5)+.5*smoothstep(.35,.0,length(p-vec2(-.25,-.4))):1.); gl_FragColor=vec4(mix(k,f,q),c.a*a); \n#include <colorspace_fragment>\n}' });
     this.malha = new THREE.Points(g, this.m); this.malha.frustumCulled = false; this.malha.renderOrder = 4;
     this.malha.onBeforeRender = (r, s, cam) => { this.m.uniforms.alt.value = r.domElement.height * cam.projectionMatrix.elements[5]; };
   }

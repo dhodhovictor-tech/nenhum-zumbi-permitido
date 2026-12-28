@@ -5,7 +5,7 @@ import { monta } from './pecas.js';
 import { Oficina } from './oficina.js';
 import { Loja } from './loja.js';
 import { Mapa, estado as doEstado, pronto } from './mapa.js';
-import { aberta, total, encomendas, estrelasDe, recibo } from './carreira.js';
+import { aberta, total, encomendas, estrelasDe, recibo, medalhaDe, MED } from './carreira.js';
 import { Estudio } from './estudio.js';
 import { Terreno, lerp, DZ } from './terreno.js';
 import { Jipe, PRESSOES } from './fisica.js';
@@ -30,7 +30,7 @@ const som = new Som(), part = new Particulas();
 
 let escolha = guarda.le('escolha', { trilha: 'rancho', jipe: 'cinquentao' });
 if (!TRILHAS.some(t => t.id === escolha.trilha)) escolha.trilha = 'rancho'; if (!JIPES.some(t => t.id === escolha.jipe)) escolha.jipe = 'cinquentao'; 
-let recordes = guarda.le('recordes2', {}); // 2: a física mudou, tempo antigo não compara
+let recordes = guarda.le('recordes3', {}); // 2: a física mudou, tempo antigo não compara
 const oficina = new Oficina(guarda, () => { abreJipe(); posiciona(); desenhaMenu(); if (naOficina()) { estudio.poe(modelo, jipe, esp); verBotoes(); } }, som);
 if (!oficina.jipes.some(j => j.id === escolha.jipe) && oficina.jipes.length) escolha.jipe = oficina.jipes[0].id;
 // ---- galpão da oficina: a câmera vai até a peça aberta
@@ -77,12 +77,11 @@ function posiciona() {
 function cola() { const { p, Z } = jipe, n = Math.hypot(Z[0], Z[2]) || 1, c = CAMS[camModo]; camPos.set(p[0] - Z[0] / n * c.d, p[1] + c.h, p[2] - Z[2] / n * c.d); camAlvo.set(p[0], p[1] + 0.6, p[2]); }
 
 // ---- menu ------------------------------------------------------------------
-const MED = ['ouro', 'prata', 'bronze'], medalha = (t, s) => MED[t.medalhas.findIndex(m => s <= m)] || null;
 const real = v => 'R$ ' + v.toLocaleString('pt-BR'), acesso = t => oficina.d.livre || aberta(t, oficina.d.est), pedidos = () => oficina.d.livre ? {} : encomendas(TRILHAS, oficina.d.est, oficina.d.n, oficina.d.meus);
 const cartao = t => {
   const d = oficina.d, r = recordes[t.id], ab = acesso(t), p = pedidos()[t.id], e = d.est[t.id] || 0;
   const canto = !ab ? `Abre com ★ ${t.estrelas}` : d.livre ? (r ? relogio(r.t) : t.nivel) : `${t.nivel} <em aria-label="${e} de 3 estrelas">${'★'.repeat(e)}${'☆'.repeat(3 - e)}</em>`;
-  return `<button role="radio" data-t="${t.id}" aria-checked="${t.id === escolha.trilha}"${ab ? '' : ' class="fechada"'}><b>${t.nome}</b><span class="n">${canto}</span><p>${t.desc}${r ? ` Seu melhor: ${relogio(r.t)}${medalha(t, r.t) ? ', ' + medalha(t, r.t) : ''}.` : ` Ouro em ${relogio(t.medalhas[0])}.`}${d.livre ? '' : ` Paga ${real(t.premio)}${d.feitas[t.id] ? '' : ', em dobro na primeira vez'}.`}</p>${p && ab ? `<span class="ped">Encomenda: ${p.t}. +${real(p.valor)}</span>` : ''}</button>`;
+  return `<button role="radio" data-t="${t.id}" aria-checked="${t.id === escolha.trilha}"${ab ? '' : ' class="fechada"'}><b>${t.nome}</b><span class="n">${canto}</span><p>${t.desc}${r ? ` Seu melhor: ${relogio(r.t)}${r.m ? ', ' + r.m : ''}.` : ` Ouro em ${relogio(t.medalhas[0])}.`}${d.livre ? '' : ` Paga ${real(t.premio)}${d.feitas[t.id] ? '' : ', em dobro na primeira vez'}.`}</p>${p && ab ? `<span class="ped">Encomenda: ${p.t}. +${real(p.valor)}</span>` : ''}</button>`;
 };
 const mapa = new Mapa(TRILHAS.find(t => t.id === escolha.trilha).uf, cartao, () => { const l = TRILHAS.filter(t => t.uf === mapa.uf); if (l.length && !l.some(t => t.id === escolha.trilha)) escolha.trilha = l[0].id; desenhaMapa(); });
 function desenhaMapa() {
@@ -143,15 +142,15 @@ $('fim').addEventListener('cancel', e => e.preventDefault());
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pausa(); som.x?.suspend(); } else som.x?.resume(); });
 
 function termina() {
-  estado = 'fim'; const t = corrida.t + corrida.multa, m = medalha(def, t), ant = recordes[def.id];
-  if (!ant || t < ant.t) { recordes[def.id] = { t, jipe: esp.id }; guarda.poe('recordes2', recordes); }
+  estado = 'fim'; const t = corrida.t + corrida.multa, m = medalhaDe(def, t, corrida.resgates, corrida.quebras), ant = recordes[def.id];
+  if (!ant || t < ant.t) { recordes[def.id] = { t, jipe: esp.id, m }; guarda.poe('recordes3', recordes); }
   const d = oficina.d; let abriu = [], conta = null;
   if (!d.livre) {
     const antes = TRILHAS.filter(acesso); conta = recibo(def, { tempo: t, medalha: m, guinchos: corrida.guinchos, resgates: corrida.resgates, quebras: corrida.partes, furos: corrida.furos, tombo: corrida.tombo }, esp, !d.feitas[def.id], corrida.pedido);
     d.feitas[def.id] = (d.feitas[def.id] || 0) + 1; d.est[def.id] = Math.max(d.est[def.id] || 0, estrelasDe(m)); d.n++; oficina.recebe(conta.total); abriu = TRILHAS.filter(q => acesso(q) && !antes.includes(q));
   }
-  $('fTit').textContent = m ? `Medalha de ${m}` : 'Chegou inteiro'; const prox = MED.indexOf(m) > 0 ? def.medalhas[MED.indexOf(m) - 1] : m ? null : def.medalhas[2];
-  $('fMed').textContent = `${def.nome} com o ${esp.nome}.` + (!ant ? '' : t < ant.t ? ` Recorde novo: ${relogio(ant.t - t)} a menos.` : ` Seu melhor é ${relogio(ant.t)}.`) + (prox ? ` Faça ${relogio(prox)} para ${MED[MED.indexOf(m) - 1] || 'bronze'}.` : '') + (corrida.pedido && conta && !conta.fez ? ' A encomenda não deu certo desta vez.' : '');
+  $('fTit').textContent = m ? `Medalha de ${m}` : corrida.quebras || corrida.resgates ? 'Chegou, mas apanhou' : 'Chegou inteiro'; const prox = MED.indexOf(m) > 0 ? def.medalhas[MED.indexOf(m) - 1] : m ? null : def.medalhas[2];
+  $('fMed').textContent = `${def.nome} com o ${esp.nome}.` + (!ant ? '' : t < ant.t ? ` Recorde novo: ${relogio(ant.t - t)} a menos.` : ` Seu melhor é ${relogio(ant.t)}.`) + (m !== 'ouro' && t <= def.medalhas[corrida.resgates ? 1 : 0] ? ` Tempo de ${t <= def.medalhas[0] ? 'ouro' : 'prata'}, mas ${corrida.resgates ? 'com resgate não passa de bronze' : 'com quebra não passa de prata'}.` : prox ? ` Faça ${relogio(prox)} para ${MED[MED.indexOf(m) - 1] || 'bronze'}.` : '') + (corrida.pedido && conta && !conta.fez ? ' A encomenda não deu certo desta vez.' : '');
   $('fNum').innerHTML = [['Tempo', relogio(t)], ['Guinchadas', corrida.guinchos], ['Resgates', corrida.resgates], ['Quebras', corrida.quebras]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
   const val = v => (v < 0 ? '− ' : '+ ') + real(Math.abs(v)); $('fConta').innerHTML = !conta ? '' : `<tbody>${conta.linhas.map(([a, v]) => `<tr${v < 0 ? ' class="gasto"' : ''}><th scope="row">${a}</th><td>${val(v)}</td></tr>`).join('')}</tbody><tfoot><tr><th scope="row">Sobrou para você</th><td>${val(conta.total)}</td></tr><tr class="cx"><th scope="row">Em caixa</th><td>${real(d.din)}</td></tr></tfoot>`;
   $('fAbriu').textContent = abriu.length ? `Abriu trilha nova: ${abriu.map(q => q.nome).join(', ').replace(/, ([^,]*)$/, ' e $1')}!` : ''; $('fProx').hidden = !seguinte(); $('fMenu').textContent = 'Menu';
@@ -185,7 +184,7 @@ function prancha() {
 const mPrancha = new THREE.MeshStandardMaterial({ color: '#e0701c', roughness: 0.6 }), gPrancha = (() => { const g = [new THREE.BoxGeometry(0.34, 0.03, 1.2)]; for (let i = 0; i < 9; i++) for (const x of [-0.1, 0, 0.1]) { const c = new THREE.BoxGeometry(0.05, 0.022, 0.07); c.translate(x, 0.024, -0.48 + i * 0.12); g.push(c); } for (const s of [-1, 1]) { const c = new THREE.BoxGeometry(0.02, 0.05, 1.2); c.translate(s * 0.165, 0.01, 0); g.push(c); } return mergeGeometries(g); })();
 function hilift() { if (!esp.hilift || !parado()) return; if (!jipe.rodas.some(r => r.fundo > 0.06)) return fala('As rodas estão no firme: não precisa erguer.', 2.5); ocupa(7, 'Erguendo no Hi-Lift e calçando com pedra…', () => { jipe.calca(); fala('Rodas calçadas. Sai devagar.', 3); }); }
 function resgate() {
-  if (estado !== 'jogo') return; corrida.multa += 15; corrida.resgates++; let z = corrida.volta; jipe.conserta(); corrida.nq = 0; jipe.poe(z); modelo.mostra(jipe, 0); cola(); corrida.preso = 0; fala('Resgatado. Mais 15 segundos no relógio.', 3);
+  if (estado !== 'jogo') return; corrida.multa += 60; corrida.resgates++; let z = corrida.volta; jipe.conserta(); corrida.nq = 0; jipe.poe(z); modelo.mostra(jipe, 0); cola(); corrida.preso = 0; fala('O trator te tirou de lá. Mais 1 minuto no relógio.', 3);
 }
 function camera() { camModo = (camModo + 1) % 3; orb.a = orb.b = 0; cola(); atualizaFerr(); }
 function atualizaFerr() {
@@ -212,13 +211,16 @@ const AVISOS = {
 function zequinha(dt) {
   const z = jipe.p[2], c = corrida; let n = {};
   for (const t of terreno.trechos) { if (t.t === 'livre') continue; const i = n[t.t] = (n[t.t] ?? -1) + 1; if (!i && z > t.z0 - 15 && z < t.z0) uma('a' + t.t, AVISOS[t.t][Math.random() * AVISOS[t.t].length | 0], 4.5); if (z > t.z1 + 4 && t.z1 + 4 > c.volta && !jipe.capotado) c.volta = t.z1 + 4; }
+  if (!c.dito.rego && terreno.regos?.some(g => g.z > z + 4 && g.z < z + 16)) uma('rego', 'Vala de enxurrada atravessando a estrada! Tira o pé antes de cada uma.', 4.5);
   if (terreno.areia && c.t > 2 && jipe.libras > 30 && !c.dito.areia && performance.now() > falaFim) uma('areia', `Areia! Murcha o pneu${ehToque ? ' no botão Pneu' : ' (E)'} antes da duna.`, 4.5);
   if (Math.abs(jipe.frente) < 0.35 && (ctrl.gas > 0.3 || ctrl.re > 0.3)) c.preso += dt; else c.preso = Math.max(0, c.preso - dt * 2);
   const k = c.preso; $('bGuincho').classList.toggle('chama', k > 1.6 && !jipe.guincho && !!esp.guincho.forca);
-  if (jipe.quebras.length > c.nq) { const q = jipe.quebras.at(-1); c.nq = jipe.quebras.length; c.quebras++; c.partes.push(q); som.x && som.pancada(1); fala(`Quebrou ${q}! ${/semi|homo/.test(q) ? 'Esse eixo perdeu a força.' : ''} O resgate conserta.`, 5); return; }
+  if (jipe.quebras.length > c.nq) { const q = jipe.quebras.at(-1); const novas = jipe.quebras.slice(c.nq); c.nq = jipe.quebras.length; c.quebras += novas.length; c.partes.push(...novas); som.x && som.pancada(1); fala(`Quebrou ${q}! ${/semi|homo/.test(q) ? 'Esse eixo perdeu a força. ' : ''}${/amort|mola/.test(q) ? 'Correu demais no buraco: alivia o pé.' : /ponta|cárter|radiador/.test(q) ? 'Só o resgate conserta.' : 'O resgate conserta.'}`, 5); return; }
   if (jipe.pneus.length > c.np) { c.np = jipe.pneus.length; if (jipe.pneus.at(-1) !== 'destalonou') c.furos++; som.x && som.pancada(0.8); atualizaFerr(); fala(`O pneu ${jipe.pneus.at(-1)}! Para e conserta${ehToque ? ' no botão Pneu' : ' (E)'}.`, 5); return; }
   if (jipe.semBat && jipe.guincho && !c.arriou) { c.arriou = 1; atualizaFerr(); fala('A bateria arriou! Pisa no gás: em neutro o alternador carrega.', 5); return; } if (!jipe.semBat && c.arriou) { c.arriou = 0; atualizaFerr(); }
   if (performance.now() < falaFim - 400) return;
+  if (Math.max(...jipe.dano) > 0.55 && uma('surra', 'Está batendo no fim do curso! Alivia no buraco, senão quebra.', 4)) return;
+  if (jipe.agua > 0.05 && jipe.frente > 6 && uma('onda', esp.distribuidor ? 'Correndo na água a onda molha a ignição! Entra devagar.' : 'Correndo na água a hélice fura o radiador! Entra devagar.', 4)) return;
   if (jipe.egt > 780 && performance.now() - (c.egt || 0) > 9000) { c.egt = performance.now(); fala(`Escape a ${Math.round(jipe.egt)} graus! Alivia o pé ou derrete pistão.`, 3.5); return; }
   if (jipe.temp > 110 && performance.now() - (c.ferve || 0) > 9000) { c.ferve = performance.now(); fala('Está fervendo! Alivia o pé ou o motor perde força.', 3.5); return; }
   if (jipe.fritou > 0.3 && !c.dito.fritou) return uma('fritou', 'Cheiro de embreagem! Essa não segura o motor.', 4);

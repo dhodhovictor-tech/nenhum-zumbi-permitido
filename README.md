@@ -37,6 +37,7 @@ Outro jogo, independente do Cidade Barricada: trilha de jipe em 3D e 3ª pessoa,
 - `js/terreno.js` e `js/fisica.js`: chão, barro e jipe, sem nada de desenho. A constante `ARR` em `fisica.js` é o botão geral de dificuldade do barro.
 - `js/carrocerias.js`: a lataria de cada jipe, desenhada em metros. Modelo novo com cara própria é uma função aqui, ligada pelo campo `carroceria` em `jipes.js`. `js/picapes.js` faz o mesmo para os carros mais novos, de frente curva: farol, grade e para-choque são desenhados numa folha que o código dobra em volta do carro.
 - `js/mundo.js`, `js/modelo.js`, `js/texturas.js`, `js/particulas.js`: o que se vê.
+- Dificuldade: `ARR`, `ARA`, `SURRA` e `CARTER` no alto de `js/fisica.js` dizem quanto o barro segura e quanto a pancada em velocidade quebra. `regos` e `fundoRego` em `js/trilhas.js` põem valas de enxurrada na estrada.
 - `js/escultura.js`: empurra a chapa lateral para formar para-lamas, barriga da porta e vincos. `js/desenhos.js`: o desenho da roda de fábrica de cada jipe, ligado pelo campo `roda.des` em `jipes.js`.
 - `js/roda.js` (pneu e aro), `js/porbaixo.js` (chassi, eixos, molas, amortecedores, freio, direção, escape), `js/kit.js` (peças básicas e cores) e `js/pintura.js` (acabamento, poeira e barro): os detalhes do carro. O desenho muda conforme a peça montada.
 - `js/estudio.js`: o galpão da oficina, com girar, aproximar, erguer, tirar as rodas e comparar com o original. `VISTA` diz de onde olhar e `DA` liga cada campo da oficina a uma vista.

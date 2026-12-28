@@ -1,11 +1,14 @@
 // Regras do dinheiro na carreira. Sem tela: só contas, para dar para testar fora do navegador.
 export const INICIO = 25000; // com quanto se começa, para comprar o primeiro jipe
 export const LEI = { litro: 6.2, furo: 180, trator: 220, kit: 3500, guincho: 1900, revendeJipe: 0.7, revendePeca: 0.6 };
-const CONSERTO = [[/homocin/, 650], [/semieixo/, 550], [/biela|pist/, 1800], [/junta/, 900], [/marcha/, 700]];
+const CONSERTO = [[/amortecedor/, 380], [/molas?/, 520], [/direção/, 450], [/ponta de eixo/, 950], [/radiador/, 600], [/cárter/, 700], [/homocin/, 650], [/semieixo/, 550], [/biela|pist/, 1800], [/junta/, 900], [/marcha/, 700]];
 export const conserto = q => (CONSERTO.find(c => c[0].test(q)) || [0, 450])[1];
 const BONUS = { ouro: 0.5, prata: 0.25, bronze: 0.1 }, a50 = v => Math.round(v / 50) * 50;
 
 // ---- estrelas: chegar vale 1, prata 2, ouro 3
+// o tempo dá a medalha, mas ouro só com o jipe inteiro e prata só sem trator
+export const MED = ['ouro', 'prata', 'bronze'];
+export const medalhaDe = (t, s, resgates = 0, quebras = 0) => { const i = t.medalhas.findIndex(m => s <= m); return i < 0 ? null : MED[Math.max(i, resgates ? 2 : quebras ? 1 : 0)]; };
 export const estrelasDe = m => m === 'ouro' ? 3 : m === 'prata' ? 2 : 1;
 export const total = est => Object.values(est).reduce((s, v) => s + v, 0);
 export const aberta = (t, est) => total(est) >= (t.estrelas || 0);

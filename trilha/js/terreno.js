@@ -45,7 +45,7 @@ export class Terreno {
 
     this.C = new Float32Array(n); this.E = new Float32Array(n); this.larg = new Float32Array(n);
     this.H = new Float32Array(n * m); this.M = new Float32Array(n * m); this.M0 = new Float32Array(n * m);
-    this.W = new Float32Array(n * m); this.P = new Float32Array(n * m); // P = pedra (cor)
+    this.W = new Float32Array(n * m); this.P = new Float32Array(n * m); this.V = new Float32Array(n * m); // P = pedra (cor), V = vala de enxurrada (cor: negativo no fundo, positivo no lombo)
     this.troncos = []; this.pranchas = []; this.aguas = []; this.pocas = []; this.seixos = []; this.tapetes = []; // tapetes = pranchas de desatolar que o jogador pôs
     this.sujo0 = Infinity; this.sujo1 = -1;
 
@@ -144,9 +144,14 @@ export class Terreno {
     }
     // pocas soltas, de tamanhos e lados diferentes, onde a estrada é mais plana
     const pocas = []; for (const s of this.trechos) if (s.t === 'livre') for (let k = 0; k < s.len * (def.pocas || 0) / 10; k++) { const z = s.z0 + 3 + sorte() * (s.len - 6), i = Math.round(z / DZ), inc = Math.abs(this.E[Math.min(n - 1, i + 6)] - this.E[i - 6]) / (12 * DZ), r = 0.45 + sorte() * 1.1; if (inc < 0.1 && z > PRE + 12) pocas.push({ z, u: (sorte() * 2 - 1) * 1.5, r, c: 1 + sorte() * 1.6, f: 0.05 + sorte() * (def.fundoPoca || 0.1) }); }
+    // regos: a enxurrada corta a estrada de atravessado, e o barro tirado vira um lombo do lado de baixo. Devagar passa; correndo, bate no fim do curso
+    const regos = []; if (def.regos) for (const s of this.trechos) if (s.t === 'livre') for (let z = s.z0 + 5 + sorte() * 6; z < s.z1 - 4; z += (0.6 + sorte() * 0.8) * 10 / def.regos) if (z > PRE + 9) regos.push({ z, inc: (sorte() - 0.5) * 0.9, r: 0.55 + sorte() * 0.3, f: (def.fundoRego || 0.2) * (0.7 + sorte() * 0.6) });
+    // na boca do atoleiro e do rio sempre tem o degrau que os outros carros cavaram
+    if (def.regos) for (const s of this.trechos) if (s.t === 'atoleiro' || s.t === 'rio') regos.push({ z: s.z0 - 2.5, inc: (sorte() - 0.5) * 0.4, r: 0.8, f: (def.fundoRego || 0.2) * 1.15 });
+    this.regos = regos;
     const pedras = this.trechos.flatMap(s => s.lista || []).sort((a, b) => a.z - b.z), blocos = this.trechos.flatMap(s => s.blocos || []);
     for (let i = 0; i < n; i++) {
-      const z = i * DZ, t = this.trecho(z), co = this.cos[i], hw = this.larg[i] * co, E = this.E[i], c = this.C[i], rampa = Math.abs(this.E[Math.min(n - 1, i + 6)] - this.E[Math.max(0, i - 6)]) / (12 * DZ), ps = pedras.filter(p => Math.abs(p.z - z) < p.r), pc = pocas.filter(p => Math.abs(p.z - z) < p.r * p.c), bl = blocos.filter(p => Math.abs(p.z - z) < p.r);
+      const z = i * DZ, t = this.trecho(z), co = this.cos[i], hw = this.larg[i] * co, E = this.E[i], c = this.C[i], rampa = Math.abs(this.E[Math.min(n - 1, i + 6)] - this.E[Math.max(0, i - 6)]) / (12 * DZ), ps = pedras.filter(p => Math.abs(p.z - z) < p.r), pc = pocas.filter(p => Math.abs(p.z - z) < p.r * p.c), bl = blocos.filter(p => Math.abs(p.z - z) < p.r), rg = regos.filter(g => Math.abs(g.z - z) < 4.5);
       // cada lado do caminho muda ao longo da trilha: barranco cortado, beira que cai, trecho aberto
       const ld = [0, 1].map(k => def.lados[k] * (1 + 0.8 * ruido(z / 41, 30 + k, S)) + 0.3 * (def.plano ? 0.08 : 1) * ruido(z / 57, 40 + k, S)), bar = ld.map((v, k) => Math.max(0.2, 0.3 + 0.75 * passo(-0.05, 0.45, v) + 0.4 * ruido(z / 9, 20 + k, S)));
       const perto = this.trechos.filter(s => z > s.z0 - 30 && z < s.z1 + 30), manso = def.varzea ? 0.12 : def.campo ? 0.6 : 1, abre = this.abre0(z), borda = def.canion ? this.borda(z) : 0, tp = def.taipa ? [this.taipa(z, 1), this.taipa(z, -1)] : 0; if (def.campo || def.varzea) { bar[0] *= 0.25; bar[1] *= 0.25; }
@@ -189,6 +194,7 @@ export class Terreno {
             const alto = y0 + 2 + 5 * ruido(x / 40, z / 40, S + 3), fd = lerp(y0 - f, alto, sobe); h = lerp(h, fd, abre); P[v] = d < 20 || (sobe > 0.02 && sobe < 0.97) ? 1 : 0; w = 0.2; }
         }
         if (def.aterro && out > 0) h -= def.aterro * passo(0.5, 3.4, out) * passo(PRE - 6, PRE + 12, z) * (1 - passo(this.chegada - 4, this.chegada + 8, z)); // estrada em cima do aterro, planície alagada dos dois lados
+        for (const g of rg) { const d = (z - g.z - g.inc * u) / g.r + 0.3 * ruido(u / 0.9, g.z, S + 14), k = 1 - passo(hw + 0.2, hw + 1.6, a); if (Math.abs(d) < 4) { h += k * g.f * (0.55 * Math.exp(-((d - 1.7) ** 2)) - Math.exp(-d * d)); w += 0.3 * k * Math.exp(-d * d); this.V[v] += k * (0.6 * Math.exp(-((d - 1.7) ** 2)) - 1.25 * Math.exp(-d * d)); } }
         for (const p of pc) { const d = Math.hypot((u - p.u) / p.r, (z - p.z) / p.r / p.c) + 0.25 * ruido(x / 0.7, z / 0.7, S + 12); if (d < 1) { const k = 1 - passo(0.35, 1, d), g = p.f * k; h -= g; mud = Math.max(mud, g * 0.7); w = Math.max(w, 0.85 * passo(0, 0.5, k)); } }
         if (def.granito && out > 2.5) { // lajedo aflorando no meio da caatinga
           const g = ruido(x / 15, z / 19, S + 15) - 0.22; if (g > 0) { h += g * 9 * passo(2.5, 9, out) * passo(0, 0.12, g); if (g > 0.05 && out > 4) { P[v] = 1; w = 0.05; } }
@@ -209,7 +215,7 @@ export class Terreno {
             const un = u - (s.lado || 0) - 0.5 * ruido(z / 6, 22, S), lg = s.larg / 2 * (0.86 + 0.24 * ruido(z / 4.5, 23, S)), zt = z + 1.6 * ruido(u / 1.9, 24, S + s.z0 | 0), au = Math.abs(un);
             const k = passo(s.z0 - 1, s.z0 + 3.5, zt) * (1 - passo(s.z1 - 3.5, s.z1 + 1, zt)) * (1 - passo(lg - 1, lg + 0.4, au));
             if (k > 0.001) {
-              const fundura = s.fundo * (0.82 + 0.3 * ruido(u / 1.7 + 40, z / 6, S + 6));
+              const fundura = s.fundo * (0.82 + 0.3 * ruido(u / 1.7 + 40, z / 6, S + 6)) + (s.caldeirao || 0) * (0.5 + 0.5 * Math.sin((z - s.z0) / 2.1 + 0.5 * u)); // caldeirão: buraco escondido no fundo do barro
               h = h - k * fundura;
               const tona = s.e0 - 0.03 + 0.05 * ruido(x / 0.8, z / 0.9, S + 7) + 0.05 * ruido(x / 2.2, z / 2.2, S + 8);
               mud = Math.max(mud, Math.min(tona - h, 1.2) * passo(0, 0.12, k));

@@ -175,6 +175,7 @@ export class Mundo {
         if (t.def.campo) { const q = c * (1 - 0.1 * verde); co[k3] = q * 1.02; co[k3 + 1] = q; co[k3 + 2] = q * 0.92; }
         if (t.def.granito || t.def.basalto || t.def.quartzito) { // pé de pedra escuro e barriga clara: dá volume ao bloco mesmo com o sol a pino
           let q = 0; for (const e of [2, 4]) { const a = Math.max(0, i - e) * m, b = Math.min(n - 1, i + e) * m, f = Math.max(0, j - e), g = Math.min(m - 1, j + e); q += (h(a + j) + h(b + j) + h(i * m + f) + h(i * m + g)) / 4 - h(v); } q = out < 6 ? Math.max(-0.16, Math.min(0.5, q * 2.6)) : 0; for (let e = 0; e < 3; e++) co[k3 + e] *= 1 - q; }
+        if (t.V[v]) { const q = 1 + (t.V[v] < 0 ? 0.6 : 0.45) * Math.max(-1, t.V[v]); for (let e = 0; e < 3; e++) co[k3 + e] *= q; } // a vala tem de se ver de longe: fundo úmido escuro e lombo de terra clara
         ti[k4] = Math.min(1, (poco * 0.95 + passo(0.32, 0.9, w) * 0.55 * (P[v] ? 0.4 : 1) + passo(0.02, 0.2, cavou) * 0.4) * (1 - fora * 0.85));
         ti[k4 + 1] = P[v] * (1 - poco); ti[k4 + 2] = Math.max(fora * (1 - ing * 0.6), meio, folha * (1 - P[v])) * (1 - poco); ti[k4 + 3] = Math.min(1, passo(0.008, 0.05, cavou));
       }

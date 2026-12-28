@@ -88,6 +88,7 @@ export const PECAS = {
     { id: 'dana27', nome: 'Dana 27', info: 'Dianteiro original Willys', cap: 5200, coroa: 6.9, bola: 0.125, massa: 62, preco: 1200 },
     { id: 'esuz', nome: 'Suzuki Samurai', info: 'Leve e fino', cap: 4300, coroa: 6.7, bola: 0.115, massa: 52, preco: 1200 },
     { id: 'dana30', nome: 'Dana 30', info: 'Coroa 7,2", semieixo 27 estrias', cap: 6800, coroa: 7.2, bola: 0.13, massa: 70, preco: 2600 },
+    { id: 'dana40', nome: 'Dana 40', info: 'Meio-termo entre o 30 e o 44; medidas aproximadas', cap: 8400, coroa: 7.9, bola: 0.136, massa: 78, preco: 3600 },
     { id: 'dana44', nome: 'Dana 44', info: 'Coroa 8,5", semieixo 30 estrias', cap: 10500, coroa: 8.5, bola: 0.142, massa: 88, preco: 4800 },
     { id: 'eband', nome: 'Toyota Bandeirante', info: 'Original, coroa de 9,5"', cap: 13000, coroa: 9.5, bola: 0.152, massa: 105, preco: 6000 },
     { id: 'ef1000', nome: 'Caminhonete F1000/D20', info: 'Original de caminhonete, flutuante', cap: 15500, coroa: 9.75, bola: 0.158, massa: 125, preco: 5500 },

@@ -6,12 +6,13 @@ import { confere, encaixa } from '../js/encaixe.js';
 import { Terreno } from '../js/terreno.js';
 import { Jipe } from '../js/fisica.js';
 let ruins = 0; const ok = (n, v, x = '') => { if (!v) ruins++; console.log(v ? 'ok   ' : 'FALHA', n, x); };
-const faz = (id, mt = {}, secoes = [{ t: 'livre', len: 120 }], z = 40) => { const b = JIPES.find(j => j.id === id), t = new Terreno({ ...TRILHAS[0], curva: 0, molhado: 0, secoes }), e = monta(b, { ...montagemOriginal(b), ...mt }), j = new Jipe(e, t); j.poe(z); anda(j, 1.5, { mao: true }); return j; };
+const faz = (id, mt = {}, secoes = [{ t: 'livre', len: 120 }], z = 40, mais = {}) => { const b = JIPES.find(j => j.id === id), t = new Terreno({ ...TRILHAS[0], curva: 0, molhado: 0, pocas: 0, raizes: 0, pedra: 0, secoes, ...mais }), e = monta(b, { ...montagemOriginal(b), ...mt }), j = new Jipe(e, t); j.poe(z); anda(j, 1.5, { mao: true }); return j; };
 const anda = (j, s, c = {}, f) => { for (let k = 0; k < s * 60; k++) { j.anda(1 / 60, { gas: 0, re: 0, vira: 0, mao: false, ...(typeof c === 'function' ? c(k / 60) : c) }); if (f?.(j)) return k / 60; } return s; };
 const curva = (mt, libras) => { const j = faz('troller', mt); j.libras = libras; anda(j, 14, t => ({ gas: 0.9, vira: t < 3 ? 0 : Math.sin(t * 1.3) > 0 ? 1 : -1 }), q => q.pneuFora || q.capotado); return j; };
 // calibragem
 ok('10 libras sem beadlock destalona na curva forçada', curva({}, 10).pneus[0] === 'destalonou'); ok('10 libras com beadlock não destalona', !curva({ rodas: 'ro3' }, 10).pneuFora); ok('18 libras não destalona', !curva({}, 18).pneuFora);
-{ const L = [32, 18, 10].map(p => { const j = faz('troller', {}, [{ t: 'livre', len: 20 }, { t: 'atoleiro', len: 60, fundo: 0.6, w: 1, larg: 8 }, { t: 'livre', len: 20 }], 60); j.libras = p; anda(j, 6, { gas: 0.5 }); return j.rodas.reduce((s, r) => s + r.fundo, 0) / 4; }); ok('menos libras afunda menos', L[0] > L[1] && L[1] > L[2], L.map(v => v.toFixed(2)).join(' > ')); }
+// o poço é irregular: a média de vários pontos é que vale
+{ const L = [32, 18, 10].map(p => { let s = 0, n = 0; for (const semente of [3, 7, 11, 23]) for (const z of [55, 62, 69, 76, 83]) { const j = faz('troller', {}, [{ t: 'livre', len: 20 }, { t: 'atoleiro', len: 60, fundo: 0.6, w: 1, larg: 8 }, { t: 'livre', len: 20 }], z, { semente }); j.libras = p; anda(j, 6, { gas: 0.5 }, q => { s += q.rodas.reduce((a, r) => a + r.fundo, 0) / 4; n++; }); } return s / n; }); ok('menos libras afunda menos', L[0] > L[1] && L[1] > L[2], L.map(v => v.toFixed(3)).join(' > ')); }
 // quebra
 { const força = v => { const j = faz('l200', { bloqD: 'bl2', bloqT: 'bl2', pneu: 'razr-328', altura: 'al4' }, [{ t: 'livre', len: 20 }, { t: 'pedras', len: 60, alt: 0.45 }, { t: 'livre', len: 20 }], 50); j.marcha = 'baixa'; j.trava = true; let mx = 0; anda(j, 7, t => ({ gas: 1, re: 0, vira: v }), q => { mx = Math.max(mx, q.rodas[0].carga, q.rodas[1].carga); }); return mx; }, a = força(0), b = força(1); ok('homocinética sofre mais com a roda virada', b > a * 1.15, `${a.toFixed(2)} e ${b.toFixed(2)}`); }
 // embreagem

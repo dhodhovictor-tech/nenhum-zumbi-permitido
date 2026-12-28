@@ -14,6 +14,11 @@ button:hover{filter:brightness(1.15)}
 .menu #menu{display:block}
 h1{font-size:clamp(34px,4.4vw,52px);line-height:1}.sub{color:var(--fosco);margin:6px 0 0}
 #menu h2{font-size:19px;margin:20px 0 8px}
+#modo{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:16px}#modo button{font-weight:700;font-size:18px}#modo [aria-pressed=true]{background:var(--claro);color:var(--mata)}
+#caixa:not([hidden]){display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:12px;font-variant-numeric:tabular-nums}#caixa b{font-size:28px;line-height:1}#caixa span{font-weight:600}
+#jipes small{display:block;font-weight:400;font-size:13px;opacity:.85}#jipes .loja,.fechada{background:transparent;box-shadow:inset 0 0 0 1px #4a6a55}#vender{font-size:15px;font-weight:600}button:disabled{opacity:.55;cursor:default;filter:none}#largar:disabled{background:var(--mata2);color:var(--claro);opacity:1}
+#trilhas .n em{font-style:normal;letter-spacing:1px}#trilhas .ped{grid-column:1/-1;font-size:15px;font-weight:600;color:#ffb48a;margin-top:3px}#trilhas [aria-checked=true] .ped{color:#9c3500}
+#fAbriu:not(:empty){font-weight:700;font-size:19px;color:#ffb48a;margin-top:8px}#fConta{width:100%;border-collapse:collapse;margin-top:14px;font-variant-numeric:tabular-nums}#fConta:empty{display:none}#fConta th{text-align:left;font-weight:400}#fConta td{text-align:right;font-weight:600;white-space:nowrap}#fConta :is(th,td){padding:4px 0}#fConta .gasto{color:var(--fosco)}#fConta tfoot tr:first-child :is(th,td){border-top:2px solid #ffffff40;font-weight:700;font-size:20px;padding-top:8px}#fConta .cx{color:var(--fosco)}
 #trilhas{display:grid;gap:6px}
 #trilhas button{text-align:left;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:0 10px;line-height:1.3}
 #trilhas b{font-size:18px}#trilhas .n{font-weight:600}#trilhas p{grid-column:1/-1;font-size:15px;display:none;margin-top:4px}
@@ -27,7 +32,7 @@ h1{font-size:clamp(34px,4.4vw,52px);line-height:1}.sub{color:var(--fosco);margin
 #oficina,#ofFaixa{display:none}
 .of #oficina{position:fixed;inset:0 auto 0 0;width:min(500px,52vw);background:var(--mata);display:flex;flex-direction:column;padding:calc(18px + var(--sa)) 20px calc(10px + var(--sb)) calc(20px + var(--sl));gap:10px}
 #oficina header{display:flex;justify-content:space-between;align-items:center;gap:12px}#ofNome{font-size:32px;line-height:1}#ofBase{color:var(--fosco);font-size:15px;margin-top:3px}
-#ofModo{display:grid;grid-template-columns:1fr 1fr;gap:6px}#ofModo button{font-weight:600}#oficina [aria-pressed=true]{background:var(--claro);color:var(--mata)}
+#ofModo{color:var(--fosco)}#ofModo b{color:var(--claro);font-size:20px;font-variant-numeric:tabular-nums}.solta{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 0}.solta b{display:block;color:var(--claro)}.solta span{color:var(--fosco);font-size:15px;line-height:1.25}.solta button{flex:none;font-weight:600}#oficina [aria-pressed=true]{background:var(--claro);color:var(--mata)}
 #ofAbas{display:flex;gap:4px;overflow-x:auto;touch-action:pan-x;flex:none;scrollbar-width:thin;scrollbar-color:var(--mata2) transparent;padding-bottom:4px}#ofAbas button{flex:none;font-weight:600;padding:8px 12px}#ofAbas em{font-style:normal;background:var(--fita);color:#1d0d02;border-radius:3px;padding:0 6px}
 @media(min-width:701px) and (min-height:560px){#ofAbas{flex-wrap:wrap}#ofAbas button{padding:6px 10px;min-height:38px}}
 #ofRecado:empty{display:none}#ofRecado{background:var(--claro);color:var(--mata);padding:6px 12px;border-radius:6px;font-weight:600}
@@ -49,11 +54,10 @@ h1{font-size:clamp(34px,4.4vw,52px);line-height:1}.sub{color:var(--fosco);margin
 #hud{position:fixed;inset:0;pointer-events:none;display:none}.jogo #hud{display:block}#hud button{pointer-events:auto}
 #topo{position:absolute;top:calc(12px + var(--sa));left:calc(14px + var(--sl));right:calc(14px + var(--sr));display:flex;align-items:center;gap:14px}
 .mini{width:44px;padding:0;display:grid;place-items:center;background:#183322d9}.mini svg{width:24px;fill:currentColor}
-#rota{flex:1;height:10px;background:#183322d9;border-radius:5px;position:relative}
-#feito{position:absolute;inset:0 auto 0 0;background:var(--claro);border-radius:5px}
-#rota span{position:absolute;top:0;height:10px;opacity:.95}#rota em{position:absolute;top:13px;left:50%;transform:translateX(-50%);font-style:normal;font-size:13px;font-weight:600;white-space:nowrap;text-shadow:0 1px 3px #000,0 0 6px #000}
-#rota em{display:none}#rota .prox em{display:block}
-#eu{position:absolute;top:-6px;width:6px;height:22px;margin-left:-3px;background:var(--fita);border-radius:2px;box-shadow:0 0 0 2px #183322}
+#rota{flex:1;height:30px;position:relative}
+#rota svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}#morro path{fill:#183322d9;stroke:#f6f4ea66;stroke-width:1.2;vector-effect:non-scaling-stroke}
+#feito{position:absolute;inset:0;clip-path:inset(0 100% 0 0)}#feito path{fill:var(--claro)}
+#eu{position:absolute;width:12px;height:12px;margin:-9px 0 0 -6px;background:var(--fita);border-radius:50%;box-shadow:0 0 0 2px #183322}
 #tempo{font-weight:700;font-size:22px;min-width:64px;text-align:right;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #000a}
 #fala{position:absolute;top:calc(62px + var(--sa));left:50%;transform:translateX(-50%);width:max-content;max-width:min(560px,78vw);background:var(--claro);color:var(--mata);padding:8px 16px;border-radius:6px;font-weight:600;font-size:17px;line-height:1.25;text-align:center;opacity:0;transition:opacity .25s}#fala.on{opacity:1}
 #painel{position:absolute;left:calc(16px + var(--sl));bottom:calc(16px + var(--sb));display:flex;align-items:center;gap:14px;background:#183322d9;border-radius:8px;padding:8px 14px}
@@ -75,10 +79,11 @@ kbd{font:600 13px 'Saira Semi Condensed',sans-serif;color:var(--fosco);position:
 .toque #fala{font-size:16px;max-width:min(520px,60vw)}
 
 dialog{border:0;border-radius:10px;background:var(--mata);color:var(--claro);padding:24px;width:min(560px,92vw);max-height:92vh;overflow-y:auto;touch-action:pan-y}dialog::backdrop{background:#0a170fa6}
+[hidden]{display:none!important}
 dialog h2{font-size:34px;line-height:1.05;margin-bottom:12px}
 .dicas{display:grid;gap:8px}.dicas b{color:var(--fita)}#teclas{margin-top:12px;color:var(--fosco);font-size:15px}
 .linha{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.linha button{flex:1 1 120px}
-#fMed{font-size:19px}#fNum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}#fNum dt{font-size:14px;color:var(--fosco)}#fNum dd{margin:0;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+#fMed{font-size:19px}#fim .linha{position:sticky;bottom:-24px;background:var(--mata);margin:10px -24px -24px;padding:8px 24px 20px}#fNum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}#fNum dt{font-size:14px;color:var(--fosco)}#fNum dd{margin:0;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
 @media(max-width:700px) and (orientation:portrait){
   #menu{inset:auto 0 0 0;width:auto;height:64%;padding:26px 18px calc(18px + var(--sb));clip-path:polygon(0 18px,100% 0,100% 100%,0 100%)}#menu>*{max-width:none}
   .manual #trocas{left:auto;right:calc(16px + var(--sl));bottom:calc(168px + var(--sb));flex-direction:column-reverse}

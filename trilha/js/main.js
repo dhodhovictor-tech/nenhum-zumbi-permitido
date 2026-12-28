@@ -55,7 +55,7 @@ function areaLivre() { const W = innerWidth, H = innerHeight, p = $($('loja').hi
 let base, def, esp, terreno, mundo, jipe, modelo, estado = 'menu', corrida, camModo = 0, orb = { a: 0, b: 0, t: 0 }, camPos = new THREE.Vector3(), camAlvo = new THREE.Vector3();
 const CAMS = [{ nome: 'perto', d: 5.4, h: 2.1 }, { nome: 'longe', d: 8.6, h: 3.6 }, { nome: 'capô', d: 0, h: 0 }];
 
-const claro = () => ['sol', 'praia', 'tarde', 'sertao'].includes(def.clima);
+const claro = () => ['sol', 'praia', 'tarde', 'sertao', 'serra'].includes(def.clima);
 function abreTrilha() {
   def = TRILHAS.find(t => t.id === escolha.trilha); mundo?.descarta();
   terreno = new Terreno(def); mundo = new Mundo(terreno, render, matchMedia('(pointer: coarse)').matches); render.toneMappingExposure = mundo.clima.exp;
@@ -203,6 +203,7 @@ const AVISOS = {
   atoleiro: ['Atoleiro na frente! Reduzida, embalo e não para no meio.', 'Barro! Olha se tem um lado mais seco para passar.', 'Barro na baixada. Pneu murcho ajuda.'], rio: ['Rio! Entra devagar e mantém o ritmo.', 'Água! Não acelera demais.'],
   pedras: ['Pedra solta. Reduzida e pé leve.'], valeta: ['Valeta! Bota a roda no alto, não no buraco.'], ovos: ['Caixa de ovos: uma roda vai para o ar. Devagar, e trava o diferencial se tiver.'], degraus: ['Degrau de pedra. Encosta a roda e sobe no torque, sem pancada.'],
   duna: ['Duna! Embalo de longe, reto para cima e não vira na ladeira.', 'Duna na frente. Não para no meio: areia mole não deixa sair.'], areiao: ['Areião! Pneu murcho, giro alto e nada de patinar.'], lagoa: ['Lagoa! Entra devagar, no raso.'],
+  laje: ['Laje de basalto. Onde está escuro tem limo: ali o pneu escorrega.', 'Quina de basalto. Devagar, uma roda de cada vez.'], leito: ['Agora é por dentro do rio. Seixo redondo rola: devagar e sempre.', 'Rio de novo. Olha o fundo antes de pôr a roda.'], banhado: ['Banhado! Vai pelas touceiras de junco, que são firmes. Não para!', 'Turfa mole debaixo da água. Embalo leve e mão firme.'],
   lajedo: ['Lajedo! Granito seco agarra bem. Reduzida, em linha reta, sem pressa.', 'Lombo de pedra. Pneu murcho gruda mais; não vira na subida.'], matacoes: ['Matacão! Põe a roda em cima da pedra, nunca no meio do jipe.', 'Pedra grande. Escolhe a linha, trava o diferencial e vai no dedinho.'],
   lateral: ['Vai tombar de lado. Devagar e sem virar para cima.'], troncos: ['Estiva de tronco. Passa reto.'], pinguela: ['Pinguela! Alinha as rodas nas pranchas e vai reto.'],
 };
@@ -315,6 +316,7 @@ function quadro(agora) {
     if (estado === 'jogo') {
       if (!corrida.valendo && jipe.p[2] > terreno.largada + 3) corrida.valendo = true; if (corrida.valendo) corrida.t += dt;
       painel(); if (corrida.valendo && !jipe.capotado) corrida.tombo = Math.max(corrida.tombo, Math.abs(rolagem)); zequinha(dt); if (jipe.p[2] > terreno.chegada) termina();
+      if (def.canion && jipe.p[1] < terreno.E[Math.min(terreno.n - 1, Math.max(0, Math.round(jipe.p[2] / 0.34)))] - 14) { fala('Caiu no cânion! Puxamos de volta pelo cabo.', 4); resgate(); }
       if (Math.abs(jipe.p[0] - terreno.centro(jipe.p[2])) > terreno.folga || jipe.p[2] < 3) { fala('Perdeu a trilha!', 3); resgate(); }
     }
   }

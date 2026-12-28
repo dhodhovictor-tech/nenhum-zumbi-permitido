@@ -19,6 +19,10 @@
 //   pinguela  duas pranchas sobre a vala   { len }
 //   lajedo    lombo liso de granito        { len, alt (m do lombo), torta (entorta a subida), casca (m do degrau) }
 //   matacoes  blocos redondos de granito   { len, alt (m do maior), sobe }
+//   laje      chapas de basalto com quina  { len, alt (m da quina), limo (0 a 0,6: quanto escorrega), torta, passo, sobe }
+//   leito     anda por dentro do rio       { len, fundo (m de água), alt (m do seixo) } ou { laje: true }: fundo de pedra lisa com panelas
+//   banhado   água rasa e turfa mole       { len, fundo, w }: as touceiras são a parte firme
+// campo: pasto aberto com capão de araucária. taipa: muro de pedra na beira. varzea: tudo plano. canion: abismo à direita. basalto: pedra escura. bichos: enfeite.
 // granito: true espalha lajedo e pedra grande pela beira. salinas, farol, dromedarios e pico são enfeites.
 export const TRILHAS = [
   {
@@ -274,10 +278,46 @@ export const TRILHAS = [
       { t: 'lajedo', len: 36, alt: 6, torta: 0.45, casca: 0.28 }, { t: 'livre', len: 20, sobe: -4 }, { t: 'matacoes', len: 38, alt: 0.76, sobe: 6 }, { t: 'livre', len: 42, sobe: 1 },
     ],
   },
+  {
+    uf: 'RS', id: 'campos', nome: 'Campos de Cima da Serra', nivel: 'Leve', semente: 58, premio: 2200, km: 24, estrelas: 2, fim: 'Galpão',
+    desc: 'Estrada de tropeiro entre muros de taipa, coxilha e capão de araucária. Barro raso, um passo de rio e laje de basalto.',
+    campo: true, taipa: true, basalto: true, bichos: 'ovelha', clima: 'serra', molhado: 0.12, curva: 0.45, mata: { araucaria: 0.85, folhosa: 0.15, xaxim: 0 }, pocas: 0.5, fundoPoca: 0.07, raizes: 0, pedra: 0.5, capim: 1, lados: [0.03, -0.02], medalhas: [90, 120, 185],
+    secoes: [
+      { t: 'livre', len: 46, sobe: 5 }, { t: 'livre', len: 36, sobe: -3 }, { t: 'atoleiro', len: 13, fundo: 0.26, w: 0.66, larg: 4.8, lado: 1.2 }, { t: 'livre', len: 44, sobe: 7 }, { t: 'laje', len: 20, alt: 0.12, sobe: 1 }, { t: 'livre', len: 40, sobe: -6 },
+      { t: 'rio', len: 20, fundo: 0.32 }, { t: 'livre', len: 46, sobe: 8 }, { t: 'livre', len: 34, sobe: -4 }, { t: 'atoleiro', len: 15, fundo: 0.3, w: 0.7, larg: 5.2, lado: -1.2 }, { t: 'livre', len: 40, sobe: 6 }, { t: 'laje', len: 24, alt: 0.15, limo: 0.2, sobe: 2 }, { t: 'livre', len: 52, sobe: 1 },
+    ],
+  },
+  {
+    uf: 'RS', id: 'mirim', nome: 'Banhado do Litoral Sul', nivel: 'Média', semente: 63, premio: 3700, km: 60, estrelas: 5, fim: 'Galpão',
+    desc: 'Tudo plano e tudo mole. A água esconde a turfa: ande de touceira em touceira, sem parar no meio.',
+    campo: true, varzea: true, bichos: 'capivara', clima: 'serra', molhado: 0.3, curva: 0.35, mata: { araucaria: 0, folhosa: 1, xaxim: 0 }, pocas: 1.2, fundoPoca: 0.1, raizes: 0, pedra: 0, capim: 1, lados: [0, 0], medalhas: [110, 145, 220],
+    secoes: [
+      { t: 'livre', len: 40, sobe: 0.4 }, { t: 'banhado', len: 34, fundo: 0.3, w: 0.62 }, { t: 'livre', len: 26, sobe: 0.5 }, { t: 'atoleiro', len: 16, fundo: 0.36, w: 0.78, larg: 5.2, lado: 1 }, { t: 'livre', len: 24, sobe: 0 }, { t: 'banhado', len: 46, fundo: 0.38, w: 0.7 },
+      { t: 'livre', len: 28, sobe: 0.6 }, { t: 'pinguela', len: 11 }, { t: 'livre', len: 26, sobe: -0.4 }, { t: 'banhado', len: 58, fundo: 0.44, w: 0.76 }, { t: 'livre', len: 46, sobe: 0.5 },
+    ],
+  },
+  {
+    uf: 'RS', id: 'tainhas', nome: 'Passo do Tainhas', nivel: 'Pesada', semente: 71, premio: 4800, km: 44, estrelas: 8, fim: 'Galpão',
+    desc: 'Quase toda por dentro do rio: seixo redondo que rola, laje lisa com panela escondida e barranco molhado na saída.',
+    basalto: true, clima: 'sol', molhado: 0.24, curva: 0.6, mata: { araucaria: 0.5, folhosa: 0.32, xaxim: 0.18 }, pocas: 0.6, raizes: 0.3, pedra: 1.1, capim: 0.4, lados: [0.42, 0.2], medalhas: [165, 220, 310],
+    secoes: [
+      { t: 'livre', len: 32, sobe: -4 }, { t: 'leito', len: 40, fundo: 0.34, alt: 0.42 }, { t: 'livre', len: 22, sobe: 4 }, { t: 'laje', len: 26, alt: 0.34, limo: 0.5, sobe: 4 }, { t: 'livre', len: 26, sobe: -6 }, { t: 'leito', len: 44, fundo: 0.42, laje: true },
+      { t: 'livre', len: 24, sobe: 6 }, { t: 'pedras', len: 26, alt: 0.36, sobe: 5 }, { t: 'livre', len: 26, sobe: -7 }, { t: 'leito', len: 52, fundo: 0.46, alt: 0.62 }, { t: 'livre', len: 24, sobe: 5 }, { t: 'atoleiro', len: 16, fundo: 0.42, w: 0.8, larg: 5.4, lado: 0.8 }, { t: 'livre', len: 40, sobe: 4 },
+    ],
+  },
+  {
+    uf: 'RS', id: 'canion', nome: 'Beira do Cânion', nivel: 'Pedra bruta', semente: 87, premio: 6000, km: 52, estrelas: 11, fim: 'Mirante',
+    desc: 'Cambará do Sul: laje de basalto na beira do abismo, com limo e degrau. À direita não tem segunda chance.',
+    campo: true, basalto: true, canion: true, clima: 'serra', molhado: 0.16, curva: 0.4, mata: { araucaria: 0.85, folhosa: 0.15, xaxim: 0 }, pocas: 0.3, raizes: 0, pedra: 1.2, capim: 0.7, lados: [0.16, 0.02], medalhas: [175, 235, 330],
+    secoes: [
+      { t: 'livre', len: 44, sobe: 5 }, { t: 'laje', len: 32, alt: 0.34, limo: 0.45, sobe: 4 }, { t: 'livre', len: 22, sobe: 1 }, { t: 'degraus', len: 30, alt: 0.38, sobe: 3 }, { t: 'livre', len: 22, sobe: -3 }, { t: 'lateral', len: 28, tomba: 0.2, sobe: 0 },
+      { t: 'livre', len: 18, sobe: 2 }, { t: 'laje', len: 38, alt: 0.46, limo: 0.6, torta: -0.5, sobe: 6 }, { t: 'livre', len: 22, sobe: -4 }, { t: 'pedras', len: 32, alt: 0.44, sobe: 8 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'laje', len: 34, alt: 0.55, limo: 0.55, torta: 0.6, passo: 5.4, sobe: 7 }, { t: 'livre', len: 60, sobe: 2 },
+    ],
+  },
 ];
 
 export const NOMES = {
   atoleiro: 'Atoleiro', rio: 'Rio', pedras: 'Pedras', valeta: 'Valeta',
-  duna: 'Duna', areiao: 'Areião', lagoa: 'Lagoa', lateral: 'Inclinação', troncos: 'Troncos', degraus: 'Degraus', ovos: 'Caixa de ovos', pinguela: 'Pinguela', lajedo: 'Lajedo', matacoes: 'Matacões',
+  duna: 'Duna', areiao: 'Areião', lagoa: 'Lagoa', lateral: 'Inclinação', troncos: 'Troncos', degraus: 'Degraus', ovos: 'Caixa de ovos', pinguela: 'Pinguela', lajedo: 'Lajedo', matacoes: 'Matacões', laje: 'Laje de basalto', leito: 'Leito do rio', banhado: 'Banhado',
 };
 

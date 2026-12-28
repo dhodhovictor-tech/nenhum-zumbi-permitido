@@ -14,7 +14,7 @@ export function pilota(def, esp, { marcha = 'baixa', murcho = true, guincho = tr
   while (T < 900 && j.p[2] < t.chegada) {
     const alvo = j.p[2] + 4 + Math.abs(j.frente) * 0.5, dx = t.centro(alvo) - j.p[0], dz = alvo - j.p[2];
     const l = dx * j.X[0] + dz * j.X[2], f = dx * j.Z[0] + dz * j.Z[2];
-    const tr = t.trecho(j.p[2] + 3).t, vq = t.areia && (tr === 'livre' || tr === 'lateral') ? 12 :  { livre: 9, atoleiro: 9, rio: 4, pedras: 2.2, valeta: 4, lateral: 4, troncos: 4, pinguela: 3, ovos: 2, degraus: 2.2, duna: 13, areiao: 11, lagoa: 5, lajedo: 3.4, matacoes: 1.7 }[tr] * embalo;
+    const tr = t.trecho(j.p[2] + 3).t, vq = t.areia && (tr === 'livre' || tr === 'lateral') ? 12 :  { livre: 9, atoleiro: 9, rio: 4, pedras: 2.2, valeta: 4, lateral: 4, troncos: 4, pinguela: 3, ovos: 2, degraus: 2.2, duna: 13, areiao: 11, lagoa: 5, lajedo: 3.4, matacoes: 1.7, laje: 2.6, leito: 2.6, banhado: 8 }[tr] * embalo;
     const gas = Math.max(0, Math.min(1, (vq - j.frente) * 0.7));
     j.anda(1 / 60, { gas, re: 0, vira: Math.max(-1, Math.min(1, Math.atan2(l, f) * 2.2)) }); T += 1 / 60;
     if (!j.p.every(Number.isFinite)) throw Error('NaN em ' + T);

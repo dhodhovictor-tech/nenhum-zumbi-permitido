@@ -1,9 +1,12 @@
 // Os jipes, montados peça por peça. Medidas em metros a partir do chão; +z é a frente e +x a esquerda.
-import { banda, letras, ALTURA } from './banda.js';
+import { pneu, aro } from './roda.js';
+import { PorBaixo } from './porbaixo.js';
+import { acaba, maquete, nadaAO } from './pintura.js';
 import * as THREE from 'three';
 import { mergeGeometries, toCreasedNormals } from '../lib/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from '../lib/RoundedBoxGeometry.js';
 import { CARROCERIAS } from './carrocerias.js';
+import { peca } from './pecas.js';
 
 const V3 = p => new THREE.Vector3(...p);
 const COMUV = new Set(['decal', 'lente']);
@@ -39,29 +42,24 @@ const naTinta = (g, n) => { const [x, y, w, h] = REG[n], u = g.attributes.uv; fo
 export class ModeloJipe {
   constructor(e, cor, cg) {
     this.e = e; this.grupo = new THREE.Group(); this.corpo = new THREE.Group(); this.grupo.add(this.corpo);
-    this.suj = { value: 0 }; this.sujRoda = { value: 0 }; this.lixo = [];
-    const mt = (o, suj = this.suj, C = THREE.MeshStandardMaterial) => { const m = new C({ side: THREE.DoubleSide, ...o }); this.lixo.push(m); return suj ? this.#enlameia(m, suj) : m; };
+    this.suj = { value: 0 }; this.sujRoda = { value: 0 }; this.lixo = []; this.u = { uPo: { value: 1 }, uInv: { value: new THREE.Matrix4() }, tAO: { value: null }, uA0: { value: new THREE.Vector3() }, uA1: { value: new THREE.Vector3(1, 1, 1) }, uAc: { value: 0 } };
+    const mt = (o, suj = this.suj, C = THREE.MeshStandardMaterial, jeito = {}) => { const m = new C({ side: THREE.DoubleSide, ...o }); this.lixo.push(m); const limpo = suj === null; return acaba(m, this.u, limpo ? { value: 0 } : suj, jeito); };
     const M = this.M = {
-      lata: mt({ color: cor, roughness: 0.46, metalness: e.tipo === 'leve' ? 0.3 : 0, clearcoat: 0.75, clearcoatRoughness: 0.16 }, this.suj, THREE.MeshPhysicalMaterial), creme: mt({ color: '#ece6d3', roughness: 0.45, clearcoat: 0.5, clearcoatRoughness: 0.2 }, this.suj, THREE.MeshPhysicalMaterial),
-      preto: mt({ color: '#1c1b19', roughness: 0.62, metalness: 0.2 }), plastico: mt({ color: '#242524', roughness: 0.78 }), prata: mt({ color: '#aaa8a3', roughness: 0.42, metalness: 0.35 }), grafite: mt({ color: '#3b3e3f', roughness: 0.6 }), radiador: mt({ color: '#0d0d0c', roughness: 0.9 }), ferro: mt({ color: '#6b6a66', roughness: 0.42, metalness: 0.75 }), cromo: mt({ color: '#dfe3e4', roughness: 0.12, metalness: 1 }),
+      lata: mt({ color: cor, roughness: 0.5, metalness: e.tipo === 'leve' ? 0.25 : 0, clearcoat: 1, clearcoatRoughness: 0.07 }, this.suj, THREE.MeshPhysicalMaterial), creme: mt({ color: '#ece6d3', roughness: 0.45, clearcoat: 0.5, clearcoatRoughness: 0.2 }, this.suj, THREE.MeshPhysicalMaterial),
+      preto: mt({ color: '#212324', roughness: 0.5, metalness: 0.2 }), plastico: mt({ color: '#242524', roughness: 0.78 }), prata: mt({ color: '#aaa8a3', roughness: 0.42, metalness: 0.35 }), grafite: mt({ color: '#3b3e3f', roughness: 0.6 }), radiador: mt({ color: '#0d0d0c', roughness: 0.9 }), ferro: mt({ color: '#6b6a66', roughness: 0.42, metalness: 0.75 }), cromo: mt({ color: '#dfe3e4', roughness: 0.12, metalness: 1 }),
       lona: mt({ color: '#22221f', roughness: 0.96 }), couro: mt({ color: '#3a2c22', roughness: 0.72 }),
       vidro: mt({ color: '#8fa8a4', roughness: 0.03, metalness: 0.0, transparent: true, opacity: 0.2, envMapIntensity: 1.6, depthWrite: false }, null), vidroE: mt({ color: '#0d1312', roughness: 0.06, envMapIntensity: 1.4 }, null), farol: mt({ color: '#fff6dc', emissive: '#ffe9b0', emissiveIntensity: 0.5, roughness: 0.2 }, null),
       lente: mt({ map: adesivos(), emissive: '#ffedc0', emissiveMap: adesivos(), emissiveIntensity: 0.12, roughness: 0.08, metalness: 0.25, envMapIntensity: 1.5 }), decal: mt({ map: adesivos(), transparent: true, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2, side: THREE.FrontSide }),
-      freio: mt({ color: '#a3150e', emissive: '#ff2a12', emissiveIntensity: 0.12, roughness: 0.18 }), ambar: mt({ color: '#e07a10', emissive: '#ff7a10', emissiveIntensity: 0.1, roughness: 0.18 }), branco: mt({ color: '#dfe2de', roughness: 0.2 }),
+      freio: mt({ color: '#a3150e', emissive: '#ff2a12', emissiveIntensity: 0.12, roughness: 0.18 }, this.suj, THREE.MeshStandardMaterial, { lente: 1 }), ambar: mt({ color: '#e07a10', emissive: '#ff7a10', emissiveIntensity: 0.1, roughness: 0.18 }, this.suj, THREE.MeshStandardMaterial, { lente: 1 }), branco: mt({ color: '#dfe2de', roughness: 0.2 }, this.suj, THREE.MeshStandardMaterial, { lente: 1 }),
       pele: mt({ color: '#b98460', roughness: 0.75 }, null), xadrez: mt({ color: '#a63a24', roughness: 0.95 }, null), jeans: mt({ color: '#3b4d63', roughness: 0.95 }, null), verde: mt({ color: '#33583a', roughness: 0.92 }, null), palha: mt({ color: '#cfae6c', roughness: 0.95 }, null),
     };
+    this.mKit = mt({ vertexColors: true, roughness: 0.5, metalness: 0.5 }, this.suj, THREE.MeshStandardMaterial, { kit: 1 });
     const P = this.P = {}; for (const k in M) P[k] = []; this.alvo = null;
     this.cg = cg; const cgm = cg - e.dy, mt0 = e.m, cx = this.caixa.bind(this), tb = this.tubo.bind(this);
     const y0 = e.livre - e.dy + 0.02, ez = e.entre / 2, R = e.r0, ya = R;
     const A = this.A = CARROCERIAS[e.carroceria || 'willys'](this, e), { hx, cint, zt, F, yb, zp, yt, zs, lb, zg } = A, zc = A.zc ?? zt,  longo = A.teto === 'rigido';
     const tetoT = mt0.teto === 'te0' ? A.teto : { te1: 'nada', te2: 'lona', te3: 'rigido' }[mt0.teto], rack = tetoT === 'rigido' && mt0.bagageiro === 'ba2';
 
-    // ---- por baixo: chassi, câmbio, escape, tanque
-    this.par(() => { this.fio('preto', [[0.36, y0 - 0.02, F - 0.08], [0.36, y0 - 0.02, ez + 0.3], [0.37, y0 - 0.01, 0.4], [0.37, y0 - 0.01, -0.5], [0.38, y0 + 0.05, -ez], [0.38, y0 + 0.02, zt - 0.02]], 0.045, 4); for (const z of [ez + 0.44, ez - 0.44, -ez + 0.44, -ez - 0.42]) { cx('ferro', 0.07, 0.1, 0.05, 0.42, y0 - 0.06, z, 0.01); tb('ferro', [0.37, y0 - 0.1, z], [0.47, y0 - 0.1, z], 0.014, 8); } });
-    for (const z of [ez + 0.15, 0.1, -ez + 0.3, zt + 0.12]) cx('preto', 0.72, 0.06, 0.07, 0, y0 - 0.01, z, 0.01);
-    cx('ferro', 0.3, 0.22, 0.5, 0, y0 + 0.02, ez - 0.3, 0.05); tb('ferro', [0, y0 + 0.08, ez - 0.5], [0, y0 + 0.06, 0.02], 0.1, 12); cx('ferro', 0.36, 0.2, 0.2, -0.06, y0 + 0.0, -0.06, 0.05);
-    this.fio('ferro', [[-0.2, y0 + 0.06, ez - 0.3], [-0.24, y0 - 0.05, 0.2], [-0.24, y0 - 0.05, -0.4], [-0.27, y0 + 0.1, -ez], [-0.5, y0 - 0.0, zt + 0.2], [-0.52, y0 - 0.02, zt - 0.08]], 0.024, 8); tb('ferro', [-0.24, y0 - 0.05, 0.08], [-0.24, y0 - 0.05, -0.42], 0.075, 16);
-    if (!A.estBaixo) cx('preto', 0.4, 0.2, 0.5, 0.05, y0 + 0.06, zt + 0.42, 0.04); else cx('preto', 0.3, 0.2, 0.9, 0.5, y0 + 0.02, -0.35, 0.04);
     // cofre do motor e caixas de roda por dentro
     { const t = A.cofre || cint - 0.06; cx('radiador', 0.84, t - A.piso, zg - zp - 0.14, 0, (t + A.piso) / 2, (zg + zp) / 2 - 0.02, 0.02); } cx('lata', hx * 2 - 0.08, cint - A.piso - 0.08, 0.02, 0, (cint + A.piso) / 2, zp + 0.06, 0);
     this.par(() => { const g = new THREE.CylinderGeometry(A.arco + 0.01, A.arco + 0.01, 0.26, 18, 1, true, Math.PI * 0.07, Math.PI * 0.86); g.rotateZ(Math.PI / 2); g.translate(hx - 0.17, ya + 0.0, -ez); this.bota('preto', g); });
@@ -80,8 +78,7 @@ export class ModeloJipe {
     if (mt0.luz === 'lu2') { cx('preto', lb * 0.84, 0.085, 0.07, 0, yt + 0.1, zs + 0.08, 0.015); for (let i = 0; i < 18; i++) this.placa('farol', lb * 0.84 / 20, 0.05, 0.006, 0.006, (i - 8.5) * lb * 0.82 / 18, yt + 0.1, zs + 0.117); this.par(() => tb('preto', [lb * 0.4, yt - 0.03, zs + 0.04], [lb * 0.4, yt + 0.1, zs + 0.07], 0.012)); }
     if (mt0.snorkel === 'sn1') { const x = -A.xs - 0.02, xt = -(lb / 2 + 0.055); this.fio('plastico', [[x + 0.06, A.ys, zp + 0.42], [x - 0.02, A.ys + 0.02, zp + 0.3], [x - 0.02, A.ys + 0.09, zp + 0.12], [xt, A.ys + 0.3, zp + 0.06], [xt, yt - 0.05, zs + 0.06], [xt, yt + 0.08, zs + 0.06]], e.tipo === 'leve' ? 0.048 : 0.036, 10); cx('plastico', 0.1, 0.12, 0.15, xt, yt + 0.13, zs + 0.08, 0.025); for (let i = 0; i < 4; i++) cx('preto', 0.08, 0.008, 0.01, xt, yt + 0.1 + i * 0.02, zs + 0.156, 0); }
     this.#capota(tetoT, A, rack);
-    // estepe
-    this.estepe = this.#pneu(Math.min(e.raio, 0.45), e.pn.larg * 0.95); for (const g of Object.values(this.estepe)) { if (A.estBaixo) { g.rotateZ(-Math.PI / 2); g.translate(0, y0 + 0.02 + (e.pn.larg - 0.23) / 2, A.estBaixo); continue; } g.rotateY(Math.PI / 2); g.translate(A.est[0], Math.max(A.est[1], A.piso + Math.min(e.raio, 0.45) - 0.12), (A.ze ?? zt - 0.07) - e.pn.larg / 2); } if (!A.estBaixo) cx('preto', 0.2, 0.2, 0.08, A.est[0], A.est[1], (A.ze ?? zt) - 0.05, 0.02);
+    if (!A.estBaixo) cx('preto', 0.2, 0.2, 0.08, A.est[0], A.est[1], (A.ze ?? zt) - 0.05, 0.02);
 
     const ys = y0 + (A.banco || 0); // altura do assento
     // bancos com costura, volante, alavancas, pedais
@@ -92,37 +89,19 @@ export class ModeloJipe {
     { const c = [0.36, ys + 0.6, zp - 0.27], g = new THREE.TorusGeometry(0.185, 0.013, 8, 28); g.rotateX(-0.5); g.translate(...c); this.bota('preto', g); for (const a of [0.5, 2.6, 4.71]) tb('preto', c, [c[0] + Math.cos(a) * 0.18, c[1] + Math.sin(a) * 0.18 * 0.88, c[2] - Math.sin(a) * 0.18 * 0.48], 0.009, 6); tb('preto', c, [0.36, y0 + 0.3, zp + 0.1], 0.02, 8); this.domo('preto', ...c, 0.035, 0.02); }
     for (const [x, z, h, m] of [[0.05, -0.32, 0.42, 'preto'], [-0.05, -0.38, 0.3, 'xadrez'], [0.14, -0.4, 0.26, 'preto']]) { this.fio('ferro', [[x, A.piso, zp + z + 0.12], [x, A.piso + h * 0.6, zp + z + 0.06], [x, A.piso + h, zp + z]], 0.009, 6); const g = new THREE.SphereGeometry(0.024, 10, 8); g.translate(x, A.piso + h, zp + z); this.bota(m, g); }
     for (const x of [0.26, 0.36, 0.46]) cx('ferro', 0.05, 0.06, 0.012, x, A.piso + 0.14, zp - 0.04, 0.004);
-    this.#gente(0.36, ys + 0.34, zp - 0.66, 'xadrez', 'verde', true);
-    for (const k in P) if (P[k].length) { const g = this.#junta(P[k], COMUV.has(k)); g.translate(0, -cgm, 0); const m = new THREE.Mesh(g, M[k]); m.castShadow = !['vidro', 'decal', 'lente'].includes(k); m.receiveShadow = true; if (k === 'vidro') m.renderOrder = 3; this.corpo.add(m); P[k] = []; }
+    for (const k in P) if (P[k].length) { const g = this.#junta(P[k], COMUV.has(k)); g.translate(0, -cgm, 0); const m = new THREE.Mesh(g, M[k]); m.castShadow = !['vidro', 'decal', 'lente'].includes(k); m.receiveShadow = true; m.userData.ao = !['vidro', 'decal', 'lente'].includes(k); if (k === 'vidro') m.renderOrder = 3; this.corpo.add(m); P[k] = []; }
     // o Zequinha é separado para se segurar no balanço
     this.zeca = new THREE.Group(); this.zeca.position.set(-0.36, ys + 0.34 - cgm, zp - 0.66); this.corpo.add(this.zeca); this.#gente(0, 0, 0, 'verde', 'palha', false); this.#fecha(this.zeca);
+    this.piloto = new THREE.Group(); this.piloto.position.set(0.36, ys + 0.34 - cgm, zp - 0.66); this.corpo.add(this.piloto); this.#gente(0, 0, 0, 'xadrez', 'verde', true); this.#fecha(this.piloto);
 
     // ---- rodas
-    const borracha = mt({ vertexColors: true, roughness: 0.9 }, this.sujRoda), aro = mt({ vertexColors: true, roughness: 0.4, metalness: 0.25 }, this.sujRoda); this.rodas = [];
-    const gr = this.#pneu(e.raio, e.pn.larg); this.lixo.push(gr.pneu, gr.aro);
-    if (e.pn.letra) { const A = Math.min((e.pn.aro || 16) * 0.0127, e.raio * 0.62), q = letras(e.pn, A, e.raio - A, e.pn.larg / 2); gr.letra = q.g; this.lixo.push(q.g, q.t); gr.tinta = mt({ map: q.t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, roughness: 0.8 }, this.sujRoda); }
-    for (const [k, m] of [['pneu', mt({ vertexColors: true, roughness: 0.9 })], ['aro', mt({ vertexColors: true, roughness: 0.4, metalness: 0.25 })]]) { this.estepe[k].translate(0, -cgm, 0); this.lixo.push(this.estepe[k]); const es = new THREE.Mesh(this.estepe[k], m); es.castShadow = es.receiveShadow = true; this.corpo.add(es); }
-    for (let i = 0; i < 4; i++) { const g = new THREE.Group(), m = new THREE.Group(); for (const [k, q] of [['pneu', borracha], ['aro', aro]]) { const h = new THREE.Mesh(gr[k], q); h.castShadow = h.receiveShadow = true; m.add(h); } if (gr.letra) m.add(new THREE.Mesh(gr.letra, gr.tinta)); if (i % 2) m.rotation.y = Math.PI; g.add(m); g.roda = m; this.corpo.add(g); this.rodas.push(g); }
-
-    // ---- eixos com a bola do diferencial no tamanho da peça montada
-    const eixo = (bola, frente) => { const g = [], w = e.bitola / 2 - 0.06, dx = -0.14, T = (a, b, r, r2 = r, n = 12) => { const q = new THREE.CylinderGeometry(r2, r, b - a, n); q.rotateZ(-Math.PI / 2); q.translate((a + b) / 2, 0, 0); g.push(q); }; T(-w, w, 0.038); T(dx - bola * 1.5, dx, 0.045, bola * 0.7); T(dx, dx + bola * 1.5, bola * 0.7, 0.045);
-      const s = new THREE.SphereGeometry(bola, 18, 12); s.scale(0.78, 1, 0.92); s.translate(dx, 0, 0); g.push(s); const c = new THREE.CylinderGeometry(bola * 0.86, bola * 0.9, 0.02, 20); c.rotateX(Math.PI / 2); c.translate(dx, 0, (frente ? 1 : -1) * bola * 0.72); g.push(c); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283, q = new THREE.CylinderGeometry(0.008, 0.008, 0.016, 6); q.rotateX(Math.PI / 2); q.translate(dx + Math.cos(a) * bola * 0.78, Math.sin(a) * bola * 0.78, (frente ? 1 : -1) * (bola * 0.72 + 0.016)); g.push(q); }
-      const n = new THREE.CylinderGeometry(0.03, 0.05, bola * 1.1, 10); n.rotateX(Math.PI / 2); n.translate(dx, 0, (frente ? -1 : 1) * bola); g.push(n); for (const q of [-1, 1]) { const f = new THREE.CylinderGeometry(0.11, 0.11, 0.05, 18); f.rotateZ(Math.PI / 2); f.translate(q * w, 0, 0); g.push(f); if (frente) { const o = new THREE.SphereGeometry(0.075, 12, 9); o.translate(q * (w - 0.06), 0, 0); g.push(o); } for (const z of [-0.05, 0.05]) { const u = new THREE.BoxGeometry(0.09, 0.13, 0.014); u.translate(q * 0.4, 0.03, z); g.push(u); } }
-      if (frente) { const b = new THREE.CylinderGeometry(0.014, 0.014, w * 1.7, 8); b.rotateZ(Math.PI / 2); b.translate(0, 0.03, 0.17); g.push(b); } const j = mergeGeometries(g.map(q => { q.deleteAttribute('uv'); return q.index ? q.toNonIndexed() : q; })); this.lixo.push(j); return j; };
-    // frente independente: a bola fica presa no chassi e só tem as saídas das homocinéticas
-    const bolaFixa = b => { const g = [], C = (r1, r2, h, x, y, z, eixo) => { const q = new THREE.CylinderGeometry(r1, r2, h, 16); if (eixo === 'x') q.rotateZ(Math.PI / 2); if (eixo === 'z') q.rotateX(Math.PI / 2); q.translate(x, y, z); g.push(q); }, s = new THREE.SphereGeometry(b, 18, 12); s.scale(0.8, 0.95, 1); s.translate(-0.1, 0, 0); g.push(s); C(b * 0.8, b * 0.8, 0.03, -0.1, 0, b * 0.8, 'z'); C(0.035, 0.055, 0.2, -0.1, 0, -b - 0.05, 'z'); C(0.045, 0.045, 0.34, 0.05, 0, 0, 'x'); for (const x of [-0.21, 0.22]) C(0.062, 0.062, 0.05, x, 0, 0, 'x'); for (const z of [0.13, -0.17]) { const q = new THREE.BoxGeometry(0.6, 0.05, 0.06); q.translate(0, 0.1, z); g.push(q); } C(0.02, 0.02, 0.7, 0, 0.02, -0.26, 'x');
-      const j = mergeGeometries(g.map(q => { q.deleteAttribute('uv'); return q.index ? q.toNonIndexed() : q; })); this.lixo.push(j); return j; };
-    this.eixos = [0, 1].map(k => { const m = new THREE.Mesh(!k && e.ifs ? bolaFixa(e.bolaBD) : eixo(k ? e.bolaBT || 0.14 : e.bolaBD || 0.13, !k), M.preto); m.castShadow = true; this.corpo.add(m); return m; });
-    if (e.ifs) this.#independente(y0 - cgm, R - e.dy + e.raio - e.r0 + e.alto - cgm, ez, mt);
-    const gc = new THREE.CylinderGeometry(0.026, 0.026, 1, 10); this.lixo.push(gc); this.cardas = [0, 1].map(k => { const m = new THREE.Mesh(gc, M.ferro); this.corpo.add(m); return { m, a: V3([-0.14, y0 - cgm, k ? -0.18 : 0.08]) }; });
-
-    // ---- feixe de molas arqueado e amortecedor de cada roda
-    const heli = this.heli = [0, 1].map(k => e.molas === 'heli' || (e.molas === 'mista' && !k)), helice = () => { const c = new THREE.Curve(); c.getPoint = (u, o = new THREE.Vector3()) => o.set(Math.cos(u * 34.5) * 0.062, u - 0.5, Math.sin(u * 34.5) * 0.062); return new THREE.TubeGeometry(c, 84, 0.0085, 6); };
-    const feixe = () => mergeGeometries([0, 1, 2, 3, 4].map(k => { const L = 0.94 - k * 0.17, g = new THREE.BoxGeometry(0.055, 0.008, L, 1, 1, 12), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + 0.05 - k * 0.0095 + 0.075 * (p.getZ(i) / 0.47) ** 2); return g; })), fx = heli.map(h => { const g = h ? helice() : feixe(); g.computeVertexNormals(); this.lixo.push(g); return g; });
-    const am = mergeGeometries([[0.03, 0.5, -0.25], [0.019, 0.5, 0.25]].map(([r, h, y]) => { const g = new THREE.CylinderGeometry(r, r, h, 12); g.translate(0, y, 0); return g; })); this.lixo.push(am);
-    const mAm = mt({ color: e.m.amortecedor === 'am0' ? '#2b2a27' : e.m.amortecedor === 'am3' ? '#d9dcdd' : e.m.amortecedor === 'am1' ? '#d9a514' : '#b3261c', roughness: 0.35, metalness: 0.2 });
-    const mMola = heli[0] && mt({ color: '#23282b', roughness: 0.45, metalness: 0.3 });
-    this.susp = [0, 1, 2, 3].map(i => { const f = new THREE.Mesh(fx[i >> 1], heli[i >> 1] ? mMola : M.preto), a = new THREE.Mesh(am, mAm), s = i % 2 ? -1 : 1; a.castShadow = f.castShadow = true; f.visible = i > 1 || !e.ifs || heli[0]; this.corpo.add(f, a); return { f, a, x: s * 0.42, topo: y0 + 0.16 - cgm }; });
+    const rd = pneu(e.pn, e.raio, e.pn.larg), ar = aro(e, e.pn.larg), S = { roda: 1 }, b = (o, x) => mt(o, x, THREE.MeshStandardMaterial, S); this.lixo.push(rd.pneu, rd.lado, ar); this.rodas = [];
+    const jogo = x => [[rd.pneu, b({ vertexColors: true, roughness: 0.82, ...rd.pele.b }, x)], [rd.lado, b({ roughness: 0.74, ...rd.pele.l }, x)], [ar, mt({ vertexColors: true, roughness: 0.5, metalness: 0.5 }, x, THREE.MeshStandardMaterial, { roda: 1, kit: 1 })]], poe = (g, l) => { for (const [k, m] of l) { const h = new THREE.Mesh(k, m); h.userData.fina = k === ar; h.receiveShadow = true; g.add(h); } const s = new THREE.Mesh(vulto, fantasma); s.castShadow = true; g.add(s); };
+    // quem faz a sombra do pneu é um cilindro liso: ninguém nota e sai barato
+    const vulto = new THREE.CylinderGeometry(e.raio * 0.985, e.raio * 0.985, e.pn.larg, 28), fantasma = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); vulto.rotateZ(Math.PI / 2); this.lixo.push(vulto, fantasma);
+    const jr = jogo(this.sujRoda), je = jogo(this.suj); for (let i = 0; i < 4; i++) { const g = new THREE.Group(), m = new THREE.Group(); poe(m, jr); if (i % 2) m.rotation.y = Math.PI; g.add(m); g.roda = m; g.position.set((i % 2 ? -1 : 1) * e.bitola / 2, e.raio - cg, i > 1 ? -ez : ez); this.corpo.add(g); this.rodas.push(g); }
+    { const g = this.estepe = new THREE.Group(), k = Math.min(1, 0.45 / e.raio); poe(g, je); g.scale.setScalar(k); if (A.estBaixo) { g.rotation.z = -Math.PI / 2; g.position.set(0, y0 + 0.02 + (e.pn.larg - 0.23) / 2 - cgm, A.estBaixo); } else { g.rotation.y = Math.PI; g.rotation.y = Math.PI / 2; g.position.set(A.est[0], Math.max(A.est[1], A.piso + Math.min(e.raio, 0.45) - 0.12) - cgm, (A.ze ?? zt - 0.07) - e.pn.larg / 2); } this.corpo.add(g); }
+    this.baixo = new PorBaixo(this, { A, y0, cgm, ez, F, zt, yb, cb: peca('cambio', mt0.cambio).c || 50, yi: y0 - cgm, yd: R - e.dy + e.raio - e.r0 + e.alto - cgm });
     // alargador de borracha quando o pneu passa da lataria
     const fora = A.alarga || hx + 0.005, alarga = e.pn.larg / 2 + e.bitola / 2 - fora; if (alarga > 0.025) for (const s of [-1, 1]) for (const z of [-ez, ez]) { const n = 22, r = A.arco + 0.005, L = alarga + 0.05, h = new THREE.BufferGeometry(), p = [], ix = []; for (let i = 0; i <= n; i++) { const a = Math.PI * (0.06 + 0.88 * i / n), c = Math.cos(a), q = Math.sin(a); for (const [x, d] of [[fora - 0.04, 0.01], [fora - 0.05 + L * 0.8, 0.004], [fora - 0.05 + L, -0.025], [fora - 0.055 + L, -0.05]]) p.push(s * x, ya + 0.02 - cgm + q * (r + d), z + c * (r + d)); if (i < n) for (let k = 0; k < 3; k++) { const b = i * 4 + k; ix.push(b, b + 1, b + 4, b + 1, b + 5, b + 4); } } h.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); h.setIndex(ix); h.computeVertexNormals(); this.lixo.push(h); const m = new THREE.Mesh(h, M.plastico); m.castShadow = true; this.corpo.add(m); }
     // farol de verdade para a noite
@@ -130,19 +109,10 @@ export class ModeloJipe {
     // cabo do guincho
     this.cabo = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 1, 6), new THREE.MeshStandardMaterial({ color: '#d8d4c8', roughness: 0.35, metalness: 0.7 })); this.cabo.visible = false; this.cabo.frustumCulled = false;
     this.cinta = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.1, 12, 1, true), new THREE.MeshStandardMaterial({ color: '#ffb020', roughness: 0.8, side: THREE.DoubleSide })); this.cinta.visible = false;
+    // sombra dos cantos: maquete da carroceria e do chassi
+    { const L = this.corpo.children.filter(m => m.isMesh && m.userData.ao).map(m => ({ g: m.geometry })); L.push({ g: this.baixo.fixoGeo }); const cx3 = new THREE.Box3(); for (const l of L) { l.g.computeBoundingBox(); cx3.union(l.g.boundingBox); } cx3.expandByScalar(0.05); const Q = maquete(L, cx3); this.lixo.push(Q.T); this.u.tAO.value = Q.T; this.u.uA0.value.copy(Q.o); this.u.uA1.value.copy(Q.t); this.u.uAc.value = Q.c; }
     this.lixo.push(this.cabo.geometry, this.cabo.material, this.cinta.geometry, this.cinta.material);
   }
-  // braços, semieixos e barras de torção da suspensão independente; seguem o cubo em mostra()
-  #independente(yc, yd, ez, mt) {
-    const fim = g => { const j = mergeGeometries(g.map(q => { q.deleteAttribute('uv'); return q.index ? q.toNonIndexed() : q; })); this.lixo.push(j); return j; }, barra = (a, b, r, n = 8) => { const A = V3(a), d = V3(b).sub(A), q = new THREE.CylinderGeometry(r, r, d.length(), n); q.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize())); q.translate(...A.addScaledVector(d, 0.5).toArray()); return q; };
-    const braco = (w, r) => { const s = new THREE.Shape(), g = [barra([0, 0, w], [1, 0, 0.03], r), barra([0, 0, -w], [1, 0, -0.03], r), barra([0, 0, w + 0.04], [0, 0, -w - 0.04], r * 1.2)]; s.moveTo(0.42, 0.1); s.lineTo(1, 0.04); s.lineTo(1, -0.04); s.lineTo(0.42, -0.1); s.closePath(); const c = new THREE.ExtrudeGeometry(s, { depth: 0.02, bevelEnabled: false }); c.rotateX(Math.PI / 2); c.translate(0, 0.01, 0); g.push(c); return fim(g); };
-    const semi = [barra([0, 0, 0], [1, 0, 0], 0.017, 10)]; for (const x of [0.02, 0.8]) for (let i = 0; i < 4; i++) { const q = new THREE.CylinderGeometry(0.052 - (x > 0.5 ? 3 - i : i) * 0.007, 0.052 - (x > 0.5 ? 3 - i : i) * 0.007, 0.036, 14); q.rotateZ(Math.PI / 2); q.translate(x + 0.02 + i * 0.045, 0, 0); semi.push(q); }
-    const B = braco(0.17, 0.021), C = braco(0.12, 0.016), S = fim(semi), claro = mt({ color: '#4a4c4b', roughness: 0.55, metalness: 0.4 }), t = [], x = this.e.bitola / 2, manga = [];
-    for (const s of [1, -1]) { t.push(barra([s * 0.24, yc - 0.13, ez - 0.17], [s * 0.3, yc - 0.05, 0.12], 0.015)); const q = new THREE.BoxGeometry(0.12, 0.08, 0.07); q.translate(s * 0.31, yc - 0.03, 0.12); t.push(q); const w = new THREE.BoxGeometry(0.1, 0.26, 0.2); w.translate(s * 0.37, yc + 0.07, ez); t.push(w); }
-    manga.push(barra([0, -0.12, 0], [0, 0.14, 0], 0.028), barra([-0.03, 0, 0], [0.05, 0, 0], 0.08, 16), barra([0, -0.03, 0], [-0.03, -0.03, -0.17], 0.016)); const mg = fim(manga), fixo = new THREE.Mesh(fim(t), this.M.preto); this.corpo.add(fixo);
-    this.ifs = { yd, yc, lados: [1, -1].map(s => { const nova = (g, m) => { const h = new THREE.Mesh(g, m); h.castShadow = true; this.corpo.add(h); return h; }, k = nova(mg, claro); k.rotation.y = s > 0 ? 0 : Math.PI; return { s, k, x: x - 0.13, b: nova(B, this.M.preto), c: nova(C, claro), e: nova(S, claro) }; }) };
-  }
-  #braco(m, s, x0, y0, x1, y1, z) { m.position.set(s * x0, y0, z); m.scale.x = Math.hypot(x1 - x0, y1 - y0); m.rotation.set(0, s > 0 ? 0 : Math.PI, Math.atan2(y1 - y0, x1 - x0), 'YXZ'); }
   // teto de lona, rígido ou só santantônio
   #capota(tipo, A, rack) {
     const { hx, cint, yt, zs, zb, tomba, lb } = A, zt = A.zc ?? A.zt, duro = tipo === 'rigido', Rk = duro && A.canto || 0, zr = Rk ? zt + 0.012 : zt + 0.05, zl = zr + Rk, col = A.coluna || 0.08, inc = y => (y - cint) * tomba, topo = yt - 0.05, lado = (m, s, esp) => { const n = this.P[m].length; this.chapa(m, s, hx - 0.012, esp); return n; };
@@ -232,26 +202,6 @@ export class ModeloJipe {
   vidroLado(z0, z1, y0, y1, x) { const g = new THREE.PlaneGeometry(Math.abs(z1 - z0), y1 - y0); g.rotateY(Math.PI / 2); g.translate(x, (y0 + y1) / 2, (z0 + z1) / 2); this.bota('vidro', g); }
   #junta(L, uv) { const g = mergeGeometries(L.map(x => { const y = x.index ? x.toNonIndexed() : x; for (const a of Object.keys(y.attributes)) if (!['position', 'normal', uv && 'uv'].includes(a)) y.deleteAttribute(a); return y; })); this.lixo.push(g); return g; }
 
-  // pneu com o desenho de cada tipo e roda de aço estampada
-  #pneu(R, L) {
-    const cor = (g, c) => { const k = new THREE.Color(c), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([k.r, k.g, k.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g; };
-    const e = this.e, a = Math.min((e.pn.aro || e.aro || 16) * 0.0127, R * 0.62), tipo = e.pn.des, l = L / 2, h = R - a, alto = ALTURA[tipo] || 0.02, r = R - alto, t = [];
-    const meio = [[a + 0.002, l * 0.7], [a + 0.012, l * 0.84], [a + 0.022, l * 0.86], [a + h * 0.22, l * 0.95], [a + h * 0.3, l * 0.96], [a + h * 0.31, l * 1.0], [a + h * 0.36, l * 1.0], [a + h * 0.37, l * 0.985], [a + h * 0.62, l * 1.0], [a + h * 0.72, l * 0.985], [r - 0.012, l * 0.9], [r, l * 0.8], [r + 0.002, l * 0.4]], pf = [...meio, [r + 0.003, 0], ...meio.slice().reverse().map(([x, y]) => [x, -y])].map(([x, y]) => new THREE.Vector2(x, y)).reverse();
-    const pn = new THREE.LatheGeometry(pf, 44); pn.rotateZ(-Math.PI / 2); { const q = cor(pn, '#1f1e1c'), P = q.attributes.position, C = q.attributes.color, k = new THREE.Color('#090808'); for (let i = 0; i < P.count; i++) if (Math.hypot(P.getY(i), P.getZ(i)) > r - 0.002) C.setXYZ(i, k.r, k.g, k.b); t.push(q); }
-    const bloco = (w, d, x, ang, giro, c = '#141312', inc = 0) => { const g = new THREE.BoxGeometry(w, alto * 1.5, d), p = g.attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) > 0) { p.setX(i, p.getX(i) * 0.93); p.setZ(i, p.getZ(i) * 0.86); } g.computeVertexNormals(); g.rotateY(ang); g.rotateZ(inc); g.translate(x, r + alto * 0.25 - (inc ? 0.006 : 0), 0); g.rotateX(giro); t.push(cor(g, c)); }, V = Math.PI * 2;
-    banda(tipo, (w, d, x, ang, giro, inc = 0) => bloco(w, d, x, ang, giro, inc ? '#211f1d' : '#2b2927', inc), l, R);
-    // roda
-    const C = e.m.corRoda, q = [], d = L * 0.16, liga = e.roda?.liga; const ap = [[a + 0.012, l * 0.8], [a + 0.012, l * 0.9], [a - 0.001, l * 0.91], [a - 0.008, l * 0.8], [a - 0.014, l * 0.62], [a - 0.034, l * 0.52], [a - 0.036, d * 0.9], [a - 0.045, d * 0.8], ...(liga ? [[a * 0.8, d * 0.6], [a * 0.79, -l * 0.5]] : [...(e.roda?.tam?.[0] > 0.09 ? [[a * 0.86, d * 1.05], [a * 0.58, d * 1.25], [a * 0.53, d * 1.55]] : [[a * 0.72, d * 1.25], [a * 0.62, d * 1.6], [a * 0.54, d * 1.6]]), [a * 0.46, d * 1.15], [a * 0.2, d * 1.1], [0.0001, d * 1.1]])].map(([x, y]) => new THREE.Vector2(x, y)).reverse();
-    const g1 = new THREE.LatheGeometry(ap, 36); g1.rotateZ(-Math.PI / 2); q.push(cor(toCreasedNormals(g1.toNonIndexed(), 0.5), C)); const b = new THREE.CylinderGeometry(a - 0.01, a - 0.01, L * 0.9, 24, 1, true); b.rotateZ(Math.PI / 2); b.translate(-L * 0.05, 0, 0); q.push(cor(b, '#22211f'));
-    const tb = new THREE.CylinderGeometry(a * 0.86, a * 0.86, 0.06, 24); tb.rotateZ(Math.PI / 2); tb.translate(-l * 0.4, 0, 0); q.push(cor(tb, '#2e2c29'));
-    if (liga) { const x1 = d * 0.95; for (let i = 0; i < liga; i++) { const g = new THREE.BoxGeometry(0.03, a * 0.68, a * 0.34, 1, 3, 2), p = g.attributes.position; for (let v = 0; v < p.count; v++) { const f = p.getY(v) / (a * 0.68) + 0.5, z = p.getZ(v); p.setZ(v, z * (0.78 + 0.42 * f)); p.setX(v, p.getX(v) + (1 - f) * d * 0.55 - (Math.abs(z) > 0.001 ? 0.009 : 0)); p.setY(v, a * (0.2 + 0.66 * f)); } g.rotateX(i / liga * V); g.translate(x1, 0, 0); q.push(cor(toCreasedNormals(g.toNonIndexed(), 0.4), C)); }
-      const g = new THREE.CylinderGeometry(a * 0.3, a * 0.33, 0.04, 24); g.rotateZ(-Math.PI / 2); g.translate(d * 1.4, 0, 0); q.push(cor(g, C)); const dk = new THREE.CylinderGeometry(a * 0.7, a * 0.7, 0.02, 28); dk.rotateZ(Math.PI / 2); dk.translate(-l * 0.1, 0, 0); q.push(cor(dk, '#6f7070')); }
-    const jn = liga ? 0 : e.roda?.janelas || 8; for (let i = 0; i < jn; i++) { const g = new THREE.CylinderGeometry(1, 1, 0.012, 16); g.rotateZ(Math.PI / 2); const jt = e.roda?.tam || [0.075, 0.13]; g.scale(1, a * jt[0], a * jt[1]); g.rotateZ(0.32); g.translate(d * (jt[0] > 0.09 ? 1.16 : 1.12), a * (jt[0] > 0.09 ? 0.725 : 0.755), 0); g.rotateX(i / jn * V); q.push(cor(g, '#0c0b0a')); }
-    const pr = e.roda?.furos || 5; for (let i = 0; i < pr; i++) { const g = new THREE.CylinderGeometry(0.011, 0.013, 0.024, 6); g.rotateZ(-Math.PI / 2); g.translate(d * 1.15 + 0.012, a * 0.36, 0); g.rotateX(i / pr * V); q.push(cor(g, '#c9ccc9')); }
-    const cubo = (r1, r2, x0, x1, c, n = 18) => { const g = new THREE.CylinderGeometry(r2, r1, x1 - x0, n); g.rotateZ(-Math.PI / 2); g.translate((x0 + x1) / 2, 0, 0); q.push(cor(g, c)); }; cubo(a * 0.25, a * 0.24, d, d + 0.045, '#55544f'); cubo(a * 0.21, a * 0.19, d + 0.045, d + 0.07, e.roda?.cubo ? '#1b1b1a' : '#b9bcb9', 12); cubo(a * 0.12, a * 0.1, d + 0.07, d + 0.078, e.roda?.cubo || '#a3221a'); // roda livre
-    if (e.roda?.bead) { const n = new THREE.TorusGeometry(a + 0.004, 0.016, 8, 36); n.rotateY(Math.PI / 2); n.scale(0.8, 1, 1); n.translate(l * 0.93, 0, 0); q.push(cor(n, '#8f9496')); for (let i = 0; i < 18; i++) { const g = new THREE.CylinderGeometry(0.007, 0.007, 0.014, 6); g.rotateZ(Math.PI / 2); g.translate(l * 0.93 + 0.016, a + 0.004, 0); g.rotateX(i / 18 * V); q.push(cor(g, '#d6d9d9')); } }
-    return { pneu: mergeGeometries(t), aro: mergeGeometries(q) };
-  }
   #gente(x, y, z, camisa, chapeu, volante) {
     const cx = this.caixa.bind(this), tb = this.tubo.bind(this);
     cx(camisa, 0.36, 0.48, 0.22, x, y + 0.28, z - 0.05, 0.09); for (const s of [-1, 1]) { tb('jeans', [x + s * 0.09, y + 0.08, z], [x + s * 0.1, y + 0.1, z + 0.36], 0.075); tb('jeans', [x + s * 0.1, y + 0.1, z + 0.36], [x + s * 0.1, y - 0.22, z + 0.44], 0.06); }
@@ -265,41 +215,15 @@ export class ModeloJipe {
     const c = new THREE.SphereGeometry(0.118, 18, 9, 0, 6.3, 0, 1.5); c.translate(x, y + 0.728, z); this.bota(chapeu, c); cx('jeans', 0.37, 0.05, 0.23, x, y + 0.07, z - 0.05, 0.02);
     if (chapeu === 'palha') { const a = new THREE.CylinderGeometry(0.25, 0.26, 0.018, 22); a.translate(x, y + 0.745, z); this.bota(chapeu, a); } else cx(chapeu, 0.18, 0.018, 0.15, x, y + 0.742, z + 0.15, 0.008);
   }
+  // sombra das peças de baixo e dos aros: só na oficina; na trilha a da carroceria e a do pneu já cobrem
+  sombraFina(on) { this.grupo.traverse(o => { if (o.userData.fina) o.castShadow = on; }); }
   #fecha(G) { for (const k in this.P) if (this.P[k].length) { const g = mergeGeometries(this.P[k].map(x => { const y = x.index ? x.toNonIndexed() : x; y.deleteAttribute('uv'); return y; })); this.lixo.push(g); const m = new THREE.Mesh(g, this.M[k]); m.castShadow = true; G.add(m); this.P[k] = []; } }
-
-  // a lama sobe pela lataria conforme uSuj cresce
-  #enlameia(m, suj) {
-    const roda = suj === this.sujRoda;
-    m.onBeforeCompile = s => {
-      s.uniforms.uSuj = suj;
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vL;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvL=position;');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec3 vL; uniform float uSuj; float lama;
-        float hh(vec3 p){ p=fract(p*.3183+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
-        float rr(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(hh(i),hh(i+vec3(1,0,0)),f.x),mix(hh(i+vec3(0,1,0)),hh(i+vec3(1,1,0)),f.x),f.y),mix(mix(hh(i+vec3(0,0,1)),hh(i+vec3(1,0,1)),f.x),mix(hh(i+vec3(0,1,1)),hh(i+vec3(1,1,1)),f.x),f.y),f.z); }`)
-        .replace('#include <color_fragment>', `#include <color_fragment>
-        mat3 gi=mat3(.36,.48,-.8,-.8,.6,0.,.48,.64,.6); vec3 v1=gi*vL, v2=gi*v1, v3=gi*v2; float nl=rr(v1*5.)*.42+rr(v2*13.)*.27+rr(v3*31.)*.18+rr(gi*v3*73.)*.13, resp=rr(v2*27.)*.75+rr(v3*70.)*.25, esc=rr(vec3(vL.x*26.,vL.y*3.,vL.z*26.)+nl*3.);
-        ${roda ? 'lama=smoothstep(.0,.16,uSuj*1.15-nl*.95);' : 'float alt=max(vL.y+.35,0.); lama=smoothstep(0.,.09,uSuj*1.9-alt*1.15-nl*.95-esc*.1); lama=max(lama,smoothstep(.0,.05,uSuj*1.25-alt*.45-1.05+resp*.62)*step(.02,uSuj));'}
-        float po=${roda ? '.05' : 'smoothstep(.6,.0,vL.y+.4)*.13'}*(.4+nl);
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.3,.17,.1),po);
-        float seca=smoothstep(.35,.7,rr(vL*3.+7.));
-        diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.1,.045,.022),vec3(.2,.1,.052),nl*.7+seca*.35),lama*.97);`)
-        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(roughness+po*.6,.3+seca*.5+nl*.2,lama);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=metalness*(1.-lama);')
-        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        { float hL=lama*(.2+nl*.8+rr(v2*27.)*.25)*.006; vec3 px=dFdx(-vViewPosition), py=dFdy(-vViewPosition), r1=cross(py,normal), r2=cross(normal,px); float dt=dot(px,r1); normal=normalize(abs(dt)*normal-sign(dt)*(dFdx(hL)*r1+dFdy(hL)*r2)); }`)
-        .replace('#include <clearcoat_normal_fragment_maps>', '#include <clearcoat_normal_fragment_maps>\n#ifdef USE_CLEARCOAT\n clearcoatNormal=normal;\n#endif')
-        .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\n material.clearcoat*=1.-lama;\n#endif');
-    };
-    m.customProgramCacheKey = () => 'lama2' + roda; return m;
-  }
 
   // copia o estado da física
   mostra(j, dt) {
     this.grupo.position.set(...j.p); this.grupo.quaternion.set(...j.q);
     j.rodas.forEach((r, i) => { const g = this.rodas[i], y = -(j.solta - r.comp); g.position.y += (y - g.position.y) * Math.min(1, dt * 45); if (dt === 0) g.position.y = y; g.position.x = r.x; g.position.z = r.z; g.rotation.y = r.frente ? j.vira : 0; g.roda.rotation.x = i % 2 ? -r.giro : r.giro; g.roda.scale.set(r.fora ? 1.22 : 1 + 0.12 * Math.min(1, Math.max(0, (32 - j.libras) / 22)), 1, 1); });
-    this.susp.forEach((s, i) => { const r = this.rodas[i].position, y = r.y; if (this.heli[i >> 1]) { const b = y + 0.04, c = s.topo + 0.06; s.f.position.set(s.x, (b + c) / 2, r.z); s.f.scale.y = Math.max(0.1, c - b); } else s.f.position.set(s.x, y, r.z); s.a.position.set(s.x * 1.18, (y + s.topo + 0.12) / 2, r.z - Math.sign(r.z) * 0.12); s.a.scale.y = Math.max(0.1, s.topo + 0.12 - y); });
-    if (this.ifs) this.ifs.lados.forEach((l, i) => { const r = this.rodas[i].position, { yd, yc } = this.ifs; this.#braco(l.b, l.s, 0.24, yc - 0.13, l.x, r.y - 0.12, r.z); this.#braco(l.c, l.s, 0.38, yc + 0.07, l.x - 0.02, r.y + 0.14, r.z); this.#braco(l.e, l.s, 0.24, yd, l.x, r.y, r.z); l.k.position.set(l.s * l.x, r.y, r.z); l.k.rotation.y = (l.s > 0 ? 0 : Math.PI) + (this.rodas[i].rotation.y || 0); });
-    this.eixos.forEach((m, k) => { const a = this.rodas[k * 2].position, b = this.rodas[k * 2 + 1].position, fixa = !k && this.ifs; m.position.set(0, fixa ? this.ifs.yd : (a.y + b.y) / 2, a.z); m.rotation.z = fixa ? 0 : Math.atan2(a.y - b.y, a.x - b.x); const c = this.cardas[k], f = V3([-0.14, m.position.y + 0.01, a.z - Math.sign(a.z) * 0.2]), d = f.clone().sub(c.a); c.m.position.copy(c.a).addScaledVector(d, 0.5); c.m.scale.y = d.length(); c.m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); });
+    this.baixo.mostra(); this.grupo.updateMatrixWorld(); this.u.uInv.value.copy(this.corpo.matrixWorld).invert();
     const rol = -j.X[1]; this.zeca.rotation.z += (rol * 0.8 - this.zeca.rotation.z) * Math.min(1, dt * 5); this.zeca.rotation.x += (-j.Z[1] * 0.35 - this.zeca.rotation.x) * Math.min(1, dt * 5);
     const g = j.guincho; this.cabo.visible = this.cinta.visible = !!g;
     if (g) { const P = new THREE.Vector3(...j.mundo(0, this.ganchoY, this.ganchoZ)), A = new THREE.Vector3(...g.A), d = A.clone().sub(P), l = d.length(); this.cabo.position.copy(P).addScaledVector(d, 0.5); this.cabo.scale.y = l; this.cabo.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); this.cinta.position.copy(A); this.cinta.scale.set(g.raio || 0.33, 1, g.raio || 0.33); }

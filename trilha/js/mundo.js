@@ -92,15 +92,16 @@ const T = texturas().solo;
         float wB=smoothstep(.0,.3,mole*1.3-A.a*.55+B.a*.25-.02), wP=smoothstep(.36,.62,pd+(P.a-A.a)*.5), wM=smoothstep(.3,.62,vTipo.z+(M.a-A.a)*.7);
         // marca do pneu impressa no barro
         float ga=0.; vec2 gn=vec2(0.); if(vTipo.w>.02&&pt>0.){ vec2 q=vec2(vW.x*7.5,vW.z*5.5); float zz=q.y+abs(fract(q.x)-.5)*1.5; ga=smoothstep(.12,.3,abs(fract(zz)-.5)); gn=vec2(sign(fract(q.x)-.5)*.6,1.)*(smoothstep(.1,.2,abs(fract(zz)-.5))-smoothstep(.2,.34,abs(fract(zz)-.5)))*sign(fract(zz)-.5); float k=vTipo.w*pt*.75; ga*=k; gn*=k; }
-        vec3 cTerra=mix(vec3(.2,.088,.04),vec3(.47,.25,.135),A.b)*(.72+A.a*.5), cBarro=mix(vec3(.05,.021,.01),vec3(.25,.115,.056),B.b)*(.6+B.a*.7), cPedra=mix(vec3(.06,.05,.036),vec3(.52,.43,.31),P.b)*(.42+P.a*.95), cMato=mix(vec3(.055,.075,.022),vec3(.32,.17,.07),smoothstep(.22,.72,M.b))*(.6+M.a*.8);
+        vec3 cTerra=mix(vec3(.2,.088,.04),vec3(.47,.25,.135),A.b)*(.72+A.a*.5), cBarro=mix(vec3(.05,.021,.01),vec3(.25,.115,.056),B.b)*(.6+B.a*.7), cPedra=mix(vec3(.06,.05,.036),vec3(.52,.43,.31),P.b)*(.42+P.a*.95), cMato=mix(vec3(.085,.085,.03),vec3(.25,.145,.06),mix(.45,smoothstep(.1,.9,M.b),.35+.45*pt))*mix(1.,.68+M.a*.64,.4+.6*pt);
         cPedra=mix(cPedra,vec3(.1,.13,.035)*(.5+P.b),smoothstep(.62,.85,normalize(vN).y)*smoothstep(.52,.75,P.a*.5+am(tMato,uv/5.).a*.7)*.55*(1.-mole));
         vec3 c=mix(cTerra,cMato,wM); c=mix(c,cPedra,wP); c=mix(c,cBarro,wB); c*=vTom*(1.-ga*.3*(1.-wP));
         // água que empoça nos baixos do barro
         float um=clamp(vTipo.x*1.05+uMolha*(1.-wM*.6),0.,1.); altB=mix(mix(A.a,P.a,wP),B.a,wB)-ga*.1; agua=smoothstep(.0,.06,um*.47-altB-.03)*(1.-smoothstep(.12,.3,1.-normalize(vN).y)*.9)*(1.-wM);
         c*=mix(1.,.62,um*(1.-wB*.4)*(1.-agua)); c=mix(c,vec3(.085,.042,.021)*vTom,agua*.7);
-        nW=vec3(mix(mix(mix(A.xy*.8,M.xy*.8,wM),P.xy*1.15,wP),B.xy*1.25,wB)+gn*.55,0.)*mix(.45,1.,pt)*(1.-agua);
+        nW=vec3(mix(mix(mix(A.xy*.8,M.xy*.8,wM),P.xy*1.15,wP),B.xy*1.25,wB)+gn*.55,0.)*mix(.3,1.,pt)*(1.-agua);
         diffuseColor.rgb=c; `)
-        .replace('#include <normal_fragment_maps>', 'vec3 wn=inverseTransformDirection(normal,viewMatrix); wn=normalize(mix(wn,vec3(0.,1.,0.),agua*.7)); wn=normalize(wn+vec3(nW.x,0.,nW.y)*mix(1.,.55,1.-wn.y)+vec3(0.,(1.-wn.y)*nW.y*.4,0.)); normal=normalize((viewMatrix*vec4(wn,0.)).xyz);')
+        .replace('#include <normal_fragment_maps>', 'vec3 wn=inverseTransformDirection(normal,viewMatrix); wn=normalize(mix(wn,vec3(0.,1.,0.),agua*.7)); wn=normalize(wn+vec3(nW.x,0.,nW.y)*mix(1.,.55,1.-wn.y)+vec3(0.,(1.-wn.y)*nW.y*.4,0.)); normal=normalize((viewMatrix*vec4(wn,0.)).xyz); { vec3 da=dFdx(wn), db=dFdy(wn); roughnessFactor=min(1.,sqrt(roughnessFactor*roughnessFactor+min(.45,(dot(da,da)+dot(db,db))*1.2))); }') // brilho vira aspereza onde o relevo é menor que o pixel: sem isso o chão chuvisca
+
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(.96,.74,wP),mix(.62,.3,smoothstep(.35,1.,um)),max(wB,um*.75*(1.-wM))); roughnessFactor=mix(roughnessFactor,.07,agua);');
     };
     const ix = []; for (let i = 0; i < LIN; i++) for (let j = 0; j < m - 1; j++) { const a = i * m + j; ix.push(a, a + m, a + 1, a + 1, a + m, a + m + 1); }
@@ -161,7 +162,7 @@ const T = texturas().solo;
           vec3 k=mix(vec3(.055,.053,.048),mix(vec3(.5,.45,.37),vec3(.43,.33,.235),vTi.x),smoothstep(.08,.85,g.b*.62+d.b*.38))*(.35+g.a*1.05);
           float mu=smoothstep(.45,.8,n0.y)*smoothstep(.42,.62,texture2D(tBarro,o.xz*.6).a*.55+g.a*.35+vTi.y*.18); k=mix(k,mix(vec3(.035,.055,.012),vec3(.13,.17,.04),d.b),mu*.8);
           float su=smoothstep(min(.17,vE*.4),.0,vY-g.a*min(.14,vE*.3)); k=mix(k,mix(vec3(.1,.045,.02),vec3(.3,.15,.075),g.b),su*.9); k*=vec3(1.1,1.,.84)*mix(1.,.62,uU)*mix(.5,1.,smoothstep(-.15,.4,vH)); diffuseColor.rgb=k;`)
-        .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(normalize(n0+nR*1.35),0.)).xyz);')
+        .replace('#include <normal_fragment_maps>', 'vec3 wn=normalize(n0+nR*mix(.6,1.2,smoothstep(26.,6.,length(vViewPosition)))); normal=normalize((viewMatrix*vec4(wn,0.)).xyz); { vec3 da=dFdx(wn), db=dFdy(wn); roughnessFactor=min(1.,sqrt(roughnessFactor*roughnessFactor+min(.45,(dot(da,da)+dot(db,db))*1.2))); }')
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.88,.36,uU*(1.-mu))+su*.1;');
     };
     // três pedras-modelo: bola lascada por planos, sempre um pouco por dentro da medida da física
@@ -198,7 +199,7 @@ const T = texturas().solo;
 
   #mata() {
     const { t } = this, r = sorteio(t.def.semente * 5);
-    const mat = this.guarda(new THREE.MeshStandardMaterial({ map: texturas().folhas, alphaTest: 0.4, vertexColors: true, side: THREE.DoubleSide, roughness: 0.85, envMapIntensity: 0.8 }));
+    const mat = this.guarda(new THREE.MeshStandardMaterial({ map: texturas().folhas, alphaTest: 0.4, alphaToCoverage: true, vertexColors: true, side: THREE.DoubleSide, roughness: 0.85, envMapIntensity: 0.8 }));
     mat.onBeforeCompile = s => {
       s.uniforms.uT = this.tempo;
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uT;')

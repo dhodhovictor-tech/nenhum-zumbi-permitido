@@ -1,45 +1,44 @@
-// Desenho da banda de rodagem e letras da lateral, pelas pranchas do catálogo de pneus. Um caso por família de desenho.
-// b(largura, comprimento, x, ângulo, giro, inclinação) põe um cravo; l = meia largura da banda, R = raio do pneu.
-import * as THREE from 'three';
-export const ALTURA = { mi: 0.02, at: 0.013, ro: 0.011, ko: 0.014, xa: 0.017, km: 0.022, mt: 0.023, tr: 0.026, cr: 0.028, og: 0.036, op: 0.04, si: 0.03, sf: 0.032, lm: 0.03 };
-const V = Math.PI * 2, LADOS = [-1, 1];
+// Desenho da banda de rodagem de cada família, pelas pranchas do catálogo de pneus.
+// Cada cravo é um contorno de pontos [x, v]: x = 0 no meio da banda, 0,86 onde começa o ombro, até 1,36 descendo pela lateral;
+// v = avanço em volta do pneu, em passos (N passos por volta). lado = repete espelhado do outro lado, deslocado `desl` passos.
+// gira: o outro lado sai de cabeça para baixo (pneu que roda para os dois lados). E = beirada que alterna longa e curta.
+export const ALTURA = { mi: 0.017, at: 0.011, ro: 0.0095, gt: 0.0095, ko: 0.0125, xa: 0.0145, km: 0.0165, mt: 0.0175, tr: 0.0195, cr: 0.021, og: 0.032, op: 0.036, si: 0.026, sf: 0.027, lm: 0.026 };
+const E = 'E';
 const DES = {
-  // militar: garra reta de lado e miolo torto
-  mi(b, l, R) { roda(24, (g, s) => { b(l * 0.72, R * 0.13, s * l * 0.52, 0, g); b(l * 0.3, R * 0.12, s * l * 0.12, s * 0.7, g + 0.06); b(l * 0.2, R * 0.12, s * l * 0.93, 0, g, -s * 0.9); }); },
-  // misto de fábrica
-  at(b, l, R) { for (let i = 0; i < 36; i++) { for (const x of [-0.36, 0, 0.36]) b(l * 0.31, R * 0.12, x * l, 0.35, (i + (x ? 0.5 : 0)) / 36 * V); for (const s of LADOS) b(l * 0.26, R * 0.125, s * l * 0.74, -0.12 * s, (i + 0.25) / 36 * V); } },
-  // rodoviário (Scorpion ATR, Grandtrek): três nervuras quase contínuas, sulco reto
-  ro(b, l, R) { for (let i = 0; i < 40; i++) { for (const x of [-0.34, 0, 0.34]) b(l * 0.27, R * 0.143, x * l, x ? 0.14 * Math.sign(x) : -0.12, (i + (x ? 0.5 : 0)) / 40 * V); for (const s of LADOS) b(l * 0.32, R * 0.118, s * l * 0.76, s * 0.1, i / 40 * V); } },
-  // KO3, AT-980, Brutus: blocos em zigue-zague que se travam, ombro dentado
-  ko(b, l, R) { const N = 30; for (let i = 0; i < N; i++) { [-0.45, -0.15, 0.15, 0.45].forEach((x, k) => { const z = (i + (k % 2) * 0.5) / N * V; b(l * 0.27, R * 0.075, x * l, 0.75, z); b(l * 0.24, R * 0.07, (x + 0.02) * l, -0.55, z + 0.09); }); for (const s of LADOS) { b(l * (i % 2 ? 0.3 : 0.22), R * 0.14, s * l * 0.76, -s * 0.22, (i + 0.25) / N * V); if (i % 2) b(l * 0.22, R * 0.13, s * l * 0.96, 0, (i + 0.25) / N * V, -s * 1.1); } } },
-  // X-AT: bloco grande e irregular
-  xa(b, l, R) { roda(20, (g, s, i) => { b(l * 0.42, R * 0.15, s * l * 0.22, s * (i % 2 ? 0.9 : 0.15), g); b(l * 0.2, R * 0.1, s * l * 0.48, -s * 0.5, g + 0.13); b(l * (i % 2 ? 0.36 : 0.26), R * 0.2, s * l * 0.77, -s * 0.1, g + 0.1); if (i % 2) b(l * 0.24, R * 0.18, s * l * 0.97, 0, g + 0.1, -s * 1.05); }); },
-  // KM3: blocos inclinados em leque no miolo e ombro grosso
-  km(b, l, R) { const N = 20; for (let i = 0; i < N; i++) { const q = i % 2 ? 1 : -1; for (const x of [-0.34, 0, 0.34]) b(l * 0.3, R * 0.18, x * l, q * 0.42 + x * 0.5, (i + x * 0.6) / N * V); b(l * 0.2, R * 0.07, q * l * 0.17, -q * 0.7, (i + 0.5) / N * V); for (const s of LADOS) { b(l * (i % 2 ? 0.4 : 0.32), R * 0.19, s * l * 0.76, -s * 0.16, (i + 0.35) / N * V); b(l * 0.26, R * 0.12, s * l * 0.98, 0, (i + 0.35) / N * V, -s * 1.05); } } },
-  // RAZR MT, Bighorn, Scorpion MTR, Insano: cravo em S no miolo, garra alternada no ombro
-  mt(b, l, R) { roda(19, (g, s, i) => { b(l * 0.34, R * 0.12, s * l * 0.14, s * 0.95, g); b(l * 0.3, R * 0.11, s * l * 0.36, s * 0.3, g + 0.09); b(l * 0.44, R * 0.17, s * l * 0.72, -s * 0.16, g + 0.12); if (i % 2) b(l * 0.3, R * 0.15, s * l * 0.97, 0, g + 0.12, -s * 0.95); }); },
-  // Trepador: espinha de peixe com garra em degrau
-  tr(b, l, R) { roda(20, (g, s, i) => { b(l * 0.56, R * 0.13, s * l * 0.25, s * 0.62, g); b(l * 0.5, R * 0.16, s * l * 0.7, s * 0.14, g - 0.13); b(l * (i % 2 ? 0.34 : 0.24), R * 0.15, s * l * 0.98, 0, g - 0.14, -s * 1.05); }); },
-  // Creepy Crawler: blocos quase hexagonais, bem separados
-  cr(b, l, R) { const N = 16; for (let i = 0; i < N; i++) { const g = i / N * V, m = (i + 0.5) / N * V; for (const s of LADOS) { b(l * 0.4, R * 0.19, s * l * 0.25, 0, g); b(l * 0.28, R * 0.27, s * l * 0.25, 0, g); b(l * 0.42, R * 0.2, s * l * 0.77, s * 0.12, m); b(l * 0.34, R * 0.17, s * l * 1.0, 0, m, -s * 1.05); } b(l * 0.34, R * 0.15, 0, 0, m); } },
-  // Ogro recapado: pás transversais quase retas, abertas no meio
-  og(b, l, R) { const N = 19; for (let i = 0; i < N; i++) for (const s of LADOS) { const g = i / N * V; b(l * 0.52, R * 0.105, s * l * 0.32, s * 0.24, g); b(l * 0.5, R * 0.11, s * l * 0.76, 0, g - 0.03); b(l * 0.38, R * 0.12, s * l * 1.0, 0, g - 0.03, -s * 1.1); } },
-  // Ogro Pro: pás curvas e alternadas
-  op(b, l, R) { roda(16, (g, s) => { b(l * 0.42, R * 0.12, s * l * 0.17, s * 0.7, g + 0.04); b(l * 0.42, R * 0.13, s * l * 0.5, s * 0.3, g - 0.05); b(l * 0.42, R * 0.15, s * l * 0.83, -s * 0.06, g - 0.08); b(l * 0.36, R * 0.14, s * l * 1.01, 0, g - 0.08, -s * 1.1); }); },
-  // Mamute, estilo Simex: corrente no meio e garra larga de cada lado
-  si(b, l, R) { for (let i = 0; i < 34; i++) for (const s of LADOS) b(l * 0.17, R * 0.125, s * l * 0.11, s * 0.3, i / 34 * V); roda(17, (g, s) => { b(l * 0.4, R * 0.15, s * l * 0.44, s * 0.42, g); b(l * 0.42, R * 0.17, s * l * 0.78, -s * 0.06, g - 0.06); b(l * 0.32, R * 0.15, s * l * 1.0, 0, g - 0.06, -s * 1.05); }); },
-  // Sem Fronteira: cravo direcional em V
-  sf(b, l, R) { roda(18, (g, s) => { b(l * 0.5, R * 0.12, s * l * 0.2, s * 0.85, g); b(l * 0.46, R * 0.14, s * l * 0.55, s * 0.55, g - 0.15); b(l * 0.36, R * 0.17, s * l * 0.86, s * 0.1, g - 0.23); b(l * 0.3, R * 0.14, s * l * 1.0, 0, g - 0.23, -s * 1.05); }); },
-  // Lameiro 7.50: garra de trator, que cruza o meio
-  lm(b, l, R) { roda(14, (g, s) => { b(l * 0.8, R * 0.1, s * l * 0.22, s * 0.62, g); b(l * 0.62, R * 0.13, s * l * 0.76, s * 0.2, g - 0.17); b(l * 0.4, R * 0.13, s * l * 1.0, 0, g - 0.19, -s * 1.1); }); },
+  mi: { N: 24, desl: 0.5, lado: [[[0.0, 0.24], [0.3, 0.04], [1.2, 0.04], [1.2, 0.5], [0.36, 0.5], [0.04, 0.72]]] },
+  at: { N: 36, desl: 0.5, gira: 1, meio: [[[-0.17, 0.04], [0.17, 0.2], [0.17, 0.94], [-0.17, 0.78]]], lado: [[[0.23, 0.0], [0.55, 0.14], [0.55, 0.88], [0.23, 0.74]], [[0.62, 0.1], [1.12, 0.1], [1.12, 0.84], [0.62, 0.84]]] },
+  // Scorpion ATR: nervura larga no meio com cortes em X e blocos de ombro retos
+  ro: { N: 46, desl: 0.5, gira: 1, meio: [[[-0.2, 0.04], [-0.06, 0.16], [0.06, 0.04], [0.2, 0.16], [0.2, 0.96], [0.06, 0.84], [-0.06, 0.96], [-0.2, 0.84]]], lado: [[[0.25, 0.1], [0.56, 0.4], [0.56, 1.28], [0.25, 0.98]], [[0.61, 0.04], [1.14, 0.04], [1.14, 0.9], [0.61, 0.9]]] },
+  // Grandtrek: quatro fileiras inclinadas em V, sulcos retos
+  gt: { N: 40, desl: 0, lado: [[[0.04, 0.0], [0.3, 0.42], [0.3, 1.3], [0.04, 0.88]], [[0.36, 0.1], [0.62, 0.44], [0.62, 1.32], [0.36, 0.98]], [[0.68, 0.0], [1.16, 0.14], [1.16, 1.0], [0.68, 0.88]]] },
+  // KO3, AT-980, Brutus: ganchos em S que se travam
+  ko: { N: 27, desl: 0.5, gira: 1, lado: [[[0.03, 0.0], [0.2, 0.06], [0.2, 0.5], [0.36, 0.56], [0.36, 1.32], [0.21, 1.26], [0.2, 0.86], [0.03, 0.8]], [[0.7, 0.35], [0.7, 1.13], [0.57, 1.2], [0.57, 1.6], [0.42, 1.66], [0.42, 0.86], [0.54, 0.8], [0.55, 0.42]], [[0.76, 0.0], [0.96, 0.0], [E, 0.06], [E, 0.52], [1.02, 0.58], [1.0, 0.82], [0.76, 0.82]]] },
+  // Geolandar X-AT: blocos grandes de cantos quebrados
+  xa: { N: 17, desl: 0.5, gira: 1, lado: [[[0.03, 0.08], [0.18, -0.06], [0.42, 0.04], [0.42, 0.4], [0.3, 0.48], [0.3, 0.76], [0.14, 0.88], [0.03, 0.8]], [[0.36, 0.55], [0.5, 0.47], [0.63, 0.58], [0.63, 0.96], [0.5, 1.05], [0.36, 0.94]], [[0.69, 0.0], [0.86, -0.06], [E, -0.06], [E, 0.4], [0.94, 0.44], [0.9, 0.58], [0.69, 0.54]], [[0.7, 0.63], [1.12, 0.66], [1.12, 0.87], [0.7, 0.87]]] },
+  // KM3: miolo em blocos inclinados que se cruzam, ombro grosso
+  km: { N: 15, desl: 0.5, gira: 1, meio: [[[-0.5, 0.1], [-0.28, -0.02], [-0.18, 0.24], [-0.42, 0.4]], [[-0.22, -0.05], [0.06, -0.2], [0.16, 0.08], [-0.12, 0.22]], [[0.12, -0.22], [0.42, -0.34], [0.5, -0.04], [0.22, 0.06]], [[-0.5, 0.5], [-0.36, 0.42], [-0.24, 0.66], [-0.5, 0.82]], [[-0.3, 0.38], [0.0, 0.22], [0.1, 0.5], [-0.18, 0.62]], [[0.06, 0.18], [0.3, 0.08], [0.42, 0.38], [0.16, 0.46]], [[0.36, 0.06], [0.5, 0.02], [0.5, 0.36], [0.47, 0.36]]], lado: [[[0.57, 0.0], [0.84, 0.03], [E, 0.03], [E, 0.4], [0.86, 0.4], [0.59, 0.34]], [[0.57, 0.46], [0.7, 0.5], [1.14, 0.52], [1.14, 0.88], [0.72, 0.88], [0.58, 0.9]]] },
+  // RAZR, Bighorn, Scorpion MTR, Insano: S inclinado no miolo e garra curva no ombro
+  mt: { N: 18, desl: 0.5, gira: 1, lado: [[[0.03, 0.16], [0.14, -0.04], [0.3, 0.0], [0.36, 0.2], [0.32, 0.36], [0.46, 0.46], [0.48, 0.72], [0.36, 0.9], [0.24, 0.82], [0.2, 0.58], [0.06, 0.46]], [[0.5, 0.18], [0.62, 0.02], [0.84, -0.04], [E, -0.04], [E, 0.46], [0.9, 0.48], [0.76, 0.56], [0.7, 0.78], [0.58, 0.8], [0.55, 0.42]]] },
+  // Trepador e RZJ: setas encaixadas
+  tr: { N: 19, desl: 0.5, lado: [[[0.015, 0.36], [0.2, 0.04], [0.42, -0.14], [0.52, -0.06], [0.5, 0.26], [0.32, 0.4], [0.16, 0.7], [0.015, 0.92]], [[0.57, -0.1], [0.7, -0.32], [0.86, -0.38], [E, -0.38], [E, 0.16], [0.92, 0.18], [0.76, 0.28], [0.64, 0.5], [0.55, 0.46], [0.56, 0.18]]] },
+  // Creepy Crawler: colmeia de blocos grandes
+  cr: { N: 12, desl: 0.5, gira: 1, lado: [[[0.03, 0.12], [0.16, 0.0], [0.36, 0.0], [0.5, 0.14], [0.5, 0.36], [0.36, 0.5], [0.16, 0.52], [0.03, 0.42]], [[0.24, 0.58], [0.4, 0.56], [0.5, 0.64], [0.48, 0.86], [0.36, 0.94], [0.22, 0.88]], [[0.57, 0.1], [0.7, 0.0], [0.86, 0.0], [1.34, 0.02], [1.34, 0.44], [0.88, 0.46], [0.72, 0.44], [0.57, 0.34]], [[0.56, 0.56], [0.72, 0.52], [1.16, 0.54], [1.16, 0.9], [0.74, 0.92], [0.56, 0.8]]] },
+  // Ogro recapado: pá de lado a lado, quase reta, com corte no meio
+  og: { N: 20, desl: 0, lado: [[[0.03, 0.16], [0.24, 0.2], [0.46, 0.08], [0.86, 0.0], [1.36, 0.0], [1.36, 0.42], [0.86, 0.46], [0.5, 0.5], [0.26, 0.6], [0.03, 0.54]]] },
+  // Ogro Pro: pá curva, um lado encaixa no outro
+  op: { N: 15, desl: 0.5, lado: [[[-0.06, 0.62], [0.06, 0.3], [0.24, 0.1], [0.52, -0.06], [0.86, -0.12], [1.36, -0.12], [1.36, 0.3], [0.86, 0.32], [0.56, 0.36], [0.34, 0.48], [0.2, 0.72], [0.06, 0.84]]] },
+  // Mamute (Simex): corrente dupla no meio e garra larga recortada
+  si: { N: 17, desl: 0.5, lado: [[[0.02, 0.06], [0.17, 0.02], [0.22, 0.16], [0.2, 0.42], [0.02, 0.46]], [[0.02, 0.56], [0.17, 0.52], [0.22, 0.66], [0.2, 0.92], [0.02, 0.96]], [[0.27, 0.2], [0.36, 0.02], [0.5, -0.1], [0.62, -0.04], [0.74, 0.0], [0.86, -0.02], [1.36, -0.02], [1.36, 0.5], [0.86, 0.52], [0.72, 0.42], [0.58, 0.42], [0.46, 0.56], [0.3, 0.58]]] },
+  // Sem Fronteira: V direcional em três degraus
+  sf: { N: 18, desl: 0.5, lado: [[[0.0, 0.6], [0.12, 0.34], [0.3, 0.18], [0.36, 0.44], [0.18, 0.7], [0.08, 0.98], [0.0, 0.98]], [[0.35, 0.12], [0.5, -0.12], [0.64, -0.2], [0.66, 0.14], [0.52, 0.32], [0.41, 0.42]], [[0.69, -0.26], [0.86, -0.42], [1.36, -0.42], [1.36, 0.06], [0.9, 0.08], [0.72, 0.2]]] },
+  // Lameiro: garra de trator que passa do meio
+  lm: { N: 15, desl: 0.5, lado: [[[-0.12, 0.62], [0.08, 0.44], [0.3, 0.2], [0.56, 0.0], [0.86, -0.1], [1.36, -0.1], [1.36, 0.2], [0.88, 0.22], [0.64, 0.32], [0.4, 0.5], [0.18, 0.78], [0.0, 0.92], [-0.1, 0.88]]] },
 };
-const roda = (N, f) => { for (let i = 0; i < N; i++) for (const s of LADOS) f((i + (s > 0 ? 0.5 : 0)) / N * V, s, i); };
-export const banda = (des, bloco, l, R) => (DES[des] || DES.at)(bloco, l, R);
-
-// anel com as letras da lateral: 'MARCA|MODELO'. Branca nos que têm letra branca, preto no preto nos outros
-export function letras(pn, a, h, l) {
-  const T = 512, c = document.createElement('canvas'); c.width = c.height = T; const x = c.getContext('2d'), re = a + h * 0.8, f = T / 2 / re, r = (a + h * 0.53) * f, tam = h * 0.27 * f;
-  x.fillStyle = pn.branca ? '#e9e6dc' : '#474441'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `800 ${tam}px "Saira Semi Condensed", Arial, sans-serif`;
-  pn.letra.split('|').forEach((t, k) => { const larg = [...t].map(q => x.measureText(q).width + tam * 0.1), tot = larg.reduce((s, v) => s + v, 0); let u = -tot / 2; [...t].forEach((q, i) => { const g = (u + larg[i] / 2) / r; u += larg[i]; x.save(); x.translate(T / 2, T / 2); x.rotate(k ? Math.PI - g : g); x.translate(0, -r); if (k) x.rotate(Math.PI); x.fillText(q, 0, 0); x.restore(); }); });
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const g = new THREE.RingGeometry(a + h * 0.36, re, 48, 1); g.rotateY(Math.PI / 2); g.translate(l * 1.004, 0, 0); return { g, t };
+// f(contorno em [x, graus em radianos], ombro longo?) para cada cravo da volta
+export function banda(des, f) {
+  const D = DES[des] || DES.at, p = Math.PI * 2 / D.N;
+  for (let i = 0; i < D.N; i++) { const e = i % 2 ? 1.34 : 1.14;
+    for (const q of D.meio || []) f(q.map(([x, v]) => [x, (i + v) * p]));
+    for (const q of D.lado || []) { const r = q.map(([x, v]) => [x === E ? e : x, v]); f(r.map(([x, v]) => [x, (i + v) * p])); f(r.map(([x, v]) => [-x, (i + D.desl + (D.gira ? 1 - v : v)) * p])); }
+  }
 }

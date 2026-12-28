@@ -46,7 +46,7 @@ export class Oficina {
     const d = b.dataset;
     if (d.g) { this.grupo = d.g; this.aberto = null; this.desenha(); $('ofCorpo').scrollTop = 0; document.querySelector(`#ofAbas [data-g="${d.g}"]`)?.focus({ preventScroll: true }); return; }
     if (d.mod) { this.mod = this.mod === d.mod ? null : d.mod; this.desenha(); document.querySelector(`#ofCorpo [data-mod="${d.mod}"]`)?.focus({ preventScroll: true }); return; }
-    if (d.campo && !d.p) { this.mod = d.campo === 'pneu' ? peca('pneu', this.montagem().pneu).mod : null; this.aberto = this.aberto === d.campo ? null : d.campo; this.desenha(); document.querySelector(`#ofCorpo [data-campo="${d.campo}"]:not([data-p])`)?.focus({ preventScroll: true }); return; }
+    if (d.campo && !d.p) { this.mod = d.campo === 'pneu' ? peca('pneu', this.montagem().pneu).mod : null; this.aberto = this.aberto === d.campo ? null : d.campo; this.desenha(); if (this.aberto) this.aoVer?.(d.campo); document.querySelector(`#ofCorpo [data-campo="${d.campo}"]:not([data-p])`)?.focus({ preventScroll: true }); return; }
     if (d.p) {
       const id = d.campo === 'relacao' ? +d.p : d.p, p = peca(d.campo, id);
       const x = this.conta(d.campo, id); if (x.n === 2) return this.recado(`${p.nome} não cabe. ${x.t}`, 7000);

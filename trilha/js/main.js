@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { TRILHAS, NOMES } from './trilhas.js';
 import { JIPES } from './jipes.js';
-import { monta } from './pecas.js';
+import { monta, montagemOriginal } from './pecas.js';
 import { Oficina } from './oficina.js';
+import { Estudio } from './estudio.js';
 import { Terreno, lerp } from './terreno.js';
 import { Jipe, PRESSOES } from './fisica.js';
 import { Mundo } from './mundo.js';
@@ -19,14 +20,23 @@ const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // ---- cena ------------------------------------------------------------------
 const render = new THREE.WebGLRenderer({ canvas: $('tela'), antialias: true, powerPreference: 'high-performance' });
 render.shadowMap.enabled = true; render.shadowMap.type = THREE.PCFSoftShadowMap; render.toneMapping = THREE.ACESFilmicToneMapping;
-let escala = Math.min(devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 1.5 : 1.75);
+// resolução: começa perto da tela do aparelho e sobe ou desce conforme ele aguenta. Tela comum (1x) ganha folga para alisar as bordas
+const DPR = devicePixelRatio || 1, cel0 = matchMedia('(pointer: coarse)').matches, PISO = cel0 ? Math.min(DPR, 1.15) : 1, TETO = DPR <= 1.2 ? 1.5 : Math.min(DPR, 2); let escala = Math.max(PISO, Math.min(DPR <= 1.2 ? 1.25 : DPR, cel0 ? 1.6 : 1.75)), teto = TETO, leveza = 0;
 const cam = new THREE.PerspectiveCamera(58, 1, 0.1, 900);
 const som = new Som(), part = new Particulas();
 
 let escolha = guarda.le('escolha', { trilha: 'nono', jipe: 'cinquentao' });
 if (!TRILHAS.some(t => t.id === escolha.trilha)) escolha.trilha = 'nono'; if (!JIPES.some(t => t.id === escolha.jipe)) escolha.jipe = 'cinquentao'; 
 let recordes = guarda.le('recordes2', {}); // 2: a física mudou, tempo antigo não compara
-const oficina = new Oficina(guarda, () => { abreJipe(); posiciona(); desenhaMenu(); }, som);
+const oficina = new Oficina(guarda, () => { abreJipe(); posiciona(); desenhaMenu(); if (naOficina()) { estudio.poe(modelo, jipe, esp); verBotoes(); } }, som);
+// ---- galpão da oficina: a câmera vai até a peça aberta
+let estudio; const naOficina = () => document.body.classList.contains('of');
+oficina.aoVer = c => { estudio?.original(false); estudio?.campo(c); verBotoes(); };
+function verBotoes() { document.querySelectorAll('#ofVer button').forEach(b => { const v = b.dataset.v; b.setAttribute('aria-pressed', v === 'erguer' ? !!estudio.qh : v === 'rodas' ? estudio.sem : v === 'original' ? !!estudio.vendo : v === 'amplo' ? document.body.classList.contains('amplo') : estudio.jeito === v); }); $('ofSelo').hidden = !estudio.vendo; }
+function entraOficina() { estudio ||= new Estudio(render, cel0); if (!estudio.ligada) { estudio.ligada = 1; estudio.liga($('tela'), naOficina); } render.toneMappingExposure = 1.0; estudio.poe(modelo, jipe, esp); estudio.vista('carro'); verBotoes(); }
+function saiOficina() { estudio.sai(); document.body.classList.remove('amplo'); mundo.cena.add(modelo.grupo); modelo.grupo.visible = true; render.toneMappingExposure = mundo.clima.exp; posiciona(); tamanho(); }
+$('ofVer').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const v = b.dataset.v; if (v === 'erguer') { estudio.qh = estudio.qh ? 0 : 1; estudio.mudou = 9; } else if (v === 'rodas') { estudio.sem = !estudio.sem; estudio.mudou = 9; } else if (v === 'original') { if (!estudio.base) { const m = monta(base, montagemOriginal(base)), j = new Jipe(m, terreno); estudio.compara(new ModeloJipe(m, m.m.cor, j.cg), j, m); } estudio.original(!estudio.vendo); } else if (v === 'amplo') document.body.classList.toggle('amplo'); else estudio.vista(v); verBotoes(); });
+function areaLivre() { const W = innerWidth, H = innerHeight, p = $('oficina').getBoundingClientRect(), f = $('ofFaixa').getBoundingClientRect(); return p.top > 40 ? [0, Math.round(f.bottom), W, Math.max(80, Math.round(p.top - f.bottom + 12))] : [Math.round(p.right), 0, Math.max(80, Math.round(W - p.right)), Math.round(f.top) - 40]; }
 let base, def, esp, terreno, mundo, jipe, modelo, estado = 'menu', corrida, camModo = 0, orb = { a: 0, b: 0, t: 0 }, camPos = new THREE.Vector3(), camAlvo = new THREE.Vector3();
 const CAMS = [{ nome: 'perto', d: 5.4, h: 2.1 }, { nome: 'longe', d: 8.6, h: 3.6 }, { nome: 'capô', d: 0, h: 0 }];
 
@@ -60,11 +70,11 @@ $('menu').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; som.liga();
   if (b.dataset.t && b.dataset.t !== escolha.trilha) { escolha.trilha = b.dataset.t; desenhaMenu(); espera(() => { abreTrilha(); abreJipe(); posiciona(); }); }
   if (b.dataset.j) { escolha.jipe = b.dataset.j; abreJipe(); posiciona(); desenhaMenu(); }
-  if (b.id === 'abreOf') { oficina.abre(base); document.body.classList.add('of'); oficina.desenha(); $('ofSai').focus(); return; }
+  if (b.id === 'abreOf') { oficina.abre(base); document.body.classList.add('of'); oficina.desenha(); entraOficina(); $('ofSai').focus(); return; }
   guarda.poe('escolha', escolha); if (b.id === 'largar') comeca();
   if (!b.isConnected) document.querySelector(`[data-${b.dataset.t ? 't' : 'j'}="${b.dataset.t || b.dataset.j}"]`)?.focus();
 });
-$('ofSai').onclick = () => { document.body.classList.remove('of'); desenhaMenu(); $('abreOf').focus(); };
+$('ofSai').onclick = () => { document.body.classList.remove('of'); saiOficina(); desenhaMenu(); $('abreOf').focus(); };
 addEventListener('keydown', e => { if (e.code === 'Escape' && document.body.classList.contains('of')) $('ofSai').click(); });
 function montaRota() {
   const a = terreno.largada, L = terreno.chegada - a, C = { atoleiro: '#b5683a', rio: '#5fa3b8', pinguela: '#5fa3b8' };
@@ -209,9 +219,9 @@ function moveCamera(dt) {
   const { p, Z, Y } = jipe, n = Math.hypot(Z[0], Z[2]) || 1, fx = Z[0] / n, fz = Z[2] / n;
   tremor = Math.max(0, tremor - dt * 3); if (!calmo) tremor = Math.max(tremor, Math.min(0.6, (jipe.batida - 1) * 0.12));
   if (estado === 'menu') {
-    const cel = innerWidth < 700 && innerHeight > innerWidth, a = Math.atan2(fx, fz) + 0.72 + (calmo ? 0 : Math.sin(performance.now() / 6500) * 0.22), of = document.body.classList.contains('of'), d = cel ? 6.6 : of ? 6.2 : 5.6; cam.position.set(p[0] + Math.sin(a) * d, p[1] + 0.85, p[2] + Math.cos(a) * d); const y = terreno.altura(cam.position.x, cam.position.z) + 0.5; cam.position.y = Math.max(cam.position.y, y);
+    const cel = innerWidth < 700 && innerHeight > innerWidth, a = Math.atan2(fx, fz) + 0.72 + (calmo ? 0 : Math.sin(performance.now() / 6500) * 0.22), d = cel ? 6.6 : 5.6; cam.position.set(p[0] + Math.sin(a) * d, p[1] + 0.85, p[2] + Math.cos(a) * d); const y = terreno.altura(cam.position.x, cam.position.z) + 0.5; cam.position.y = Math.max(cam.position.y, y);
     // o painel tapa um lado da tela: desloca o centro da imagem para o lado livre
-    const W = innerWidth, H = innerHeight; cam.setViewOffset(W, H, cel ? 0 : -Math.min(of ? 500 : 430, W * (of ? 0.52 : 0.46)) / 2, cel ? H * 0.31 : 0, W, H); cam.lookAt(p[0], p[1] + 0.15, p[2]); return;
+    const W = innerWidth, H = innerHeight; cam.setViewOffset(W, H, cel ? 0 : -Math.min(430, W * 0.46) / 2, cel ? H * 0.31 : 0, W, H); cam.lookAt(p[0], p[1] + 0.15, p[2]); return;
   }
   if (cam.view) cam.clearViewOffset();
   orb.t -= dt; if (orb.t < 0 && Math.abs(jipe.frente) > 0.7) { const k = Math.exp(-dt * 2.2); orb.a *= k; orb.b *= k; }
@@ -236,12 +246,19 @@ function painel() {
 function tamanho() { const w = innerWidth, h = innerHeight; render.setPixelRatio(escala); render.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 72 : 58; cam.updateProjectionMatrix(); }
 addEventListener('resize', tamanho);
 
-let antes = performance.now(), media = 16, ajuste = 0, tinhaGuincho = false;
+let vez = false, antes = performance.now(), media = 16, ajuste = performance.now() + 4000, tinhaGuincho = false, lentos = 0;
 function quadro(agora) {
   requestAnimationFrame(quadro); const real = agora - antes, dt = Math.min(0.05, Math.max(0.001, real / 1000)); antes = agora;
   if (!mundo || !jipe) return;
   // aparelho sofrendo: baixa a resolução aos poucos
-  if (real < 200) media += (real - media) * 0.03; if (estado === 'jogo' && media > 26 && escala > 0.8 && agora > ajuste) { ajuste = agora + 2500; escala = Math.max(0.8, escala - 0.25); media = 18; tamanho(); }
+  if (naOficina()) { estudio.quadro(dt, areaLivre()); return; }
+  // um engasgo isolado não conta; três quadros muito lentos seguidos, sim
+  if (real < 200) { media += (real - media) * 0.03; lentos = 0; } else if (++lentos > 2) media = 40;
+  if (estado === 'jogo' && agora > ajuste) {
+    if (media > 25) { ajuste = agora + 2500; media = 18; if (escala > PISO) { teto = Math.max(PISO, escala - 0.25); escala = teto; tamanho(); } else if (leveza < 2) { leveza++; if (leveza === 1) render.shadowMap.autoUpdate = false; else { mundo.sol.shadow.mapSize.set(1024, 1024); mundo.sol.shadow.map?.dispose(); mundo.sol.shadow.map = null; } } else if (escala > 0.85) { escala = teto = Math.max(0.85, escala - 0.1); tamanho(); } }
+    else if (media < 17.6 && escala + 0.05 < teto && !leveza) { ajuste = agora + 5000; escala = Math.min(teto, escala + 0.25); tamanho(); } else if (media < 17.6) ajuste = agora + 1000;
+  }
+  if (leveza) { vez = !vez; if (vez) render.shadowMap.needsUpdate = true; }
   if (estado === 'jogo' || estado === 'fim') {
     leControles(); jipe.anda(dt, ctrl); efeitos(dt);
     if (corrida.ocupado) { corrida.ocupado = Math.max(0, corrida.ocupado - dt); if (!corrida.ocupado) { const f = corrida.aoFim; corrida.aoFim = null; f?.(); atualizaFerr(); } }
@@ -258,7 +275,7 @@ function quadro(agora) {
   render.render(mundo.cena, cam);
 }
 // para testes no navegador
-globalThis.__jogo = { get jipe() { return jipe; }, get terreno() { return terreno; }, get modelo() { return modelo; }, get mundo() { return mundo; }, get estado() { return estado; }, get corrida() { return corrida; }, cam, render, part, ctrl, tecla, passo(n, c) { for (let k = 0; k < n; k++) { jipe.anda(1 / 60, c || ctrl); } }, cola, efeitos, moveCamera };
+globalThis.__jogo = { get jipe() { return jipe; }, get terreno() { return terreno; }, get modelo() { return modelo; }, get mundo() { return mundo; }, get estudio() { return estudio; }, get estado() { return estado; }, get corrida() { return corrida; }, cam, render, part, ctrl, tecla, passo(n, c) { for (let k = 0; k < n; k++) { jipe.anda(1 / 60, c || ctrl); } }, cola, efeitos, moveCamera };
 
 tamanho();
 const fonte = document.fonts?.load ? Promise.race([document.fonts.load("20px 'Saira Stencil One'"), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve();

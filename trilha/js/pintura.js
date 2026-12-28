@@ -1,0 +1,59 @@
+// Acabamento de tudo que é do jipe: lama que sobe pela lataria, poeira e sombra nos cantos (oclusão).
+// A lama usa uma textura com mipmap: de longe ela vira cor lisa em vez de granulado.
+import * as THREE from 'three';
+
+let RUIDO; // r = manchas, g = respingos, ba = relevo
+export function ruido() {
+  if (RUIDO) return RUIDO; const n = 256; let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, soma = l => { const a = new Float32Array(n * n); for (const [g, f] of l) { const p = Float32Array.from({ length: g * g }, r); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const X = x / n * g, Y = y / n * g, i = X | 0, j = Y | 0; let u = X - i, v = Y - j; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); const q = (a, b) => p[(b % g) * g + a % g]; a[y * n + x] += f * ((q(i, j) * (1 - u) + q(i + 1, j) * u) * (1 - v) + (q(i, j + 1) * (1 - u) + q(i + 1, j + 1) * u) * v); } } return a; };
+  const A = soma([[4, .42], [9, .28], [21, .18], [47, .12]]), B = new Float32Array(n * n), H = soma([[14, .5], [33, .35], [70, .15]]), d = new Uint8Array(n * n * 4);
+  for (let k = 0; k < 520; k++) { const x = r() * n, y = r() * n, R = 1.2 + r() ** 3 * 9; for (let j = -R | 0; j <= R; j++) for (let i = -R | 0; i <= R; i++) { const q = 1 - Math.hypot(i, j) / R; if (q > 0) { const p = ((y + j + n | 0) % n) * n + (x + i + n | 0) % n; B[p] = Math.max(B[p], Math.min(1, q * 2.2)); } } }
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = y * n + x, h = (a, b) => H[((y + b + n) % n) * n + (x + a + n) % n] + B[((y + b + n) % n) * n + (x + a + n) % n] * .25; d.set([A[i] * 255, B[i] * 255, 128 + Math.max(-1, Math.min(1, (h(1, 0) - h(-1, 0)) * 3)) * 127, 128 + Math.max(-1, Math.min(1, (h(0, 1) - h(0, -1)) * 3)) * 127], i * 4); }
+  RUIDO = new THREE.DataTexture(d, n, n); RUIDO.wrapS = RUIDO.wrapT = THREE.RepeatWrapping; RUIDO.magFilter = THREE.LinearFilter; RUIDO.minFilter = THREE.LinearMipmapLinearFilter; RUIDO.generateMipmaps = true; RUIDO.anisotropy = 8; RUIDO.needsUpdate = true; return RUIDO;
+}
+
+// Volume de ocupação do jipe: uma maquete de cubinhos de uns 3 cm. A luz ambiente que não passa por eles escurece os cantos.
+export function maquete(malhas, caixa) {
+  const D = [64, 64, 128], t = caixa.getSize(new THREE.Vector3()).toArray(), c = Math.max(t[0] / 60, t[1] / 60, t[2] / 124), o = caixa.getCenter(new THREE.Vector3()).toArray().map((v, i) => v - D[i] * c / 2), d = new Uint8Array(D[0] * D[1] * D[2]), passo = c * 0.75;
+  for (const { g, m } of malhas) {
+    const P = g.attributes.position, I = g.index, n = I ? I.count : P.count, v = new THREE.Vector3(), q = new Float32Array(9);
+    for (let i = 0; i < n; i += 3) {
+      for (let k = 0; k < 3; k++) { v.fromBufferAttribute(P, I ? I.getX(i + k) : i + k); if (m) v.applyMatrix4(m); q[k * 3] = (v.x - o[0]) / c; q[k * 3 + 1] = (v.y - o[1]) / c; q[k * 3 + 2] = (v.z - o[2]) / c; }
+      const e = (a, b) => Math.hypot(q[a] - q[b], q[a + 1] - q[b + 1], q[a + 2] - q[b + 2]), N = Math.min(160, Math.ceil(Math.max(e(0, 3), e(3, 6), e(0, 6)) * c / passo)) || 1;
+      for (let a = 0; a <= N; a++) for (let b = 0; b <= N - a; b++) { const u = a / N, w = b / N, s = 1 - u - w, x = q[0] * s + q[3] * u + q[6] * w | 0, y = q[1] * s + q[4] * u + q[7] * w | 0, z = q[2] * s + q[5] * u + q[8] * w | 0; if (x >= 0 && y >= 0 && z >= 0 && x < D[0] && y < D[1] && z < D[2]) d[(z * D[1] + y) * D[0] + x] = 255; }
+    }
+  }
+  const T = new THREE.Data3DTexture(d, ...D); T.format = THREE.RedFormat; T.type = THREE.UnsignedByteType; T.minFilter = THREE.LinearMipmapLinearFilter; T.magFilter = THREE.LinearFilter; T.generateMipmaps = true; T.unpackAlignment = 1; T.needsUpdate = true;
+  return { T, o: new THREE.Vector3(...o), t: new THREE.Vector3(...D.map(q => q * c)), c };
+}
+export const nadaAO = () => { const T = new THREE.Data3DTexture(new Uint8Array(1), 1, 1, 1); T.format = THREE.RedFormat; T.needsUpdate = true; return T; };
+
+// u = { suj, uPo, uInv, tAO, uA0, uA1, uAc } compartilhados pelo jipe. modo: roda (suja por inteiro), kit (metal por vértice), lente (friso do plástico)
+export function acaba(m, u, suj, { roda = false, kit = false, lente = false } = {}) {
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, { uSuj: suj, uPo: u.uPo, uInv: u.uInv, tAO: u.tAO, uA0: u.uA0, uA1: u.uA1, uAc: u.uAc, tRu: { value: ruido() } });
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vL, vLn, vA, vAn; uniform mat4 uInv;${kit ? ' attribute vec2 mr; varying vec2 vMr;' : ''}`)
+      .replace('#include <project_vertex>', `vL=transformed; vLn=objectNormal; vA=(uInv*modelMatrix*vec4(transformed,1.)).xyz; vAn=mat3(uInv)*(mat3(modelMatrix)*objectNormal);${kit ? ' vMr=mr;' : ''}\n#include <project_vertex>`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vL, vLn, vA, vAn; uniform float uSuj, uPo, uAc; uniform sampler2D tRu; uniform highp sampler3D tAO; uniform vec3 uA0, uA1; float lama; vec3 dL;${kit ? ' varying vec2 vMr;' : ''}
+      vec4 tri(vec3 p, vec3 w){ return texture2D(tRu,p.zy)*w.x+texture2D(tRu,p.xz)*w.y+texture2D(tRu,p.xy)*w.z; }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      vec3 pw=pow(abs(normalize(vLn)),vec3(4.)); pw/=pw.x+pw.y+pw.z; vec4 n1=tri(vL*1.3,pw), n2=tri(vL*4.1+.37,pw); float nl=n1.r*.6+n2.r*.4, seca=smoothstep(.35,.7,n1.r); lama=0.; dL=vec3(0.);
+      if(uSuj>.001){ ${roda ? 'lama=smoothstep(.0,.16,uSuj*1.15-nl*.95);' : 'float alt=max(vA.y+.35,0.); lama=smoothstep(0.,.09,uSuj*1.9-alt*1.15-nl*.95); lama=max(lama,smoothstep(.0,.12,uSuj*1.25-alt*.45-1.0+n2.g*.62));'}
+        vec2 gx=(texture2D(tRu,vL.zy*4.1+.37).ba-.5)*pw.x, gy=(texture2D(tRu,vL.xz*4.1+.37).ba-.5)*pw.y, gz=(texture2D(tRu,vL.xy*4.1+.37).ba-.5)*pw.z; dL=vec3(gy.x+gz.x,gx.y+gz.y,gx.x+gy.y); }
+      float po=uPo*${roda ? '.06' : 'smoothstep(.6,.0,vA.y+.4)*.12'}*(.4+n1.r);
+      ${lente ? 'vec2 fr=vec2(vL.y*110.,(vL.x+vL.z)*110.); float fk=1.-smoothstep(.25,.6,max(fwidth(fr.x),fwidth(fr.y))); diffuseColor.rgb*=1.+fk*(.22*sin(fr.x*6.283)+.1*sin(fr.y*6.283));' : ''}
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.3,.17,.1),po);
+      diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.1,.045,.022),vec3(.2,.1,.052),nl*.7+seca*.35),lama*.97);`)
+      .replace('#include <roughnessmap_fragment>', `float roughnessFactor=mix(${kit ? 'vMr.y' : 'roughness'}+po*.6,.36+seca*.45+nl*.15,lama);`).replace('#include <metalnessmap_fragment>', `float metalnessFactor=${kit ? 'vMr.x' : 'metalness'}*(1.-lama);`)
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(normal-(viewMatrix*vec4(transpose(mat3(uInvF))*dL,0.)).xyz*lama*.9);')
+      .replace('#include <clearcoat_normal_fragment_maps>', '#include <clearcoat_normal_fragment_maps>\n#ifdef USE_CLEARCOAT\n clearcoatNormal=normal;\n#endif')
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\n material.clearcoat*=1.-lama;\n#endif')
+      .replace('#include <aomap_fragment>', `if(uAc>0.){ vec3 na=normalize(vAn)*(gl_FrontFacing?1.:-1.); float oc=0.,d=uAc*1.9; for(int i=0;i<4;i++){ float s=textureLod(tAO,(vA+na*d-uA0)/uA1,float(i)*.8).r; oc+=(1.-oc)*min(1.,s*(.55+float(i)*.35)); d*=2.; }
+        float ao=1.-.82*oc; reflectedLight.indirectDiffuse*=ao; reflectedLight.indirectSpecular*=ao; reflectedLight.directDiffuse*=mix(1.,ao,.3);
+        #ifdef USE_CLEARCOAT
+        clearcoatSpecularIndirect*=ao;
+        #endif
+      }`).replace('uniform vec3 uA0, uA1;', 'uniform vec3 uA0, uA1; uniform mat4 uInv;').replace('uInvF', 'uInv');
+  };
+  m.customProgramCacheKey = () => 'acaba1' + roda + kit + lente; return m;
+}

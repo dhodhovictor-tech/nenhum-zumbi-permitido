@@ -144,4 +144,32 @@ export const JIPES = [
     orig: { motor: 'ys23', cambio: 're7r01', caixa: 'tx15c', dianteiro: 'r180', traseiro: 'm226', relacao: 3.54, pneu: 'at30g', embreagem: 'emb0' },
     vao: { c: 76, max: 84, kg: 310, larg: 72, cambio: 120 }, semRel: 33, pneuMax: 35, capota: 'te3', tetos: ['te0', 'te3'],
   },
+  {
+    id: 'troller30', nome: 'Troller T4 3.0', base: 'Troller T4 3.0 NGD, 2006 a 2012', tipo: 'medio', carroceria: 'troller30', aro: 15, roda: { furos: 6, liga: 5 }, corRoda: '#4b4f51', cor: '#e0b52c', molas: 'heli', preco: 78000,
+    desc: 'O T4 com motor eletrônico: mais força na mesma fibra que não enferruja. Dana 44 nas duas pontas, pronto para pneu grande.',
+    massa: 1850, entre: 2.415, bitola: 1.55, larg: 1.84, comp: 3.95, livre: 0.5, raio0: 0.41, mola: 39500, boca: 1.05,
+    orig: { motor: 'ngd30', cambio: 'eaton2405', caixa: 'bw1354', dianteiro: 'dana44', traseiro: 'dana44', relacao: 4.09, pneu: 'at30', embreagem: 'emb0' },
+    vao: { c: 74, max: 82, kg: 345, larg: 75, cambio: 120 }, semRel: 33, pneuMax: 38.5, capota: 'te3', direto: { motor: ['mwm28'] },
+  },
+  {
+    id: 'troller32', nome: 'Troller T4 3.2', base: 'Troller T4 3.2 cinco cilindros, 2015 a 2021', tipo: 'longo', carroceria: 'troller32', aro: 17, roda: { furos: 6, liga: 6, cubo: '#2c2e2f' }, corRoda: '#4b4f51', cor: '#d8842a', molas: 'heli', preco: 120000,
+    desc: 'O último Troller: cinco cilindros, seis marchas, dois Dana 44 e pneu 32 de fábrica. Sai da loja pronto para a trilha.',
+    massa: 2140, entre: 2.585, bitola: 1.65, larg: 1.98, comp: 4.1, livre: 0.51, raio0: 0.408, mola: 46000, boca: 1.08,
+    orig: { motor: 'p5at', cambio: 'mt82', caixa: 'bw447', dianteiro: 'dana44', traseiro: 'dana44', relacao: 3.73, pneu: 'at32t', embreagem: 'emb0' },
+    vao: { c: 80, max: 88, kg: 330, larg: 75, cambio: 125 }, semRel: 35, pneuMax: 37, capota: 'te3', tetos: ['te0', 'te3'],
+  },
+  {
+    id: 'tr4', nome: 'Pajero TR4', base: 'Mitsubishi Pajero TR4 2.0 16V 4x4, 2010', tipo: 'medio', carroceria: 'tr4', aro: 16, roda: { furos: 5, liga: 5, cubo: '#2c2e2f' }, corRoda: '#b9bec0', cor: '#2f6f8f', molas: 'heli', preco: 34000, ifs: 1,
+    desc: 'Pequeno, leve e fácil de levar. A tração Super Select ajuda muito, mas a reduzida é longa e o 2.0 só acorda no giro alto.',
+    massa: 1360, entre: 2.45, bitola: 1.435, larg: 1.68, comp: 4.06, livre: 0.45, raio0: 0.361, mola: 30000, boca: 0.95,
+    orig: { motor: '4g94', cambio: 'r5m21', caixa: 'ss4i', dianteiro: 'ifsmit7', traseiro: 'emit8', relacao: 4.64, pneu: 'at28t', embreagem: 'emb0', bloqT: 'bl1' },
+    vao: { c: 62, max: 70, kg: 200, larg: 66, cambio: 95 }, semRel: 30, pneuMax: 31, capota: 'te3', tetos: ['te0', 'te3'],
+  },
+  {
+    id: 'carajas', nome: 'Gurgel Carajás', base: 'Gurgel Carajás 1.8, tração traseira com Selectraction, 1988', tipo: 'medio', carroceria: 'carajas', aro: 15, roda: { furos: 5, janelas: 8, tam: [0.05, 0.05] }, corRoda: '#c9c3ae', cor: '#c9c3ae', molas: 'heli', preco: 17000, ifs: 1, tras: 1,
+    desc: 'Brasileiro de fibra, leve e só com tração atrás. Uma alavanca freia a roda que patina e joga a força na outra. Embalo e jeito valem mais que motor.',
+    massa: 1130, entre: 2.55, bitola: 1.4, larg: 1.77, comp: 4.19, livre: 0.47, raio0: 0.352, mola: 25000, boca: 0.95,
+    orig: { motor: 'ap18', cambio: 'tork5', caixa: 'semcx', dianteiro: 'evw', traseiro: 'tvw', relacao: 4.11, pneu: 'at28g', embreagem: 'emb0', bloqT: 'bl6' },
+    vao: { c: 58, max: 64, kg: 150, larg: 60, cambio: 80 }, semRel: 30, pneuMax: 31, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['ap20'] },
+  },
 ];

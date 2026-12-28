@@ -186,12 +186,17 @@ function troller(k, e) {
   const gr = caminho(s => { s.moveTo(-0.54, 0.7); s.lineTo(-0.555, 1.0); s.quadraticCurveTo(-0.55, 1.045, -0.5, 1.045); s.lineTo(0.5, 1.045); s.quadraticCurveTo(0.55, 1.045, 0.555, 1.0); s.lineTo(0.54, 0.7); s.lineTo(-0.54, 0.7); }); gr.holes.push(k.furo(0, 0.875, 0.6, 0.29, 0.02));
   k.frente('lata', gr, zg, 0.025); k.caixa('radiador', 0.66, 0.34, 0.02, 0, 0.875, zg - 0.04, 0); for (let i = 0; i < 3; i++) k.caixa('lata', 0.61, 0.024, 0.045, 0, 0.8 + i * 0.075, zg + 0.004, 0.008); for (const x of [-0.1, 0.1]) k.caixa('lata', 0.02, 0.29, 0.035, x, 0.875, zg - 0.004, 0.006); k.moldura('lata', 0.64, 0.33, 0.03, 0.016, 0.02, 0, 0.875, zg + 0.02);
   k.decal('troller', 0.2, 0.038, -0.24, 1.03, zg + 0.034); if (e.m.parachoque === 'pc0') { k.caixa('plastico', 1.62, 0.17, 0.13, 0, 0.6, F - 0.03, 0.03); k.caixa('preto', 0.62, 0.05, 0.02, 0, 0.6, F + 0.034, 0.008); } k.decal('placa', 0.38, 0.12, 0, 0.6, F + 0.048);
+  if (e.carroceria === 'troller30') { // 2006 a 2012: tomada de ar no capô, grade escura e teto preto
+    const Q = (z, w, y, h) => ({ z, p: [[-w, y - 0.02], [-w * 0.94, y + h * 0.75], [-w * 0.78, y + h], [0, y + h * 1.05], [w * 0.78, y + h], [w * 0.94, y + h * 0.75], [w, y - 0.02]].reverse() }); k.loft('lata', [Q(0.74, 0.22, 1.232, 0.004), Q(0.95, 0.235, 1.222, 0.04), Q(1.13, 0.245, 1.21, 0.062), Q(1.16, 0.24, 1.207, 0.06)], 0.8); k.placa('radiador', 0.42, 0.045, 0.012, 0.016, 0, 1.24, 1.158); for (const x of [-0.1, 0, 0.1]) k.caixa('plastico', 0.012, 0.045, 0.014, x, 1.24, 1.168, 0.003);
+    k.placa('plastico', 0.62, 0.31, 0.02, 0.05, 0, 0.875, zg - 0.01); k.decal('tela', 0.58, 0.27, 0, 0.875, zg + 0.044); k.moldura('prata', 0.655, 0.345, 0.03, 0.028, 0.034, 0, 0.875, zg + 0.034); k.caixa('plastico', 0.5, 0.075, 0.02, 0, 0.875, zg + 0.05, 0.008); k.decal('trollerN', 0.44, 0.064, 0, 0.875, zg + 0.062);
+    k.par(() => { k.moldura('prata', 0.23, 0.23, 0.11, 0.014, 0.02, 0.425, 0.925, zg + 0.028); }); for (const s of [1, -1]) k.decal('b30', 0.12, 0.06, s * (hx + 0.012), 1.03, -1.42, s * Math.PI / 2); k.decal('b30', 0.12, 0.06, -0.52, 1.12, zt - 0.026, Math.PI);
+  }
   // tampa traseira
   k.placa('lata', 1.42, cint - piso, 0.01, 0.02, 0, (cint + piso) / 2, zt + 0.01); k.placa('lata', 1.06, 0.5, 0.03, 0.02, 0, 0.93, zt - 0.008); k.decal('troller', 0.3, 0.056, 0.32, 1.12, zt - 0.024, Math.PI); k.decal('placa', 0.4, 0.13, 0.32, 0.76, zt - 0.03, Math.PI); k.caixa('cromo', 0.1, 0.025, 0.03, 0.44, 1.02, zt - 0.02, 0.008);
   for (const s of [1, -1]) { k.decal('troller', 0.34, 0.064, s * (hx + 0.012), 1.13, -1.42, s * Math.PI / 2); k.decal('x4', 0.2, 0.107, s * (hx + 0.012), 0.83, 0.12, s * Math.PI / 2); }
   k.vidraca({ w: 1.42, y0: 1.225, y1: 1.82, z0: 0.49, z1: 0.27, mat: 'lata', borda: 0.05, limpa: 'baixo', raio: 0.06 });
   k.painel({ x: 0, y: 1.12, z: 0.38, w: 1.4, h: 0.2, mat: 'plastico', rel: 'relogioS', rw: 0.4, rh: 0.12, rx: 0.36 });
-  return { hx, cint, piso, zp: 0.45, zt, zg, F, yb: 0.6, lp: 1.6, yt: 1.85, zs: 0.27, lb: 1.42, tomba: 0.1, zb: -0.55, xs: 0.66, ys: 1.05, arco: 0.49, est: [-0.2, 1.02, zt], paraC: 'nenhum', banco: -0.02, teto: 'rigido', porta: 1, corTeto: 'creme', corLado: 'creme', alarga: xo, cofre: 1.02, janelaUma: 1 };
+  return { hx, cint, piso, zp: 0.45, zt, zg, F, yb: 0.6, lp: 1.6, yt: 1.85, zs: 0.27, lb: 1.42, tomba: 0.1, zb: -0.55, xs: 0.66, ys: 1.05, arco: 0.49, est: [-0.2, 1.02, zt], paraC: 'nenhum', banco: -0.02, teto: 'rigido', porta: 1, ...(e.carroceria === 'troller30' ? { corTeto: 'plastico', corLado: 'plastico' } : { corTeto: 'creme', corLado: 'creme' }), alarga: xo, cofre: 1.02, janelaUma: 1 };
 }
 
 // ---------------------------------------------------------------- Land Rover Defender 90
@@ -566,4 +571,4 @@ function l200(k, e) {
   return { hx, cint, piso, zp: 0.9, zt, zc, zg, F, yb: 0.67, lp: 1.6, yt: 1.775, zs: 0.42, lb: 1.48, tomba: 0.14, zb: -0.16, xs: 0.76, ys: 1.04, arco: 0.47, est: [0, 0.5, zt], estBaixo: -2.14, janelaT: 1.2, paraC: 'nenhum', banco: 0.03, teto: 'rigido', porta: 1, corTeto: 'lata', alarga: xo, cofre: 0.95, janelaUma: 1, redondo: 1, liso: 1, coluna: 0.16 };
 }
 
-export const CARROCERIAS = { willys, bandeirante, samurai, troller, defender, jimny, engesa, marrua, f75, hilux, l200 };
+export const CARROCERIAS = { willys, bandeirante, samurai, troller, troller30: troller, defender, jimny, engesa, marrua, f75, hilux, l200 };

@@ -93,7 +93,7 @@ export const PECAS = {
   ],
   embreagem: [
     { id: 'emb0', nome: 'Embreagem original', info: 'Segura 35% além do motor de fábrica', vezes: 1.35, preco: 0 },
-    { id: 'emb1', nome: 'Platô de caminhonete', info: 'Segura até 45 kgfm', seg: 45, massa: 4, preco: 1900 },
+    { id: 'emb1', nome: 'Platô de caminhonete', info: 'Segura até 45 kgfm; em motor forte, igual à original', seg: 45, massa: 4, preco: 1900 },
     { id: 'emb2', nome: 'Cerâmica', info: 'Segura até 75 kgfm', seg: 75, massa: 3, preco: 3900 },
     { id: 'emb3', nome: 'Multidisco', info: 'Segura até 130 kgfm', seg: 130, massa: 6, preco: 8500 },
   ],
@@ -363,7 +363,7 @@ export function monta(j, mt) {
   const ifs = !!ed.ifs, alto = ifs ? 0.03 + sobe - (P('altura').sobe > 3 ? 0.064 : 0) : 0; // independente: a bola anda com o chassi, e o kit de 4" rebaixa um pouco
   const dy = raio - pol(O('pneu').d) / 2 + sobe + portal, r0 = pol(O('pneu').d) / 2; // quanto a carroceria subiu
   const cx = P('cambio'), ct = P('caixa'), marchas = m.marchas || cx.m, baixa = ct.tras ? 1 : m.reduzida || ct.baixa, rel = +m.relacao, amo = P('amortecedor'), em = P('embreagem');
-  const segEmb = cx.auto ? cx.seg * 1.25 : em.seg || O('motor').kgfm * em.vezes, avisos = [], sn = P('snorkel');
+  const segEmb = cx.auto ? cx.seg * 1.25 : Math.max(em.seg || 0, O('motor').kgfm * 1.35), avisos = [], sn = P('snorkel');
   const final = (n, tr) => cv.corte / 60 * 2 * Math.PI / (n * tr * rel) * raio * 3.6;
   let finalReal = 0; for (const k of marchas) for (let v = 2; v < 80; v += 0.5) { const n = v / raio * k * ct.alta * rel * 60 / 2 / Math.PI; if (n < cv.lenta || n > cv.corte) continue; if (cv.T(n) * 9.81 * k * ct.alta * rel * 0.85 / raio > massa * 9.81 * 0.016 + 1.15 * v * v) finalReal = Math.max(finalReal, v * 3.6); }
   if (cv.kgfm > cv.limite) avisos.push(['miolo', `Motor passa do limite do miolo (${cv.limite.toFixed(0)} kgfm): vai estourar junta.`]);

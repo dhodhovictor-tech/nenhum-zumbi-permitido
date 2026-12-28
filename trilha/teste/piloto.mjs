@@ -34,6 +34,8 @@ if (process.argv[1]?.endsWith('piloto.mjs')) {
   // caminhonetes novas: receita comum, trocando o que cada uma pede
   const pica = { altura: 'al4', pneu: 'mamute-33', bloqD: 'bl2', bloqT: 'bl2', semieixo: 'se1', amortecedor: 'am3', assoalho: 'as3', guincho: 'gu2', parachoque: 'pc1', snorkel: 'sn1', rodas: 'ro3', compressor: 'co1' };
   for (const b of ['ranger', 'ranger30', 's10v', 's10n', 'hilux30', 'triton', 'tritonS', 'frontier40', 'frontier23']) forte[b] = { ...pica, ...{ ranger: { relacao: 4.56 }, ranger30: { relacao: 4.56, embreagem: 'emb1' }, s10v: { relacao: 4.56, embreagem: 'emb1' }, s10n: { relacao: 4.56 }, hilux30: { relacao: 4.56 }, triton: { relacao: 4.56 }, tritonS: { relacao: 4.56 }, frontier40: { relacao: 4.56 }, frontier23: { relacao: 4.56 } }[b] };
+  forte.troller30 = { ...pica, altura: 'al6', pneu: 'mamute-37', embreagem: 'emb1', relacao: 4.88 }; forte.troller32 = { ...pica, pneu: 'mamute-37', embreagem: 'emb2', relacao: 4.88 };
+  forte.tr4 = { altura: 'al2', pneu: 'mamute2-31', bloqT: 'bl2', semieixo: 'se1', assoalho: 'as2', guincho: 'gu1', snorkel: 'sn1', relacao: 5.29 }; forte.carajas = { motor: 'ap20', altura: 'al2', pneu: 'mamute2-31', embreagem: 'emb1', assoalho: 'as1', guincho: 'gu1', snorkel: 'sn1' };
   const quais = process.argv[3]?.split(','); // opcional: só estes jipes, separados por vírgula
   for (const d of TRILHAS) if (!so || d.id === so) for (const b of JIPES) if (!quais || quais.includes(b.id)) for (const f of [0, 1]) {
     const e = monta(b, { ...montagemOriginal(b), ...(f ? forte[b.id] : {}) }), seco = !f && d.estrelas < 5, r = pilota(d, e, { guincho: !seco }); // trilha de entrada: jipe original, sem guincho

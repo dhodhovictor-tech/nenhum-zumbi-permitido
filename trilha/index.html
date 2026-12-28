@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Barro Catarina</title>
-<meta name="claude:search" content="Jogo de jipe off-road em 3D e terceira pessoa, com trilhas de barro inspiradas na serra catarinense. O jogador escolhe trilha e jipe, atravessa atoleiros, rios, pedras e pinguelas usando reduzida, pneu murcho e guincho. Mata com araucárias, barro que afunda e marca. Também: simulador de jipeiro, off-road, 4x4, mud game.">
+<meta name="claude:search" content="Jogo de jipe off-road em 3D e terceira pessoa, com trilhas de barro inspiradas na serra catarinense. O jogador escolhe trilha e jipe, atravessa atoleiros, rios, pedras e pinguelas usando reduzida, pneu murcho e guincho, e monta o jipe na oficina: motor, turbo, câmbio, diferencial, pneu e suspensão. Mata com araucárias, barro que afunda e marca. Também: simulador de jipeiro, off-road, 4x4, mud game.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#183322">
 <link rel="manifest" href="app.webmanifest">
@@ -21,14 +21,22 @@
 <main id="menu">
   <h1>Barro Catarina</h1>
   <p class="sub">Trilha, atoleiro e guincho na serra catarinense.</p>
-  <h2>Trilha</h2>
-  <div id="trilhas" role="radiogroup" aria-label="Trilha"></div>
   <h2>Jipe</h2>
   <div id="jipes" role="radiogroup" aria-label="Jipe"></div>
   <p id="jipeDesc"></p>
-  <div id="cores" role="radiogroup" aria-label="Cor do jipe"></div>
-  <button id="largar" class="forte">Entrar na trilha</button>
+  <h2>Trilha</h2>
+  <div id="trilhas" role="radiogroup" aria-label="Trilha"></div>
+  <div id="pe"><button id="abreOf">Oficina</button><button id="largar" class="forte">Entrar na trilha</button></div>
 </main>
+
+<section id="oficina" aria-label="Oficina">
+  <header><div><h2 id="ofNome"></h2><p id="ofBase"></p></div><button id="ofSai" class="forte">Pronto</button></header>
+  <div id="ofModo" role="group" aria-label="Modo da oficina"></div>
+  <nav id="ofAbas" aria-label="Partes do jipe"></nav>
+  <p id="ofRecado" role="status"></p>
+  <div id="ofCorpo"></div>
+</section>
+<div id="ofFaixa" aria-label="Resumo da montagem"></div>
 
 <section id="hud" aria-label="Painel">
   <div id="topo">
@@ -39,18 +47,22 @@
   <p id="fala" aria-live="polite"></p>
   <div id="painel">
     <div id="veloc"><b id="kmh">0</b><span>km/h</span></div>
+    <div id="motorP"><b id="marchaN">1ª</b><div><i id="rpmB"></i></div><span id="tempT">80 °C</span></div>
     <svg id="inclina" viewBox="0 0 80 80" aria-label="Inclinômetro"><circle cx="40" cy="40" r="37"/><path id="arcoR" d="M10 60 A36 36 0 0 0 18 68 M70 60 A36 36 0 0 1 62 68"/><g id="horiz"><path class="h" d="M12 48h56"/><path class="j" d="M27 47v-9l5-1 4-9h11l4 9 3 1v9z"/><circle class="r" cx="31" cy="47" r="5.500"/><circle class="r" cx="50" cy="47" r="5.500"/></g><text id="graus" x="40" y="69" text-anchor="middle">0°</text></svg>
     <div id="barro"><span>Afundado</span><div><i id="nivel"></i></div></div>
   </div>
   <div id="ferr">
     <button id="bGuincho"><kbd>G</kbd><b>Guincho</b><span>pronto</span></button>
     <button id="bMarcha"><kbd>Q</kbd><b>Tração</b><span>4x4 alta</span></button>
+    <button id="bTrava"><kbd>B</kbd><b>Bloqueio</b><span>solto</span></button>
+    <button id="bCaixa"><kbd>T</kbd><b>Câmbio</b><span>automático</span></button>
     <button id="bPneu"><kbd>E</kbd><b>Pneu</b><span>cheio</span></button>
     <button id="bVolta"><kbd>R</kbd><b>Resgate</b><span>+15 s</span></button>
     <button id="bCam"><kbd>C</kbd><b>Câmera</b><span>perto</span></button>
   </div>
   <div id="toque">
     <div id="volante" aria-label="Direção: arraste para os lados"><i></i><svg viewBox="0 0 200 60"><path d="M30 14 12 30l18 16M170 14l18 16-18 16"/></svg></div>
+    <div id="trocas"><button id="tDesce" aria-label="Reduzir marcha">−</button><button id="tSobe" aria-label="Subir marcha">+</button></div>
     <div id="pedais"><button id="pRe">Freio<br>Ré</button><button id="pGas">Gás</button></div>
   </div>
 </section>
@@ -60,6 +72,9 @@
   <div class="dicas">
     <p><b>Reduzida</b> força de sobra e as quatro rodas travadas juntas. Lenta. Troque quase parado.</p>
     <p><b>Pneu murcho</b> pisa mais largo: afunda menos e agarra mais. Pare para murchar ou encher.</p>
+    <p><b>Marcha</b> vai sozinha; em manual, Z reduz e X sobe. No barro, segure a marcha e não perca o embalo.</p>
+    <p><b>Bloqueio</b> trava as rodas do eixo quando uma fica no ar. Solte para fazer curva. Só com bloqueio a ar montado.</p>
+    <p><b>Quebra</b> motor forte com eixo fraco parte semieixo. O resgate conserta.</p>
     <p><b>Guincho</b> prende na árvore da frente e puxa. Ajude com pouco gás.</p>
     <p><b>Barro</b> chegue com embalo e não patine: roda girando no lugar cava buraco.</p>
   </div>

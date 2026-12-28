@@ -7,6 +7,7 @@ let tx; const texturas = () => tx || (tx = { chao: Tex.chao(), ondas: Tex.ondas(
 export const CLIMAS = {
   sol: { topo: '#3f7fc4', meio: '#a9cdea', baixo: '#e6ead9', sol: '#fff0d0', forca: 3.4, luz: 0.85, dir: [-0.55, 0.62, 0.35], neblina: '#c4d5d3', perto: 45, longe: 190, nuvem: 0.45, exp: 1.0 },
   neblina: { topo: '#7f8fa0', meio: '#d9bfa4', baixo: '#e8cfae', sol: '#ffc78a', forca: 2.6, luz: 0.8, dir: [0.75, 0.34, 0.5], neblina: '#cdb9a3', perto: 14, longe: 105, nuvem: 0.6, exp: 1.0 },
+  noite: { topo: '#0a1220', meio: '#1d2c3d', baixo: '#33434d', sol: '#a9c0e0', forca: 0.7, luz: 0.85, dir: [-0.4, 0.6, 0.45], neblina: '#16212a', perto: 10, longe: 120, nuvem: 0.5, exp: 1.15 },
   chuva: { topo: '#4c5a63', meio: '#8b9a9e', baixo: '#a3adab', sol: '#dfe9ee', forca: 1.35, luz: 1.0, dir: [0.3, 0.85, -0.25], neblina: '#8f9c9b', perto: 12, longe: 98, nuvem: 0.95, exp: 1.05 },
 };
 const K = h => new THREE.Color(h);

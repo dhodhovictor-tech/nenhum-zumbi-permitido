@@ -83,7 +83,7 @@ export class Terreno {
     const sorte = sorteio(S * 77);
     for (const s of this.trechos) if (s.t === 'pedras') {
       s.lista = [];
-      for (let k = 0; k < s.len * 3.2; k++) s.lista.push({ z: s.z0 + 2 + sorte() * (s.len - 4), u: (sorte() * 2 - 1) * 3, r: 0.35 + sorte() * 0.55, a: s.alt * (0.45 + sorte() * 0.8) });
+      for (let k = 0; k < s.len * 4; k++) { const g = sorte(); s.lista.push({ z: s.z0 + 2 + sorte() * (s.len - 4), u: (sorte() * 2 - 1) * 3.2, r: 0.38 + g * 0.62, a: s.alt * (0.35 + g * 0.85) }); }
     }
     for (let i = 0; i < n; i++) {
       const z = i * DZ, t = this.trecho(z), hw = this.larg[i], E = this.E[i], c = this.C[i];
@@ -101,6 +101,15 @@ export class Terreno {
           h -= k * t.fundo * (Math.exp(-((du / larga) ** 2)) + 0.35 * Math.exp(-(((du - 1.5) / 0.3) ** 2)));
           w += 0.12 * k;
         } else h -= fr * rod;
+        if (t.t === 'ovos') { // buracos alternados: levanta uma roda de cada vez
+          const k = passo(t.z0, t.z0 + 4, z) * (1 - passo(t.z1 - 4, t.z1, z)), f = Math.sin((z - t.z0) / 3.1 * Math.PI);
+          h += k * t.fundo * (u > 0 ? f : -f) * passo(0.12, 0.6, a) * (1 - passo(2.2, 3, a)) * 0.62; w += 0.15 * k;
+        }
+        if (t.t === 'degraus') { // sobe em lajes e desce na rampa do fim
+          const n = Math.max(2, Math.round((t.len - 12) / 4.2)), L = (t.len - 12) / n; let q = 0;
+          for (let k = 0; k < n; k++) q += t.alt * (0.8 + 0.4 * hash(k, 7, S)) * passo(0, 0.42, z - (t.z0 + 2 + k * L) - 0.7 * ruido(u / 1.5, k * 5, S));
+          h += q * (1 - passo(t.z1 - 11, t.z1, z)) * (1 - 0.8 * passo(3, 6, a)); if (a < hw + 0.8 && z > t.z0 + 1.5 && z < t.z1 - 8) { P[v] = 1; w = Math.min(w, 0.25); h += ruido(x / 0.7, z / 0.7, S) * 0.05; }
+        }
         if (t.t === 'lateral') h += Math.tan(t.tomba) * Math.max(-3.4, Math.min(3.4, u)) * passo(t.z0, t.z0 + 9, z) * (1 - passo(t.z1 - 9, t.z1, z));
         if (out > 0) {
           const k = u > 0 ? 0 : 1, q = passo(2, 26, out);
@@ -141,7 +150,7 @@ export class Terreno {
         }
         w = Math.max(0, Math.min(1, w));
         // um dedo de barro solto na estrada para marcar o pneu
-        if (a < hw + 0.5 && !P[v]) mud = Math.max(mud, 0.025 + 0.09 * Math.max(0, w - 0.1));
+        if (a < hw + 0.5 && P[v] < 0.5) mud = Math.max(mud, 0.025 + 0.09 * Math.max(0, w - 0.1));
         H[v] = h; M[v] = Math.max(0, mud); W[v] = w;
       }
     }
@@ -211,7 +220,7 @@ export class Terreno {
     o.m = M[v] * p + M[v + 1] * q + M[v + m] * r + M[v + m + 1] * s;
     o.m0 = M0[v] * p + M0[v + 1] * q + M0[v + m] * r + M0[v + m + 1] * s;
     o.w = W[v] * p + W[v + 1] * q + W[v + m] * r + W[v + m + 1] * s;
-    o.duro = 0;
+    o.duro = 0; o.p = this.P[v];
     for (const t of this.troncos) { const d = z - t.z; if (d < t.r && d > -t.r && Math.abs(x - t.x) < t.len / 2) {
       const y = t.y + Math.sqrt(t.r * t.r - d * d); if (y > o.h + o.m && yRef > t.y - 0.1) { o.h = y; o.m = o.m0 = 0; o.w = Math.max(0.35, this.def.molhado); o.duro = 1; } } }
     for (const t of this.pranchas) if (z > t.z0 && z < t.z1 && Math.abs(x - t.x) < t.meia && yRef > t.y - 0.12) { o.h = t.y; o.m = o.m0 = 0; o.w = Math.max(0.2, this.def.molhado * 0.7); o.duro = 1; }

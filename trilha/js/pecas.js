@@ -1,0 +1,230 @@
+// Catálogo de peças e a conta que transforma uma montagem em um jipe. Sem desenho: roda no Node.
+// ok: 1  = número conferido em ficha técnica ou catálogo; sem ok = aproximado (a oficina mostra isso).
+// Unidades: cv, kgfm, rpm, kg, metros. preco em R$ do jogo.
+const pol = v => v * 0.0254;
+export const lim = (v, a, b) => v < a ? a : v > b ? b : v;
+const suave = (a, b, x) => { x = lim((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
+
+export const PECAS = {
+  motor: [
+    { id: 'bf161', nome: 'Willys BF-161 2.6', info: '6 cilindros, gasolina', comb: 'g', cil: 6, cv: 90, rCv: 4400, kgfm: 18.67, rT: 2000, corte: 4800, lenta: 600, massa: 215, preco: 4500, ok: 1 },
+    { id: 'ohc23', nome: 'Ford 2.3 OHC', info: '4 cilindros, gasolina (Jeep Ford)', comb: 'g', cil: 4, cv: 91, rCv: 5000, kgfm: 16.9, rT: 3000, corte: 5600, lenta: 750, massa: 170, preco: 5500 },
+    { id: 'g13', nome: 'Suzuki G13 1.3', info: '4 cilindros, gasolina', comb: 'g', cil: 4, cv: 64, rCv: 6000, kgfm: 10.2, rT: 3500, corte: 6600, lenta: 850, massa: 85, preco: 4000, ok: 1 },
+    { id: 'g16', nome: 'Suzuki G16 1.6', info: '4 cilindros, gasolina (Vitara)', comb: 'g', cil: 4, cv: 95, rCv: 5600, kgfm: 13.8, rT: 4000, corte: 6700, lenta: 850, massa: 95, preco: 7000 },
+    { id: 'ap20', nome: 'VW AP 2.0', info: '4 cilindros, gasolina', comb: 'g', cil: 4, cv: 112, rCv: 5600, kgfm: 17.6, rT: 3000, corte: 6400, lenta: 850, massa: 130, preco: 6500, ok: 1 },
+    { id: 'gm41', nome: 'GM 4.1 Opala', info: '6 cilindros, gasolina', comb: 'g', cil: 6, cv: 118, rCv: 4000, kgfm: 28, rT: 2000, corte: 4900, lenta: 650, massa: 220, preco: 11000, ok: 1 },
+    { id: 'v8302', nome: 'Ford 302 V8', info: '8 cilindros, gasolina (Maverick)', comb: 'g', cil: 8, cv: 199, rCv: 4600, kgfm: 39.5, rT: 2400, corte: 5400, lenta: 650, massa: 235, preco: 26000 },
+    { id: 'om324', nome: 'Mercedes OM-324 3.4', info: '4 cilindros, diesel', comb: 'd', cil: 4, cv: 78, rCv: 3000, kgfm: 21, rT: 1700, corte: 3200, lenta: 600, massa: 310, preco: 7000 },
+    { id: 'om314', nome: 'Mercedes OM-314 3.8', info: '4 cilindros, diesel', comb: 'd', cil: 4, cv: 85, rCv: 2800, kgfm: 24, rT: 1800, corte: 3100, lenta: 600, massa: 320, preco: 9000, ok: 1 },
+    { id: 'om364', nome: 'Mercedes OM-364 4.0', info: '4 cilindros, diesel', comb: 'd', cil: 4, cv: 90, rCv: 2800, kgfm: 27, rT: 1500, corte: 3100, lenta: 600, massa: 325, preco: 12000 },
+    { id: 't14b', nome: 'Toyota 14B 3.7', info: '4 cilindros, diesel', comb: 'd', cil: 4, cv: 96, rCv: 3400, kgfm: 24.4, rT: 2200, corte: 3800, lenta: 650, massa: 290, preco: 16000, ok: 1 },
+    { id: 'mwm229', nome: 'MWM D229-4 3.9', info: '4 cilindros, diesel (F1000)', comb: 'd', cil: 4, cv: 83, rCv: 3000, kgfm: 25.3, rT: 1600, corte: 3200, lenta: 650, massa: 360, preco: 9500, ok: 1 },
+    { id: 'hs28', nome: 'Maxion HS 2.8 turbo', info: '4 cilindros, turbodiesel', comb: 'd', cil: 4, cv: 132, rCv: 3800, kgfm: 34, rT: 1800, corte: 4200, lenta: 750, massa: 230, preco: 22000, deFabrica: 1 },
+    { id: 'cum4bt', nome: 'Cummins 4BT 3.9', info: '4 cilindros, turbodiesel', comb: 'd', cil: 4, cv: 105, rCv: 2500, kgfm: 36.6, rT: 1600, corte: 2900, lenta: 700, massa: 340, preco: 28000, deFabrica: 1 },
+  ],
+  turbo: [
+    { id: 'tb0', nome: 'Aspirado', info: 'Sem kit turbo', preco: 0 },
+    { id: 'tb1', nome: 'Turbina pequena', info: 'Enche cedo, até 1,0 bar', bar: 1.0, a: 0.28, b: 0.5, massa: 14, preco: 4800 },
+    { id: 'tb2', nome: 'Turbina média', info: 'Equilibrada, até 1,6 bar', bar: 1.6, a: 0.36, b: 0.66, massa: 18, preco: 7500 },
+    { id: 'tb3', nome: 'Turbina grande', info: 'Só acorda em alta, até 2,4 bar', bar: 2.4, a: 0.48, b: 0.84, massa: 23, preco: 12500 },
+  ],
+  intercooler: [
+    { id: 'ic0', nome: 'Sem intercooler', info: 'Só faz falta com turbo', preco: 0 },
+    { id: 'ic1', nome: 'Intercooler frontal', info: 'Turbo rende 12% mais e esquenta menos', massa: 9, preco: 2600 },
+  ],
+  bicos: [
+    { id: 'bc0', nome: 'Bicos originais', info: 'Combustível para 15% além do original', vaz: 1.15, preco: 0 },
+    { id: 'bc1', nome: 'Alta vazão', info: 'Combustível para 60% além', vaz: 1.6, preco: 2200 },
+    { id: 'bc2', nome: 'Alta vazão + bomba', info: 'Combustível para 120% além', vaz: 2.2, preco: 5200 },
+    { id: 'bc3', nome: 'Competição', info: 'Combustível para 220% além', vaz: 3.2, preco: 9800 },
+  ],
+  preparo: [
+    { id: 'pr0', nome: 'Original', info: 'Comando e cabeçote de fábrica', pico: 1, baixo: 1, preco: 0 },
+    { id: 'pr1', nome: 'Comando de torque', info: 'Mais força em baixa, menos em alta', pico: 0.97, baixo: 1.09, preco: 2400 },
+    { id: 'pr2', nome: 'Comando bravo + cabeçote', info: 'Mais giro e potência, fraco em baixa', pico: 1.17, baixo: 0.92, giro: 1.08, preco: 4600 },
+    { id: 'pr3', nome: 'Preparo completo', info: 'Cabeçote, coletor, escape e taxa', pico: 1.2, baixo: 1.08, giro: 1.05, preco: 9000 },
+  ],
+  miolo: [
+    { id: 'mi0', nome: 'Miolo original', info: 'Aguenta 45% além do torque original', forca: 1.45, preco: 0 },
+    { id: 'mi1', nome: 'Miolo reforçado', info: 'Aguenta o dobro do original', forca: 2.0, preco: 5500 },
+    { id: 'mi2', nome: 'Miolo forjado', info: 'Aguenta três vezes o original', forca: 3.0, preco: 12000 },
+  ],
+  radiador: [
+    { id: 'ra0', nome: 'Radiador original', info: 'Cuidado com barro e motor forte', frio: 1, preco: 0 },
+    { id: 'ra1', nome: 'Radiador de alumínio', info: 'Esfria 50% mais', frio: 1.5, massa: -2, preco: 1800 },
+    { id: 'ra2', nome: 'Alumínio + ventoinhas', info: 'Dobro da troca de calor', frio: 2.1, massa: 4, preco: 3600 },
+  ],
+  embreagem: [
+    { id: 'emb0', nome: 'Embreagem original', info: 'Segura 35% além do motor de fábrica', vezes: 1.35, preco: 0 },
+    { id: 'emb1', nome: 'Platô de caminhonete', info: 'Segura até 45 kgfm', seg: 45, massa: 4, preco: 1900 },
+    { id: 'emb2', nome: 'Cerâmica', info: 'Segura até 75 kgfm', seg: 75, massa: 3, preco: 3900 },
+    { id: 'emb3', nome: 'Multidisco', info: 'Segura até 130 kgfm', seg: 130, massa: 6, preco: 8500 },
+  ],
+  cambio: [
+    { id: 't90', nome: 'Warner T-90, 3 marchas', info: 'Original Willys', m: [3.34, 1.84, 1], re: 4.53, seg: 29, massa: 38, preco: 1500, ok: 1 },
+    { id: 'suz5', nome: 'Suzuki 5 marchas', info: 'Original Samurai', m: [3.652, 1.947, 1.423, 1, 0.795], re: 3.47, seg: 17, massa: 30, preco: 2500, ok: 1 },
+    { id: 'band4', nome: 'Bandeirante 4 marchas', info: 'Toyota até 1992', m: [4.925, 2.643, 1.519, 1], re: 4.93, seg: 40, massa: 62, preco: 4200, ok: 1 },
+    { id: 'band5', nome: 'Bandeirante 5 marchas', info: 'Toyota de 1993 em diante; 5ª aproximada', m: [4.925, 2.643, 1.519, 1, 0.845], re: 4.93, seg: 42, massa: 68, preco: 7800 },
+    { id: 'clark240', nome: 'Clark 240F, 4 marchas', info: 'F1000, primeira de trator', m: [6.32, 3.09, 1.69, 1], re: 7.44, seg: 45, massa: 76, preco: 3800, ok: 1 },
+    { id: 'clark2615', nome: 'Clark CL2615, 5 marchas', info: 'F1000 e D20', m: [5.82, 3.31, 2.14, 1.41, 1], re: 5.54, seg: 42, massa: 82, preco: 5600, ok: 1 },
+    { id: 'eaton2305a', nome: 'Eaton FS-2305 A, 5 marchas', info: 'Primeira 6,80; até 407 Nm', m: [6.8, 3.55, 2.28, 1.5, 1], re: 5.92, seg: 41.5, massa: 84, preco: 6400, ok: 1 },
+    { id: 'eaton2305c', nome: 'Eaton FS-2305 C, 5 marchas', info: 'Primeira 6,36; até 407 Nm', m: [6.36, 3.32, 2.14, 1.41, 1], re: 5.54, seg: 41.5, massa: 84, preco: 6400, ok: 1 },
+    { id: 'eaton4405', nome: 'Eaton FSO-4405, 5 marchas', info: 'Sobremarcha, para motor forte', m: [5.99, 3.34, 1.79, 1, 0.77], re: 5.7, seg: 62, massa: 112, preco: 11500 },
+    { id: 'nv4500', nome: 'NV4500, 5 marchas', info: 'Caminhonete americana', m: [5.61, 3.04, 1.67, 1, 0.75], re: 5.61, seg: 70, massa: 95, preco: 16500 },
+  ],
+  caixa: [
+    { id: 'dana18', nome: 'Dana 18', info: 'Original Willys', alta: 1, baixa: 2.43, seg: 1300, massa: 38, preco: 1600, ok: 1 },
+    { id: 'dana20', nome: 'Dana 20', info: 'Forte, reduz pouco', alta: 1, baixa: 2.03, seg: 2000, massa: 42, preco: 2400, ok: 1 },
+    { id: 'dana300', nome: 'Dana 300', info: 'Ferro fundido, reduz mais', alta: 1, baixa: 2.62, seg: 2300, massa: 40, preco: 5200 },
+    { id: 'cxband', nome: 'Toyota Bandeirante', info: 'Original Bandeirante', alta: 1, baixa: 1.96, seg: 2700, massa: 48, preco: 3800, ok: 1 },
+    { id: 'cxsuz', nome: 'Suzuki Samurai', info: 'Original, separada do câmbio', alta: 1.409, baixa: 2.268, seg: 650, massa: 22, preco: 1500, ok: 1 },
+    { id: 'suz416', nome: 'Samurai com kit 4,16', info: 'Rock crawler, serve em qualquer um aqui', alta: 1.409, baixa: 4.16, seg: 1100, massa: 25, preco: 6200, ok: 1 },
+    { id: 'np205', nome: 'NP205', info: 'Engrenagem pura, quase não quebra', alta: 1, baixa: 1.96, seg: 4500, massa: 64, preco: 5800 },
+    { id: 'atlas38', nome: 'Atlas 3.8', info: 'Alumínio, redução funda', alta: 1, baixa: 3.8, seg: 4200, massa: 45, preco: 21000 },
+    { id: 'atlas5', nome: 'Atlas 5.0', info: 'A mais reduzida da loja', alta: 1, baixa: 5.0, seg: 4200, massa: 46, preco: 24000 },
+  ],
+  // cap: torque de quebra do eixo (Nm, game). bola: raio da bola do diferencial em metros (tira vão livre)
+  eixo: [
+    { id: 'dana27', nome: 'Dana 27', info: 'Dianteiro original Willys', cap: 5200, coroa: 6.9, bola: 0.125, massa: 62, preco: 1200 },
+    { id: 'esuz', nome: 'Suzuki Samurai', info: 'Leve e fino', cap: 4300, coroa: 6.7, bola: 0.115, massa: 52, preco: 1200 },
+    { id: 'dana30', nome: 'Dana 30', info: 'Coroa 7,2", semieixo 27 estrias', cap: 6800, coroa: 7.2, bola: 0.13, massa: 70, preco: 2600 },
+    { id: 'dana44', nome: 'Dana 44', info: 'Coroa 8,5", semieixo 30 estrias', cap: 10500, coroa: 8.5, bola: 0.142, massa: 88, preco: 4800 },
+    { id: 'eband', nome: 'Toyota Bandeirante', info: 'Original, coroa de 9,5"', cap: 13000, coroa: 9.5, bola: 0.152, massa: 105, preco: 6000 },
+    { id: 'ef1000', nome: 'Caminhonete F1000/D20', info: 'Original de caminhonete, flutuante', cap: 15500, coroa: 9.75, bola: 0.158, massa: 125, preco: 5500 },
+    { id: 'dana60', nome: 'Dana 60', info: 'Coroa 9,75", 30 a 35 estrias', cap: 19500, coroa: 9.75, bola: 0.16, massa: 135, preco: 11500 },
+    { id: 'dana70', nome: 'Dana 70', info: 'Coroa 10,5", 35 estrias', cap: 26000, coroa: 10.5, bola: 0.175, massa: 165, preco: 15000 },
+    { id: 'portal', nome: 'Pórtico (Unimog 404)', info: 'Eixo acima da roda: 13 cm a mais de vão', cap: 17500, coroa: 9.0, bola: 0.14, sobe: 0.13, massa: 180, preco: 32000 },
+  ],
+  relacao: [3.08, 3.54, 3.7, 3.73, 4.11, 4.27, 4.56, 4.78, 4.89, 5.13, 5.38, 5.86, 6.17, 7.17].map(r => ({ id: r, nome: r.toFixed(2).replace('.', ',') + ':1', info: r < 4 ? 'Longa: mais final, menos força' : r < 4.95 ? 'Média' : 'Curta: mais força, menos final', preco: 1600 })),
+  bloqueio: [
+    { id: 'bl0', nome: 'Aberto', info: 'Roda no ar rouba a força da outra', trava: 0, preco: 0 },
+    { id: 'bl1', nome: 'Autoblocante', info: 'Passa parte da força para a roda firme', trava: 0.35, preco: 2400 },
+    { id: 'bl2', nome: 'Bloqueio a ar', info: 'Liga no botão: trava 100%', trava: 1, liga: 1, massa: 4, preco: 5800 },
+    { id: 'bl3', nome: 'Bloqueio automático', info: 'Trava sozinho; puxa na curva', trava: 0.85, preco: 4200 },
+    { id: 'bl4', nome: 'Soldado', info: 'Barato e bruto: 100% travado, sempre', trava: 1, preco: 350 },
+  ],
+  // d em polegadas; barro/pedra/chao multiplicam a aderência; larg em metros
+  pneu: [
+    { id: 'at27', nome: '27" uso misto', info: '205/70 R15', d: 27.6, larg: 0.2, barro: 0.86, pedra: 1.0, chao: 1.0, massa: 17, preco: 1600 },
+    { id: 'mil28', nome: '30" militar', info: '7.00-16, garra reta', d: 30, larg: 0.19, barro: 0.95, pedra: 0.9, chao: 0.95, massa: 20, preco: 1800 },
+    { id: 'mil31', nome: '32" militar', info: '7.50-16, garra reta', d: 32, larg: 0.21, barro: 0.95, pedra: 0.9, chao: 0.95, massa: 24, preco: 2400 },
+    { id: 'mt31', nome: '31" mud', info: '31x10,5 R15', d: 31, larg: 0.27, barro: 1.08, pedra: 1.06, chao: 1.0, massa: 24, preco: 4200 },
+    { id: 'mt33', nome: '33" mud', info: '33x12,5 R15', d: 33, larg: 0.31, barro: 1.14, pedra: 1.1, chao: 1.0, massa: 30, preco: 5600 },
+    { id: 'lam33', nome: '33" lameiro', info: 'Garra de trator: rei do barro, ruim na pedra', d: 33, larg: 0.26, barro: 1.32, pedra: 0.86, chao: 0.93, massa: 29, preco: 5200 },
+    { id: 'mt35', nome: '35" mud', info: '35x12,5 R15', d: 35, larg: 0.32, barro: 1.2, pedra: 1.14, chao: 1.0, massa: 35, preco: 7600 },
+    { id: 'gr35', nome: '35" pedra', info: 'Borracha mole e lateral grossa', d: 35, larg: 0.33, barro: 1.04, pedra: 1.32, chao: 1.05, massa: 37, preco: 9200 },
+    { id: 'lam37', nome: '37" lameiro', info: 'Garra gigante', d: 37, larg: 0.32, barro: 1.4, pedra: 0.95, chao: 0.93, massa: 44, preco: 10500 },
+    { id: 'mt38', nome: '38,5" extremo', info: 'Pesado: pede eixo e relação', d: 38.5, larg: 0.36, barro: 1.36, pedra: 1.22, chao: 1.0, massa: 50, preco: 14000 },
+  ],
+  altura: [
+    { id: 'al0', nome: 'Altura original', info: '', sobe: 0, preco: 0 },
+    { id: 'al2', nome: 'Lift de 2"', info: 'Algema e coxim', sobe: 2, preco: 1500, massa: 6 },
+    { id: 'al4', nome: 'Lift de 4"', info: 'Feixe novo', sobe: 4, preco: 4200, massa: 14 },
+    { id: 'al6', nome: 'Lift de 6"', info: 'Alto: tomba mais fácil', sobe: 6, preco: 7800, massa: 22 },
+  ],
+  amortecedor: [
+    { id: 'am0', nome: 'Original', info: 'Curso curto', curso: 0.34, amort: 1, preco: 0 },
+    { id: 'am1', nome: 'Pressurizado a gás', info: 'Segura melhor as pancadas', curso: 0.38, amort: 1.3, preco: 2200 },
+    { id: 'am2', nome: 'Longo curso', info: 'Roda sempre no chão', curso: 0.5, amort: 1.25, preco: 5400 },
+  ],
+  guincho: [
+    { id: 'gu0', nome: 'Sem guincho', info: 'Só na coragem', forca: 0, preco: 0 },
+    { id: 'gu1', nome: '8.000 lb', info: 'Dá conta de jipe leve', forca: 16500, vel: 0.55, massa: 32, preco: 0 },
+    { id: 'gu2', nome: '12.000 lb', info: 'Tira até caminhonete', forca: 30000, vel: 0.6, massa: 42, preco: 4500 },
+    { id: 'gu3', nome: '15.000 lb rápido', info: 'Forte e ligeiro', forca: 42000, vel: 1.0, massa: 48, preco: 9500 },
+  ],
+  snorkel: [
+    { id: 'sn0', nome: 'Admissão original', info: 'Motor bebe água cedo', boca: 0, preco: 0 },
+    { id: 'sn1', nome: 'Snorkel', info: 'Admissão na altura do teto', boca: 0.75, massa: 4, preco: 1200 },
+  ],
+  assoalho: [
+    { id: 'as0', nome: 'Sem proteção', info: 'Chassi agarra na pedra', atrito: 0.6, preco: 0 },
+    { id: 'as1', nome: 'Peito de aço', info: 'Desliza na pedra', atrito: 0.32, massa: 38, preco: 1700 },
+    { id: 'as2', nome: 'Assoalho liso completo', info: 'Desliza em tudo', atrito: 0.18, massa: 62, preco: 4200 },
+  ],
+  parachoque: [{ id: 'pc0', nome: 'Original', preco: 0 }, { id: 'pc1', nome: 'Aço com gancho', info: 'Quina cortada: sobe degrau melhor', quina: 0.12, massa: 28, preco: 1900 }, { id: 'pc2', nome: 'Tubular', info: 'Leve, com quebra-mato', quina: 0.08, massa: 16, preco: 1400 }],
+  teto: [{ id: 'te0', nome: 'De fábrica', preco: 0 }, { id: 'te1', nome: 'Sem capota', info: 'Só o santantônio', massa: -25, preco: 0 }, { id: 'te2', nome: 'Capota de lona', massa: 8, preco: 900 }, { id: 'te3', nome: 'Teto rígido', massa: 45, preco: 2800 }],
+  luz: [{ id: 'lu0', nome: 'Farol original', forca: 1, preco: 0 }, { id: 'lu1', nome: 'Farol de milha', info: 'Dois faróis no para-choque', forca: 2, preco: 700 }, { id: 'lu2', nome: 'Barra de LED', info: 'Noite vira dia', forca: 3.6, preco: 1500 }],
+  bagageiro: [{ id: 'ba0', nome: 'De fábrica', preco: 0 }, { id: 'ba1', nome: 'Sem bagageiro', massa: -15, preco: 0 }, { id: 'ba2', nome: 'Bagageiro de teto', info: 'Precisa de teto rígido', massa: 30, preco: 1600 }],
+};
+export const CORES = ['#5d6b3a', '#c9c3ae', '#d8842a', '#a5281e', '#2f6f8f', '#e0b52c', '#f0eee6', '#1f2422', '#4a7a4a', '#6d3b2a', '#7d8a92', '#c65a8a'];
+export const NOMES_COR = ['verde oliva', 'areia', 'laranja', 'vermelho', 'azul', 'amarelo', 'branco', 'preto', 'verde', 'marrom', 'cinza', 'rosa'];
+
+// Como a oficina organiza as peças. campo = nome dentro da montagem; lista = onde buscar no catálogo.
+export const GRUPOS = [
+  { nome: 'Motor', campos: [['motor', 'Motor'], ['preparo', 'Comando e cabeçote'], ['bicos', 'Bicos e combustível'], ['miolo', 'Pistão e biela'], ['radiador', 'Radiador']] },
+  { nome: 'Turbo', campos: [['turbo', 'Turbina'], ['intercooler', 'Intercooler']] },
+  { nome: 'Câmbio', campos: [['cambio', 'Câmbio'], ['embreagem', 'Embreagem'], ['caixa', 'Caixa de transferência']] },
+  { nome: 'Diferencial', campos: [['dianteiro', 'Eixo dianteiro', 'eixo'], ['traseiro', 'Eixo traseiro', 'eixo'], ['relacao', 'Coroa e pinhão'], ['bloqD', 'Bloqueio dianteiro', 'bloqueio'], ['bloqT', 'Bloqueio traseiro', 'bloqueio']] },
+  { nome: 'Rodas e suspensão', campos: [['pneu', 'Pneu'], ['altura', 'Altura'], ['amortecedor', 'Amortecedor']] },
+  { nome: 'Trilha', campos: [['guincho', 'Guincho'], ['snorkel', 'Snorkel'], ['assoalho', 'Proteção de assoalho'], ['parachoque', 'Para-choque'], ['luz', 'Luz']] },
+  { nome: 'Visual', campos: [['teto', 'Teto'], ['bagageiro', 'Bagageiro']] },
+];
+const LISTA = {}; for (const g of GRUPOS) for (const [c, , l] of g.campos) LISTA[c] = l || c;
+export const listaDe = campo => PECAS[LISTA[campo]];
+export const peca = (campo, id) => { const l = listaDe(campo); return l.find(p => p.id === id) || l[0]; };
+
+export function montagemOriginal(j) {
+  const m = {}; for (const c in LISTA) m[c] = listaDe(c)[0].id;
+  return { ...m, guincho: 'gu1', bloqD: 'bl0', bloqT: 'bl0', ...j.orig, marchas: null, reduzida: null, pressao: 0.7, mola: 1, cor: j.cor, corRoda: '#d9d0b4' };
+}
+// Conserta montagem salva: peça que sumiu do catálogo volta para a original
+export function acerta(j, m) {
+  const o = montagemOriginal(j), r = { ...o, ...(m || {}) };
+  for (const c in LISTA) if (!listaDe(c).some(p => p.id === r[c])) r[c] = o[c];
+  const n = peca('cambio', r.cambio).m.length; if (!Array.isArray(r.marchas) || r.marchas.length !== n || !r.marchas.every(v => v >= 0.5 && v <= 9)) r.marchas = null;
+  if (!(r.reduzida >= 1.2 && r.reduzida <= 7)) r.reduzida = null; r.pressao = lim(+r.pressao || 0.7, 0.2, 2.4); r.mola = lim(+r.mola || 1, 0.75, 1.35);
+  return r;
+}
+
+// Curva do motor: torque em kgfm para cada rotação, já com preparo, turbo e limite de combustível
+export function curva(m) {
+  const M = peca('motor', m.motor), tb = peca('turbo', m.turbo), pr = peca('preparo', m.preparo), bc = peca('bicos', m.bicos), ic = m.intercooler === 'ic1';
+  const rCv = M.rCv * (pr.giro || 1), corte = M.corte * (pr.giro || 1), tCv = 716.2 * M.cv / M.rCv, queda = M.comb === 'd' ? 0.42 : 0.5;
+  const bar = tb.bar ? Math.min(m.pressao, tb.bar) * (M.deFabrica ? 0.55 : 1) : 0; // motor que já é turbo ganha menos
+  const pressao = n => !bar ? 0 : bar * suave(tb.a * corte, tb.b * corte, n);
+  const T = n => {
+    if (n >= corte * 1.03) return 0;
+    let t; if (n < M.rT) t = M.kgfm * (1 - queda * ((M.rT - n) / M.rT) ** 1.7); else t = M.kgfm + (tCv - M.kgfm) * ((n - M.rT) / (rCv - M.rT)) ** 1.8;
+    const f = suave(M.rT * 0.6, rCv, n); t *= pr.baixo + (pr.pico - pr.baixo) * f; if (tb.bar) t *= 0.97; // contrapressão da turbina
+    t *= 1 + pressao(n) * (ic ? 0.78 : 0.66);
+    const teto = 716.2 * M.cv * bc.vaz / Math.max(n, M.rT * 0.9); // combustível disponível
+    if (t > teto) t = teto; if (n > corte) t *= Math.max(0, 1 - (n - corte) / (corte * 0.03));
+    return Math.max(0, t);
+  };
+  let cv = 0, rcv = 0, kg = 0, rkg = 0, falta = false;
+  for (let n = M.lenta; n <= corte; n += 25) { const t = T(n), c = t * n / 716.2; if (c > cv) { cv = c; rcv = n; } if (t > kg + 1e-6) { kg = t; rkg = n; } if (t >= 716.2 * M.cv * bc.vaz / Math.max(n, M.rT * 0.9) - 1e-6) falta = true; }
+  return { T, pressao, M, rCvRef: rCv, corte, lenta: M.lenta, cv, rcv, kgfm: kg, rkg, falta, bar, limite: M.kgfm * peca('miolo', m.miolo).forca };
+}
+
+// Junta base + montagem em tudo que a física e a oficina precisam
+export function monta(j, mt) {
+  const m = acerta(j, mt), o = montagemOriginal(j), P = c => peca(c, m[c]), O = c => peca(c, o[c]), cv = curva(m);
+  let massa = j.massa; for (const c in LISTA) if (c !== 'relacao') massa += ((P(c).massa || 0) - (O(c).massa || 0)) * (c === 'pneu' ? 5 : 1);
+  const pn = P('pneu'), raio = pol(pn.d) / 2, sobe = pol(P('altura').sobe), ed = P('dianteiro'), et = P('traseiro'), portal = Math.min(ed.sobe || 0, et.sobe || 0);
+  const dy = raio - pol(O('pneu').d) / 2 + sobe + portal, r0 = pol(O('pneu').d) / 2; // quanto a carroceria subiu
+  const cx = P('cambio'), ct = P('caixa'), marchas = m.marchas || cx.m, baixa = m.reduzida || ct.baixa, rel = +m.relacao, amo = P('amortecedor'), em = P('embreagem');
+  const segEmb = em.seg || O('motor').kgfm * em.vezes, avisos = [], sn = P('snorkel');
+  const final = (n, tr) => cv.corte / 60 * 2 * Math.PI / (n * tr * rel) * raio * 3.6;
+  let finalReal = 0; for (const k of marchas) for (let v = 2; v < 80; v += 0.5) { const n = v / raio * k * ct.alta * rel * 60 / 2 / Math.PI; if (n < cv.lenta || n > cv.corte) continue; if (cv.T(n) * 9.81 * k * ct.alta * rel * 0.85 / raio > massa * 9.81 * 0.016 + 1.15 * v * v) finalReal = Math.max(finalReal, v * 3.6); }
+  const maxPneu = r0 + 0.018 + (sobe + portal) * 0.62; // quanto pneu cabe no para-lama
+  const cabe = raio <= maxPneu + 0.001;
+  if (!cabe) avisos.push(['pneu', `Pneu raspa no para-lama: precisa de lift de ${Math.min(6, Math.ceil((raio - r0 - 0.018) / 0.62 / 0.0254 / 2 - 0.01) * 2)}" ou mais.`]);
+  if (portal === 0 && (ed.sobe || et.sobe)) avisos.push(['eixo', 'Pórtico só funciona nos dois eixos.']);
+  if (cv.kgfm > cv.limite) avisos.push(['miolo', `Motor passa do limite do miolo (${cv.limite.toFixed(0)} kgfm): vai estourar junta.`]);
+  if (cv.kgfm > segEmb) avisos.push(['embreagem', `Embreagem segura ${segEmb.toFixed(0)} kgfm: vai patinar.`]);
+  if (cv.kgfm > cx.seg) avisos.push(['cambio', `Câmbio aguenta ${cx.seg} kgfm: risco de quebrar.`]);
+  if (cv.bar && cv.falta) avisos.push(['bicos', 'Falta combustível para a pressão do turbo: bico de maior vazão libera mais.']);
+  if (ct.seg < cv.kgfm * 9.81 * marchas[0] * 1.02) avisos.push(['caixa', 'Caixa de transferência no limite com essa primeira marcha.']);
+  // torque que chega em cada eixo na primeira reduzida, limitado pelo que o pneu agarra
+  const trator = cv.kgfm * 9.81 * marchas[0] * baixa * rel * 0.85, agarra = massa * 9.81 * 0.95 * raio;
+  for (const [c, e] of [['dianteiro', ed], ['traseiro', et]]) if (Math.min(trator, agarra) * 0.75 > e.cap * 0.62) avisos.push([c, `Eixo ${c} fraco para esse pneu e essa força: pé leve na pedra.`]);
+  return {
+    ...j, r0, bitola: j.bitola + (pn.larg - O('pneu').larg) * 0.9, m, massa: Math.round(massa), raio, dy, boca: j.boca + dy + sn.boca, livreEixo: raio + portal - Math.max(ed.bola, et.bola), livre: j.livre + dy,
+    mola: j.mola * m.mola * (0.5 + 0.5 * massa / j.massa) * (P('altura').sobe > 3 ? 0.94 : 1), curso: amo.curso, amort: amo.amort, curva: cv, marchas, re: cx.re, alta: ct.alta, baixa, rel,
+    capD: ed.cap, capT: et.cap, bolaD: ed.bola - (ed.sobe || 0), bolaT: et.bola - (et.sobe || 0), blD: P('bloqD'), blT: P('bloqT'), pn, segEmb, segCambio: cx.seg, segCaixa: ct.seg, frio: P('radiador').frio, ic: m.intercooler === 'ic1',
+    guincho: P('guincho'), atrito: P('assoalho').atrito, quina: P('parachoque').quina || 0, luz: P('luz').forca, avisos, cabe,
+    numeros: { cv: cv.cv, kgfm: cv.kgfm, massa, crawl: marchas[0] * baixa * rel, final: finalReal, vel: marchas.map(k => [final(k, ct.alta), final(k, baixa)]), forca: trator / raio / 9.81, livre: raio + portal - Math.max(ed.bola, et.bola) },
+  };
+}
+export const preco = (campo, id) => peca(campo, id).preco;

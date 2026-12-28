@@ -26,11 +26,14 @@ O jogo é um app web instalável (PWA): abre em tela cheia, tem ícone próprio 
 
 Outro jogo, independente do Cidade Barricada: trilha de jipe em 3D e 3ª pessoa, com atoleiro, rio, pedra, pinguela e guincho. Com o GitHub Pages ligado, abre em `https://<seu-usuário>.github.io/nenhum-zumbi-permitido/trilha/`.
 
-- `js/trilhas.js`: trilhas e jipes. Uma trilha é uma lista de trechos; para criar outra, copie e mude.
+- `js/jipes.js`: os jipes de base. Para adicionar um modelo, copie um bloco e troque medidas e peças originais.
+- `js/pecas.js`: catálogo de peças (motor, turbo, câmbio, caixa, eixo, pneu...) e a conta que junta tudo. Peça nova é uma linha na lista. `ok: 1` marca número conferido em ficha técnica; sem isso, a oficina mostra como aproximado.
+- `js/oficina.js`: tela da oficina, com dinamômetro, oficina livre e carreira.
+- `js/trilhas.js`: trilhas. Uma trilha é uma lista de trechos; para criar outra, copie e mude.
 - `js/terreno.js` e `js/fisica.js`: chão, barro e jipe, sem nada de desenho. A constante `ARR` em `fisica.js` é o botão geral de dificuldade do barro.
 - `js/mundo.js`, `js/modelo.js`, `js/texturas.js`, `js/particulas.js`: o que se vê.
 - `js/som.js`: som sintetizado. `js/main.js`: menu, controles, câmera e regras.
 - `lib/`: three.js r180 (licença MIT), já incluído.
-- `node trilha/teste/piloto.mjs`: piloto automático que confere se todas as trilhas dão para completar.
+- `node trilha/teste/piloto.mjs`: piloto automático que confere se todas as trilhas dão para completar, com jipe original e preparado. `node trilha/teste/arrancada.mjs`: mede a aceleração de cada jipe.
 
 Para rodar no computador: `python3 -m http.server` na raiz do repositório e abrir `http://localhost:8000/trilha/` (abrir o arquivo direto não funciona).

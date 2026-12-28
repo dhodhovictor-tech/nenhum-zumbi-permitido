@@ -36,11 +36,12 @@ if (!oficina.jipes.some(j => j.id === escolha.jipe) && oficina.jipes.length) esc
 // ---- galpão da oficina: a câmera vai até a peça aberta
 let estudio; const naOficina = () => document.body.classList.contains('of');
 oficina.aoVer = c => { estudio?.original(false); estudio?.campo(c); verBotoes(); };
-function verBotoes() { document.querySelectorAll('#ofVer button').forEach(b => { const v = b.dataset.v; b.setAttribute('aria-pressed', v === 'erguer' ? !!estudio.qh : v === 'rodas' ? estudio.sem : v === 'original' ? !!estudio.vendo : v === 'amplo' ? document.body.classList.contains('amplo') : estudio.jeito === v); }); $('ofSelo').hidden = !estudio.vendo; }
+function verBotoes() { document.querySelectorAll('#ofVer button').forEach(b => { const v = b.dataset.v; if (v !== 'ronco') b.setAttribute('aria-pressed', v === 'erguer' ? !!estudio.qh : v === 'rodas' ? estudio.sem : v === 'original' ? !!estudio.vendo : v === 'amplo' ? document.body.classList.contains('amplo') : estudio.jeito === v); }); $('ofSelo').hidden = !estudio.vendo; }
 function entraOficina() { estudio ||= new Estudio(render, cel0); if (!estudio.ligada) { estudio.ligada = 1; estudio.liga($('tela'), naOficina); } render.toneMappingExposure = 1.0; estudio.poe(modelo, jipe, esp); estudio.vista('carro'); verBotoes(); }
 function saiOficina() { estudio.sai(); document.body.classList.remove('amplo'); mundo.cena.add(modelo.grupo); modelo.grupo.visible = true; render.toneMappingExposure = mundo.clima.exp; posiciona(); tamanho(); }
 // loja e oficina dividem o mesmo galpão: muda só o painel da esquerda
 function vai(q, onde) {
+  som.cala();
   const B = document.body, dentro = naOficina(); $('mapa').hidden = q !== 'mapa'; B.classList.toggle('mp', q === 'mapa'); $('oficina').hidden = q !== 'oficina'; $('loja').hidden = q !== 'loja'; B.classList.toggle('of', q === 'oficina' || q === 'loja');
   if (q === 'oficina' || q === 'loja') { estudio?.esquece(); abreJipe(); posiciona(); entraOficina(); if (q === 'oficina') { oficina.abre(base); $('ofSai').focus(); } else { loja.abre(base, onde); document.querySelector('#loja [data-vai=menu]').focus(); } oficina.faixa(esp); tamanho(); return; }
   if (dentro) { abreJipe(); saiOficina(); } desenhaMenu(); if (q === 'mapa') $('mpSai').focus();
@@ -49,7 +50,7 @@ for (const b of document.querySelectorAll('[data-vai]')) b.addEventListener('cli
 const loja = new Loja(oficina, (j, m, campo) => { estudio.esquece(); mostraJipe(j, m); estudio.poe(modelo, jipe, esp); estudio.vista('carro'); if (campo) estudio.campo(campo); oficina.faixa(esp); verBotoes(); }, j => { escolha.jipe = j.id; guarda.poe('escolha', escolha); abreJipe(); });
 loja.som = () => som.x && som.nota([523, 659, 784]);
 oficina.aoLoja = onde => vai('loja', onde); oficina.aoTrocar = j => { escolha.jipe = j.id; guarda.poe('escolha', escolha); estudio.esquece(); abreJipe(); oficina.j = base; estudio.poe(modelo, jipe, esp); estudio.vista('carro'); verBotoes(); };
-$('ofVer').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const v = b.dataset.v; if (v === 'erguer') { estudio.qh = estudio.qh ? 0 : 1; estudio.mudou = 9; } else if (v === 'rodas') { estudio.sem = !estudio.sem; estudio.mudou = 9; } else if (v === 'original') { if (!estudio.base) { const J = JIPES.find(q => q.id === esp.id), m = monta(J, oficina.original(J)), j = new Jipe(m, terreno); estudio.compara(new ModeloJipe(m, m.m.cor, j.cg), j, m); } estudio.original(!estudio.vendo); } else if (v === 'amplo') document.body.classList.toggle('amplo'); else estudio.vista(v); verBotoes(); });
+$('ofVer').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const v = b.dataset.v; if (v === 'ronco') { som.demo ? som.cala() : som.mostra(esp); return; } if (v === 'erguer') { estudio.qh = estudio.qh ? 0 : 1; estudio.mudou = 9; } else if (v === 'rodas') { estudio.sem = !estudio.sem; estudio.mudou = 9; } else if (v === 'original') { if (!estudio.base) { const J = JIPES.find(q => q.id === esp.id), m = monta(J, oficina.original(J)), j = new Jipe(m, terreno); estudio.compara(new ModeloJipe(m, m.m.cor, j.cg), j, m); } estudio.original(!estudio.vendo); } else if (v === 'amplo') document.body.classList.toggle('amplo'); else estudio.vista(v); verBotoes(); });
 function areaLivre() { const W = innerWidth, H = innerHeight, p = $($('loja').hidden ? 'oficina' : 'loja').getBoundingClientRect(), f = $('ofFaixa').getBoundingClientRect(); return p.top > 40 ? [0, Math.round(f.bottom), W, Math.max(80, Math.round(p.top - f.bottom + 12))] : [Math.round(p.right), 0, Math.max(80, Math.round(W - p.right)), Math.round(f.top) - 40]; }
 let base, def, esp, terreno, mundo, jipe, modelo, estado = 'menu', corrida, camModo = 0, orb = { a: 0, b: 0, t: 0 }, camPos = new THREE.Vector3(), camAlvo = new THREE.Vector3();
 const CAMS = [{ nome: 'perto', d: 5.4, h: 2.1 }, { nome: 'longe', d: 8.6, h: 3.6 }, { nome: 'capô', d: 0, h: 0 }];
@@ -319,7 +320,7 @@ function quadro(agora) {
   }
   if (performance.now() > falaFim) $('fala').classList.remove('on');
   if (estado !== 'pausa') { modelo.mostra(jipe, dt); part.anda(dt, terreno); moveCamera(dt); mundo.anda(dt, modelo.grupo.position, cam); }
-  som.tique(jipe, def.clima, estado === 'jogo' || estado === 'fim', ctrl.gas, esp.tipo === 'longo');
+  som.tique(jipe, def.clima, estado === 'jogo' || estado === 'fim');
   render.render(mundo.cena, cam);
 }
 // para testes no navegador

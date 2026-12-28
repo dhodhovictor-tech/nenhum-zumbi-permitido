@@ -39,7 +39,7 @@ Outro jogo, independente do Cidade Barricada: trilha de jipe em 3D e 3ª pessoa,
 - `js/mundo.js`, `js/modelo.js`, `js/texturas.js`, `js/particulas.js`: o que se vê.
 - `js/roda.js` (pneu e aro), `js/porbaixo.js` (chassi, eixos, molas, amortecedores, freio, direção, escape), `js/kit.js` (peças básicas e cores) e `js/pintura.js` (acabamento, poeira e barro): os detalhes do carro. O desenho muda conforme a peça montada.
 - `js/estudio.js`: o galpão da oficina, com girar, aproximar, erguer, tirar as rodas e comparar com o original. `VISTA` diz de onde olhar e `DA` liga cada campo da oficina a uma vista.
-- `js/som.js`: som sintetizado. `js/main.js`: menu, controles, câmera e regras.
+- `js/motores.js`: o ronco de cada motor, calculado explosão por explosão. A tabela `RONCO` tem a receita de cada um (tipo de injeção, batida, escape, tuchos, engrenagem, hélice, turbina); `node trilha/teste/ronco.mjs` confere. `js/som.js`: toca o ronco e faz os outros sons, sem nenhum áudio gravado. `js/main.js`: menu, controles, câmera e regras.
 - `lib/`: three.js r180 (licença MIT), já incluído.
 - `node trilha/teste/piloto.mjs`: piloto automático que confere se todas as trilhas dão para completar, com jipe original e preparado. Nas três primeiras o jipe original tem que passar sem guincho. `node trilha/teste/areia.mjs`: confere que murchar, embalo e pneu largo ajudam na duna e que patinar enterra. `node trilha/teste/garagem.mjs`: confere que nenhuma peça some ou se duplica ao trocar de jipe. `node trilha/teste/arrancada.mjs`: mede a aceleração de cada jipe. `node trilha/teste/sistemas.mjs`: confere calibragem, quebra, guincho, bateria, pranchas, Hi-Lift, água e preparação de diesel.
 

@@ -74,6 +74,12 @@ export class Mundo {
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(cor, 3)); g.setIndex(ix);
     this.serras = new THREE.Mesh(this.guarda(g), this.guarda(new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, side: THREE.DoubleSide, depthWrite: false }))); this.serras.renderOrder = -9; this.serras.frustumCulled = false; this.cena.add(this.serras);
 
+    if (this.t.def.pico) { // pico do Cabugi: cone de vulcão antigo, sozinho no meio do sertão
+      const g = this.guarda(new THREE.BufferGeometry()), p = [], co = [], ix = [], N = 72, V = 16, b = base.clone(), topo = longe.clone().lerp(K('#4c4638'), 0.55), som = topo.clone().multiplyScalar(0.72), n = new THREE.Vector3(), q = new THREE.Color();
+      for (let v = 0; v <= V; v++) for (let i = 0; i <= N; i++) { const f = v / V, a = i / N * Math.PI * 2, w = i % N, R = 8 + 150 * (1 - f) ** 1.75 * (1 + 0.1 * ruido(w / 5, v / 4, 8)) + 5 * ruido(w / 2.2, v / 2, 9) * (1 - f), h = -8 + 104 * f - (f > 0.93 ? 3 * ruido(w / 6, 3, 4) : 0); p.push(Math.cos(a) * R, h, Math.sin(a) * R); n.set(Math.cos(a), 0.8, Math.sin(a)).normalize(); q.copy(som).lerp(topo, Math.max(0, n.dot(dir)) * 1.1 + 0.12 * ruido(w / 1.5, v / 3, 7)).lerp(b, 0.18 + 0.6 * (1 - f) ** 2); co.push(q.r, q.g, q.b); if (v < V && i < N) { const k = v * (N + 1) + i; ix.push(k, k + N + 1, k + 1, k + 1, k + N + 1, k + N + 2); } }
+      g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(co, 3)); g.setIndex(ix);
+      const m = new THREE.Mesh(g, this.guarda(new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }))); m.position.set(40, 0, 330); m.scale.set(1.05, 1.35, 1.05); m.renderOrder = -8; m.frustumCulled = false; this.serras.add(m);
+    }
     const sol = this.sol = new THREE.DirectionalLight(c.sol, c.forca); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048);
     const S = sol.shadow.camera; S.left = S.bottom = -24; S.right = S.top = 24; S.near = 1; S.far = 130; sol.shadow.bias = -0.0006; sol.shadow.normalBias = 0.05; sol.shadow.radius = 3;
     this.cena.add(sol, sol.target);
@@ -110,6 +116,8 @@ const T = texturas().solo;
         float ga=0.; vec2 gn=vec2(0.); if(vTipo.w>.02&&pt>0.){ vec2 q=vec2(vW.x*7.5,vW.z*5.5); float zz=q.y+abs(fract(q.x)-.5)*1.5; ga=smoothstep(.12,.3,abs(fract(zz)-.5)); gn=vec2(sign(fract(q.x)-.5)*.6,1.)*(smoothstep(.1,.2,abs(fract(zz)-.5))-smoothstep(.2,.34,abs(fract(zz)-.5)))*sign(fract(zz)-.5); float k=vTipo.w*pt*.75; ga*=k; gn*=k; }
         vec3 cTerra=mix(${t.def.seco ? 'vec3(.3,.16,.085),vec3(.6,.39,.235)' : 'vec3(.2,.088,.04),vec3(.47,.25,.135)'},A.b)*(.72+A.a*.5), cBarro=mix(vec3(.05,.021,.01),vec3(.25,.115,.056),B.b)*(.6+B.a*.7), cPedra=mix(vec3(.06,.05,.036),vec3(.52,.43,.31),P.b)*(.42+P.a*.95), cMato=mix(${t.def.seco ? 'vec3(.2,.145,.07),vec3(.42,.3,.15)' : 'vec3(.065,.08,.026),vec3(.2,.14,.055)'},mix(.45,smoothstep(.1,.9,M.b),.35+.45*pt))*mix(1.,.68+M.a*.64,.4+.6*pt);
         cPedra=mix(cPedra,vec3(${t.def.seco ? '.22,.2,.13' : '.1,.13,.035'})*(.5+P.b),smoothstep(.62,.85,normalize(vN).y)*smoothstep(.52,.75,P.a*.5+am(tMato,uv/5.).a*.7)*.55*(1.-mole));
+        ${t.def.granito ? `{ vec4 g1=texture2D(tTerra,vW.xz/.42), g2=texture2D(tTerra,(vW.xz+vW.y*.6)/7.), g3=texture2D(tMato,vec2(vW.x/2.6,vW.z/9.+vW.y*.2)); float gr=g1.b*.55+g1.a*.45;
+          cPedra=mix(vec3(.235,.175,.13),vec3(.47,.385,.31),clamp(.15+g2.b*.75+(P.b-.5)*.35,0.,1.))*(.72+gr*.55); cPedra=mix(cPedra,vec3(.11,.095,.08),smoothstep(.56,.8,g3.a*.6+g2.a*.45)*(.3+.45*smoothstep(1.,.8,normalize(vN).y))); cPedra=mix(cPedra,vec3(.5,.42,.17),smoothstep(.66,.8,g2.a)*.35); P.xy*=.35; }` : ''}
         vec3 c=mix(cTerra,cMato,wM); c=mix(c,cPedra,wP); c=mix(c,cBarro,wB); c*=vTom*(1.-ga*.3*(1.-wP));
         // água que empoça nos baixos do barro
         float um=clamp(vTipo.x*1.05+uMolha*(1.-wM*.6),0.,1.); altB=mix(mix(A.a,P.a,wP),B.a,wB)-ga*.1; agua=smoothstep(.0,.06,um*.47-altB-.03)*(1.-smoothstep(.12,.3,1.-normalize(vN).y)*.9)*(1.-wM);
@@ -121,7 +129,7 @@ const T = texturas().solo;
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(.96,.74,wP),mix(.62,.3,smoothstep(.35,1.,um)),max(wB,um*.75*(1.-wM))); roughnessFactor=mix(roughnessFactor,.1,agua);')
         .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectSpecular*=mix(1.,.42,agua);'); // debaixo da mata a poça reflete copa, não céu aberto
     };
-    mat.customProgramCacheKey = () => 'chao' + (t.areia ? 'a' : t.def.seco ? 's' : '');
+    mat.customProgramCacheKey = () => 'chao' + (t.areia ? 'a' : t.def.granito ? 'g' : t.def.seco ? 's' : '');
     const ix = []; for (let i = 0; i < LIN; i++) for (let j = 0; j < m - 1; j++) { const a = i * m + j; ix.push(a, a + m, a + 1, a + 1, a + m, a + m + 1); }
     const indice = new THREE.BufferAttribute(new Uint16Array(ix), 1);
     for (let i0 = 0; i0 < n - 1; i0 += LIN) {
@@ -156,6 +164,8 @@ const T = texturas().solo;
           const nv = t.nivelAgua(x, z), um = nv > -1e6 ? 1 - passo(0.04, 0.5, h(v) - nv) : 0; co[k3] = co[k3 + 1] = co[k3 + 2] = 0.93 + mancha * 0.14 - passo(0.05, 0.3, cavou) * 0.1; ti[k4] = um; ti[k4 + 1] = P[v]; ti[k4 + 2] = passo(0.32, 0.55, 1 - Math.max(0, ny * l) + 0.2 * (ny * l < 0.9 && !P[v] ? 1 : 0)); ti[k4 + 3] = Math.min(1, passo(0.008, 0.05, cavou)); continue;
         }
         co[k3] = c * (1 - 0.42 * verde); co[k3 + 1] = c * (1 - 0.05 * mancha + 0.12 * verde); co[k3 + 2] = c * (1 - 0.08 * mancha - 0.2 * verde); if (seco) { const q = c * (1 - 0.12 * verde); co[k3] = q * 1.06; co[k3 + 1] = q; co[k3 + 2] = q * 0.9; }
+        if (t.def.granito) { // pé de pedra escuro e barriga clara: dá volume ao bloco mesmo com o sol a pino
+          let q = 0; for (const e of [2, 4]) { const a = Math.max(0, i - e) * m, b = Math.min(n - 1, i + e) * m, f = Math.max(0, j - e), g = Math.min(m - 1, j + e); q += (h(a + j) + h(b + j) + h(i * m + f) + h(i * m + g)) / 4 - h(v); } q = out < 6 ? Math.max(-0.16, Math.min(0.5, q * 2.6)) : 0; for (let e = 0; e < 3; e++) co[k3 + e] *= 1 - q; }
         ti[k4] = Math.min(1, (poco * 0.95 + passo(0.32, 0.9, w) * 0.55 * (P[v] ? 0.4 : 1) + passo(0.02, 0.2, cavou) * 0.4) * (1 - fora * 0.85));
         ti[k4 + 1] = P[v] * (1 - poco); ti[k4 + 2] = Math.max(fora * (1 - ing * 0.6), meio, folha * (1 - P[v])) * (1 - poco); ti[k4 + 3] = Math.min(1, passo(0.008, 0.05, cavou));
       }
@@ -175,6 +185,7 @@ const T = texturas().solo;
   #pedras() {
     const { t } = this, r = sorteio(t.def.semente * 9), T = texturas().solo;
     const mat = this.guarda(new THREE.MeshStandardMaterial({ roughness: 0.85, envMapIntensity: 0.65 })), umido = t.def.clima === 'chuva' ? 0.6 : 0.1 + t.def.molhado * 0.5;
+    mat.customProgramCacheKey = () => 'rocha' + (t.def.granito ? 'g' : '');
     mat.onBeforeCompile = s => {
       Object.assign(s.uniforms, { tPedra: { value: T.pedra }, tBarro: { value: T.barro }, uU: { value: umido }, uMu: { value: t.def.seco ? 0.12 : 0.8 } });
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO, vNo; varying float vY, vH, vE; varying vec3 vTi;').replace('#include <begin_vertex>', '#include <begin_vertex>\n{ vec4 q=instanceMatrix*vec4(position,1.); vO=q.xyz; vNo=normalize(mat3(instanceMatrix)*(normal/vec3(dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz),dot(instanceMatrix[1].xyz,instanceMatrix[1].xyz),dot(instanceMatrix[2].xyz,instanceMatrix[2].xyz)))); vE=length(instanceMatrix[1].xyz); vH=position.y; vY=vH*vE; vTi=vec3(fract(instanceMatrix[3].x*3.7),fract(instanceMatrix[3].z*5.3),0.); }');
@@ -183,7 +194,7 @@ const T = texturas().solo;
           a.xy=a.xy*2.-1.; b.xy=b.xy*2.-1.; c.xy=c.xy*2.-1.; d.xy=d.xy*2.-1.; nR=vec3(d.x,0.,d.y)*.45*pn.y+vec3(0.,a.y,a.x)*pn.x+vec3(b.x,0.,b.y)*pn.y+vec3(c.x,c.y,0.)*pn.z;
           vec3 k=mix(vec3(.055,.053,.048),mix(vec3(.5,.45,.37),vec3(.43,.33,.235),vTi.x),smoothstep(.08,.85,g.b*.62+d.b*.38))*(.35+g.a*1.05);
           float mu=smoothstep(.45,.8,n0.y)*smoothstep(.42,.62,texture2D(tBarro,o.xz*.6).a*.55+g.a*.35+vTi.y*.18); k=mix(k,mix(vec3(.035,.055,.012),vec3(.13,.17,.04),d.b),mu*uMu);
-          float su=smoothstep(min(.17,vE*.4),.0,vY-g.a*min(.14,vE*.3)); k=mix(k,mix(vec3(.1,.045,.02),vec3(.3,.15,.075),g.b),su*.9); k*=vec3(1.1,1.,.84)*mix(1.,.62,uU)*mix(.5,1.,smoothstep(-.15,.4,vH)); diffuseColor.rgb=k;`)
+          float su=smoothstep(min(.17,vE*.4),.0,vY-g.a*min(.14,vE*.3)); k=mix(k,mix(vec3(.1,.045,.02),vec3(.3,.15,.075),g.b),su*.9); ${t.def.granito ? 'k=mix(k*1.15,mix(vec3(.3,.235,.185),vec3(.58,.485,.4),vTi.x*.5+g.b*.5)*(.6+d.b*.6),.75);' : ''} k*=vec3(1.1,1.,.84)*mix(1.,.62,uU)*mix(.5,1.,smoothstep(-.15,.4,vH)); diffuseColor.rgb=k;`)
         .replace('#include <normal_fragment_maps>', 'vec3 wn=normalize(n0+nR*mix(.6,1.2,smoothstep(26.,6.,length(vViewPosition)))); normal=normalize((viewMatrix*vec4(wn,0.)).xyz); { vec3 da=dFdx(wn), db=dFdy(wn); roughnessFactor=min(1.,sqrt(roughnessFactor*roughnessFactor+min(.45,(dot(da,da)+dot(db,db))*1.2))); }')
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.88,.36,uU*(1.-mu))+su*.1;');
     };
@@ -193,9 +204,10 @@ const T = texturas().solo;
       g.deleteAttribute('uv'); const h = mergeVertices(g, 1e-4); h.computeVertexNormals(); return this.guarda(toCreasedNormals(h, 0.5)); });
     const lotes = {}, poe = (g, x, y, z, a, b, c, giro) => { const k = g + '|' + Math.floor(z / 30); (lotes[k] ||= []).push([x, y, z, a, b, c, giro]); };
     for (const s of t.trechos) if (s.lista) for (const p of s.lista) { const x = t.centro(p.z) + p.u, i = Math.round(p.z / DZ); poe(r() * 2 | 0, x, t.E[i] - 0.03, p.z, p.r * 1.02, p.a + 0.035, p.r * 1.02, r() * 6.28); }
+    for (const a of t.arvores) if (a.tipo === 'matacao') { const e = a.esc; poe(r() * 2 | 0, a.x, a.y + e * 0.3, a.z, e, e * (0.8 + r() * 0.3), e * (0.95 + r() * 0.2), a.giro); if (e > 1.1 && r() < 0.5) poe(r() * 2 | 0, a.x + e * 0.2, a.y + e * 1.32, a.z, e * 0.55, e * 0.42, e * 0.6, r() * 6.28); } // pedra equilibrada em cima
     // soltas: miúdas na trilha, maiores na beira e no rio
     const solta = (z, u, e) => { const x = t.centro(z) + u, o = t.amostra(x, z, {}); if (o.m > 0.12) return; poe(e < 0.16 ? 2 : r() * 2 | 0, x, o.h + o.m - e * 0.2, z, e * (0.8 + r() * 0.5), e * (0.5 + r() * 0.35), e * (0.8 + r() * 0.5), r() * 6.28); };
-    if (!t.areia) for (let z = 3; z < t.fim - 3; z += 0.42) { const hw = t.meia(z), l = r() < 0.5 ? -1 : 1, k = t.trecho(z).t; solta(z, (r() * 2 - 1) * hw, 0.018 + r() * r() * 0.045); if (r() < 0.5) solta(z, l * (hw + 0.3 + r() * 2.5), 0.05 + r() * r() * (k === 'pedras' || k === 'degraus' ? 0.6 : 0.22)); if (['pedras', 'degraus', 'rio', 'ovos'].includes(k)) for (let q = 0; q < 3; q++) solta(z + r() * 0.4, (r() * 2 - 1) * (hw + 1.5), 0.03 + r() * 0.055); if (k === 'rio') { solta(z, l * (3 + r() * 11), 0.15 + r() * 0.55); solta(z, -l * (3 + r() * 14), 0.1 + r() * 0.4); } }
+    if (!t.areia) for (let z = 3; z < t.fim - 3; z += 0.42) { const hw = t.meia(z), l = r() < 0.5 ? -1 : 1, k = t.trecho(z).t; solta(z, (r() * 2 - 1) * hw, 0.018 + r() * r() * 0.045); if (r() < 0.5) solta(z, l * (hw + 0.3 + r() * 2.5), 0.05 + r() * r() * (k === 'pedras' || k === 'degraus' || k === 'matacoes' ? 0.6 : 0.22)); if (['pedras', 'degraus', 'rio', 'ovos', 'matacoes'].includes(k)) for (let q = 0; q < 3; q++) solta(z + r() * 0.4, (r() * 2 - 1) * (hw + 1.5), 0.03 + r() * 0.055); if (k === 'rio') { solta(z, l * (3 + r() * 11), 0.15 + r() * 0.55); solta(z, -l * (3 + r() * 14), 0.1 + r() * 0.4); } }
     const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), Z = new THREE.Vector3(); this.rochas = [];
     for (const [k, l] of Object.entries(lotes)) { const im = new THREE.InstancedMesh(geo[+k[0]], mat, l.length); l.forEach(([x, y, z, a, b, c, g], i) => im.setMatrixAt(i, M.compose(V.set(x, y, z), Q.setFromAxisAngle(Y, g), Z.set(a, b, c)))); im.computeBoundingSphere(); im.castShadow = k[0] !== '2'; im.receiveShadow = true; this.cena.add(im); this.guarda(im); this.rochas.push({ im, z: (+k.split('|')[1] + 0.5) * 30, miuda: k[0] === '2' }); }
   }
@@ -251,13 +263,13 @@ const T = texturas().solo;
     };
     const geos = modelosMata(); for (const g of Object.values(geos)) this.guarda(g);
     const itens = {}; const TROCA = t.def.seco ? { samambaia: 'galhos', hortensia: 'capim', bananeira: 'galhos', taquara: null, caida: null } : {}; const poe = (tipo, x, y, z, e, g, c, inc = 0) => { if (tipo in TROCA) tipo = TROCA[tipo]; if (!tipo) return; const k = tipo + '|' + Math.floor(z / 45); (itens[k] || (itens[k] = [])).push([x, y, z, e, g, c, inc]); };
-    for (const a of t.arvores) poe(a.tipo !== 'xaxim' && Math.abs(a.u) > (this.leve ? 9 : 13) ? a.tipo + 'L' : a.tipo, a.x, a.y, a.z, a.esc, a.giro, 0.82 + r() * 0.36, (r() - 0.5) * 0.08);
+    for (const a of t.arvores) if (a.tipo !== 'matacao') poe(a.tipo !== 'xaxim' && Math.abs(a.u) > (this.leve ? 9 : 13) ? a.tipo + 'L' : a.tipo, a.x, a.y, a.z, a.esc, a.giro, 0.82 + r() * 0.36, (r() - 0.5) * 0.08);
     const serra = t.def.clima !== 'neblina', seca = t.def.seco || t.areia;
     if (t.areia) for (let z = 1; z < t.fim - 1; z += 0.16) { // mato rasteiro em manchas, que segura a areia
-      const l = r() < 0.5 ? -1 : 1, u = l * (t.meia(z) + 0.6 + r() * r() * 55), x = t.centro(z) + u, i = Math.round(z / DZ), v = i * t.m + t.coluna(u); if (t.P[v] || t.W[v] < 0.2 || ruido(x / 11, z / 13, 41) < (t.def.praia ? 0.12 : 0.34)) continue; const y = t.altura(x, z); if (y < t.nivelAgua(x, z) + 0.9) continue; poe(r() < 0.72 ? 'capim' : 'moita', x, y - 0.06, z, 0.35 + r() * 0.5, r() * 6.28, 0.75 + r() * 0.4); }
+      const l = r() < 0.5 ? -1 : 1, u = l * (t.meia(z) + 0.6 + r() * r() * 55), x = t.centro(z) + u, i = Math.round(z / DZ), v = i * t.m + t.coluna(u); if (t.P[v] || t.W[v] < 0.2 || ruido(x / 11, z / 13, 41) < (t.def.verde ? 0.02 : t.def.praia ? 0.12 : 0.34)) continue; const y = t.altura(x, z); if (y < t.nivelAgua(x, z) + 0.9) continue; poe(r() < 0.72 ? 'capim' : 'moita', x, y - 0.06, z, 0.35 + r() * 0.5, r() * 6.28, 0.75 + r() * 0.4); }
     else for (let z = 1; z < t.fim - 1; z += this.leve ? 0.12 : 0.085) {
       const l = r() < 0.5 ? -1 : 1, u = l * (t.meia(z) + 0.15 + Math.pow(r(), 1.6) * 19), x = t.centro(z) + u, y = t.altura(x, z);
-      if (t.noRio(x, z, 0.1)) continue;
+      if (t.noRio(x, z, 0.1) || t.def.granito && (r() < 0.45 || t.P[Math.round(z / DZ) * t.m + t.coluna(u)])) continue;
       const perto = Math.abs(u) - t.meia(z), k = r(), zona = ruido(z / 16, l * 3, 4);
       if (perto > 0.6 && u > 0 && perto < 7 && Math.abs(z - t.largada - 3) < 10) continue; // clareira para a câmera do menu
       let tipo = perto < 1.1 ? 'capim' : k < 0.42 ? 'capim' : k < 0.82 ? 'samambaia' : 'moita';
@@ -313,7 +325,7 @@ const T = texturas().solo;
     if (t.areia) this.#praia(cil, cubo, bota, casca);
     // fita laranja marcando a trilha, como nos encontros de jipe
     const fita = this.guarda(new THREE.MeshStandardMaterial({ color: '#ff5a14', roughness: 0.6, side: THREE.DoubleSide, emissive: '#7a2200', emissiveIntensity: 0.5 }));
-    let ult = -20; for (const a of t.arvores) if (Math.abs(a.u) < t.meia(a.z) + 2.8 && a.z - ult > 34) { ult = a.z; bota(cil, fita, [a.x, a.y + 1.45, a.z], [a.r * 1.12, 0.09, a.r * 1.12]); bota(cubo, fita, [a.x, a.y + 1.25, a.z - a.r * 1.15], [0.05, 0.42, 0.01], [0.1, 0, 0.15]); }
+    let ult = -20; for (const a of t.arvores) if (a.tipo !== 'matacao' && Math.abs(a.u) < t.meia(a.z) + 2.8 && a.z - ult > 34) { ult = a.z; bota(cil, fita, [a.x, a.y + 1.45, a.z], [a.r * 1.12, 0.09, a.r * 1.12]); bota(cubo, fita, [a.x, a.y + 1.25, a.z - a.r * 1.15], [0.05, 0.42, 0.01], [0.1, 0, 0.15]); }
   }
 
   // estacas com bandeirola marcando o caminho, jangadas e cataventos de energia
@@ -324,6 +336,35 @@ const T = texturas().solo;
     if (t.def.praia) { const cores = ['#c8432e', '#2f6fa8', '#e0b23a', '#3d8a5c']; for (let k = 0; k < 8; k++) { const mar = k % 2, z = t.largada + 34 + (t.chegada - t.largada - 50) * (k + r() * 0.5) / 8, x = t.centro(z) + (mar ? -40 - r() * 60 : t.meia(z) + 1.8 + r() * 1.5), y = mar ? t.mar : t.altura(x, z); if (!mar && (y < t.mar + 0.5 || t.trecho(z).t === 'duna')) continue;
       const G = new THREE.Group(), casco = this.guarda(new THREE.MeshStandardMaterial({ color: cores[k % 4], roughness: 0.6 })), po = (g, m, p, s, q = [0, 0, 0]) => { const o = new THREE.Mesh(g, m); o.position.set(...p); o.scale.set(...s); o.rotation.set(...q); o.castShadow = o.receiveShadow = true; G.add(o); }; G.position.set(x, y, z); G.rotation.y = mar ? r() * 6.28 : 1.3 + r() * 0.5;
       po(cubo, casco, [0, 0.24, 0], [1.5, 0.3, 4.4]); po(cubo, casco, [0, 0.34, 2.45], [1.1, 0.24, 0.7], [-0.3, 0, 0]); po(cubo, casca, [0, 0.41, 0], [1.36, 0.05, 4.3]); po(cubo, casca, [0, 0.62, -1.3], [1.1, 0.06, 0.4]); po(cil, casca, [0, 2.6, 0.8], [0.05, 4.6, 0.05], [-0.06, 0, 0]); if (mar || k % 4 === 0) po(tri([0, 0.75, 0.75], [0, 4.8, 0.55], [0.5, 0.95, -2.9]), vela, [0, 0, 0], [1, 1, 1]); else po(cil, vela, [0, 1.05, -0.7], [0.1, 3.4, 0.1], [1.5, 0, 0]); this.cena.add(G); } }
+    const liso = (cor, ru = 0.8) => this.guarda(new THREE.MeshStandardMaterial({ color: cor, roughness: ru })), bola = this.guarda(new THREE.SphereGeometry(1, 14, 10));
+    if (t.def.salinas) { // montes de sal esperando o caminhão, do lado da terra
+      const sal = this.guarda(new THREE.MeshStandardMaterial({ color: '#f6f2e8', roughness: 0.75, emissive: '#fff1dc', emissiveIntensity: 0.2 })), monte = [0, 1].map(q => { const g = this.guarda(new THREE.ConeGeometry(1, 1, 26, 7)), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), f = 1 + 0.1 * ruido(Math.atan2(z, x) * 2 + 9, y * 4 + q * 7, 5) * Math.min(1, Math.abs(Math.atan2(z, x)) < 3 ? 1 : 0); p.setXYZ(i, x * f, y > 0.42 ? 0.42 : y, z * f); } g.computeVertexNormals(); return g; });
+      for (let k = 0; k < t.def.salinas; k++) { const z = t.largada + 20 + (t.chegada - t.largada) * (k + r() * 0.6) / t.def.salinas, x0 = t.centro(z) + 27 + r() * 22; for (let q = 0; q < 3; q++) { const x = x0 + q * 6.5 + r() * 2, zz = z + (r() - 0.5) * 9, h = 3.2 + r() * 3.4; bota(monte[q % 2], sal, [x, t.altura(x, zz) + h * 0.5 - 0.35, zz], [h * 1.45, h, h * 1.45 * (1 + r() * 0.5)], [0, r() * 6.28, 0]); } } }
+    if (t.def.farol) { const z = t.chegada + 26, x = t.centro(z) + 21, y = t.altura(x, z), verm = liso('#b5362a', 0.6), vidro = liso('#2b3a40', 0.2); bota(this.guarda(new THREE.CylinderGeometry(0.72, 1, 1, 20)), branco, [x, y + 6.4, z], [2, 13.6, 2]); for (const h of [3.4, 8.2]) bota(this.guarda(new THREE.CylinderGeometry(1 - (h + 0.4) / 13.6 * 0.28 + 0.012, 1 - (h - 1.8) / 13.6 * 0.28 + 0.012, 1, 20)), verm, [x, y + h, z], [2, 2.2, 2]); bota(cil, branco, [x, y + 13.3, z], [1.95, 0.22, 1.95]); bota(cil, vidro, [x, y + 14.2, z], [0.95, 1.6, 0.95]); bota(this.guarda(new THREE.ConeGeometry(1, 1, 16)), verm, [x, y + 15.5, z], [1.25, 1, 1.25]); bota(cubo, casca, [x, y + 1, z - 1.93], [0.9, 2, 0.12]); }
+    if (t.def.dromedarios) { // dromedários de passeio, com manta colorida, sempre fora da pista
+      // casca contínua: cada anel é [y, z, meia largura, para cima, para baixo, quanto afina em cima]
+      const casco = (an, { de = 0, ate = Math.PI * 2, x0 = 0, folga = 0, reto = 0 } = {}) => {
+        const c = new THREE.CatmullRomCurve3(an.map(a => new THREE.Vector3(a[2], a[0], a[1]))), d = new THREE.CatmullRomCurve3(an.map(a => new THREE.Vector3(a[3], a[4], a[5] || 0))), N = an.length * 5, M = 18, po = [], ix = [], P = new THREE.Vector3(), D = new THREE.Vector3(), Q = new THREE.Vector3();
+        for (let i = 0; i <= N; i++) { const f = i / N; c.getPoint(f, P); d.getPoint(f, D); c.getPoint(Math.min(1, f + 0.01), Q); const q = c.getPoint(Math.max(0, f - 0.01)); let ty = Q.y - q.y, tz = Q.z - q.z; const l = Math.hypot(ty, tz) || 1; ty /= l; tz /= l; if (reto) { ty = 0; tz = 1; }
+          for (let k = 0; k <= M; k++) { const a = de + (ate - de) * k / M, sn = Math.sin(a), r = (sn > 0 ? D.x : D.y) + folga; po.push(x0 + Math.cos(a) * (P.x + folga) * (1 - D.z * Math.max(0, sn)), P.y + sn * r * tz, P.z - sn * r * ty); if (i < N && k < M) { const v = i * (M + 1) + k; ix.push(v, v + 1, v + M + 1, v + 1, v + M + 2, v + M + 1); } } }
+        const g = this.guarda(new THREE.BufferGeometry()); g.setAttribute('position', new THREE.Float32BufferAttribute(po, 3)); g.setIndex(ix); g.computeVertexNormals(); return g;
+      };
+      const tronco = [[1.5, -1.0, 0.03, 0.03, 0.03], [1.5, -0.92, 0.2, 0.2, 0.22], [1.52, -0.66, 0.31, 0.3, 0.3, 0.15], [1.52, -0.38, 0.35, 0.42, 0.34, 0.35], [1.5, -0.1, 0.38, 0.72, 0.4, 0.5], [1.5, 0.12, 0.38, 0.68, 0.43, 0.48], [1.5, 0.4, 0.35, 0.38, 0.45, 0.3], [1.5, 0.66, 0.29, 0.29, 0.4, 0.15], [1.52, 0.86, 0.17, 0.2, 0.26], [1.54, 0.96, 0.03, 0.03, 0.03]];
+      const gT = casco(tronco, { reto: 1 }), gM = casco(tronco.slice(2, 8), { reto: 1, de: -0.15, ate: Math.PI + 0.15, folga: 0.022 });
+      const gP = casco([[1.62, 0.62, 0.17, 0.2, 0.26], [1.46, 0.96, 0.135, 0.16, 0.19], [1.5, 1.24, 0.105, 0.13, 0.15], [1.74, 1.44, 0.09, 0.11, 0.125], [2.05, 1.52, 0.08, 0.1, 0.11], [2.3, 1.57, 0.08, 0.1, 0.1], [2.43, 1.68, 0.095, 0.105, 0.11], [2.43, 1.84, 0.08, 0.08, 0.095], [2.38, 1.98, 0.062, 0.055, 0.075], [2.35, 2.06, 0.055, 0.045, 0.06], [2.34, 2.1, 0.01, 0.01, 0.01]]);
+      const perna = (z, tr) => [-1, 1].map(l => casco(tr ? [[1.6, z - 0.02, 0.08, 0.16, 0.16], [1.3, z, 0.12, 0.17, 0.19], [1.02, z + 0.05, 0.075, 0.1, 0.1], [0.8, z - 0.1, 0.058, 0.075, 0.08], [0.7, z - 0.13, 0.055, 0.07, 0.07], [0.4, z - 0.07, 0.04, 0.045, 0.045], [0.12, z - 0.03, 0.045, 0.05, 0.05], [0.03, z, 0.085, 0.11, 0.09], [0, z, 0.085, 0.11, 0.09]] : [[1.6, z, 0.08, 0.15, 0.15], [1.25, z + 0.02, 0.1, 0.125, 0.125], [0.95, z, 0.066, 0.075, 0.075], [0.76, z, 0.064, 0.075, 0.07], [0.68, z, 0.052, 0.055, 0.055], [0.4, z - 0.01, 0.04, 0.042, 0.042], [0.12, z, 0.045, 0.05, 0.05], [0.03, z + 0.02, 0.085, 0.1, 0.11], [0, z + 0.02, 0.085, 0.1, 0.11]], { x0: l * 0.19 }));
+      const gL = [...perna(0.58), ...perna(-0.64, 1)], gR = casco([[1.6, -0.94, 0.03, 0.03, 0.03], [1.35, -1.03, 0.022, 0.022, 0.022], [1.08, -1.02, 0.02, 0.02, 0.02], [0.98, -1.01, 0.035, 0.035, 0.035], [0.86, -1.0, 0.006, 0.006, 0.006]]);
+      const pelo = ['#b48a5a', '#a27448', '#c29d6d'].map(c => { const m = liso(c, 0.96); m.side = THREE.DoubleSide; return m; }), manta = ['#a83227', '#23608f', '#c98f26'].map(c => { const m = liso(c, 0.9); m.side = THREE.DoubleSide; return m; }), preto = liso('#1c1410', 0.35), onde = t.trechos.filter(s => s.t === 'lagoa' || s.t === 'livre'); let feitos = 0;
+      for (let k = 0; k < 60 && feitos < t.def.dromedarios; k++) {
+        const s = onde[(feitos + k) % onde.length], z = s.z0 + s.len * r(), l = r() < 0.5 ? -1 : 1, x = t.centro(z) + l * (t.meia(z) + 4.5 + r() * 6), y = t.altura(x, z); if (y < t.nivelAgua(x, z) + 0.25 || z < t.largada + 18) continue;
+        const G = new THREE.Group(), m = pelo[feitos % 3], c = manta[feitos % 3], poeM = (g, mt, p = [0, 0, 0], e = [1, 1, 1], q = [0, 0, 0]) => { const o = new THREE.Mesh(g, mt); o.position.set(...p); o.scale.set(...e); o.rotation.set(...q); o.castShadow = o.receiveShadow = true; G.add(o); };
+        G.name = 'dromedario'; G.position.set(x, y - 0.03, z); G.rotation.y = r() * 6.28; G.scale.setScalar(0.92 + r() * 0.16);
+        for (const g of [gT, gP, gR, ...gL]) poeM(g, m); poeM(gM, c);
+        for (const a of [-1, 1]) { poeM(bola, m, [a * 0.085, 2.53, 1.6], [0.022, 0.06, 0.032], [-0.3, 0, a * -0.35]); poeM(bola, preto, [a * 0.082, 2.46, 1.76], [0.012, 0.017, 0.022]); poeM(cil, casca, [a * 0.27, 1.98, -0.02], [0.022, 0.8, 0.022], [Math.PI / 2, 0, 0]); }
+        for (const b of [-0.4, 0.36]) { poeM(cil, casca, [0, 1.98, b], [0.022, 0.56, 0.022], [0, 0, Math.PI / 2]); for (const a of [-1, 1]) poeM(cil, casca, [a * 0.13, 2.12, b], [0.02, 0.38, 0.02], [0, 0, a * 0.75]); }
+        this.cena.add(G); feitos++;
+      }
+    }
     this.pas = []; for (let k = 0; k < (t.def.eolicas || 0); k++) { const z = t.largada + 60 + k * (t.chegada - t.largada) / t.def.eolicas, x = t.centro(z) + 105 + r() * 60, y = t.altura(x, z), G = new THREE.Group(); G.position.set(x, y, z); G.rotation.y = -1.9; const T = new THREE.Mesh(this.guarda(new THREE.CylinderGeometry(0.7, 1.5, 62, 10)), branco); T.position.y = 31; const n = new THREE.Mesh(cubo, branco); n.scale.set(2, 2, 6); n.position.set(0, 62.5, 0); const h = new THREE.Group(); h.position.set(0, 62.5, 3.6); for (let q = 0; q < 3; q++) { const b = new THREE.Mesh(this.guarda(new THREE.CylinderGeometry(0.16, 0.85, 27, 5)), branco); b.scale.z = 0.25; const a = q * 2.0944; b.position.set(-Math.sin(a) * 14, Math.cos(a) * 14, 0); b.rotation.z = a; h.add(b); } h.rotation.z = r() * 6; G.add(T, n, h); this.pas.push(h); this.cena.add(G); }
   }
 

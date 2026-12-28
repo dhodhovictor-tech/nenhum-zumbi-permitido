@@ -131,7 +131,7 @@ export class Jipe {
       const cai = queda * (1 - G * Z[1] * 0.7 / Math.max(vf, 0.1)); // giro depois da troca, já com a velocidade que o morro come
       const segura = Z[1] < 0.08 || t.areia || (cai > Math.max(cv.acorda, cv.lenta * 1.5) && cv.T(cai) * this.acel * this.reducao(this.g) * 0.76 / e.raio > e.massa * (Z[1] + 0.06) * 1.1);
       if (this.g < n && segura && preso > (forca ? cv.corte * 0.97 : sobeEm) && queda > cv.lenta * 1.35) this.engrena(this.g + 1);
-      else if (this.g > 1 && preso < Math.max(cv.lenta * 1.25, cv.rkg * (0.42 + 0.22 * this.acel), cv.acorda * (0.55 + 0.35 * this.acel)) && !(this.g === 2 && this.reducao(0) > 48 && preso > cv.lenta * 0.9)) this.engrena(this.g - 1);
+      else if (this.g > 1 && preso < Math.max(cv.lenta * 1.25, cv.rkg * (0.42 + 0.22 * this.acel), cv.acorda * (0.55 + 0.35 * this.acel)) && !(this.g === 2 && this.reducao(0) > 48 && preso > cv.lenta * 0.9)) { let k = this.g - 1; if (Z[1] > 0.3 && this.rodas.filter(r => r.pedra).length > 2) while (k > 1 && preso * e.marchas[k - 1] / e.marchas[this.g - 1] < cv.rkg * 0.9) k--; this.engrena(k); } // rampa de pedra em pé: vai direto para a marcha que puxa, senão volta de ré
     }
     // torque na roda
     const tb = cv.bar ? cv.pressao(this.giro) * (0.25 + 0.75 * this.acel) : 0; this.turbo += (tb - this.turbo) * Math.min(1, dt * (cv.kit ? 2.6 : 4.5) * e.turboRapido);
@@ -170,7 +170,7 @@ export class Jipe {
       const topo = st / sw, dd = sd / sw;
       const comp0 = r.comp; r.comp = Y[1] > 0.15 ? (topo - hy) / Math.max(0.4, Y[1]) : 0;
       t.amostra(hx, hz, s, yr);
-      const barro = s.m, mole = s.w, m0 = s.m0, tap = s.tap, naPedra = s.p > 0.5 || s.duro;
+      const barro = s.m, mole = s.w, m0 = s.m0, tap = s.tap, naPedra = s.p > 0.5 || s.duro; r.pedra = s.p > 0.5;
       r.barro = barro; let Fx = 0, N = 0, vl = 0;
       if (r.comp > 0) {
         const curso = r.frente ? e.cursoD ?? e.curso : e.curso, comp = Math.min(r.comp, curso + 0.12), dc = lim((r.comp - comp0 + r.cedeu) / dt, -3, 3);

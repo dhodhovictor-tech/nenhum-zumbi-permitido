@@ -202,6 +202,7 @@ const AVISOS = {
   atoleiro: ['Atoleiro na frente! Reduzida, embalo e não para no meio.', 'Barro! Olha se tem um lado mais seco para passar.', 'Barro na baixada. Pneu murcho ajuda.'], rio: ['Rio! Entra devagar e mantém o ritmo.', 'Água! Não acelera demais.'],
   pedras: ['Pedra solta. Reduzida e pé leve.'], valeta: ['Valeta! Bota a roda no alto, não no buraco.'], ovos: ['Caixa de ovos: uma roda vai para o ar. Devagar, e trava o diferencial se tiver.'], degraus: ['Degrau de pedra. Encosta a roda e sobe no torque, sem pancada.'],
   duna: ['Duna! Embalo de longe, reto para cima e não vira na ladeira.', 'Duna na frente. Não para no meio: areia mole não deixa sair.'], areiao: ['Areião! Pneu murcho, giro alto e nada de patinar.'], lagoa: ['Lagoa! Entra devagar, no raso.'],
+  lajedo: ['Lajedo! Granito seco agarra bem. Reduzida, em linha reta, sem pressa.', 'Lombo de pedra. Pneu murcho gruda mais; não vira na subida.'], matacoes: ['Matacão! Põe a roda em cima da pedra, nunca no meio do jipe.', 'Pedra grande. Escolhe a linha, trava o diferencial e vai no dedinho.'],
   lateral: ['Vai tombar de lado. Devagar e sem virar para cima.'], troncos: ['Estiva de tronco. Passa reto.'], pinguela: ['Pinguela! Alinha as rodas nas pranchas e vai reto.'],
 };
 function zequinha(dt) {

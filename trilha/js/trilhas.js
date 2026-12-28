@@ -17,6 +17,9 @@
 //   areiao    areia fofa no plano        { len, w }
 //   lagoa     água presa entre as dunas  { len, fundo }
 //   pinguela  duas pranchas sobre a vala   { len }
+//   lajedo    lombo liso de granito        { len, alt (m do lombo), torta (entorta a subida), casca (m do degrau) }
+//   matacoes  blocos redondos de granito   { len, alt (m do maior), sobe }
+// granito: true espalha lajedo e pedra grande pela beira. salinas, farol, dromedarios e pico são enfeites.
 export const TRILHAS = [
   {
     uf: 'SC', id: 'rancho', nome: 'Estrada do Rancho', nivel: 'Passeio', semente: 7, premio: 1200, km: 12, estrelas: 0,
@@ -233,10 +236,48 @@ export const TRILHAS = [
       { t: 'lagoa', len: 34, fundo: 0.58 }, { t: 'areiao', len: 40, w: 1 }, { t: 'duna', len: 74, alt: 16, queda: 0.4 }, { t: 'livre', len: 50 },
     ],
   },
+  {
+    uf: 'RN', id: 'galinhos', nome: 'Praia de Galinhos', nivel: 'Leve', semente: 33, premio: 2400, km: 28, estrelas: 3, fim: 'Farol',
+    desc: 'Praia aberta entre o mar e as salinas, até o farol. Três braços de maré para atravessar e areia fofa no meio.',
+    areia: true, praia: true, fofo: 0.45, largura: 6.5, coqueiros: 0.18, eolicas: 9, salinas: 11, farol: true, clima: 'praia', molhado: 0.05, curva: 0.3, lados: [0, 0], medalhas: [85, 115, 175],
+    secoes: [
+      { t: 'livre', len: 50 }, { t: 'rio', len: 24, fundo: 0.3 }, { t: 'livre', len: 40 }, { t: 'areiao', len: 48, w: 0.8 }, { t: 'livre', len: 30 }, { t: 'rio', len: 30, fundo: 0.42 }, { t: 'livre', len: 40 },
+      { t: 'duna', len: 48, alt: 5, queda: 0.4 }, { t: 'livre', len: 34 }, { t: 'areiao', len: 54, w: 0.88 }, { t: 'livre', len: 30 }, { t: 'rio', len: 26, fundo: 0.36 }, { t: 'livre', len: 60 },
+    ],
+  },
+  {
+    uf: 'RN', id: 'genipabu', nome: 'Dunas de Genipabu', nivel: 'Média', semente: 44, premio: 3600, km: 30, estrelas: 5, fim: 'Barraca',
+    desc: 'Com emoção: subida curta e em pé, descida mais em pé ainda, e lagoa no pé da duna. Cuidado com os dromedários.',
+    areia: true, fofo: 0.55, largura: 6, coqueiros: 0.2, verde: 1, dromedarios: 7, clima: 'praia', molhado: 0.03, curva: 0.5, lados: [0.03, -0.04], medalhas: [115, 155, 230],
+    secoes: [
+      { t: 'livre', len: 44 }, { t: 'duna', len: 44, alt: 7, queda: 0.42 }, { t: 'livre', len: 22 }, { t: 'lateral', len: 44, tomba: 0.27 }, { t: 'duna', len: 48, alt: 9, queda: 0.42, torta: 0.4 }, { t: 'livre', len: 18 }, { t: 'lagoa', len: 34, fundo: 0.4 },
+      { t: 'livre', len: 16 }, { t: 'duna', len: 46, alt: 8, queda: 0.4, torta: -0.4 }, { t: 'areiao', len: 36, w: 0.88 }, { t: 'duna', len: 58, alt: 11.5, queda: 0.42 }, { t: 'livre', len: 22 }, { t: 'lagoa', len: 26, fundo: 0.48 }, { t: 'livre', len: 50 },
+    ],
+  },
+  {
+    uf: 'RN', id: 'serido', nome: 'Lajedo do Seridó', nivel: 'Pedra', semente: 92, premio: 4400, km: 56, estrelas: 7, fim: 'Fazenda',
+    desc: 'Lombos de granito no meio da caatinga. A pedra seca agarra como lixa: murche o pneu, engate a reduzida e suba sem pressa.',
+    seco: true, granito: true, densa: 0.3, clima: 'sertao', molhado: 0.02, curva: 0.55, mata: { araucaria: 0.08, folhosa: 0.56, xaxim: 0.36 }, pocas: 0, raizes: 0, pedra: 1, capim: 0.3, lados: [0.16, -0.04], medalhas: [190, 250, 350],
+    secoes: [
+      { t: 'livre', len: 38, sobe: 2 }, { t: 'lajedo', len: 30, alt: 2.4 }, { t: 'livre', len: 20, sobe: 1 }, { t: 'pedras', len: 26, alt: 0.26, sobe: 4 }, { t: 'lajedo', len: 36, alt: 3.6, torta: 0.5, casca: 0.18 }, { t: 'livre', len: 24, sobe: -3 },
+      { t: 'matacoes', len: 22, alt: 0.42, sobe: 2 }, { t: 'livre', len: 22, sobe: 2 }, { t: 'lateral', len: 26, tomba: 0.26, sobe: 0 }, { t: 'livre', len: 26, sobe: -5 }, { t: 'rio', len: 18, fundo: 0.3 }, { t: 'livre', len: 18, sobe: 2 },
+      { t: 'lajedo', len: 40, alt: 5, torta: -0.4, casca: 0.2 }, { t: 'livre', len: 18, sobe: 0 }, { t: 'matacoes', len: 26, alt: 0.5, sobe: 3 }, { t: 'livre', len: 40, sobe: 2 },
+    ],
+  },
+  {
+    uf: 'RN', id: 'cabugi', nome: 'Matacões do Cabugi', nivel: 'Pedra bruta', semente: 105, premio: 6200, km: 64, estrelas: 10, fim: 'Mirante',
+    desc: 'Rock crawling ao pé do pico. Bloco da altura do eixo, degrau e laje em pé: bloqueio nos dois eixos, pneu grande e um olho na roda da frente.',
+    seco: true, granito: true, pico: true, densa: 0.24, clima: 'sertao', molhado: 0.02, curva: 0.5, mata: { araucaria: 0.06, folhosa: 0.5, xaxim: 0.44 }, pocas: 0, raizes: 0, pedra: 1.6, capim: 0.2, lados: [0.26, -0.08], medalhas: [290, 385, 520],
+    secoes: [
+      { t: 'livre', len: 34, sobe: 3 }, { t: 'matacoes', len: 28, alt: 0.55, sobe: 4 }, { t: 'livre', len: 16, sobe: 1 }, { t: 'lajedo', len: 34, alt: 4.6, casca: 0.24 }, { t: 'livre', len: 16, sobe: 0 }, { t: 'degraus', len: 30, alt: 0.36, sobe: 3 },
+      { t: 'livre', len: 16, sobe: -2 }, { t: 'matacoes', len: 34, alt: 0.68, sobe: 5 }, { t: 'livre', len: 18, sobe: -2 }, { t: 'lateral', len: 26, tomba: 0.3, sobe: 0 }, { t: 'pedras', len: 34, alt: 0.44, sobe: 8 }, { t: 'livre', len: 16, sobe: -1 },
+      { t: 'lajedo', len: 36, alt: 6, torta: 0.45, casca: 0.28 }, { t: 'livre', len: 20, sobe: -4 }, { t: 'matacoes', len: 38, alt: 0.76, sobe: 6 }, { t: 'livre', len: 42, sobe: 1 },
+    ],
+  },
 ];
 
 export const NOMES = {
   atoleiro: 'Atoleiro', rio: 'Rio', pedras: 'Pedras', valeta: 'Valeta',
-  duna: 'Duna', areiao: 'Areião', lagoa: 'Lagoa', lateral: 'Inclinação', troncos: 'Troncos', degraus: 'Degraus', ovos: 'Caixa de ovos', pinguela: 'Pinguela',
+  duna: 'Duna', areiao: 'Areião', lagoa: 'Lagoa', lateral: 'Inclinação', troncos: 'Troncos', degraus: 'Degraus', ovos: 'Caixa de ovos', pinguela: 'Pinguela', lajedo: 'Lajedo', matacoes: 'Matacões',
 };
 

@@ -41,11 +41,17 @@ export function confere(j, m) {
   { const [a, b] = relacoes(m), r = +m.relacao; if (r < a || r > b) nao(['relacao', 'dianteiro', 'traseiro'], a > b ? 'Esses dois eixos não têm nenhuma coroa e pinhão em comum.' : `Não existe para estes eixos: vão de ${(a + 0.02).toFixed(2).replace('.', ',')} a ${(b - 0.02).toFixed(2).replace('.', ',')}.`); }
   if (m.semieixo === 'se1' && ![m.dianteiro, m.traseiro].some(id => peca('dianteiro', id).hd)) nao(['semieixo'], 'Ninguém fabrica semieixo cromo-moly para estes eixos.');
   // pneu no para-lama
-  const r = pn.d * POL / 2; if (pn.d > j.pneuMax + 0.6) nao(['pneu'], `Acima de ${j.pneuMax}" o pneu pega no chassi ao esterçar, com qualquer altura.`);
+  const r = pn.d * POL / 2, teto4 = (j.pneuCorte || j.pneuMax + 4) + 0.1, forte = [m.dianteiro, m.traseiro].every(id => peca('dianteiro', id).pn >= 38);
+  if (pn.d > j.pneuMax + 0.6 && pn.d <= teto4) { // jipe cortado
+    if (peca('altura', m.altura).sobe < 6 || !forte) nao(['pneu', 'altura', 'dianteiro', 'traseiro'], `Pneu de ${Math.round(pn.d)}" só em jipe cortado: precisa de lift de 6" e eixo de caminhonete, Toyota 9,5" ou Dana 60 na frente e atrás.`); else if (r > folga(j, m, 0.11)) nao(['pneu', 'altura'], 'Não cabe nem cortando a lataria.'); else ad('cortado:' + pn.id, 'pneu', 'jipe cortado: caixa de roda refeita na frente e atrás', 9500, -12);
+  } else if (pn.d > j.pneuMax + 0.6) nao(['pneu'], `Acima de ${j.pneuMax}" o pneu pega no chassi ao esterçar.${teto4 > j.pneuMax + 0.6 ? ` Cortando a lataria vai até ${Math.floor(teto4)}".` : ''} Maior que isso, só em gaiola.`);
   else if (r > folga(j, m, 0.028)) { const a = PECAS.altura.find(q => r <= folga(j, { ...m, altura: q.id }, 0.028)); nao(['pneu', 'altura'], a ? `Pneu de ${Math.round(pn.d)}" raspa no para-lama: precisa de lift de ${a.sobe}" ou mais.` : 'Não cabe no para-lama nem com o maior lift.'); }
   else if (r > folga(j, m)) ad('corta:' + pn.id, 'pneu', 'cortar a borda do para-lama', 900);
   // miudezas
-  if (m.guincho === 'gu2' || m.guincho === 'gu3') if (m.parachoque === 'pc0') ad('base', 'guincho', 'base reforçada: o para-choque original não segura', 900, 9);
+  if (['gu2', 'gu3', 'gu5', 'gu6'].includes(m.guincho)) if (m.parachoque === 'pc0') ad('base', 'guincho', 'base reforçada: o para-choque original não segura', 900, 9);
+  if (m.guincho === 'gu6') ad('tdf:' + C.id, 'guincho', `tomada de força no ${curto(C)} e cardã até a frente`, 1900, 12); if (m.guincho === 'gu5') ad('bomba', 'guincho', 'bomba e mangueiras de alta pressão', 1300, 6);
+  if (m.amortecedor === 'am3') ad('4link', 'amortecedor', j.molas === 'heli' ? 'torres e braços longos' : 'trocar feixe de mola por 4-link, com torres novas', j.molas === 'heli' ? 3200 : 6500, 15);
+  if (m.direcao === 'di1' && peca('altura', m.altura).sobe < 2) ad('pistao', 'direcao', 'reposicionar o pistão: com altura original ele pega no cárter', 800, 2);
   if (m.amortecedor === 'am2' && peca('altura', m.altura).sobe < 4) ad('torre', 'amortecedor', 'torre nova para caber o curso maior', 1100, 5);
   const teto = m.teto === 'te0' ? j.capota : m.teto; if (j.tetos && !j.tetos.includes(m.teto)) nao(['teto'], 'A cabine é fechada de fábrica: o teto faz parte da lataria.');
   if (m.bagageiro !== 'ba0' && teto !== 'te3') nao(['bagageiro'], 'Bagageiro precisa de teto rígido.');

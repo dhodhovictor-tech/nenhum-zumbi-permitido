@@ -1,6 +1,7 @@
 // Tela da oficina: escolhe peça, regula, mostra ficha e dinamômetro.
 import { PECAS, GRUPOS, CORES, NOMES_COR, listaDe, peca, acerta, montagemOriginal, monta, curva } from './pecas.js';
 import { JIPES } from './jipes.js';
+import { MODELOS, TIPOS, PNEU_ANTIGO } from './pneus.js';
 import { encaixa, carda } from './encaixe.js';
 const $ = i => document.getElementById(i), nf = (v, d = 0) => v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }), real = v => 'R$ ' + nf(v);
 const NOME = Object.fromEntries(GRUPOS.flatMap(g => g.campos.map(c => [c[0], c[1]])));
@@ -20,7 +21,8 @@ export class Oficina {
   confereSalvos() {
     this.voltou = {}; let volta = 0, mudou = false;
     for (const modo of ['livre', 'carreira']) for (const j of JIPES) {
-      const a = this.d.m[modo][j.id]; if (!a || a.v >= 4) continue; const b = acerta(j, a), tem = this.d.tem[j.id] || {}; mudou = true;
+      const a = this.d.m[modo][j.id]; if (!a || a.v >= 5) continue; const b = acerta(j, a), tem = this.d.tem[j.id] || {}; mudou = true;
+      if (PNEU_ANTIGO[a.pneu]) a.pneu = PNEU_ANTIGO[a.pneu]; for (const [x, y] of Object.entries(PNEU_ANTIGO)) if (tem['pneu:' + x]) { delete tem['pneu:' + x]; tem['pneu:' + y] = 1; }
       if (tem['relacao:4.89']) { delete tem['relacao:4.89']; tem['relacao:4.88'] = 1; }
       for (const g of GRUPOS) for (const [c] of g.campos) if (a[c] !== undefined && a[c] !== b[c] && a[c] !== 4.89 && c !== 'frente' && listaDe(c).some(q => q.id === a[c])) { (this.voltou[j.id] ||= new Set()).add(peca(c, a[c]).nome); if (modo === 'carreira' && tem[c + ':' + a[c]]) { delete tem[c + ':' + a[c]]; volta += peca(c, a[c]).preco; } }
       this.d.m[modo][j.id] = b;
@@ -43,7 +45,8 @@ export class Oficina {
   clique(b) {
     const d = b.dataset;
     if (d.g) { this.grupo = d.g; this.aberto = null; this.desenha(); $('ofCorpo').scrollTop = 0; document.querySelector(`#ofAbas [data-g="${d.g}"]`)?.focus({ preventScroll: true }); return; }
-    if (d.campo && !d.p) { this.aberto = this.aberto === d.campo ? null : d.campo; this.desenha(); document.querySelector(`#ofCorpo [data-campo="${d.campo}"]:not([data-p])`)?.focus({ preventScroll: true }); return; }
+    if (d.mod) { this.mod = this.mod === d.mod ? null : d.mod; this.desenha(); document.querySelector(`#ofCorpo [data-mod="${d.mod}"]`)?.focus({ preventScroll: true }); return; }
+    if (d.campo && !d.p) { this.mod = d.campo === 'pneu' ? peca('pneu', this.montagem().pneu).mod : null; this.aberto = this.aberto === d.campo ? null : d.campo; this.desenha(); document.querySelector(`#ofCorpo [data-campo="${d.campo}"]:not([data-p])`)?.focus({ preventScroll: true }); return; }
     if (d.p) {
       const id = d.campo === 'relacao' ? +d.p : d.p, p = peca(d.campo, id);
       const x = this.conta(d.campo, id); if (x.n === 2) return this.recado(`${p.nome} não cabe. ${x.t}`, 7000);
@@ -83,9 +86,9 @@ export class Oficina {
       const linha = p => {
         const x = this.conta(campo, p.id, m), usa = p.id === m[campo], orig = montagemOriginal(this.j)[campo] === p.id, nao = x.n === 2 && !usa;
         const nota = nao ? `<em class="nao">Não cabe. ${x.t}</em>` : x.n === 1 ? `<em class="ad">Com adaptação: ${x.itens.map(a => a.t).join('; ')}.</em>` : '', junto = !nao && !usa && x.foi.length ? `<em class="ad">Vai junto: ${x.foi.map(c => peca(c, x.m[c]).nome).join(', ')}.</em>` : '';
-        return [nao, `<button data-campo="${campo}" data-p="${p.id}" aria-pressed="${usa}"${nao ? ' aria-disabled="true"' : ''}><b>${p.nome}</b><span>${this.dado(campo, p)}</span>${nota}${junto}<i>${usa ? 'Montado' : nao ? 'Não cabe' : x.total && !this.d.livre ? real(x.total) : 'Montar'}${orig ? ', original' : ''}</i></button>`];
+        return [nao, `<button data-campo="${campo}" data-p="${p.id}" aria-pressed="${usa}"${nao ? ' aria-disabled="true"' : ''}><b>${p.medida || p.nome}</b><span>${this.dado(campo, p)}</span>${nota}${junto}<i>${usa ? 'Montado' : nao ? 'Não cabe' : x.total && !this.d.livre ? real(x.total) : 'Montar'}${orig ? ', original' : ''}</i></button>`];
       };
-      const li = ab ? listaDe(campo).map(linha) : [], lista = !ab ? '' : `<div class="lista">${li.filter(q => !q[0]).map(q => q[1]).join('')}${li.filter(q => q[0]).map(q => q[1]).join('')}</div>`;
+      const li = ab && campo !== 'pneu' ? listaDe(campo).map(linha) : [], lista = !ab ? '' : campo === 'pneu' ? this.pneus(m, linha) : `<div class="lista">${li.filter(q => !q[0]).map(q => q[1]).join('')}${li.filter(q => q[0]).map(q => q[1]).join('')}</div>`;
       return `<div class="campo"><button class="cab" data-campo="${campo}" aria-expanded="${ab}"><span>${nome}</span><b>${at.nome}</b></button>${av[campo] ? `<p class="aviso">${av[campo]}</p>` : ''}${lista}</div>`;
     }).join('');
     let extra = ''; const kit = this.d.livre || this.d.tem[this.j.id]?.kit;
@@ -95,13 +98,21 @@ export class Oficina {
     if (g.nome === 'Diferencial' && av.eixo) extra = `<p class="aviso">${av.eixo}</p>`;
     return linhas + extra;
   }
+  // pneus: por tipo, depois marca e modelo, e só então as medidas
+  pneus(m, linha) {
+    const usa = peca('pneu', m.pneu), nota = q => `Barro ${nf(q.barro * 100)}, de lado ${nf(q.lado * 100)}, pedra ${nf(q.pedra * 100)}, asfalto ${nf(q.chao * 100)}`;
+    return '<div class="lista">' + TIPOS.map(([tipo, nome]) => `<h4>${nome}</h4>` + (tipo === 'fabrica' ? [{ id: 'fabrica', nome: 'Medidas originais', info: 'Os pneus que vieram nos jipes' }] : MODELOS.filter(q => q.tipo === tipo)).map(q => {
+      const ps = listaDe('pneu').filter(p => p.mod === q.id), ab = this.mod === q.id, li = ab ? ps.map(linha) : [], cabe = ps.some(p => p.id === m.pneu || this.conta('pneu', p.id, m).n < 2);
+      return `<button class="mod" data-mod="${q.id}" aria-expanded="${ab}"><b>${q.nome}</b><span>${q.info}${q.barro ? '. ' + nota(q) : ''}</span><i>${usa.mod === q.id ? 'Montado' : cabe ? ps.length + (ps.length > 1 ? ' medidas' : ' medida') : 'Não cabe agora'}</i></button>` + (ab ? `<div class="medidas">${li.map(x => x[1]).join('')}</div>` : '');
+    }).join('')).join('') + '</div>';
+  }
   dado(c, p) {
     const ap = 'ok' in p || !['motor', 'cambio', 'caixa'].includes(c) ? '' : ', aproximado';
     if (c === 'motor') return `${p.info}. ${p.cv} cv a ${nf(p.rCv)} rpm, ${nf(p.kgfm, 1)} kgfm a ${nf(p.rT)} rpm, ${p.massa} kg${ap}`;
     if (c === 'cambio') return `${p.info}. ${p.m.map(v => nf(v, 2)).join(' / ')}. Aguenta ${nf(p.seg)} kgfm${ap}`;
     if (c === 'caixa') return `${p.info}. Alta ${nf(p.alta, 2)}, reduzida ${nf(p.baixa, 2)}${ap}`;
     if (c === 'dianteiro' || c === 'traseiro') return `${p.info}. Pneu até ${p.pn}"${p.hd && p.hd > p.pn ? ` (${p.hd}" com cromo-moly)` : ''}. Resistência ${nf(p.cap / 1000, 1)} de 26, ${p.massa} kg`;
-    if (c === 'pneu') return `${p.info}. Barro ${nf(p.barro * 100)}, pedra ${nf(p.pedra * 100)}, ${p.massa} kg cada`;
+    if (c === 'pneu') return `${p.medida ? '' : p.info + '. '}${nf(p.d, 1)}" de altura, aro ${p.aro}, ${nf(p.massa, 1)} kg cada. Barro ${nf(p.barro * 100)}, pedra ${nf(p.pedra * 100)}`;
     return p.info || '';
   }
   pintura(m) {

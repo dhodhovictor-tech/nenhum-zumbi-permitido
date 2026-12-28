@@ -112,7 +112,7 @@ const sobe = () => { if (estado === 'jogo' && jipe.manual) jipe.sobe(); }, desce
 $('tSobe').onclick = sobe; $('tDesce').onclick = desce;
 function pneu() {
   if (estado !== 'jogo' || corrida.ocupado) return; if (Math.abs(jipe.frente) > 1.2) return fala('Para o jipe para mexer no pneu.', 2.5);
-  corrida.ocupado = 2.2; corrida.alvoP = jipe.libras > 0.5 ? 0 : 1; fala(corrida.alvoP ? 'Enchendo os pneus…' : 'Murchando os pneus…', 2.2); atualizaFerr();
+  const dur = esp.compressor ? 1 : 2.4; corrida.ocupado = dur; corrida.alvoP = jipe.libras > 0.5 ? 0 : 1; fala(corrida.alvoP ? 'Enchendo os pneus…' : 'Murchando os pneus…', 2.2); atualizaFerr();
 }
 function resgate() {
   if (estado !== 'jogo') return; corrida.multa += 15; corrida.resgates++; let z = corrida.volta; jipe.conserta(); corrida.nq = 0; jipe.poe(z); modelo.mostra(jipe, 0); cola(); corrida.preso = 0; fala('Resgatado. Mais 15 segundos no relógio.', 3);

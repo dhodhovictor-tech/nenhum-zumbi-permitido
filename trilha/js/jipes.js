@@ -46,4 +46,25 @@ export const JIPES = [
     orig: { motor: 'm13a', cambio: 'r72', caixa: 'cxjim', dianteiro: 'ejim', traseiro: 'ejim', relacao: 4.09, pneu: 'at27', embreagem: 'emb0' },
     vao: { c: 50, max: 56, kg: 145, larg: 52, cambio: 84 }, semRel: 29, pneuMax: 33, capota: 'te3', tetos: ['te0', 'te3'],
   },
+  {
+    id: 'engesa', nome: 'Engesa 4', base: 'Engesa 4 (EE-12), GM 2.5', tipo: 'medio', carroceria: 'engesa', aro: 15, roda: { furos: 5, janelas: 8, tam: [0.06, 0.13], cubo: '#1b1b1a' }, corRoda: '#d8d6cc', cor: '#b98a3c', preco: 0,
+    desc: 'Nasceu para o Exército: chapa reta, chassi fechado e eixos que aguentam pneu grande sem reclamar. Falta motor, sobra ferro.',
+    massa: 1580, entre: 2.34, bitola: 1.5, larg: 1.79, comp: 3.73, livre: 0.51, raio0: 0.4, mola: 34500, boca: 1.05,
+    orig: { motor: 'gm151', cambio: 'clark260', caixa: 'dana20', dianteiro: 'eengesa', traseiro: 'eengesa', relacao: 4.56, pneu: 'at29', embreagem: 'emb0' },
+    vao: { c: 86, max: 92, kg: 360, larg: 72, cambio: 120 }, semRel: 33, pneuMax: 38.5, capota: 'te2', direto: { motor: ['gm250s', 'gm41', 'q20b'], cambio: ['clark240'], caixa: ['dana300'] },
+  },
+  {
+    id: 'marrua', nome: 'Marruá', base: 'Agrale Marruá AM100 2.8 turbo', tipo: 'longo', carroceria: 'marrua', aro: 16, roda: { furos: 8, janelas: 8, tam: [0.05, 0.12], cubo: '#1b1b1a' }, corRoda: '#3a4032', cor: '#5a6040', molas: 'heli', preco: 0,
+    desc: 'Filho do Engesa e soldado até hoje. Dana 60 atrás, primeira curtíssima e pneu 33 de fábrica. É o mais pesado e o mais largo.',
+    massa: 1960, entre: 2.3, bitola: 1.66, larg: 1.98, comp: 3.8, livre: 0.55, raio0: 0.42, mola: 43000, boca: 1.15,
+    orig: { motor: 'mwm28e', cambio: 'eaton2305m', caixa: 'bw1354', dianteiro: 'dana44', traseiro: 'dana60', relacao: 4.56, pneu: 'at33', embreagem: 'emb0' },
+    vao: { c: 76, max: 86, kg: 400, larg: 80, cambio: 140 }, semRel: 35, pneuMax: 38.5, capota: 'te2', direto: { motor: ['isf28', 'mwm28'], cambio: ['eaton2305c', 'eaton2405'] },
+  },
+  {
+    id: 'f75', nome: 'F-75', base: 'Ford / Willys F-75 4x4, seis cilindros', tipo: 'classico', carroceria: 'f75', aro: 16, roda: { furos: 5, janelas: 5, tam: [0.06, 0.18], cubo: '#1b1b1a' }, corRoda: '#eceadf', cor: '#4d7f86', preco: 0,
+    desc: 'A picape da Rural. Comprida e estável na subida, mas a barriga raspa em topo de barranco e a traseira vazia patina.',
+    massa: 1430, entre: 2.75, bitola: 1.45, larg: 1.83, comp: 4.59, livre: 0.48, raio0: 0.39, mola: 31500, boca: 1.05, cobicos: 1,
+    orig: { motor: 'bf161', cambio: 't90l', caixa: 'dana18', dianteiro: 'dana27', traseiro: 'dana44', relacao: 4.88, pneu: 'mil28', embreagem: 'emb0' },
+    vao: { c: 88, max: 96, kg: 340, larg: 74, cambio: 110 }, semRel: 32, pneuMax: 35, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['ohc23'], cambio: ['clark260', 't90'] },
+  },
 ];

@@ -95,7 +95,7 @@ export class Jipe {
     F[0] = 0; F[1] = -e.massa * G; F[2] = 0; T[0] = T[1] = T[2] = 0;
     const vf = this.frente, baixa = this.marcha === 'baixa', murcho = this.libras < 0.6;
     const maxV = lim(0.62 - Math.abs(vf) * 0.03, 0.2, 0.62);
-    this.vira += lim(c.vira * maxV - this.vira, -2.2 * dt, 2.2 * dt);
+    this.vira += lim(c.vira * maxV * (e.esterco || 1) - this.vira, -2.2 * dt, 2.2 * dt);
 
     // pedal: gás para frente; o outro freia e, parado, engata a ré
     let gas = c.gas, freio = 0;
@@ -183,7 +183,7 @@ export class Jipe {
 
         // quanto afunda: peso, moleza, pressão do pneu, patinada; velocidade ajuda a flutuar
         const anda = Math.hypot(V[0], V[2]);
-        const flut = 1 / (1 + (anda / 6) ** 2 * 0.5), carga = N / 2900 * (murcho ? 0.6 : 1) * 0.21 / e.pn.larg * (0.4 / R);
+        const flut = 1 / (1 + (anda / 6) ** 2 * 0.5), carga = N / 2900 * (murcho ? (e.bead ? 0.5 : 0.6) - (e.pn.diag ? 0.05 : 0) : 1) * 0.21 / e.pn.larg * (0.4 / R);
         const quer = barro * lim(mole * (0.75 * carga * flut + 0.25) * 1.15 + lim(Math.abs(desl) - 0.8, 0, 7) / 7 * 0.6, 0, 1);
         const af0 = r.afunda; r.afunda += lim(quer - r.afunda, -0.7 * dt, (0.7 + anda * 0.42) * dt); r.afunda = lim(r.afunda, 0, barro);
         r.cedeu = r.afunda - af0; // o chão cedeu: não conta como amortecedor abrindo
@@ -193,11 +193,12 @@ export class Jipe {
 
         // aderência
         const liso = lim(mole * 1.1, 0, 1), atola = lim(fundo / 0.3, 0, 1) * mole;
-        const pedra = s.p > 0.5 || s.duro; let mu = (0.95 - 0.36 * liso) * (pedra ? 0.88 * e.pn.pedra : e.pn.chao * (1 - liso + liso * e.pn.barro)); mu = mu * (1 - atola) + (murcho ? 0.6 : 0.47) * e.pn.barro * atola;
-        if (murcho) mu += 0.07; if (barro < 0.06 && fundo > 0.2) mu += 0.08; // achou o chão firme
+        const pedra = s.p > 0.5 || s.duro; let mu = (0.95 - 0.36 * liso) * (pedra ? 0.88 * e.pn.pedra : e.pn.chao * (1 - liso + liso * e.pn.barro)); mu = mu * (1 - atola) + (murcho ? e.bead ? 0.64 : 0.6 : 0.47) * e.pn.barro * atola;
+        if (murcho) mu += e.bead ? 0.1 : 0.07; if (barro < 0.06 && fundo > 0.2) mu += 0.08; // achou o chão firme
         const queima = Math.abs(desl) > 3.5 ? 0.88 : 1, maxF = mu * N * queima; r.agarra = mu * N;
         Fx = desl * Math.min(9000, 0.8 / (dt * (R * R / I + 4 / e.massa)));
         let Fs = -vs * Math.min(9000, 0.5 * e.massa / 4 / dt);
+        const ld = maxF * (pedra ? 1 : 1 + ((e.pn.lado || 1) - 1) * Math.max(liso, atola)); Fs = lim(Fs, -ld, ld); // garra de lado no barro
         const tot = Math.hypot(Fx, Fs); if (tot > maxF) { Fx *= maxF / tot; Fs *= maxF / tot; }
         r.w -= Fx * R * dt / I;
         r.cansa = Math.max(0, r.cansa - 0.03 * dt); // semieixo cansa quando a roda agarra com força demais

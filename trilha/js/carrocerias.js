@@ -282,40 +282,44 @@ function jimny(k, e) {
 // ---------------------------------------------------------------- Engesa 4 (EE-12)
 function engesa(k, e) {
   const hx = 0.775, piso = 0.63, cint = 1.17, ez = e.entre / 2, zt = -1.68, zg = 1.6, F = 1.75, yR = e.r0, xo = 0.895;
-  const lado = caminho(s => { s.moveTo(zg, 0.76); s.lineTo(zg, 1.03); s.lineTo(0.56, 1.1); s.lineTo(0.56, cint); s.lineTo(zt + 0.04, cint); s.lineTo(zt + 0.04, piso + 0.04); s.lineTo(-ez - 0.45, piso + 0.04); s.lineTo(-ez - 0.29, 0.885); s.lineTo(-ez + 0.29, 0.885); s.lineTo(-ez + 0.48, piso); s.lineTo(ez - 0.48, piso); s.lineTo(ez - 0.29, 0.885); s.lineTo(ez + 0.27, 0.885); s.lineTo(ez + 0.38, 0.76); s.closePath(); });
+  const lado = caminho(s => { s.moveTo(zg - 0.1, 0.9); s.lineTo(zg - 0.1, 1.04); s.lineTo(0.56, 1.1); s.lineTo(0.56, cint); s.lineTo(zt + 0.04, cint); s.lineTo(zt + 0.04, piso + 0.04); s.lineTo(-ez - 0.45, piso + 0.04); s.lineTo(-ez - 0.33, 0.92); s.lineTo(-ez + 0.35, 0.92); s.lineTo(-ez + 0.54, piso); s.lineTo(ez - 0.54, piso); s.lineTo(ez - 0.35, 0.92); s.lineTo(ez + 0.34, 0.92); s.closePath(); });
   k.par(() => {
     k.chapa('lata', lado, hx, 0.03); k.canto('lata', hx - 0.04, zt + 0.04, piso + 0.04, cint, 0.04, Math.PI / 2);
     // alargador preto em ângulo nos quatro arcos
-    const arco = (z, f) => { const q = (a, b) => f > 0 ? [z + a, b] : [z - a, b], o = [q(-0.6, 0.58), q(-0.36, 0.94), q(0.34, 0.94), q(0.5, 0.76)], n = [q(-0.49, 0.58), q(-0.3, 0.87), q(0.28, 0.87), q(0.4, 0.74)]; alargador(k, 'plastico', f > 0 ? o : o.reverse(), f > 0 ? n : n.reverse(), hx - 0.02, xo); }; arco(ez, 1); arco(-ez, -1);
+    const arco = (z, f) => { const q = (a, b) => f > 0 ? [z + a, b] : [z - a, b], o = [q(-0.6, 0.58), q(-0.36, 0.94), q(0.36, 0.94), q(0.45, f > 0 ? 0.83 : 0.76)], n = [q(-0.49, 0.58), q(-0.3, 0.87), q(0.3, 0.87), q(0.37, f > 0 ? 0.81 : 0.74)]; alargador(k, 'plastico', f > 0 ? o : o.reverse(), f > 0 ? n : n.reverse(), hx - 0.02, xo); }; arco(ez, 1); arco(-ez, -1);
     // porta de chapa com dobradiça de fora
-    k.risco([[0.42, cint], [0.42, 0.72], [0.37, 0.67], [-0.4, 0.67], [-0.47, 0.75], [-0.47, cint]], hx + 0.004); for (const y of [0.8, 1.07]) { k.placa('lata', 0.14, 0.05, 0.012, 0.018, hx + 0.008, y, 0.42, Math.PI / 2); k.tubo('lata', [hx + 0.018, y - 0.032, 0.455], [hx + 0.018, y + 0.032, 0.455], 0.012, 8); }
+    k.chapa('plastico', poli([[0.42, cint - 0.004], [0.42, 0.675], [-0.24, 0.675], [-0.47, 0.86], [-0.47, cint - 0.004]]), hx + 0.012, 0.02); k.risco([[0.432, cint], [0.432, 0.664], [-0.245, 0.664], [-0.482, 0.855], [-0.482, cint]], hx + 0.004); for (const y of [0.76, 1.07]) k.tubo('preto', [hx + 0.02, y - 0.035, 0.435], [hx + 0.02, y + 0.035, 0.435], 0.012, 8);
     k.placa('preto', 0.14, 0.07, 0.012, 0.018, hx + 0.004, 1.06, -0.37, Math.PI / 2); k.caixa('preto', 0.013, 0.025, 0.11, hx + 0.018, 1.068, -0.37, 0.005);
-    k.fio('lata', [[hx + 0.001, 0.98, 0.38], [hx + 0.001, 0.98, -0.43]], 0.008); k.fio('lata', [[hx + 0.001, 0.98, -0.52], [hx + 0.001, 0.98, zt + 0.06]], 0.008); k.fio('lata', [[hx - 0.004, cint + 0.004, 0.5], [hx - 0.004, cint + 0.004, zt + 0.05]], 0.013);
+    k.fio('lata', [[hx + 0.001, 0.98, -0.52], [hx + 0.001, 0.98, zt + 0.06]], 0.008); k.fio('lata', [[hx - 0.004, cint + 0.004, 0.5], [hx - 0.004, cint + 0.004, zt + 0.05]], 0.013);
     k.tubo('preto', [hx, 1.06, -0.72], [hx + 0.014, 1.06, -0.72], 0.045, 18); for (const z of [-0.6, -1.0, -1.4]) k.caixa('ferro', 0.014, 0.045, 0.02, hx + 0.006, cint - 0.05, z, 0.004);
     // estribo, presilhas do capô e ganchos
     k.caixa('preto', 0.13, 0.035, 0.62, hx + 0.03, 0.53, 0.0, 0.012); for (const z of [0.22, -0.22]) k.tubo('preto', [hx - 0.2, 0.57, z], [hx + 0.02, 0.53, z], 0.015, 6);
-    k.fio('preto', [[hx + 0.004, 1.0, 1.3], [hx + 0.012, 1.06, 1.3], [hx - 0.012, 1.11, 1.29]], 0.01, 6); k.gancho(0.36, 0.63, F + 0.04); k.caixa('preto', 0.07, 0.09, 0.16, 0.36, 0.56, F - 0.12, 0.01);
-    // farol redondo com grade de proteção, pisca em cima do para-lama
-    k.farolR(0.405, 0.93, zg + 0.03, 0.09, 'preto'); for (const y of [-0.04, 0.0, 0.04]) k.tubo('preto', [0.31, 0.93 + y, zg + 0.09], [0.5, 0.93 + y, zg + 0.09], 0.004, 5); for (const x of [0.31, 0.5]) k.fio('preto', [[x, 0.88, zg + 0.03], [x, 0.88, zg + 0.09], [x, 0.98, zg + 0.09], [x, 0.98, zg + 0.03]], 0.005, 5);
-    k.lanterna(0.655, 0.965, zg + 0.026, 0.036, 'ambar', 1); k.lanterna(0.655, 0.86, zg + 0.026, 0.03, 'branco', 1);
-    if (e.m.parachoque === 'pc0') k.caixa('ferro', 0.03, 0.08, 0.03, 0.62, 0.62, F + 0.04, 0.006);
+    k.fio('preto', [[hx + 0.004, 0.99, 1.12], [hx + 0.012, 1.05, 1.12], [hx + 0.006, 1.11, 1.12], [hx - 0.05, 1.125, 1.12]], 0.01, 6); k.gancho(0.36, 0.69, F + 0.04); k.caixa('preto', 0.07, 0.1, 0.2, 0.36, 0.62, F - 0.14, 0.01);
+    // ponta da frente: face virada para fora, nicho preto com farol por dentro e pisca por fora
+    face(k, 0.43, zg + 0.04, Math.atan2(0.13, 0.335), () => { const S = poli([[0, 0.862], [0, 1.045], [0.36, 1.04], [0.36, 0.898]]); S.holes.push(new THREE.Path(poli([[0.022, 0.9], [0.022, 1.018], [0.33, 1.014], [0.308, 0.913]]).getPoints())); k.frente('lata', S, -0.03, 0.03); k.caixa('radiador', 0.33, 0.14, 0.01, 0.175, 0.96, -0.04, 0);
+      k.farolR(0.093, 0.957, -0.026, 0.052, 'preto'); k.lanterna(0.232, 0.96, -0.02, 0.043, 'ambar', 1); });
+    k.placa('lata', 0.1, 0.075, 0.008, 0.012, 0.56, 1.215, 0.53); k.placa('lata', 0.1, 0.075, 0.008, 0.012, 0.2, 1.215, 0.53); for (const x of [0.2, 0.56]) k.tubo('lata', [x - 0.045, 1.205, 0.54], [x + 0.045, 1.205, 0.54], 0.012, 8); // dobradiças do para-brisa
+    if (e.m.parachoque === 'pc0') k.caixa('preto', 0.015, 0.15, 0.13, 0.81, 0.68, F - 0.035, 0.004);
     // traseira
-    k.lanterna(hx - 0.09, 0.99, zt - 0.012, 0.045); k.lanterna(hx - 0.09, 0.875, zt - 0.012, 0.036, 'ambar'); k.caixa('preto', 0.36, 0.11, 0.07, 0.56, 0.58, zt - 0.09, 0.01); k.gancho(0.36, 0.56, zt - 0.1);
-    k.espelho([hx - 0.03, 1.26, 0.44], [hx + 0.15, 1.38, 0.45], 1); k.caixa('lata', 0.22, 0.28, 0.96, hx - 0.14, 0.9, -ez, 0.03); k.caixa('preto', 0.02, 0.2, 0.86, hx - 0.024, 0.83, -ez, 0.004); k.caixa('preto', 0.02, 0.34, 0.9, 0.42, 0.86, ez, 0.004);
+    k.caixa('freio', 0.085, 0.09, 0.05, hx - 0.075, 0.965, zt - 0.012, 0.015); k.caixa('ambar', 0.085, 0.06, 0.05, hx - 0.075, 0.89, zt - 0.012, 0.015); k.caixa('preto', 0.36, 0.11, 0.07, 0.56, 0.58, zt - 0.09, 0.01); k.gancho(0.36, 0.56, zt - 0.1);
+    k.espelho([hx - 0.03, 1.26, 0.44], [hx + 0.15, 1.33, 0.45], 0); k.caixa('lata', 0.22, 0.28, 0.96, hx - 0.14, 0.9, -ez, 0.03); k.caixa('preto', 0.02, 0.2, 0.86, hx - 0.024, 0.83, -ez, 0.004); k.caixa('preto', 0.02, 0.34, 0.9, 0.42, 0.86, ez, 0.004); k.caixa('preto', 0.36, 0.4, 0.02, 0.58, 0.82, ez - 0.49, 0.004);
   });
-  // capô reto, de quina viva
-  caposo(k, [[0.55, hx - 0.004, 1.18], [1.0, hx - 0.006, 1.16], [1.45, hx - 0.012, 1.135], [zg, hx - 0.02, 1.12], [zg + 0.028, hx - 0.04, 1.095]], 0.016);
-  for (const s of [1, -1]) { k.fio('radiador', [[s * (hx + 0.001), 1.075, 0.57], [s * (hx - 0.008), 1.03, zg]], 0.005, 4); k.decal('engesa', 0.32, 0.059, s * (hx + 0.004), 1.02, 0.86, s * Math.PI / 2); }
-  k.loft('lata', [[0.4, 1.5], [0.56, 1.46]].map(([z, w]) => ({ z, p: secao(w, 0.9, 1.2, 0.03, 0.004) })), 0.6); k.caixa('plastico', 0.7, 0.012, 0.07, 0, 1.206, 0.5, 0.004);
-  // frente chapada com fendas em pé
-  const gr = caminho(s => { s.moveTo(-hx + 0.03, 0.72); s.lineTo(-hx + 0.03, 1.05); s.lineTo(hx - 0.03, 1.05); s.lineTo(hx - 0.03, 0.72); s.closePath(); }); for (let i = 0; i < 7; i++) gr.holes.push(k.furo((i - 3) * 0.078, 0.885 + i * 0.0004, 0.05, 0.24 + (i % 2) * 0.001, 0.008));
-  k.frente('lata', gr, zg, 0.025); k.caixa('radiador', 0.58, 0.29, 0.02, 0, 0.885, zg - 0.03, 0);
-  if (e.m.parachoque === 'pc0') { k.caixa('preto', 1.62, 0.14, 0.06, 0, 0.6, F, 0.008); for (const y of [0.066, -0.066]) k.caixa('preto', 1.62, 0.012, 0.11, 0, 0.6 + y, F - 0.04, 0.004); } k.decal('placa', 0.38, 0.12, 0, 0.6, F + 0.045);
+  // capô em cunha, de dobra seca: chapa do meio subindo até o para-brisa e abas caindo para os lados
+  { const A = [0, 1.085, zg + 0.045], B = [0.43, 1.068, zg + 0.045], C = [hx - 0.012, 1.052, zg - 0.09], N = [0, 1.262, 0.54], E = [0.6, 1.235, 0.54], G = [hx - 0.002, 1.11, 0.54], b = (q, h = 0.02) => [q[0], q[1] - h, q[2]], v = q => [q[0], q[1], zg - 0.28], me = (p, q, t) => p.map((n, i) => n + (q[i] - n) * t), t = 0.3, A1 = me(A, N, t), B1 = me(B, E, t); A1[1] += 0.012; B1[1] += 0.018;
+    k.par(() => { planos(k, 'lata', [[A, B, B1, A1], [A1, B1, E, N], [B, C, B1, B1], [C, G, E, B1], [b(A), b(B), B, A], [b(B), b(C), C, B], [b(C), b(G), G, C], [b(G, 0.12), b(E, 0.12), E, G], [E, b(E, 0.12), b(N, 0.12), N]]); k.fio('radiador', [b(A, 0.027), b(B, 0.027), b(C, 0.027), [hx + 0.001, 1.083, 0.56]].map(q => q), 0.006, 4); }); }
+  k.tubo('preto', [0, 1.14, 1.18], [0, 1.18, 1.18], 0.012, 8); k.caixa('preto', 0.045, 0.012, 0.05, 0, 1.18, 1.19, 0.004);
+  { const n = k.P.decal.length; k.decal('engesa', 0.34, 0.09, 0, 0, 0); for (const g of k.P.decal.slice(n)) { g.rotateX(-1.36); g.translate(0.22, 1.125, zg - 0.09); } } for (const s of [1, -1]) k.decal('engesa', 0.22, 0.045, s * (hx + 0.004), 0.98, 0.56, s * Math.PI / 2);
+  k.loft('lata', [[0.4, 1.5], [0.545, 1.5]].map(([z, w]) => ({ z, p: secao(w, 0.9, 1.19, 0.03, 0.004) })), 0.6); 
+  // miolo da frente: tela larga e baixa entre os nichos; embaixo, só o vão preto
+  { const S = poli([[-0.432, 0.862], [-0.432, 1.045], [0.432, 1.045], [0.432, 0.862]]); S.holes.push(new THREE.Path(poli([[-0.405, 0.888], [-0.405, 1.022], [0.405, 1.022], [0.405, 0.888]]).getPoints())); k.frente('lata', S, zg + 0.01, 0.03); k.caixa('radiador', 0.84, 0.16, 0.01, 0, 0.955, zg - 0.002, 0);
+    for (let i = 0; i < 41; i++) k.caixa('ferro', 0.004, 0.134, 0.004, -0.4 + i * 0.02, 0.955, zg + 0.022, 0); for (let i = 0; i < 8; i++) k.caixa('ferro', 0.81, 0.004, 0.004, 0, 0.892 + i * 0.018, zg + 0.025, 0); k.caixa('ferro', 0.008, 0.134, 0.012, 0, 0.955, zg + 0.026, 0); }
+  k.caixa('radiador', 1.2, 0.3, 0.02, 0, 0.77, zg - 0.13, 0); bico(k, 'preto', [[0.43, zg + 0.01], [0.75, zg - 0.115]], zg - 0.3, 0.84, 0.866, 0.004);
+  if (e.m.parachoque === 'pc0') { k.caixa('preto', 1.62, 0.15, 0.06, 0, 0.68, F, 0.008); for (const y of [0.066, -0.066]) k.caixa('preto', 1.62, 0.012, 0.11, 0, 0.68 + y, F - 0.04, 0.004); } k.decal('placa', 0.38, 0.12, 0, 0.68, F + 0.033);
   k.placa('lata', 1.47, cint - piso - 0.04, 0.01, 0.02, 0, (cint + piso + 0.04) / 2, zt + 0.01); k.placa('lata', 1.02, 0.42, 0.02, 0.022, 0, 0.93, zt - 0.01); for (const x of [-0.34, 0.34]) k.placa('ferro', 0.06, 0.1, 0.01, 0.016, x, 0.73, zt - 0.02);
   k.decal('engesa', 0.38, 0.07, 0.3, 1.07, zt - 0.023, Math.PI); k.decal('placa', 0.4, 0.13, 0.3, 0.83, zt - 0.03, Math.PI);
-  k.vidraca({ w: 1.42, y0: 1.19, y1: 1.79, z0: 0.5, z1: 0.38, mat: 'lata', borda: 0.045, limpa: 'baixo', raio: 0.03 }); k.par(() => k.tubo('ferro', [0.72, 1.2, 0.51], [0.72, 1.4, 0.47], 0.012, 6));
+  k.vidraca({ w: 1.42, y0: 1.19, y1: 1.79, z0: 0.5, z1: 0.27, mat: 'lata', borda: 0.045, limpa: 'cima', raio: 0.03 }); k.par(() => k.tubo('ferro', [0.72, 1.2, 0.51], [0.72, 1.4, 0.43], 0.012, 6));
   k.painel({ x: 0, y: 1.11, z: 0.37, w: 1.4, h: 0.17, mat: 'lata', rel: 'relogioT', rw: 0.42, rh: 0.12, rx: 0.36 });
-  return { hx, cint, piso, zp: 0.45, zt, zg, F, yb: 0.6, lp: 1.6, yt: 1.83, zs: 0.38, lb: 1.42, tomba: 0.07, zb: -0.47, xs: 0.6, ys: 1.05, arco: 0.47, est: [-0.34, 1.0, zt], paraC: 'nenhum', banco: 0.02, teto: 'lona', porta: 1, alarga: xo, cofre: 1.02 };
+  return { hx, cint, piso, zp: 0.56, zt, zg, F, yb: 0.67, lp: 1.6, yt: 1.83, zs: 0.27, lb: 1.42, tomba: 0.07, zb: -0.47, xs: 0.6, ys: 1.05, arco: 0.47, est: [-0.34, 1.0, zt], paraC: 'nenhum', banco: 0.02, teto: 'lona', porta: 1, alarga: xo, cofre: 1.02 };
 }
 
 // ---------------------------------------------------------------- Agrale Marruá AM200, picape de cabine simples
@@ -323,6 +327,13 @@ function engesa(k, e) {
 const alargador = (k, m, fora, dentro, xi, xo) => { k.chapa(m, caminho(s => { fora.forEach(([z, y], i) => i ? s.lineTo(z, y) : s.moveTo(z, y)); dentro.slice().reverse().forEach(([z, y]) => s.lineTo(z, y)); s.closePath(); }), xo, 0.03); k.varre(m, fora, xi, xo - 0.004, { r: 0.016, aba: 0.004, reto: 1 }); };
 // capô da largura do carro: S = [z, meia largura, altura]
 const caposo = (k, L, sobe = 0.022) => { const T = L.map(([z, w, y]) => { const m = [[w, y - 0.14], [w, y - 0.045], [w - 0.014, y - 0.018], [w - 0.05, y], [w * 0.62, y + 0.012], [w * 0.55, y + 0.012 + sobe], [0, y + 0.018 + sobe]]; return { z, p: [...m, ...m.slice(0, -1).reverse().map(([x, q]) => [-x, q])] }; }), u = T.at(-1); k.loft('lata', T, 0.45); k.frente('lata', caminho(s => { u.p.forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y)); s.closePath(); }), u.z - 0.016, 0.018); };
+// faz peças de frente (x para o lado, y para cima, z para fora) e as leva para uma face virada
+const face = (k, x, z, ang, f) => { const n = {}; for (const m in k.P) n[m] = k.P[m].length; f(); for (const m in n) for (const g of k.P[m].slice(n[m])) { g.rotateY(ang); g.translate(x, 0, z); } };
+const poli = L => caminho(s => { L.forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y)); s.closePath(); });
+// chapas planas de quatro cantos, para capô de dobra seca
+const planos = (k, m, Q) => { const p = []; for (const [a, b, c, d] of Q) p.push(...a, ...b, ...c, ...a, ...c, ...d); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); k.bota(m, g); };
+// prateleira facetada vista de cima: P são os cantos do lado esquerdo, do meio para fora
+const bico = (k, m, P, zt, y0, y1, b = 0.008) => { const X = P.at(-1)[0], S = poli([[X, zt], ...P.slice().reverse(), ...P.map(([x, z]) => [-x, z]), [-X, zt]]), g = new THREE.ExtrudeGeometry(S, { depth: y1 - y0 - b * 2, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 2 }); g.rotateX(Math.PI / 2); g.translate(0, y1 - b, 0); k.bota(m, g); };
 // para-choque visto de cima, com as pontas voltadas para trás
 const choque = (k, m, X, z0, z1, y0, y1, reto, b = 0.012) => { const P = caminho(s => { s.moveTo(-X, z0); s.lineTo(-X, z0 + 0.06); s.quadraticCurveTo(-X + 0.03, z1 - 0.05, -reto, z1); s.lineTo(reto, z1); s.quadraticCurveTo(X - 0.03, z1 - 0.05, X, z0 + 0.06); s.lineTo(X, z0); s.closePath(); }), g = new THREE.ExtrudeGeometry(P, { depth: y1 - y0 - b * 2, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 3, curveSegments: 12 }); g.rotateX(Math.PI / 2); g.translate(0, y1 - b, 0); k.bota(m, g); };
 
@@ -346,25 +357,34 @@ function marrua(k, e) {
     // vidro estreito e inclinado atrás da porta
     { const n = k.P.vidroE.length; k.chapa('vidroE', caminho(s => { s.moveTo(-0.22, 1.38); s.lineTo(-0.44, 1.38); s.lineTo(-0.38, 1.79); s.lineTo(-0.22, 1.79); s.closePath(); }), hx + 0.001, 0.014); k.fio('plastico', [[hx - 0.002, 1.38, -0.22], [hx - 0.002, 1.38, -0.44], [hx - 0.002, 1.79, -0.38], [hx - 0.002, 1.79, -0.22], [hx - 0.002, 1.38, -0.22]], 0.011, 5); for (const g of [...k.P.vidroE.slice(n), k.P.plastico.at(-1)]) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) - (p.getY(i) - cint) * tomba); } }
     // farol redondo com pisca redondo do lado
-    k.placa('grafite', 0.42, 0.2, 0.06, 0.012, 0.62, 1.015, zg + 0.026); k.farolR(0.53, 1.02, zg + 0.034, 0.082, 'preto'); k.lanterna(0.74, 1.02, zg + 0.03, 0.045, 'ambar', 1);
+    // ponta da cara: face levemente virada, farol e pisca fundos num nicho da própria lata
+    face(k, 0.5, zg + 0.05, 0.2, () => { const S = poli([[0, 0.9], [0, 1.175], [0.35, 1.165], [0.375, 0.98], [0.33, 0.9]]); S.holes.push(new THREE.Path(poli([[0.045, 0.955], [0.03, 1.12], [0.315, 1.11], [0.335, 0.985], [0.3, 0.955]]).getPoints())); k.frente('lata', S, -0.045, 0.045); k.caixa('lata', 0.34, 0.2, 0.012, 0.18, 1.04, -0.05, 0);
+      k.farolR(0.118, 1.036, -0.034, 0.066, 'preto'); k.lanterna(0.255, 1.036, -0.03, 0.046, 'ambar', 1);
+      k.frente('lata', poli([[0, 0.8], [0, 0.888], [0.32, 0.888], [0.27, 0.815]]), -0.06, 0.04); k.caixa('radiador', 0.2, 0.024, 0.014, 0.15, 0.852, -0.016, 0.004); k.caixa('branco', 0.17, 0.012, 0.012, 0.15, 0.852, -0.01, 0.004); });
+    k.caixa('lata', 0.22, 0.1, 0.12, 0.35, 0.838, zg + 0.05, 0.02);
     // ponta do para-choque com neblina; ganchos
-    if (e.m.parachoque === 'pc0') { k.caixa('plastico', 0.2, 0.17, 0.18, 0.86, 0.76, zg + 0.03, 0.04); k.farolR(0.86, 0.765, zg + 0.125, 0.045, 'preto'); } k.gancho(0.4, 0.64, F + 0.03); k.caixa('preto', 0.08, 0.12, 0.18, 0.38, 0.6, F - 0.14, 0.01);
+    if (e.m.parachoque === 'pc0') { const an = 0.4; face(k, 0.55, F, an, () => { k.frente('plastico', poli([[0, 0.57], [0, 0.765], [0.44, 0.85], [0.44, 0.65]]), -0.06, 0.06); for (const x of [0.17, 0.29]) k.farolR(x, 0.7 + x * 0.12, -0.012, 0.036, 'preto'); });
+      k.chapa('plastico', poli([[zg - 0.16, 0.7], [zg - 0.16, 0.83], [zg + 0.08, 0.85], [zg + 0.08, 0.65]]), 0.965, 0.05); k.placa('ferro', 0.13, 0.13, 0.012, 0.014, 0.42, 0.67, F + 0.004); } k.gancho(0.42, 0.64, F + 0.045); k.caixa('preto', 0.08, 0.12, 0.18, 0.38, 0.6, F - 0.14, 0.01);
     // traseira: coluna preta com lanterna redonda e para-choque que sobe na lateral
     k.caixa('plastico', 0.2, 0.4, 0.16, hx - 0.085, 1.11, zt + 0.05, 0.02); k.lanterna(hx - 0.09, 1.2, zt - 0.032, 0.05); k.lanterna(hx - 0.09, 1.07, zt - 0.032, 0.036, 'branco'); k.caixa('ambar', 0.1, 0.025, 0.02, hx - 0.09, 1.27, zt - 0.03, 0.006);
     k.chapa('plastico', caminho(s => { s.moveTo(zt - 0.12, 0.62); s.lineTo(zt - 0.12, 0.86); s.lineTo(zt - 0.04, 0.93); s.lineTo(-ez - 0.55, 0.93); s.lineTo(-ez - 0.6, 0.8); s.lineTo(-ez - 0.6, 0.62); s.closePath(); }), xo - 0.01, 0.14); k.gancho(0.42, 0.66, zt - 0.14); k.caixa('freio', 0.06, 0.035, 0.012, 0.62, 0.8, zt - 0.142, 0.006);
-    k.caixa('lata', 0.24, 0.22, 0.98, hx - 0.14, 0.92, -ez, 0.02); k.caixa('preto', 0.02, 0.28, 1.12, hx - 0.014, 0.93, -ez, 0.004); k.caixa('preto', 0.02, 0.42, 1.2, 0.47, 0.92, ez + 0.05, 0.004);
+    k.caixa('lata', 0.24, 0.22, 0.98, hx - 0.14, 0.92, -ez, 0.02); k.caixa('preto', 0.02, 0.28, 1.12, hx - 0.014, 0.93, -ez, 0.004); k.caixa('preto', 0.02, 0.42, 1.2, 0.47, 0.92, ez + 0.05, 0.004); k.caixa('preto', 0.38, 0.4, 0.02, 0.655, 0.92, ez - 0.6, 0.004);
     // espelho grande em braço preto
     k.fio('preto', [[hx, 1.27, 0.68], [hx + 0.12, 1.3, 0.72], [hx + 0.17, 1.44, 0.72]], 0.016, 8); k.fio('preto', [[hx, 1.2, 0.66], [hx + 0.1, 1.27, 0.71]], 0.012, 6); k.placa('plastico', 0.18, 0.25, 0.035, 0.07, hx + 0.17, 1.53, 0.72); k.placa('cromo', 0.15, 0.21, 0.025, 0.006, hx + 0.17, 1.53, 0.682);
-    k.fio('preto', [[0.6, 1.24, 1.86], [0.6, 1.255, 1.93]], 0.012, 6); k.caixa('plastico', 0.34, 0.014, 0.2, 0.44, 1.318, 1.0, 0.004); for (let i = 0; i < 6; i++) k.caixa('radiador', 0.3, 0.008, 0.014, 0.44, 1.327, 0.93 + i * 0.028, 0.002); // telas do capô
+    k.fio('preto', [[0.6, 1.24, 1.86], [0.6, 1.255, 1.93]], 0.012, 6); 
   });
   // capô chato da largura da cabine
-  caposo(k, [[0.8, hx - 0.004, 1.3], [1.4, hx - 0.006, 1.262], [1.9, hx - 0.012, 1.222], [zg + 0.01, hx - 0.03, 1.2], [zg + 0.035, hx - 0.05, 1.17]]); k.risco3([[-hx + 0.02, 1.13, zg + 0.034], [hx - 0.02, 1.13, zg + 0.034]]);
+  caposo(k, [[0.8, hx - 0.004, 1.3], [1.4, hx - 0.006, 1.268], [1.9, hx - 0.012, 1.232], [zg - 0.07, hx - 0.02, 1.215], [zg - 0.02, hx - 0.05, 1.2]]);
+  bico(k, 'lata', [[0.5, zg + 0.075], [0.852, zg]], zg - 0.14, 1.178, 1.212, 0.01); k.caixa('lata', 0.96, 0.03, 0.12, 0, 1.218, zg + 0.0, 0.012); { const n = k.P.decal.length; k.decal('agrale', 0.42, 0.13, 0, 0, 0); for (const g of k.P.decal.slice(n)) { g.rotateX(-Math.PI / 2 + 0.09); g.translate(0, 1.268, zg - 0.13); } }
+  // tela preta atravessada no capô, perto do para-brisa
+  { const n = {}; for (const m of ['plastico', 'radiador']) n[m] = k.P[m].length; k.frente('plastico', poli([[-0.5, -0.07], [-0.44, 0.08], [0.44, 0.08], [0.5, -0.07]]), 0, 0.012); k.frente('radiador', poli([[-0.45, -0.045], [-0.41, 0.055], [0.41, 0.055], [0.45, -0.045]]), 0.006, 0.012); for (let i = 0; i < 22; i++) k.caixa('plastico', 0.008, 0.1, 0.008, -0.4 + i * 0.038, 0.005, 0.018, 0); for (const y of [-0.02, 0.005, 0.03]) k.caixa('plastico', 0.84, 0.007, 0.008, 0, y, 0.018, 0); for (const m in n) for (const g of k.P[m].slice(n[m])) { g.rotateX(-Math.PI / 2 + 0.054); g.translate(0, 1.333, 1.06); } }
   for (const s of [1, -1]) k.fio('radiador', [[s * (hx + 0.001), 1.185, 0.84], [s * (hx - 0.004), 1.12, zg - 0.02]], 0.005, 4);
-  // cara: cinco vãos em pé, o "A" no do meio e queixo recuado
-  { const S = caminho(s => { s.moveTo(-0.7, 0.85); s.lineTo(-0.85, 0.95); s.lineTo(-0.84, 1.12); s.lineTo(0.84, 1.12); s.lineTo(0.85, 0.95); s.lineTo(0.7, 0.85); s.closePath(); }); for (let i = 0; i < 5; i++) S.holes.push(k.furo((i - 2) * 0.128, 1.0, 0.088, 0.2, 0.012)); k.frente('lata', S, zg, 0.03); k.caixa('radiador', 0.72, 0.26, 0.02, 0, 1.0, zg - 0.03, 0); }
-  { const T = caminho(s => { s.moveTo(-0.055, 0.945); s.lineTo(0, 1.055); s.lineTo(0.055, 0.945); s.lineTo(0.022, 0.945); s.lineTo(0, 0.99); s.lineTo(-0.022, 0.945); s.closePath(); }); k.frente('grafite', T, zg + 0.024, 0.02); }
-  k.caixa('lata', 1.24, 0.11, 0.1, 0, 0.82, zg - 0.03, 0.03); k.caixa('radiador', 0.52, 0.06, 0.02, 0, 0.82, zg + 0.016, 0.01);
-  if (e.m.parachoque === 'pc0') { choque(k, 'plastico', 0.96, zg - 0.2, F, 0.58, 0.77, 0.52, 0.02); k.caixa('preto', 0.7, 0.05, 0.02, 0, 0.735, F + 0.004, 0.008); k.caixa('preto', 0.92, 0.07, 0.12, 0, 0.555, F - 0.08, 0.02); } k.decal('placa', 0.38, 0.12, 0, 0.66, F + 0.012);
+  // cara: cinco vãos altos que vão de baixo do capô até o queixo, tela por trás e o "A" cromado no do meio
+  { const S = poli([[-0.502, 0.9], [-0.502, 1.175], [0.502, 1.175], [0.502, 0.9]]); for (let i = 0; i < 5; i++) { const x = (i - 2) * 0.19, l = i === 0 ? 0.035 : 0, r = i === 4 ? 0.035 : 0; S.holes.push(new THREE.Path(poli([[x - 0.066 + l, 0.925 + i * 0.0003], [x - 0.066, 0.925 + l * 1.4 + i * 0.0003], [x - 0.066, 1.165 + (i % 2) * 0.0006], [x + 0.066, 1.165 + (i % 2) * 0.0006], [x + 0.066, 0.925 + r * 1.4 + i * 0.0003], [x + 0.066 - r, 0.925 + i * 0.0003]]).getPoints())); }
+    k.frente('lata', S, zg, 0.052); k.caixa('radiador', 0.98, 0.27, 0.01, 0, 1.04, zg - 0.006, 0); for (let i = 0; i < 5; i++) { const x = (i - 2) * 0.19; for (let j = 0; j < 7; j++) k.caixa('ferro', 0.004, 0.235, 0.003, x - 0.057 + j * 0.019, 1.045, zg + 0.006, 0); for (let j = 0; j < 11; j++) k.caixa('ferro', 0.13, 0.004, 0.003, x, 0.94 + j * 0.021, zg + 0.007, 0); } }
+  { const T = poli([[-0.076, 0.965], [-0.068, 0.995], [-0.03, 1.105], [0.03, 1.105], [0.068, 0.995], [0.076, 0.965], [0.03, 0.965], [0.03, 0.99], [-0.03, 0.99], [-0.03, 0.965]]); T.holes.push(new THREE.Path(poli([[-0.03, 1.02], [-0.016, 1.066], [0.016, 1.066], [0.03, 1.02]]).getPoints())); k.frente('cromo', T, zg + 0.05, 0.026); k.frente('preto', poli([[-0.066, 0.97], [-0.028, 1.1], [0.028, 1.1], [0.066, 0.97]]), zg + 0.04, 0.016); }
+  k.caixa('radiador', 0.5, 0.09, 0.02, 0, 0.838, zg + 0.03, 0.004); for (let i = 0; i < 4; i++) k.caixa('ferro', 0.48, 0.005, 0.006, 0, 0.81 + i * 0.019, zg + 0.042, 0); k.caixa('lata', 1.0, 0.03, 0.1, 0, 0.893, zg + 0.0, 0.008); bico(k, 'lata', [[0.5, zg + 0.0], [0.8, zg - 0.06]], zg - 0.2, 0.8, 0.9, 0.006);
+  if (e.m.parachoque === 'pc0') { k.caixa('plastico', 1.12, 0.195, 0.07, 0, 0.6675, F - 0.035, 0.008); bico(k, 'plastico', [[0.545, F - 0.01], [0.94, F - 0.175]], zg - 0.1, 0.75, 0.768, 0.004); k.frente('preto', poli([[-0.5, 0.49], [-0.55, 0.575], [0.55, 0.575], [0.5, 0.49]]), F - 0.11, 0.05); for (const y of [0.515, 0.545]) k.caixa('radiador', 0.84, 0.01, 0.01, 0, y, F - 0.058, 0.002); } k.decal('placa', 0.38, 0.12, 0, 0.67, F + 0.004);
   // caçamba lisa, tampa com o nome
   k.placa('lata', 1.66, cint - piso, 0.01, 0.02, 0, (cint + piso) / 2, zc + 0.012); k.caixa('lata', hx * 2 - 0.05, 0.54, 0.03, 0, 1.04, z0 - 0.02, 0.006); k.caixa('ferro', hx * 2 - 0.06, 0.025, z0 - zt - 0.03, 0, 0.8, (z0 + zt) / 2, 0.004); for (let i = 0; i < 13; i++) k.caixa('ferro', 0.05, 0.012, z0 - zt - 0.06, -0.72 + i * 0.12, 0.818, (z0 + zt) / 2, 0.004);
   k.caixa('lata', 1.4, 0.44, 0.04, 0, 1.095, zt + 0.0, 0.012); k.moldura('lata', 1.28, 0.33, 0.02, 0.012, 0.01, 0, 1.095, zt - 0.02); k.caixa('preto', 0.15, 0.05, 0.02, 0, 1.2, zt - 0.022, 0.01); k.decal('marrua', 0.62, 0.17, 0, 1.06, zt - 0.027, Math.PI);

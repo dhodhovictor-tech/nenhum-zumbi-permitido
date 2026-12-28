@@ -21,3 +21,16 @@ O jogo é um app web instalável (PWA): abre em tela cheia, tem ícone próprio 
 
 - **Android (Chrome):** abra o link → menu ⋮ → **Instalar app** (ou "Adicionar à tela inicial").
 - **iPhone (Safari):** abra o link → botão Compartilhar → **Adicionar à Tela de Início**.
+
+## Barro Catarina (pasta `trilha/`)
+
+Outro jogo, independente do Cidade Barricada: trilha de jipe em 3D e 3ª pessoa, com atoleiro, rio, pedra, pinguela e guincho. Com o GitHub Pages ligado, abre em `https://<seu-usuário>.github.io/nenhum-zumbi-permitido/trilha/`.
+
+- `js/trilhas.js`: trilhas e jipes. Uma trilha é uma lista de trechos; para criar outra, copie e mude.
+- `js/terreno.js` e `js/fisica.js`: chão, barro e jipe, sem nada de desenho. A constante `ARR` em `fisica.js` é o botão geral de dificuldade do barro.
+- `js/mundo.js`, `js/modelo.js`, `js/texturas.js`, `js/particulas.js`: o que se vê.
+- `js/som.js`: som sintetizado. `js/main.js`: menu, controles, câmera e regras.
+- `lib/`: three.js r180 (licença MIT), já incluído.
+- `node trilha/teste/piloto.mjs`: piloto automático que confere se todas as trilhas dão para completar.
+
+Para rodar no computador: `python3 -m http.server` na raiz do repositório e abrir `http://localhost:8000/trilha/` (abrir o arquivo direto não funciona).

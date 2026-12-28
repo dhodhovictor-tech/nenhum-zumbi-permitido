@@ -1,0 +1,14 @@
+// Guarda o jogo para funcionar sem internet. Com internet, a versão mais nova sempre ganha.
+// Fica nesta pasta para não se misturar com o cache do Cidade Barricada.
+const CACHE = 'barro-catarina-v1';
+const ARQ = ['./', 'index.html', 'estilo.css', 'app.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'lib/three.module.min.js', 'lib/three.core.min.js', 'lib/BufferGeometryUtils.js', 'lib/RoundedBoxGeometry.js',
+  ...['main', 'trilhas', 'terreno', 'fisica', 'mundo', 'modelo', 'texturas', 'particulas', 'som'].map(n => `js/${n}.js`)];
+self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQ)).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('barro-catarina') && n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+  e.respondWith(caches.open(CACHE).then(async c => {
+    try { const r = await fetch(e.request, e.request.url.startsWith(self.location.origin) ? { cache: 'no-cache' } : undefined); if (r.ok || r.type === 'opaque') c.put(e.request, r.clone()); return r; }
+    catch (x) { return (await c.match(e.request, { ignoreSearch: e.request.mode === 'navigate' })) || Response.error(); }
+  }));
+});

@@ -1,0 +1,233 @@
+import * as THREE from 'three';
+import { TRILHAS, JIPES, NOMES } from './trilhas.js';
+import { Terreno, lerp } from './terreno.js';
+import { Jipe } from './fisica.js';
+import { Mundo } from './mundo.js';
+import { ModeloJipe } from './modelo.js';
+import { Particulas } from './particulas.js';
+import { Som } from './som.js';
+
+const $ = i => document.getElementById(i), lim = (v, a, b) => Math.max(a, Math.min(b, v));
+const guarda = { le(k, d) { try { return JSON.parse(localStorage.getItem('barro.' + k)) ?? d; } catch { return d; } }, poe(k, v) { try { localStorage.setItem('barro.' + k, JSON.stringify(v)); } catch {} } };
+const relogio = s => { s = Math.max(0, Math.round(s)); return (s / 60 | 0) + ':' + String(s % 60).padStart(2, '0'); };
+const CORES = ['#5d6b3a', '#c9c3ae', '#d8842a', '#a5281e', '#2f6f8f', '#e0b52c'];
+const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---- cena ------------------------------------------------------------------
+const render = new THREE.WebGLRenderer({ canvas: $('tela'), antialias: true, powerPreference: 'high-performance' });
+render.shadowMap.enabled = true; render.shadowMap.type = THREE.PCFSoftShadowMap; render.toneMapping = THREE.ACESFilmicToneMapping;
+let escala = Math.min(devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 1.5 : 1.75);
+const cam = new THREE.PerspectiveCamera(58, 1, 0.1, 900);
+const som = new Som(), part = new Particulas();
+
+let escolha = guarda.le('escolha', { trilha: 'nono', jipe: 'cinquentao', cores: {} });
+if (!TRILHAS.some(t => t.id === escolha.trilha)) escolha.trilha = 'nono'; if (!JIPES.some(t => t.id === escolha.jipe)) escolha.jipe = 'cinquentao'; escolha.cores ||= {};
+let recordes = guarda.le('recordes', {});
+let def, esp, terreno, mundo, jipe, modelo, estado = 'menu', corrida, camModo = 0, orb = { a: 0, b: 0, t: 0 }, camPos = new THREE.Vector3(), camAlvo = new THREE.Vector3();
+const CAMS = [{ nome: 'perto', d: 5.4, h: 2.1 }, { nome: 'longe', d: 8.6, h: 3.6 }, { nome: 'capô', d: 0, h: 0 }];
+
+function abreTrilha() {
+  def = TRILHAS.find(t => t.id === escolha.trilha); mundo?.descarta();
+  terreno = new Terreno(def); mundo = new Mundo(terreno, render); render.toneMappingExposure = mundo.clima.exp;
+  mundo.cena.add(part.malha); part.limpa(mundo.clima.neblina, mundo.clima.perto, mundo.clima.longe); if (modelo) mundo.cena.add(modelo.grupo, modelo.cabo, modelo.cinta);
+  montaRota();
+}
+function abreJipe() {
+  esp = JIPES.find(j => j.id === escolha.jipe);
+  if (modelo) { modelo.descarta(); mundo.cena.remove(modelo.grupo, modelo.cabo, modelo.cinta); }
+  jipe = new Jipe(esp, terreno); modelo = new ModeloJipe(esp, escolha.cores[esp.id] || esp.cor, jipe.cg); mundo.cena.add(modelo.grupo, modelo.cabo, modelo.cinta);
+}
+function posiciona() {
+  jipe.poe(terreno.largada - 1); for (let k = 0; k < 90; k++) jipe.anda(1 / 60, { gas: 0, re: 0, vira: 0, mao: true });
+  modelo.mostra(jipe, 0); cola();
+}
+function cola() { const { p, Z } = jipe, n = Math.hypot(Z[0], Z[2]) || 1, c = CAMS[camModo]; camPos.set(p[0] - Z[0] / n * c.d, p[1] + c.h, p[2] - Z[2] / n * c.d); camAlvo.set(p[0], p[1] + 0.6, p[2]); }
+
+// ---- menu ------------------------------------------------------------------
+const MED = ['ouro', 'prata', 'bronze'], medalha = (t, s) => MED[t.medalhas.findIndex(m => s <= m)] || null;
+function desenhaMenu() {
+  $('trilhas').innerHTML = TRILHAS.map(t => { const r = recordes[t.id]; return `<button role="radio" data-t="${t.id}" aria-checked="${t.id === escolha.trilha}"><b>${t.nome}</b><span class="n">${r ? relogio(r.t) : t.nivel}</span><p>${t.desc}${r ? ` Seu melhor: ${relogio(r.t)}${medalha(t, r.t) ? ', ' + medalha(t, r.t) : ''}.` : ` Ouro em ${relogio(t.medalhas[0])}.`}</p></button>`; }).join('');
+  $('jipes').innerHTML = JIPES.map(j => `<button role="radio" data-j="${j.id}" aria-checked="${j.id === escolha.jipe}">${j.nome}</button>`).join('');
+  $('jipeDesc').textContent = esp.desc; const c = escolha.cores[esp.id] || esp.cor;
+  $('cores').innerHTML = CORES.map((k, i) => `<button role="radio" data-c="${k}" aria-label="Cor ${['verde oliva', 'areia', 'laranja', 'vermelho', 'azul', 'amarelo'][i]}" aria-checked="${k === c}"><i style="background:${k}"></i></button>`).join('');
+}
+const espera = f => { $('carga').classList.remove('sai'); setTimeout(() => { f(); render.compile(mundo.cena, cam); $('carga').classList.add('sai'); }, 40); };
+$('menu').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; som.liga();
+  if (b.dataset.t && b.dataset.t !== escolha.trilha) { escolha.trilha = b.dataset.t; desenhaMenu(); espera(() => { abreTrilha(); abreJipe(); posiciona(); }); }
+  if (b.dataset.j) { escolha.jipe = b.dataset.j; abreJipe(); posiciona(); desenhaMenu(); }
+  if (b.dataset.c) { escolha.cores[esp.id] = b.dataset.c; modelo.pinta(b.dataset.c); desenhaMenu(); }
+  guarda.poe('escolha', escolha); if (b.id === 'largar') comeca();
+  if (!b.isConnected) document.querySelector(`[data-${b.dataset.t ? 't' : b.dataset.j ? 'j' : 'c'}="${b.dataset.t || b.dataset.j || b.dataset.c}"]`)?.focus();
+});
+function montaRota() {
+  const a = terreno.largada, L = terreno.chegada - a, C = { atoleiro: '#b5683a', rio: '#5fa3b8', pinguela: '#5fa3b8' };
+  document.querySelectorAll('#rota span').forEach(s => s.remove());
+  $('feito').insertAdjacentHTML('afterend', terreno.trechos.filter(t => t.t !== 'livre').map(t => `<span style="left:${(t.z0 - a) / L * 100}%;width:${t.len / L * 100}%;background:${C[t.t] || '#9a9a8c'}"><em>${NOMES[t.t]}</em></span>`).join(''));
+}
+
+// ---- corrida ---------------------------------------------------------------
+function comeca() {
+  if (terreno.usado) { abreTrilha(); abreJipe(); } terreno.usado = true;
+  camModo = camModo === 2 ? 0 : camModo; posiciona(); modelo.suj.value = modelo.sujRoda.value = 0;
+  corrida = { t: 0, multa: 0, guinchos: 0, resgates: 0, volta: terreno.largada - 1, preso: 0, dito: {}, ocupado: 0, valendo: false };
+  document.body.className = 'jogo' + (ehToque ? ' toque' : ''); estado = 'jogo'; solta(); atualizaFerr();
+  fala(ehToque ? 'Bora! Arraste o volante e pise no gás.' : 'Bora! W acelera, A e D viram.', 5);
+}
+function menu() { estado = 'menu'; jipe.guincho = null; $('pausa').close(); $('fim').close(); document.body.className = 'menu'; espera(() => { abreTrilha(); abreJipe(); posiciona(); desenhaMenu(); }); }
+function pausa() { if (estado !== 'jogo') return; estado = 'pausa'; solta(); $('somb').textContent = 'Som: ' + (som.mudo ? 'desligado' : 'ligado'); $('pausa').showModal(); }
+$('pausa').addEventListener('close', () => { if (estado === 'pausa') estado = 'jogo'; });
+$('cont').onclick = () => $('pausa').close(); $('sair').onclick = menu; $('bPausa').onclick = pausa;
+$('denovo').onclick = () => { estado = 'x'; $('pausa').close(); espera(comeca); };
+$('somb').onclick = () => { $('somb').textContent = 'Som: ' + (som.alterna() ? 'desligado' : 'ligado'); };
+$('fDe').onclick = () => { estado = 'x'; $('fim').close(); espera(comeca); }; $('fMenu').onclick = menu;
+$('fProx').onclick = () => { const i = TRILHAS.indexOf(def); escolha.trilha = TRILHAS[(i + 1) % TRILHAS.length].id; guarda.poe('escolha', escolha); estado = 'x'; $('fim').close(); espera(() => { abreTrilha(); abreJipe(); comeca(); }); };
+$('fim').addEventListener('cancel', e => e.preventDefault());
+document.addEventListener('visibilitychange', () => { if (document.hidden) { pausa(); som.x?.suspend(); } else som.x?.resume(); });
+
+function termina() {
+  estado = 'fim'; const t = corrida.t + corrida.multa, m = medalha(def, t), ant = recordes[def.id];
+  if (!ant || t < ant.t) { recordes[def.id] = { t, jipe: esp.id }; guarda.poe('recordes', recordes); }
+  $('fTit').textContent = m ? `Medalha de ${m}` : 'Chegou inteiro'; const prox = MED.indexOf(m) > 0 ? def.medalhas[MED.indexOf(m) - 1] : m ? null : def.medalhas[2];
+  $('fMed').textContent = `${def.nome} com o ${esp.nome}.` + (!ant ? '' : t < ant.t ? ` Recorde novo: ${relogio(ant.t - t)} a menos.` : ` Seu melhor é ${relogio(ant.t)}.`) + (prox ? ` Faça ${relogio(prox)} para ${MED[MED.indexOf(m) - 1] || 'bronze'}.` : '');
+  $('fNum').innerHTML = [['Tempo', relogio(t)], ['Guinchadas', corrida.guinchos], ['Resgates', corrida.resgates], ['Lama no jipe', Math.round(modelo.suj.value * 100) + '%']].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  som.nota(m ? [523, 659, 784, 1047] : [392, 523]); setTimeout(() => { if (estado === 'fim') { solta(); $('fim').showModal(); } }, 1600);
+}
+
+// ---- ferramentas -----------------------------------------------------------
+function guincho() {
+  if (estado !== 'jogo') return; const r = jipe.engata();
+  if (r === null) fala('Não tem árvore boa na frente. Vira a direção ou dá uma ré.', 3); else if (r) { corrida.guinchos++; fala('Guincho preso! Vai com pouco gás.', 3); } atualizaFerr();
+}
+function marcha() { if (estado !== 'jogo') return; if (Math.abs(jipe.frente) > 3.5) return fala('Segura! Reduzida só engata devagar.', 2.5); jipe.marcha = jipe.marcha === 'alta' ? 'baixa' : 'alta'; som.x && som.pancada(0.3); atualizaFerr(); }
+function pneu() {
+  if (estado !== 'jogo' || corrida.ocupado) return; if (Math.abs(jipe.frente) > 1.2) return fala('Para o jipe para mexer no pneu.', 2.5);
+  corrida.ocupado = 2.2; corrida.alvoP = jipe.libras > 0.5 ? 0 : 1; fala(corrida.alvoP ? 'Enchendo os pneus…' : 'Murchando os pneus…', 2.2); atualizaFerr();
+}
+function resgate() {
+  if (estado !== 'jogo') return; corrida.multa += 15; corrida.resgates++; let z = corrida.volta; jipe.poe(z); modelo.mostra(jipe, 0); cola(); corrida.preso = 0; fala('Resgatado. Mais 15 segundos no relógio.', 3);
+}
+function camera() { camModo = (camModo + 1) % 3; orb.a = orb.b = 0; cola(); atualizaFerr(); }
+function atualizaFerr() {
+  const p = (i, t, on) => { $(i).querySelector('span').textContent = t; $(i).classList.toggle('on', !!on); };
+  p('bGuincho', jipe.guincho ? 'puxando' : 'pronto', jipe.guincho); p('bMarcha', jipe.marcha === 'baixa' ? 'reduzida' : '4x4 alta', jipe.marcha === 'baixa');
+  p('bPneu', corrida.ocupado ? '…' : jipe.libras < 0.5 ? 'murcho' : 'cheio', jipe.libras < 0.5); p('bCam', CAMS[camModo].nome);
+}
+for (const [i, f] of [['bGuincho', guincho], ['bMarcha', marcha], ['bPneu', pneu], ['bVolta', resgate], ['bCam', camera]]) $(i).onclick = e => { f(); e.currentTarget.blur(); };
+
+// ---- o Zequinha dá as dicas --------------------------------------------------
+let falaFim = 0; function fala(t, s = 4) { $('fala').textContent = t; $('fala').classList.add('on'); falaFim = performance.now() + s * 1000; }
+const uma = (k, t, s) => { if (corrida.dito[k]) return false; corrida.dito[k] = 1; fala(t, s); return true; };
+const AVISOS = {
+  atoleiro: ['Atoleiro na frente! Reduzida, embalo e não para no meio.', 'Mais barro. Escolhe o lado mais alto.', 'Esse é fundo. Pneu murcho ajuda.'], rio: ['Rio! Entra devagar e mantém o ritmo.', 'Água de novo: não acelera demais.'],
+  pedras: ['Pedra solta. Reduzida e pé leve.'], valeta: ['Valeta! Bota a roda no alto, não no buraco.'], lateral: ['Vai tombar de lado. Devagar e sem virar para cima.'], troncos: ['Estiva de tronco. Passa reto.'], pinguela: ['Pinguela! Alinha as rodas nas pranchas e vai reto.'],
+};
+function zequinha(dt) {
+  const z = jipe.p[2], c = corrida; let n = {};
+  for (const t of terreno.trechos) { if (t.t === 'livre') continue; const i = n[t.t] = (n[t.t] ?? -1) + 1; if (z > t.z0 - 20 && z < t.z0 && !c.dito['a' + t.z0]) { const l = AVISOS[t.t]; uma('a' + t.z0, l[Math.min(i, l.length - 1)], 4.5); } if (z > t.z1 + 4 && t.z1 + 4 > c.volta && !jipe.capotado) c.volta = t.z1 + 4; }
+  if (Math.abs(jipe.frente) < 0.35 && (ctrl.gas > 0.3 || ctrl.re > 0.3)) c.preso += dt; else c.preso = Math.max(0, c.preso - dt * 2);
+  const k = c.preso; $('bGuincho').classList.toggle('chama', k > 1.6 && !jipe.guincho);
+  if (performance.now() < falaFim - 400) return;
+  if (jipe.capotado && Math.hypot(...jipe.v) < 1) { if (!c.cap) { c.cap = 1; fala(`Capotou! Pede resgate${ehToque ? '' : ' (R)'}.`, 5); } } else c.cap = 0;
+  if (!jipe.motor && !c.afo) { c.afo = 1; fala('Afogou o motor! Puxa no guincho ou pede resgate.', 5); } else if (jipe.motor) c.afo = 0;
+  if (k > 1.6 && !jipe.guincho) { c.preso = -4; const T = ehToque ? '' : ' (G)', F = (jipe.pancou > 0.25 ? ['Pançou! O assoalho sentou no barro. Guincho' + T + '.'] : jipe.marcha === 'alta' ? [`Engata a reduzida${ehToque ? '' : ' (Q)'}!`] : jipe.libras > 0.5 ? [`Murcha o pneu${ehToque ? '' : ' (E)'}, ele agarra mais.`] : ['Só está cavando. Dá uma ré ou usa o guincho' + T + '.', 'Mira numa árvore e chama o guincho' + T + '.']); fala(F[Math.random() * F.length | 0], 4); }
+  else if (Math.abs(rolagem) > 27 && !jipe.capotado && performance.now() - (c.tomba || 0) > 6000) { c.tomba = performance.now(); fala('Olha o tombo! Vira para o lado de baixo.', 2.5); }
+}
+
+// ---- controles ---------------------------------------------------------------
+const ctrl = { gas: 0, re: 0, vira: 0, mao: false }, tecla = {}, dedo = { gas: 0, re: 0, vira: 0 }; let ehToque = matchMedia('(pointer: coarse)').matches;
+function solta() { for (const k in tecla) tecla[k] = 0; dedo.gas = dedo.re = dedo.vira = 0; $('volante').firstElementChild.style.transform = ''; $('pGas').classList.remove('on'); $('pRe').classList.remove('on'); }
+addEventListener('keydown', e => {
+  if (estado !== 'jogo' || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.code; if (/^(Arrow|Space)/.test(k)) e.preventDefault(); tecla[k] = 1; if (e.repeat) return;
+  ({ KeyG: guincho, KeyQ: marcha, KeyE: pneu, KeyR: resgate, KeyC: camera, KeyH: () => som.buzina(), KeyM: () => som.alterna(), Escape: () => { e.preventDefault(); pausa(); }, KeyP: pausa })[k]?.();
+});
+addEventListener('keyup', e => { tecla[e.code] = 0; }); addEventListener('blur', solta);
+addEventListener('pointerdown', e => { som.liga(); if (e.pointerType === 'touch' && !ehToque) { ehToque = true; if (estado === 'jogo') document.body.classList.add('toque'); } }, true);
+for (const [i, k] of [['pGas', 'gas'], ['pRe', 're']]) { const b = $(i), f = v => () => { dedo[k] = v; b.classList.toggle('on', !!v); }; b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch {} f(1)(); }); for (const q of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(q, f(0)); }
+{ const v = $('volante'), i = v.firstElementChild; let id = null; const m = e => { if (e.pointerId !== id) return; const r = v.getBoundingClientRect(), k = lim((e.clientX - r.left - r.width / 2) / (r.width / 2 - 34), -1, 1); dedo.vira = -Math.sign(k) * Math.abs(k) ** 1.3; i.style.transform = `translateX(${k * (r.width / 2 - 42)}px)`; };
+  v.addEventListener('pointerdown', e => { id = e.pointerId; try { v.setPointerCapture(id); } catch {} m(e); }); v.addEventListener('pointermove', m); for (const q of ['pointerup', 'pointercancel']) v.addEventListener(q, e => { if (e.pointerId === id) { id = null; dedo.vira = 0; i.style.transform = ''; } }); }
+{ const c = $('tela'); let a = null; c.addEventListener('pointerdown', e => { a = [e.pointerId, e.clientX, e.clientY]; try { c.setPointerCapture(e.pointerId); } catch {} }); c.addEventListener('pointermove', e => { if (!a || a[0] !== e.pointerId) return; orb.a -= (e.clientX - a[1]) * 0.006; orb.b = lim(orb.b + (e.clientY - a[2]) * 0.004, -0.35, 0.9); orb.t = 1.6; a[1] = e.clientX; a[2] = e.clientY; }); for (const q of ['pointerup', 'pointercancel']) c.addEventListener(q, () => { a = null; }); }
+let botoesAntes = []; 
+function leControles() {
+  const t = (...k) => k.some(q => tecla[q]) ? 1 : 0; let gas = Math.max(t('KeyW', 'ArrowUp'), dedo.gas), re = Math.max(t('KeyS', 'ArrowDown'), dedo.re), vira = t('KeyA', 'ArrowLeft') - t('KeyD', 'ArrowRight') + dedo.vira, mao = !!t('Space');
+  const g = navigator.getGamepads && [...navigator.getGamepads()].find(q => q && q.connected && q.mapping === 'standard');
+  if (g) { const b = i => g.buttons[i]?.value || 0, x = g.axes[0]; gas = Math.max(gas, b(7)); re = Math.max(re, b(6)); if (Math.abs(x) > 0.12) vira -= Math.sign(x) * (Math.abs(x) - 0.12) / 0.88; mao ||= b(0) > 0.5; const n = g.buttons.map(q => q.pressed), clic = i => n[i] && !botoesAntes[i]; if (clic(2)) guincho(); if (clic(3)) marcha(); if (clic(1)) pneu(); if (clic(4)) camera(); if (clic(8)) resgate(); if (clic(9)) pausa(); botoesAntes = n; if (Math.abs(g.axes[2]) > 0.2) { orb.a -= g.axes[2] * 0.04; orb.t = 1; } }
+  Object.assign(ctrl, { gas, re, vira: lim(vira, -1, 1), mao });
+  if (corrida?.ocupado || estado === 'fim') Object.assign(ctrl, { gas: 0, re: 0, mao: true });
+}
+
+// ---- quadro a quadro ---------------------------------------------------------
+let rolagem = 0, tremor = 0;
+function efeitos(dt) {
+  const w = terreno.nivelAgua(jipe.p[0], jipe.p[2]);
+  for (const r of jipe.rodas) if (r.chao) {
+    const pat = Math.abs(r.desliza), v = Math.abs(jipe.frente), molh = w > r.py + 0.03, barro = Math.max(r.barro, r.fundo), dir = Math.sign(r.desliza || 1);
+    const X = jipe.X, Z = jipe.Z, s = Math.sign(r.x);
+    if (molh) { if (v > 0.8 || pat > 1) part.solta(Math.min(3, v * 0.5 + pat * 0.3) * dt * 60 * 0.6, () => ({ x: r.px + X[0] * s * 0.1, y: w, z: r.pz + X[2] * s * 0.1, vx: X[0] * s * (0.6 + Math.random() * v * 0.5) + Z[0] * v * 0.3, vy: 1 + Math.random() * (0.8 + v * 0.4), vz: X[2] * s * (0.6 + Math.random() * v * 0.5) + Z[2] * v * 0.3, tam: 0.05 + Math.random() * 0.1, cor: [0.5, 0.5, 0.44], a: 0.5, vida: 0.6, g: 7 })); }
+    else if (barro > 0.05 && (pat > 1.2 || v > 2.5)) {
+      const f = Math.min(1, pat / 7 + v * 0.03);
+      part.solta(f * dt * 60 * 1.7, () => { const q = Math.random(), k = dir * (1.5 + pat * 0.55) * (0.5 + q); return { x: r.px - Z[0] * dir * 0.25, y: r.py + 0.12, z: r.pz - Z[2] * dir * 0.25, vx: -Z[0] * k + X[0] * (Math.random() - 0.5 + s * 0.35) * 1.6 + jipe.v[0] * 0.5, vy: 1.2 + Math.random() * (1.5 + pat * 0.42), vz: -Z[2] * k + X[2] * (Math.random() - 0.5 + s * 0.35) * 1.6 + jipe.v[2] * 0.5, tam: 0.02 + Math.random() ** 3 * 0.07, cor: [0.055 + q * 0.04, 0.022 + q * 0.018, 0.01 + q * 0.008], a: 1, vida: 1.1, g: 9.8, duro: 1 }; });
+      modelo.suj.value = Math.min(1, modelo.suj.value + dt * f * 0.05); modelo.sujRoda.value = Math.min(1, modelo.sujRoda.value + dt * 0.7);
+    } else if (def.molhado < 0.2 && v > 4) part.solta(v * 0.02 * dt * 60 * 0.4, () => ({ x: r.px, y: r.py + 0.1, z: r.pz, vx: (Math.random() - 0.5) * 0.6, vy: 0.3 + Math.random() * 0.5, vz: (Math.random() - 0.5) * 0.6, tam: 0.35 + Math.random() * 0.4, cor: [0.55, 0.4, 0.29], a: 0.13, vida: 1.4, g: -0.1, cresce: 0.8 }));
+    if (!molh && barro < 0.05) modelo.sujRoda.value = Math.max(0.35 * modelo.suj.value + def.molhado * 0.5, modelo.sujRoda.value - dt * 0.012);
+    if (molh) { modelo.sujRoda.value = Math.max(0, modelo.sujRoda.value - dt * 0.09); modelo.suj.value = Math.max(0, modelo.suj.value - dt * 0.005); }
+  }
+  if (jipe.motor) part.solta((ctrl.gas * 0.5 + 0.08) * dt * 60 * (esp.tipo === 'longo' ? 0.8 : 0.35), () => { const P = jipe.mundo(-0.45, -0.25, -esp.comp / 2 - 0.1), k = esp.tipo === 'longo' ? 0.05 : 0.35; return { x: P[0], y: P[1], z: P[2], vx: -jipe.Z[0] * 0.8 + (Math.random() - .5) * .3, vy: 0.35, vz: -jipe.Z[2] * 0.8 + (Math.random() - .5) * .3, tam: 0.12, cor: [k, k, k], a: 0.05 + ctrl.gas * 0.05, vida: 1.0, g: -0.4, cresce: 0.7 }; });
+}
+function moveCamera(dt) {
+  const { p, Z, Y } = jipe, n = Math.hypot(Z[0], Z[2]) || 1, fx = Z[0] / n, fz = Z[2] / n;
+  tremor = Math.max(0, tremor - dt * 3); if (!calmo) tremor = Math.max(tremor, Math.min(0.6, (jipe.batida - 1) * 0.12));
+  if (estado === 'menu') {
+    const cel = innerWidth < 700 && innerHeight > innerWidth, a = Math.atan2(fx, fz) + 0.72 + (calmo ? 0 : Math.sin(performance.now() / 6500) * 0.22), d = cel ? 6.6 : 5.6; cam.position.set(p[0] + Math.sin(a) * d, p[1] + 0.85, p[2] + Math.cos(a) * d); const y = terreno.altura(cam.position.x, cam.position.z) + 0.5; cam.position.y = Math.max(cam.position.y, y);
+    // o painel tapa um lado da tela: desloca o centro da imagem para o lado livre
+    const W = innerWidth, H = innerHeight; cam.setViewOffset(W, H, cel ? 0 : -Math.min(430, W * 0.46) / 2, cel ? H * 0.31 : 0, W, H); cam.lookAt(p[0], p[1] + 0.15, p[2]); return;
+  }
+  if (cam.view) cam.clearViewOffset();
+  orb.t -= dt; if (orb.t < 0 && Math.abs(jipe.frente) > 0.7) { const k = Math.exp(-dt * 2.2); orb.a *= k; orb.b *= k; }
+  const c = CAMS[camModo];
+  if (camModo === 2) { const P = jipe.mundo(0, 0.95, -0.05), Q = jipe.mundo(Math.sin(orb.a) * 6, 0.72, Math.cos(orb.a) * 6); cam.position.set(...P); cam.up.set(...Y); cam.lookAt(...Q); cam.up.set(0, 1, 0); return; }
+  const rx = fx * Math.cos(orb.a) + fz * Math.sin(orb.a), rz = fz * Math.cos(orb.a) - fx * Math.sin(orb.a), d = c.d * Math.cos(orb.b * 0.8);
+  let tx = p[0] - rx * d, tz = p[2] - rz * d, ty = p[1] + c.h + Math.sin(orb.b) * c.d - Z[1] * c.d * 0.55; ty = Math.max(ty, terreno.altura(tx, tz) + 0.7, terreno.nivelAgua(tx, tz) + 0.6);
+  const k = 1 - Math.exp(-dt * (orb.t > 0 ? 14 : 5.5)); camPos.x += (tx - camPos.x) * k; camPos.z += (tz - camPos.z) * k; camPos.y += (ty - camPos.y) * (1 - Math.exp(-dt * 4)); camPos.y = Math.max(camPos.y, terreno.altura(camPos.x, camPos.z) + 0.45);
+  const q = 1 - Math.exp(-dt * 12); camAlvo.x += (p[0] + fx * 1.4 - camAlvo.x) * q; camAlvo.y += (p[1] + 0.55 - camAlvo.y) * q; camAlvo.z += (p[2] + fz * 1.4 - camAlvo.z) * q;
+  cam.position.copy(camPos); if (tremor) { cam.position.x += (Math.random() - .5) * tremor * .12; cam.position.y += (Math.random() - .5) * tremor * .12; } cam.lookAt(camAlvo);
+}
+function painel() {
+  const { X } = jipe; rolagem = Math.asin(lim(-X[1], -1, 1)) * 57.3; const g = Math.round(rolagem);
+  $('kmh').textContent = Math.round(Math.abs(jipe.frente) * 3.6); $('horiz').setAttribute('transform', `rotate(${lim(g, -90, 90)} 40 44)`); $('graus').textContent = Math.abs(g) + '°'; $('inclina').classList.toggle('perigo', Math.abs(g) > 25);
+  const a = lim(jipe.rodas.reduce((s, r) => s + r.fundo, 0) / 4 / 0.55 * 0.8 + jipe.pancou * 0.4, 0, 1); $('nivel').style.width = a * 100 + '%'; $('nivel').className = a > 0.6 ? 'alto' : '';
+  const f = lim((jipe.p[2] - terreno.largada) / (terreno.chegada - terreno.largada), 0, 1) * 100; $('feito').style.width = f + '%'; $('eu').style.left = f + '%'; $('tempo').textContent = relogio(corrida.t + corrida.multa);
+  // só o próximo obstáculo mostra o nome
+  const obs = terreno.trechos.filter(t => t.t !== 'livre'), k = obs.findIndex(t => jipe.p[2] < t.z1); if (k !== corrida.prox) { corrida.prox = k; document.querySelectorAll('#rota span').forEach((q, i) => q.classList.toggle('prox', i === k)); }
+}
+function tamanho() { const w = innerWidth, h = innerHeight; render.setPixelRatio(escala); render.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 72 : 58; cam.updateProjectionMatrix(); }
+addEventListener('resize', tamanho);
+
+let antes = performance.now(), media = 16, ajuste = 0, tinhaGuincho = false;
+function quadro(agora) {
+  requestAnimationFrame(quadro); const real = agora - antes, dt = Math.min(0.05, Math.max(0.001, real / 1000)); antes = agora;
+  if (!mundo || !jipe) return;
+  // aparelho sofrendo: baixa a resolução aos poucos
+  if (real < 200) media += (real - media) * 0.03; if (estado === 'jogo' && media > 26 && escala > 0.8 && agora > ajuste) { ajuste = agora + 2500; escala = Math.max(0.8, escala - 0.25); media = 18; tamanho(); }
+  if (estado === 'jogo' || estado === 'fim') {
+    leControles(); jipe.anda(dt, ctrl); efeitos(dt);
+    if (corrida.ocupado) { corrida.ocupado = Math.max(0, corrida.ocupado - dt); if (!corrida.ocupado) { jipe.libras = corrida.alvoP; atualizaFerr(); } }
+    if (!!jipe.guincho !== tinhaGuincho) { tinhaGuincho = !!jipe.guincho; atualizaFerr(); }
+    if (estado === 'jogo') {
+      if (!corrida.valendo && jipe.p[2] > terreno.largada + 3) corrida.valendo = true; if (corrida.valendo) corrida.t += dt;
+      painel(); zequinha(dt); if (jipe.p[2] > terreno.chegada) termina();
+      if (Math.abs(jipe.p[0] - terreno.centro(jipe.p[2])) > 26 || jipe.p[2] < 3) { fala('Perdeu a trilha!', 3); resgate(); }
+    }
+  }
+  if (performance.now() > falaFim) $('fala').classList.remove('on');
+  if (estado !== 'pausa') { modelo.mostra(jipe, dt); part.anda(dt, terreno); moveCamera(dt); mundo.anda(dt, modelo.grupo.position, cam); }
+  som.tique(jipe, def.clima, estado === 'jogo' || estado === 'fim', ctrl.gas, esp.tipo === 'longo');
+  render.render(mundo.cena, cam);
+}
+// para testes no navegador
+globalThis.__jogo = { get jipe() { return jipe; }, get terreno() { return terreno; }, get modelo() { return modelo; }, get mundo() { return mundo; }, get estado() { return estado; }, get corrida() { return corrida; }, cam, render, part, ctrl, tecla, passo(n, c) { for (let k = 0; k < n; k++) { jipe.anda(1 / 60, c || ctrl); } }, cola, efeitos, moveCamera };
+
+tamanho();
+const fonte = document.fonts?.load ? Promise.race([document.fonts.load("20px 'Saira Stencil One'"), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve();
+fonte.catch(() => {}).then(() => { abreTrilha(); abreJipe(); posiciona(); desenhaMenu(); moveCamera(0.016); render.compile(mundo.cena, cam); requestAnimationFrame(quadro); $('carga').classList.add('sai'); });
+if ('serviceWorker' in navigator && /github\.io$|^localhost$/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});

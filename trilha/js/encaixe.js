@@ -1,0 +1,76 @@
+// O que cabe de verdade em cada jipe. Roda no Node, sem desenho.
+// confere() lista o que a montagem exige: n: 1 = dá com adaptação (cobra p e pesa kg), n: 2 = não cabe (t explica por quê).
+// Medidas de encaixe em centímetros. São aproximadas; os limites de pneu e as relações vêm das fichas técnicas.
+import { peca, PECAS, montagemOriginal } from './pecas.js';
+const curto = p => p.nome.split(',')[0];
+const POL = 0.0254, CORTE = 28, SOBRA = 22; // quanto dá para encurtar um eixo e quanto ele pode passar da bitola
+
+export const carda = (j, m) => Math.round(j.entre * 100 - 25 - peca('motor', m.motor).c - peca('cambio', m.cambio).c - peca('caixa', m.caixa).c);
+const relacoes = m => { const a = peca('dianteiro', m.dianteiro).rel, b = peca('traseiro', m.traseiro).rel; return [Math.max(a[0], b[0]) - 0.02, Math.min(a[1], b[1]) + 0.02]; };
+const folga = (j, m, corte = 0) => { // pneu que cabe no para-lama, em metros de raio
+  const portal = Math.min(peca('dianteiro', m.dianteiro).sobe || 0, peca('traseiro', m.traseiro).sobe || 0); return peca('pneu', j.orig.pneu).d * POL / 2 + 0.018 + (peca('altura', m.altura).sobe * POL + portal) * 0.62 + corte + 0.001;
+};
+
+export function confere(j, m) {
+  const L = [], O = j.orig, V = j.vao, dir = (c, id) => O[c] === id || (j.direto?.[c] || []).includes(id);
+  const nao = (campos, t) => L.push({ n: 2, campos, t }), ad = (k, campo, t, p, kg = 0) => L.push({ n: 1, k, campo, t, p, kg });
+  const M = peca('motor', m.motor), C = peca('cambio', m.cambio), X = peca('caixa', m.caixa), pn = peca('pneu', m.pneu);
+  // motor no cofre
+  if (!dir('motor', M.id)) {
+    if (M.massa > V.kg) nao(['motor'], `${M.massa} kg na frente: a suspensão e o chassi deste jipe vão até uns ${V.kg} kg.`);
+    else if (M.c > V.max) nao(['motor'], `Tem ${M.c} cm de comprimento e o cofre aceita ${V.max}, mesmo recuando a parede corta-fogo.`);
+    else if ((M.largo || 0) > V.larg) nao(['motor'], `V8 é largo demais: ${M.largo} cm para um cofre de ${V.larg}.`);
+    else { ad('coxim:' + M.id, 'motor', 'coxim, escape e linha de combustível feitos sob medida', 3200, 10); if (M.c > V.c) ad('cofre:' + M.id, 'motor', `recuar parede corta-fogo e radiador para ganhar ${M.c - V.c} cm`, 2600, 6); }
+  }
+  if (m.turbo !== 'tb0' && M.carb) ad('injecao:' + M.id, 'turbo', 'trocar carburador por injeção programável', 2800, 3);
+  if (m.intercooler === 'ic1' && m.turbo === 'tb0' && !M.deFabrica) nao(['intercooler'], 'Sem turbo não há ar quente para esfriar.');
+  // câmbio no motor, caixa no câmbio, cardã no que sobra
+  if (C.massa > V.cambio && !dir('cambio', C.id)) nao(['cambio'], `Câmbio de caminhão, ${C.massa} kg: não passa no túnel do assoalho.`);
+  if (!M.casa.includes(C.id)) ad(`flange:${M.id}:${C.id}`, 'cambio', `flange e volante para casar ${curto(C)} com ${M.nome}`, 2200, 8);
+  if (!C.casa.includes(X.id)) ad(`caixa:${C.id}:${X.id}`, 'caixa', X.solta ? 'cardã curto e travessa para a caixa separada' : `adaptador entre ${curto(C)} e ${X.nome}`, X.solta ? 1500 : 2400, X.solta ? 6 : 9);
+  const s = carda(j, m); if (s < 16) nao(['caixa', 'cambio', 'motor'], `Motor, câmbio e caixa somados ficam compridos: sobra ${Math.max(0, s)} cm para o cardã traseiro, e o mínimo é 16.`); else if (s < 30) ad('junta', 'cambio', `cardã traseiro de ${s} cm precisa de junta dupla`, 1800, 2);
+  // eixos
+  for (const [c, nome] of [['dianteiro', 'dianteiro'], ['traseiro', 'traseiro']]) {
+    const e = peca(c, m[c]); if (dir(c, e.id)) continue; const b = j.bitola * 100, teto = j.massa * 0.135;
+    if (e.massa > teto) { nao([c], `Eixo de ${e.massa} kg: a suspensão deste jipe controla até uns ${Math.round(teto)} kg.`); continue; }
+    if (e.larg - (e.corte ?? CORTE) > b + SOBRA) { nao([c], `Tem ${e.larg} cm de bitola e não dá para encurtar: sobraria roda para fora.`); continue; }
+    ad(`suporte:${c}:${e.id}`, c, `suportes ${j.molas === 'heli' ? 'de mola e braço' : 'de feixe'} soldados${c === 'dianteiro' ? ' e direção refeita' : ''}`, 2400, 6);
+    if (e.corte !== 0 && e.larg > b + 6) ad(`encurta:${c}:${e.id}`, c, `encurtar ${Math.min(CORTE, Math.round(e.larg - b))} cm, com semieixo novo`, 1900); else if (e.larg < b - 6) ad(`espaca:${c}:${e.id}`, c, `espaçador de roda, eixo ${Math.round(b - e.larg)} cm mais estreito`, 700, 4);
+  }
+  if (!!peca('dianteiro', m.dianteiro).sobe !== !!peca('traseiro', m.traseiro).sobe) nao(['dianteiro', 'traseiro'], 'Pórtico só funciona nos dois eixos.');
+  { const [a, b] = relacoes(m), r = +m.relacao; if (r < a || r > b) nao(['relacao', 'dianteiro', 'traseiro'], a > b ? 'Esses dois eixos não têm nenhuma coroa e pinhão em comum.' : `Não existe para estes eixos: vão de ${(a + 0.02).toFixed(2).replace('.', ',')} a ${(b - 0.02).toFixed(2).replace('.', ',')}.`); }
+  if (m.semieixo === 'se1' && ![m.dianteiro, m.traseiro].some(id => peca('dianteiro', id).hd)) nao(['semieixo'], 'Ninguém fabrica semieixo cromo-moly para estes eixos.');
+  // pneu no para-lama
+  const r = pn.d * POL / 2; if (pn.d > j.pneuMax + 0.6) nao(['pneu'], `Acima de ${j.pneuMax}" o pneu pega no chassi ao esterçar, com qualquer altura.`);
+  else if (r > folga(j, m, 0.028)) { const a = PECAS.altura.find(q => r <= folga(j, { ...m, altura: q.id }, 0.028)); nao(['pneu', 'altura'], a ? `Pneu de ${Math.round(pn.d)}" raspa no para-lama: precisa de lift de ${a.sobe}" ou mais.` : 'Não cabe no para-lama nem com o maior lift.'); }
+  else if (r > folga(j, m)) ad('corta:' + pn.id, 'pneu', 'cortar a borda do para-lama', 900);
+  // miudezas
+  if (m.guincho === 'gu2' || m.guincho === 'gu3') if (m.parachoque === 'pc0') ad('base', 'guincho', 'base reforçada: o para-choque original não segura', 900, 9);
+  if (m.amortecedor === 'am2' && peca('altura', m.altura).sobe < 4) ad('torre', 'amortecedor', 'torre nova para caber o curso maior', 1100, 5);
+  const teto = m.teto === 'te0' ? j.capota : m.teto; if (j.tetos && !j.tetos.includes(m.teto)) nao(['teto'], 'A cabine é fechada de fábrica: o teto faz parte da lataria.');
+  if (m.bagageiro !== 'ba0' && teto !== 'te3') nao(['bagageiro'], 'Bagageiro precisa de teto rígido.');
+  return L;
+}
+// Peça que obriga outra a ir junto. Devolve o nome do que mudou.
+export function ajusta(j, m, campo) {
+  const foi = [], o = campo && montagemOriginal(j);
+  if (campo === 'dianteiro' || campo === 'traseiro') {
+    const outro = campo === 'dianteiro' ? 'traseiro' : 'dianteiro', a = peca(campo, m[campo]), b = peca(outro, m[outro]);
+    if (!!a.sobe !== !!b.sobe) { m[outro] = a.sobe ? a.id : o[outro]; foi.push(outro); }
+    const [x, y] = relacoes(m), r = +m.relacao; if (x <= y && (r < x || r > y)) { m.relacao = PECAS.relacao.map(q => q.id).filter(q => q >= x && q <= y).sort((p, q) => Math.abs(p - r) - Math.abs(q - r))[0]; foi.push('relacao'); }
+    if (m.semieixo === 'se1' && ![m.dianteiro, m.traseiro].some(id => peca('dianteiro', id).hd)) { m.semieixo = 'se0'; foi.push('semieixo'); }
+  }
+  if ((campo === 'turbo' || campo === 'motor') && m.turbo === 'tb0' && m.intercooler === 'ic1' && !peca('motor', m.motor).deFabrica) { m.intercooler = 'ic0'; foi.push('intercooler'); }
+  if (campo === 'teto' && m.bagageiro !== 'ba0' && (m.teto === 'te0' ? j.capota : m.teto) !== 'te3') { m.bagageiro = 'ba0'; foi.push('bagageiro'); }
+  return foi;
+}
+// Montagem salva que não existe na vida real: volta para a original só o que não cabe
+export function repara(j, m, o) {
+  for (let k = 0; k < 14; k++) { const p = confere(j, m).find(a => a.n === 2); if (!p) return m; const c = p.campos.find(q => m[q] !== o[q]); if (!c) break; m[c] = o[c]; if (c === 'dianteiro' || c === 'traseiro') ajusta(j, m, c); }
+  if (confere(j, m).some(a => a.n === 2)) for (const c in o) if (!['cor', 'corRoda', 'frente'].includes(c)) m[c] = o[c]; return m;
+}
+// Pergunta da oficina: e se eu montar esta peça? {n, itens novos, m já ajustada, foi junto, custo das adaptações}
+export function encaixa(j, m, campo, id, tem = () => false) {
+  const N = { ...m, [campo]: id }, foi = ajusta(j, N, campo), L = confere(j, N), ruim = L.find(a => a.n === 2); if (ruim) return { n: 2, t: ruim.t };
+  const ja = new Set(confere(j, m).map(a => a.k)), novo = L.filter(a => m[campo] === id ? a.campo === campo : !ja.has(a.k)); return { n: novo.length ? 1 : 0, itens: novo, m: N, foi, custo: novo.reduce((s, a) => s + (ja.has(a.k) || tem(a.k) ? 0 : a.p), 0) };
+}

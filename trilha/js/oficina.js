@@ -1,6 +1,9 @@
 // Tela da oficina: escolhe peça, regula, mostra ficha e dinamômetro.
 import { PECAS, GRUPOS, CORES, NOMES_COR, listaDe, peca, acerta, montagemOriginal, monta, curva } from './pecas.js';
+import { JIPES } from './jipes.js';
+import { encaixa, carda } from './encaixe.js';
 const $ = i => document.getElementById(i), nf = (v, d = 0) => v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }), real = v => 'R$ ' + nf(v);
+const NOME = Object.fromEntries(GRUPOS.flatMap(g => g.campos.map(c => [c[0], c[1]])));
 const KIT = 3500; // engrenagem sob medida na carreira
 const RODAS = [['#d9d0b4', 'creme'], ['#f0eee6', 'branca'], ['#1c1c1a', 'preta'], ['#9aa0a2', 'cinza'], ['#a5281e', 'vermelha'], ['#c9a227', 'dourada']];
 
@@ -9,16 +12,33 @@ export class Oficina {
   constructor(guarda, aoMudar, som) {
     this.g = guarda; this.aoMudar = aoMudar; this.som = som; this.grupo = 'Ficha'; this.aberto = null;
     const d = guarda.le('oficina', null) || {}; this.d = { livre: d.livre !== false, din: Number.isFinite(d.din) ? d.din : 8000, m: { livre: d.m?.livre || {}, carreira: d.m?.carreira || {} }, tem: d.tem || {} };
+    this.confereSalvos();
     $('oficina').addEventListener('click', e => { const b = e.target.closest('button'); if (b) this.clique(b); });
     $('oficina').addEventListener('input', e => this.regula(e.target)); $('oficina').addEventListener('change', e => { if (e.target.type === 'range') { this.salva(); this.aoMudar(); } });
+  }
+  // Montagem salva antes das regras de encaixe: tira o que não cabe na vida real e, na carreira, devolve o dinheiro
+  confereSalvos() {
+    this.voltou = {}; let volta = 0, mudou = false;
+    for (const modo of ['livre', 'carreira']) for (const j of JIPES) {
+      const a = this.d.m[modo][j.id]; if (!a || a.v >= 4) continue; const b = acerta(j, a), tem = this.d.tem[j.id] || {}; mudou = true;
+      if (tem['relacao:4.89']) { delete tem['relacao:4.89']; tem['relacao:4.88'] = 1; }
+      for (const g of GRUPOS) for (const [c] of g.campos) if (a[c] !== undefined && a[c] !== b[c] && a[c] !== 4.89 && c !== 'frente' && listaDe(c).some(q => q.id === a[c])) { (this.voltou[j.id] ||= new Set()).add(peca(c, a[c]).nome); if (modo === 'carreira' && tem[c + ':' + a[c]]) { delete tem[c + ':' + a[c]]; volta += peca(c, a[c]).preco; } }
+      this.d.m[modo][j.id] = b;
+    }
+    this.d.din += volta; this.devolvido = volta; if (mudou) this.salva();
+  }
+  temAd = k => this.d.livre || !!this.d.tem[this.j.id]?.['ad:' + k];
+  // conta completa de montar a peça: ela, o que vai junto e as adaptações
+  conta(campo, id, m = this.montagem()) {
+    const x = encaixa(this.j, m, campo, id, this.temAd); if (x.n === 2) return x; x.total = x.custo + [[campo, id], ...x.foi.map(c => [c, x.m[c]])].reduce((s, [c, i]) => s + (this.tem(c, i) ? 0 : peca(c, i).preco), 0); return x;
   }
   get modo() { return this.d.livre ? 'livre' : 'carreira'; }
   montagem(j = this.j) { return acerta(j, this.d.m[this.modo][j.id]); }
   salva() { this.g.poe('oficina', this.d); }
   tem(campo, id) { if (this.d.livre || montagemOriginal(this.j)[campo] === id || !peca(campo, id).preco) return true; return !!this.d.tem[this.j.id]?.[campo + ':' + id]; }
   recebe(v) { this.d.din = Math.max(0, this.d.din + Math.round(v)); this.salva(); }
-  troca(campo, v) { const m = this.montagem(); m[campo] = v; if (campo === 'cambio') m.marchas = null; if (campo === 'caixa') m.reduzida = null; if (campo === 'turbo') m.pressao = Math.min(peca('turbo', v).bar || 0.7, Math.max(0.5, (peca('turbo', v).bar || 1) * 0.7)); this.d.m[this.modo][this.j.id] = m; this.salva(); this.aoMudar(); this.desenha(); }
-  abre(j) { this.j = j; this.desenha(); }
+  troca(campo, v, base) { const m = base || this.montagem(); m[campo] = v; if (campo === 'cambio') m.marchas = null; if (campo === 'caixa') m.reduzida = null; if (campo === 'turbo') m.pressao = Math.min(peca('turbo', v).bar || 0.7, Math.max(0.5, (peca('turbo', v).bar || 1) * 0.7)); this.d.m[this.modo][this.j.id] = m; this.salva(); this.aoMudar(); this.desenha(); }
+  abre(j) { this.j = j; this.desenha(); const v = this.voltou[j.id]; if (v) { delete this.voltou[j.id]; this.recado(`Agora só monta o que cabe de verdade. Voltou para o original: ${[...v].join(', ')}.` + (this.devolvido && !this.d.livre ? ` Devolvemos ${real(this.devolvido)}.` : ''), 12000); } }
 
   clique(b) {
     const d = b.dataset;
@@ -26,8 +46,10 @@ export class Oficina {
     if (d.campo && !d.p) { this.aberto = this.aberto === d.campo ? null : d.campo; this.desenha(); document.querySelector(`#ofCorpo [data-campo="${d.campo}"]:not([data-p])`)?.focus({ preventScroll: true }); return; }
     if (d.p) {
       const id = d.campo === 'relacao' ? +d.p : d.p, p = peca(d.campo, id);
-      if (!this.tem(d.campo, id)) { if (this.d.din < p.preco) return this.recado(`Faltam ${real(p.preco - this.d.din)}. Ganhe na trilha ou use a oficina livre.`); this.d.din -= p.preco; (this.d.tem[this.j.id] ||= {})[d.campo + ':' + id] = 1; }
-      this.som.x && this.som.pancada(0.4); this.troca(d.campo, id); document.querySelector(`#ofCorpo [data-p="${d.p}"]`)?.focus({ preventScroll: true }); return;
+      const x = this.conta(d.campo, id); if (x.n === 2) return this.recado(`${p.nome} não cabe. ${x.t}`, 7000);
+      if (x.total > this.d.din && !this.d.livre) return this.recado(`Faltam ${real(x.total - this.d.din)}. Ganhe na trilha ou use a oficina livre.`);
+      if (!this.d.livre) { const tem = this.d.tem[this.j.id] ||= {}; this.d.din -= x.total; for (const [c, i] of [[d.campo, id], ...x.foi.map(c => [c, x.m[c]])]) if (!this.tem(c, i)) tem[c + ':' + i] = 1; for (const a of x.itens) tem['ad:' + a.k] = 1; }
+      this.som.x && this.som.pancada(0.4); this.troca(d.campo, id, x.m); if (x.foi.length) this.recado('Foi junto: ' + x.foi.map(c => peca(c, x.m[c]).nome).join(', ') + '.', 6000); document.querySelector(`#ofCorpo [data-p="${d.p}"]`)?.focus({ preventScroll: true }); return;
     }
     if (d.cor) this.troca('cor', d.cor); if (d.roda) this.troca('corRoda', d.roda);
     if (d.a === 'livre' || d.a === 'carreira') { this.d.livre = d.a === 'livre'; this.salva(); this.aoMudar(); this.desenha(); }
@@ -35,7 +57,7 @@ export class Oficina {
     if (d.a === 'medida') { const m = this.montagem(); m[d.q] = d.q === 'marchas' ? null : null; this.d.m[this.modo][this.j.id] = m; this.salva(); this.aoMudar(); this.desenha(); }
     if (d.a === 'kit') { if (this.d.din < KIT) return this.recado(`Faltam ${real(KIT - this.d.din)}.`); this.d.din -= KIT; (this.d.tem[this.j.id] ||= {}).kit = 1; this.salva(); this.desenha(); }
   }
-  recado(t) { $('ofRecado').textContent = t; clearTimeout(this.tr); this.tr = setTimeout(() => { $('ofRecado').textContent = ''; }, 4000); }
+  recado(t, ms = 4000) { $('ofRecado').textContent = t; clearTimeout(this.tr); this.tr = setTimeout(() => { $('ofRecado').textContent = ''; }, ms); }
   regula(i) {
     if (i.type !== 'range') return; const m = this.montagem(), v = +i.value;
     if (i.dataset.r === 'marcha') { const l = [...(m.marchas || peca('cambio', m.cambio).m)], k = +i.dataset.k; l[k] = v; for (let q = k - 1; q >= 0; q--) l[q] = Math.min(9, Math.max(l[q], l[q + 1] + 0.05)); for (let q = k + 1; q < l.length; q++) l[q] = Math.max(0.5, Math.min(l[q], l[q - 1] - 0.05)); m.marchas = l.map(x => +x.toFixed(3)); }
@@ -58,11 +80,16 @@ export class Oficina {
   pecas(g, m, e, av) {
     const linhas = g.campos.filter(c => !c[3] || c[3] === this.j.carroceria).map(([campo, nome]) => {
       const at = peca(campo, m[campo]), ab = this.aberto === campo;
-      const lista = !ab ? '' : `<div class="lista">` + listaDe(campo).map(p => { const tem = this.tem(campo, p.id), usa = p.id === m[campo], orig = montagemOriginal(this.j)[campo] === p.id; return `<button data-campo="${campo}" data-p="${p.id}" aria-pressed="${usa}"><b>${p.nome}</b><span>${this.dado(campo, p)}</span><i>${usa ? 'Montado' : tem ? 'Montar' : real(p.preco)}${orig ? ', original' : ''}</i></button>`; }).join('') + '</div>';
+      const linha = p => {
+        const x = this.conta(campo, p.id, m), usa = p.id === m[campo], orig = montagemOriginal(this.j)[campo] === p.id, nao = x.n === 2 && !usa;
+        const nota = nao ? `<em class="nao">Não cabe. ${x.t}</em>` : x.n === 1 ? `<em class="ad">Com adaptação: ${x.itens.map(a => a.t).join('; ')}.</em>` : '', junto = !nao && !usa && x.foi.length ? `<em class="ad">Vai junto: ${x.foi.map(c => peca(c, x.m[c]).nome).join(', ')}.</em>` : '';
+        return [nao, `<button data-campo="${campo}" data-p="${p.id}" aria-pressed="${usa}"${nao ? ' aria-disabled="true"' : ''}><b>${p.nome}</b><span>${this.dado(campo, p)}</span>${nota}${junto}<i>${usa ? 'Montado' : nao ? 'Não cabe' : x.total && !this.d.livre ? real(x.total) : 'Montar'}${orig ? ', original' : ''}</i></button>`];
+      };
+      const li = ab ? listaDe(campo).map(linha) : [], lista = !ab ? '' : `<div class="lista">${li.filter(q => !q[0]).map(q => q[1]).join('')}${li.filter(q => q[0]).map(q => q[1]).join('')}</div>`;
       return `<div class="campo"><button class="cab" data-campo="${campo}" aria-expanded="${ab}"><span>${nome}</span><b>${at.nome}</b></button>${av[campo] ? `<p class="aviso">${av[campo]}</p>` : ''}${lista}</div>`;
     }).join('');
     let extra = ''; const kit = this.d.livre || this.d.tem[this.j.id]?.kit;
-    if (g.nome === 'Câmbio') { const cx = peca('cambio', m.cambio); extra = `<h3>Relação de marcha sob medida</h3>` + (kit ? e.marchas.map((v, k) => this.barra('marcha', (k + 1) + 'ª', v, 0.5, 9, 0.01, e, k)).join('') + this.barra('reduzida', 'Reduzida', e.baixa, 1.2, 7, 0.01, e) + `<p class="nota">Entre parênteses, a velocidade no giro máximo em alta.</p><div class="linha">${m.marchas ? `<button data-a="medida" data-q="marchas">Voltar marchas do ${cx.nome.split(',')[0]}</button>` : ''}${m.reduzida ? '<button data-a="medida" data-q="reduzida">Voltar reduzida da caixa</button>' : ''}</div>` : `<p class="nota">Manda cortar engrenagem na medida que quiser, em qualquer câmbio deste jipe.</p><button data-a="kit" class="forte">Liberar por ${real(KIT)}</button>`); }
+    if (g.nome === 'Câmbio') { const cx = peca('cambio', m.cambio); extra = `<p class="nota">Cardã traseiro com esta montagem: ${carda(this.j, m)} cm. Abaixo de 30 pede junta dupla, abaixo de 16 não dá.</p><h3>Relação de marcha sob medida</h3>` + (kit ? e.marchas.map((v, k) => this.barra('marcha', (k + 1) + 'ª', v, 0.5, 9, 0.01, e, k)).join('') + this.barra('reduzida', 'Reduzida', e.baixa, 1.2, 7, 0.01, e) + `<p class="nota">Entre parênteses, a velocidade no giro máximo em alta.</p><div class="linha">${m.marchas ? `<button data-a="medida" data-q="marchas">Voltar marchas do ${cx.nome.split(',')[0]}</button>` : ''}${m.reduzida ? '<button data-a="medida" data-q="reduzida">Voltar reduzida da caixa</button>' : ''}</div>` : `<p class="nota">Manda cortar engrenagem na medida que quiser, em qualquer câmbio deste jipe.</p><button data-a="kit" class="forte">Liberar por ${real(KIT)}</button>`); }
     if (g.nome === 'Turbo' && peca('turbo', m.turbo).bar) extra = `<h3>Regulagem</h3>` + this.barra('pressao', 'Pressão', Math.min(m.pressao, peca('turbo', m.turbo).bar), 0.3, peca('turbo', m.turbo).bar, 0.1, e) + (av.bicos ? `<p class="aviso">${av.bicos}</p>` : '') + (av.miolo ? `<p class="aviso">${av.miolo}</p>` : '');
     if (g.nome === 'Rodas e suspensão') extra = `<h3>Regulagem</h3>` + this.barra('mola', 'Dureza da mola', m.mola, 0.75, 1.35, 0.05, e);
     if (g.nome === 'Diferencial' && av.eixo) extra = `<p class="aviso">${av.eixo}</p>`;
@@ -73,7 +100,7 @@ export class Oficina {
     if (c === 'motor') return `${p.info}. ${p.cv} cv a ${nf(p.rCv)} rpm, ${nf(p.kgfm, 1)} kgfm a ${nf(p.rT)} rpm, ${p.massa} kg${ap}`;
     if (c === 'cambio') return `${p.info}. ${p.m.map(v => nf(v, 2)).join(' / ')}. Aguenta ${nf(p.seg)} kgfm${ap}`;
     if (c === 'caixa') return `${p.info}. Alta ${nf(p.alta, 2)}, reduzida ${nf(p.baixa, 2)}${ap}`;
-    if (c === 'dianteiro' || c === 'traseiro') return `${p.info}. Resistência ${nf(p.cap / 1000, 1)} de 26, ${p.massa} kg`;
+    if (c === 'dianteiro' || c === 'traseiro') return `${p.info}. Pneu até ${p.pn}"${p.hd && p.hd > p.pn ? ` (${p.hd}" com cromo-moly)` : ''}. Resistência ${nf(p.cap / 1000, 1)} de 26, ${p.massa} kg`;
     if (c === 'pneu') return `${p.info}. Barro ${nf(p.barro * 100)}, pedra ${nf(p.pedra * 100)}, ${p.massa} kg cada`;
     return p.info || '';
   }
@@ -88,6 +115,7 @@ export class Oficina {
     return (e.avisos.length ? e.avisos.map(a => `<p class="aviso">${a[1]}</p>`).join('') : '') +
       `<h3>Dinamômetro</h3><div class="graf" id="gCv"></div><div class="graf" id="gKg"></div><p class="legenda"><i></i>Sua montagem <i class="o"></i>Original de fábrica</p>` +
       `<h3>Ficha</h3><table class="ficha"><tbody>${L.map(([a, b, c]) => `<tr><th scope="row">${a}</th><td>${b}</td><td>${c}</td></tr>`).join('')}</tbody></table>` +
+      (e.adapta.length ? `<h3>Adaptações deste jipe</h3><ul class="adapta">${e.adapta.map(a => `<li><b>${NOME[a.campo]}, ${peca(a.campo, m[a.campo]).nome}</b>: ${a.t}</li>`).join('')}</ul>` : '') +
       `<h3>Velocidade máxima por marcha</h3><table class="ficha marchas"><thead><tr><th></th><th>Relação</th><th>Alta</th><th>Reduzida</th></tr></thead><tbody>${n.vel.map((v, k) => `<tr><th scope="row">${k + 1}ª</th><td>${nf(e.marchas[k], 2)}</td><td>${nf(v[0])} km/h</td><td>${nf(v[1])} km/h</td></tr>`).join('')}</tbody></table>` +
       `<div class="linha"><button data-a="original">Voltar tudo ao original</button></div>`;
   }

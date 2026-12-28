@@ -15,6 +15,13 @@ export function confere(j, m) {
   const L = [], O = j.orig, V = j.vao, dir = (c, id) => O[c] === id || (j.direto?.[c] || []).includes(id);
   const nao = (campos, t) => L.push({ n: 2, campos, t }), ad = (k, campo, t, p, kg = 0) => L.push({ n: 1, k, campo, t, p, kg });
   const M = peca('motor', m.motor), C = peca('cambio', m.cambio), X = peca('caixa', m.caixa), pn = peca('pneu', m.pneu);
+  // Gurgel: o câmbio e o diferencial são uma peça só, atrás. Nada disso troca com os 4x4
+  const T4 = 'No Gurgel o câmbio e o diferencial são uma peça só, lá atrás, e a frente não tem tração: aqui só cabe o conjunto dele.';
+  if (j.tras) { for (const c of ['cambio', 'caixa', 'dianteiro', 'traseiro']) if (m[c] !== O[c]) nao([c], T4); if (m.bloqD !== 'bl0') nao(['bloqD'], 'A frente não tem diferencial para travar.'); if (!['bl0', 'bl6'].includes(m.bloqT)) nao(['bloqT'], 'Não existe bloqueio para o transeixo VW: o que ele tem é o Selectraction.'); }
+  else { for (const c of ['cambio', 'caixa', 'dianteiro', 'traseiro']) if (peca(c, m[c]).tras) nao([c], 'Esta peça é do Gurgel, que é 4x2 com câmbio atrás: não serve em 4x4.'); for (const c of ['bloqD', 'bloqT']) if (m[c] === 'bl6') nao([c], 'O Selectraction é do Gurgel: são duas alavancas de freio, uma para cada roda de trás.'); }
+  if (C.auto && m.embreagem !== 'emb0') nao(['embreagem', 'cambio'], 'Câmbio automático não tem embreagem: quem liga o motor às rodas é o conversor de torque.');
+  if (C.auto && m.guincho === 'gu6') nao(['guincho', 'cambio'], 'Câmbio automático não tem tomada de força para o guincho mecânico.');
+  if (C.auto && !dir('cambio', C.id)) ad('modulo:' + C.id, 'cambio', 'módulo eletrônico e radiador de óleo para o automático', 3800, 5);
   // motor no cofre
   if (!dir('motor', M.id)) {
     if (M.massa > V.kg) nao(['motor'], `${M.massa} kg na frente: a suspensão e o chassi deste jipe vão até uns ${V.kg} kg.`);
@@ -54,7 +61,7 @@ export function confere(j, m) {
   // suspensão independente: a homocinética trabalha torta quando a picape sobe
   if (ifs) {
     if (sobeu > 4) nao(['altura', 'dianteiro'], 'Com suspensão independente vai até 4": acima disso a homocinética trabalha torta e quebra. Lift de 6" só com eixo rígido na frente.');
-    else if (sobeu > 2) ad('rebaixa', 'altura', 'rebaixar o diferencial e trocar as mangas de eixo da suspensão independente', 5600, 24); else if (sobeu) ad('torcao', 'altura', 'reapertar a barra de torção e alinhar', 450);
+    else if (sobeu > 2) ad('rebaixa', 'altura', 'rebaixar o diferencial e trocar as mangas de eixo da suspensão independente', 5600, 24); else if (sobeu) ad('torcao', 'altura', j.molas ? 'calço na mola da frente e alinhamento' : 'reapertar a barra de torção e alinhar', 450);
     if (pn.d > 35.6) nao(['pneu', 'dianteiro'], `Pneu de ${Math.round(pn.d)}" com suspensão independente não dura: só com eixo rígido na frente.`);
     else if (pn.d > 33.6 && (sobeu < 4 || m.semieixo !== 'se1')) nao(['pneu', 'altura', 'semieixo', 'dianteiro'], `Pneu de ${Math.round(pn.d)}" com suspensão independente pede lift de 4" com diferencial rebaixado e homocinética de cromo-moly.`);
     if (m.direcao === 'di1') nao(['direcao', 'dianteiro'], 'Hidráulica total empurra as duas rodas por uma barra só: precisa de eixo rígido na frente.');
@@ -69,7 +76,7 @@ export function confere(j, m) {
   // miudezas
   if (['gu2', 'gu3', 'gu5', 'gu6'].includes(m.guincho)) if (m.parachoque === 'pc0') ad('base', 'guincho', 'base reforçada: o para-choque original não segura', 900, 9);
   if (m.guincho === 'gu6') ad('tdf:' + C.id, 'guincho', `tomada de força no ${curto(C)} e cardã até a frente`, 1900, 12); if (m.guincho === 'gu5') ad('bomba', 'guincho', 'bomba e mangueiras de alta pressão', 1300, 6);
-  if (m.amortecedor === 'am3') ad('4link', 'amortecedor', ifs ? 'torre de coilover no lugar da barra de torção e 4-link atrás' : j.molas === 'heli' ? 'torres e braços longos' : 'trocar feixe de mola por 4-link, com torres novas', j.molas === 'heli' ? 3200 : 6500, 15);
+  if (m.amortecedor === 'am3') ad('4link', 'amortecedor', ifs ? `torre de coilover ${j.molas ? 'reforçada na frente' : 'no lugar da barra de torção'} e 4-link atrás` : j.molas === 'heli' ? 'torres e braços longos' : 'trocar feixe de mola por 4-link, com torres novas', j.molas === 'heli' ? 3200 : 6500, 15);
   if (m.direcao === 'di1' && peca('altura', m.altura).sobe < 2) ad('pistao', 'direcao', 'reposicionar o pistão: com altura original ele pega no cárter', 800, 2);
   if (m.amortecedor === 'am2' && peca('altura', m.altura).sobe < 4) ad('torre', 'amortecedor', 'torre nova para caber o curso maior', 1100, 5);
   const teto = m.teto === 'te0' ? j.capota : m.teto; if (j.tetos && !j.tetos.includes(m.teto)) nao(['teto'], 'A cabine é fechada de fábrica: o teto faz parte da lataria.');
@@ -79,6 +86,7 @@ export function confere(j, m) {
 // Peça que obriga outra a ir junto. Devolve o nome do que mudou.
 export function ajusta(j, m, campo) {
   const foi = [], o = campo && montagemOriginal(j);
+  if (campo === 'cambio' && peca('cambio', m.cambio).auto) { if (m.embreagem !== 'emb0') { m.embreagem = 'emb0'; foi.push('conversor de torque'); } if (m.guincho === 'gu6') { m.guincho = 'gu2'; foi.push('guincho elétrico'); } }
   if (campo === 'dianteiro' || campo === 'traseiro') {
     const outro = campo === 'dianteiro' ? 'traseiro' : 'dianteiro', a = peca(campo, m[campo]), b = peca(outro, m[outro]);
     if (!!a.sobe !== !!b.sobe) { m[outro] = a.sobe ? a.id : o[outro]; foi.push(outro); }

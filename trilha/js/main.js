@@ -163,7 +163,7 @@ function guincho() {
   if (estado !== 'jogo') return; const r = jipe.engata();
   if (r === 0) fala('Este jipe está sem guincho. Compre um na loja.', 3); else if (r === null) fala('Não tem árvore boa na frente. Vira a direção ou dá uma ré.', 3); else if (r === 'dupla') fala('Patesca montada: o dobro da força, metade da velocidade.', 3); else if (r) { corrida.guinchos++; if (esp.cinta) fala('Guincho preso na cinta! Vai com pouco gás.', 3); else { corrida.multa += 5; corrida.arvores++; fala('Sem cinta o cabo machuca a árvore: mais 5 segundos. Tem cinta na loja.', 4); } } atualizaFerr();
 }
-function marcha() { if (estado !== 'jogo') return; if (Math.abs(jipe.frente) > 3.5) return fala('Segura! Reduzida só engata devagar.', 2.5); jipe.marcha = jipe.marcha === 'alta' ? 'baixa' : 'alta'; if (jipe.g > 0) jipe.engrena(jipe.marcha === 'baixa' && jipe.reducao(0) > 48 ? 2 : 1); som.x && som.pancada(0.3); atualizaFerr(); }
+function marcha() { if (estado !== 'jogo') return; if (esp.so2) return fala('Este é 4x2: não tem reduzida. Vai no embalo e usa o Selectraction' + (ehToque ? ', no botão do bloqueio.' : ' (B).'), 3.5); if (Math.abs(jipe.frente) > 3.5) return fala('Segura! Reduzida só engata devagar.', 2.5); jipe.marcha = jipe.marcha === 'alta' ? 'baixa' : 'alta'; if (jipe.g > 0) jipe.engrena(jipe.marcha === 'baixa' && jipe.reducao(0) > 48 ? 2 : 1); som.x && som.pancada(0.3); atualizaFerr(); }
 function trava() { if (estado !== 'jogo') return; if (!(esp.blD.liga || esp.blT.liga)) return fala('Sem bloqueio a ar neste jipe.', 2.5); jipe.trava = !jipe.trava; som.x && som.pancada(0.25); atualizaFerr(); }
 function manual() { if (estado !== 'jogo') return; jipe.manual = !jipe.manual; guarda.poe('manual', jipe.manual); document.body.classList.toggle('manual', jipe.manual); fala(jipe.manual ? (ehToque ? 'Câmbio manual: use − e +.' : 'Câmbio manual: Z reduz, X sobe.') : 'Troca de marcha por minha conta.', 3); atualizaFerr(); }
 const sobe = () => { if (estado === 'jogo' && jipe.manual) jipe.sobe(); }, desce = () => { if (estado === 'jogo' && jipe.manual) jipe.desce(); };
@@ -190,7 +190,7 @@ function resgate() {
 function camera() { camModo = (camModo + 1) % 3; orb.a = orb.b = 0; cola(); atualizaFerr(); }
 function atualizaFerr() {
   const p = (i, t, on) => { $(i).querySelector('span').textContent = t; $(i).classList.toggle('on', !!on); };
-  p('bGuincho', !esp.guincho.forca ? 'não tem' : jipe.semBat ? 'sem bateria' : jipe.guincho?.dupla ? 'patesca' : jipe.guincho ? 'puxando' : 'pronto', jipe.guincho); p('bMarcha', jipe.marcha === 'baixa' ? 'reduzida' : '4x4 alta', jipe.marcha === 'baixa');
+  p('bGuincho', !esp.guincho.forca ? 'não tem' : jipe.semBat ? 'sem bateria' : jipe.guincho?.dupla ? 'patesca' : jipe.guincho ? 'puxando' : 'pronto', jipe.guincho); p('bMarcha', esp.so2 ? 'só 4x2' : jipe.marcha === 'baixa' ? 'reduzida' : '4x4 alta', jipe.marcha === 'baixa');
   p('bTrava', jipe.trava ? 'travado' : 'solto', jipe.trava); p('bCaixa', jipe.manual ? 'manual' : 'automático', jipe.manual);
   p('bPneu', corrida.ocupado ? '…' : jipe.pneuFora ? 'consertar' : jipe.libras + ' libras', jipe.libras < 30); $('bPneu').classList.toggle('chama', jipe.pneuFora); p('bCam', CAMS[camModo].nome);
 }

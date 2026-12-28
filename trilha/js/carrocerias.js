@@ -4,7 +4,7 @@ import * as THREE from 'three';
 
 const caminho = f => { const s = new THREE.Shape(); f(s); return s; };
 // capô: seção com lateral, quina redonda e topo abaulado. w = largura, b = base, t = topo
-const secao = (w, b, t, r = 0.06, c = 0.025, meio = 0) => {
+export const secao = (w, b, t, r = 0.06, c = 0.025, meio = 0) => {
   const h = w / 2, p = [[h, b], [h, (b + t) / 2]]; for (let i = 0; i <= 5; i++) { const a = i / 5 * Math.PI / 2; p.push([h - r + Math.cos(a) * r, t - c - r + Math.sin(a) * r]); }
   p.push([h * 0.66, t - c * 0.45], [h * 0.42, t - c * 0.15], [h * 0.38, t + meio], [0, t + meio]); return [...p, ...p.slice(0, -1).reverse().map(([x, y]) => [-x, y])];
 };
@@ -324,12 +324,12 @@ function engesa(k, e) {
 
 // ---------------------------------------------------------------- Agrale Marruá AM200, picape de cabine simples
 // alargador de chapa em ângulo: fora e dentro são caminhos (z, y) de trás para a frente
-const alargador = (k, m, fora, dentro, xi, xo) => { k.chapa(m, caminho(s => { fora.forEach(([z, y], i) => i ? s.lineTo(z, y) : s.moveTo(z, y)); dentro.slice().reverse().forEach(([z, y]) => s.lineTo(z, y)); s.closePath(); }), xo, 0.03); k.varre(m, fora, xi, xo - 0.004, { r: 0.016, aba: 0.004, reto: 1 }); };
+export const alargador = (k, m, fora, dentro, xi, xo) => { k.chapa(m, caminho(s => { fora.forEach(([z, y], i) => i ? s.lineTo(z, y) : s.moveTo(z, y)); dentro.slice().reverse().forEach(([z, y]) => s.lineTo(z, y)); s.closePath(); }), xo, 0.03); k.varre(m, fora, xi, xo - 0.004, { r: 0.016, aba: 0.004, reto: 1 }); };
 // capô da largura do carro: S = [z, meia largura, altura]
-const caposo = (k, L, sobe = 0.022) => { const T = L.map(([z, w, y]) => { const m = [[w, y - 0.14], [w, y - 0.045], [w - 0.014, y - 0.018], [w - 0.05, y], [w * 0.62, y + 0.012], [w * 0.55, y + 0.012 + sobe], [0, y + 0.018 + sobe]]; return { z, p: [...m, ...m.slice(0, -1).reverse().map(([x, q]) => [-x, q])] }; }), u = T.at(-1); k.loft('lata', T, 0.45); k.frente('lata', caminho(s => { u.p.forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y)); s.closePath(); }), u.z - 0.016, 0.018); };
+export const caposo = (k, L, sobe = 0.022) => { const T = L.map(([z, w, y]) => { const m = [[w, y - 0.14], [w, y - 0.045], [w - 0.014, y - 0.018], [w - 0.05, y], [w * 0.62, y + 0.012], [w * 0.55, y + 0.012 + sobe], [0, y + 0.018 + sobe]]; return { z, p: [...m, ...m.slice(0, -1).reverse().map(([x, q]) => [-x, q])] }; }), u = T.at(-1); k.loft('lata', T, 0.45); k.frente('lata', caminho(s => { u.p.forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y)); s.closePath(); }), u.z - 0.016, 0.018); };
 // faz peças de frente (x para o lado, y para cima, z para fora) e as leva para uma face virada
-const face = (k, x, z, ang, f) => { const n = {}; for (const m in k.P) n[m] = k.P[m].length; f(); for (const m in n) for (const g of k.P[m].slice(n[m])) { g.rotateY(ang); g.translate(x, 0, z); } };
-const poli = L => caminho(s => { L.forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y)); s.closePath(); });
+export const face = (k, x, z, ang, f) => { const n = {}; for (const m in k.P) n[m] = k.P[m].length; f(); for (const m in n) for (const g of k.P[m].slice(n[m])) { g.rotateY(ang); g.translate(x, 0, z); } };
+export const poli = L => caminho(s => { L.forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y)); s.closePath(); });
 // chapas planas de quatro cantos, para capô de dobra seca
 const planos = (k, m, Q) => { const p = []; for (const [a, b, c, d] of Q) p.push(...a, ...b, ...c, ...a, ...c, ...d); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); k.bota(m, g); };
 // prateleira facetada vista de cima: P são os cantos do lado esquerdo, do meio para fora
@@ -443,14 +443,14 @@ function f75(k, e) {
 
 // ---------------------------------------------------------------- picapes de cabine dupla
 // lateral inteira com o arco da frente e o canto da cabine comido pela roda de trás, caçamba, portas, bancos e fundo
-const dupla = (k, e, D) => {
-  const { hx, piso, cint, ez, zt, zc, yR, rx, ry, nariz, linha, borda, pb } = D, a0 = Math.asin((piso - yR) / ry), c = Math.cos(a0) * rx, t1 = Math.acos((zc + ez) / rx), y1 = yR + Math.sin(t1) * ry, z0 = zc - 0.022, t0 = Math.acos((z0 + ez) / rx), ab = Math.asin((pb - yR) / ry), cb = Math.cos(ab) * rx, an = Math.asin((nariz[0][1] - yR) / ry);
-  const lado = caminho(s => { s.moveTo(...nariz[0]); for (const p of nariz.slice(1)) s.lineTo(...p); for (const p of linha) s.lineTo(...p); s.lineTo(zc, cint); s.lineTo(zc, y1); s.absellipse(-ez, yR, rx, ry, t1, a0, true); s.lineTo(ez - c, piso); s.absellipse(ez, yR, rx, ry, Math.PI - a0, an, true); s.closePath(); });
-  const cama = caminho(s => { s.moveTo(z0, borda); s.lineTo(zt, borda); s.lineTo(zt, pb); s.lineTo(-ez - cb, pb); s.absellipse(-ez, yR, rx, ry, Math.PI - ab, t0, true); s.closePath(); });
+export const dupla = (k, e, D) => {
+  const { hx, piso, cint, ez, zt, zc, yR, rx, ry, nariz, linha, borda, pb } = D, a0 = Math.asin((piso - yR) / ry), c = Math.cos(a0) * rx, solta = zc + ez > rx * 0.96, t1 = Math.acos(Math.min(1, (zc + ez) / rx)), y1 = yR + Math.sin(t1) * ry, z0 = zc - 0.022, t0 = Math.acos(Math.min(1, (z0 + ez) / rx)), ab = Math.asin((pb - yR) / ry), cb = Math.cos(ab) * rx, an = Math.asin((nariz[0][1] - yR) / ry);
+  const lado = caminho(s => { s.moveTo(...nariz[0]); for (const p of nariz.slice(1)) s.lineTo(...p); for (const p of linha) s.lineTo(...p); s.lineTo(zc, cint); if (solta) s.lineTo(zc, piso); else { s.lineTo(zc, y1); s.absellipse(-ez, yR, rx, ry, t1, a0, true); } s.lineTo(ez - c, piso); s.absellipse(ez, yR, rx, ry, Math.PI - a0, an, true); s.closePath(); });
+  const cama = caminho(s => { s.moveTo(z0, borda); s.lineTo(zt, borda); s.lineTo(zt, pb); s.lineTo(-ez - cb, pb); s.absellipse(-ez, yR, rx, ry, Math.PI - ab, solta ? ab : t0, true); if (solta) s.lineTo(z0, pb); s.closePath(); });
   k.par(() => {
     k.chapa('lata', lado, hx, 0.03); k.chapa('lata', cama, hx, 0.03);
     // portas: a de trás acompanha a roda
-    const zp = D.porta, zm = D.meio, zf = zc + 0.1; k.risco([[zp, cint - 0.01], [zp + 0.015, piso + 0.09], [zp - 0.03, piso + 0.035], [zm + 0.03, piso + 0.035], [zm, piso + 0.07], [zm, cint - 0.01]], hx + 0.004); k.risco([[zm - 0.012, piso + 0.05], [zf + 0.2, piso + 0.05], [zf + 0.09, piso + 0.13], [zf, piso + 0.29], [zf, cint - 0.01]], hx + 0.004);
+    const zp = D.porta, zm = D.meio, zf = zc + 0.1; k.risco([[zp, cint - 0.01], [zp + 0.015, piso + 0.09], [zp - 0.03, piso + 0.035], [zm + 0.03, piso + 0.035], [zm, piso + 0.07], [zm, cint - 0.01]], hx + 0.004); k.risco(solta ? [[zm - 0.012, piso + 0.05], [zf, piso + 0.05], [zf - 0.03, piso + 0.12], [zf - 0.03, cint - 0.01]] : [[zm - 0.012, piso + 0.05], [zf + 0.2, piso + 0.05], [zf + 0.09, piso + 0.13], [zf, piso + 0.29], [zf, cint - 0.01]], hx + 0.004);
     for (const z of [zm + 0.13, zf + 0.13]) { k.placa('radiador', 0.13, 0.062, 0.022, 0.008, hx + 0.003, D.maca, z, Math.PI / 2); k.caixa(D.puxa, 0.02, 0.028, 0.125, hx + 0.015, D.maca + 0.006, z, 0.009); }
     // beirada da caçamba, forro das rodas e degrau de encosto
     k.fio('lata', [[hx - 0.008, borda, z0 + 0.002], [hx - 0.008, borda, zt + 0.002]], 0.02, 8); k.caixa('plastico', 0.05, 0.012, z0 - zt - 0.04, hx - 0.03, borda + 0.018, (z0 + zt) / 2, 0.005); k.caixa('lata', 0.2, 0.26, 0.9, hx - 0.13, 0.78, -ez, 0.05);
@@ -462,9 +462,9 @@ const dupla = (k, e, D) => {
   k.placa('lata', hx * 2 - 0.06, cint - 0.6, 0.02, 0.02, 0, (cint + 0.6) / 2, zc + 0.012); k.caixa('lata', hx * 2 - 0.06, borda - 0.62, 0.025, 0, (borda + 0.62) / 2, z0 - 0.02, 0.006); k.caixa('ferro', hx * 2 - 0.06, 0.025, z0 - zt - 0.04, 0, 0.65, (z0 + zt) / 2, 0.004); for (let i = 0; i < 11; i++) k.caixa('ferro', 0.035, 0.014, z0 - zt - 0.08, -0.6 + i * 0.12, 0.668, (z0 + zt) / 2, 0.004);
 };
 // capô concha que cobre os para-lamas: S = [z, y da beirada, meia largura, altura do meio]
-const concha = (k, L) => k.loft('lata', L.map(([z, y, w, a, q = 0.05]) => { const m = [[w, y - q], [w - 0.002, y - q / 2], [w - 0.018, y], [w - 0.06, y + 0.014], [w - 0.15, y + 0.024 + a * 0.3], [w * 0.55, y + 0.034 + a * 0.75], [w * 0.38, y + 0.038 + a], [0, y + 0.045 + a]]; return { z, p: [...m, ...m.slice(0, -1).reverse().map(([x, q]) => [-x, q])] }; }), 0.7);
+export const concha = (k, L) => k.loft('lata', L.map(([z, y, w, a, q = 0.05]) => { const m = [[w, y - q], [w - 0.002, y - q / 2], [w - 0.018, y], [w - 0.06, y + 0.014], [w - 0.15, y + 0.024 + a * 0.3], [w * 0.55, y + 0.034 + a * 0.75], [w * 0.38, y + 0.038 + a], [0, y + 0.045 + a]]; return { z, p: [...m, ...m.slice(0, -1).reverse().map(([x, q]) => [-x, q])] }; }), 0.7);
 // para-choque moldado, visto de cima, com a ponta virando até a roda
-const moldado = (k, m, X, z0, z1, y0, y1, reto, b) => { const P = caminho(s => { s.moveTo(-X, z0); s.lineTo(-X, z1 - 0.2); s.quadraticCurveTo(-X + 0.01, z1 - 0.055, -reto, z1 - 0.02); s.quadraticCurveTo(-reto * 0.6, z1, -reto * 0.4, z1); s.lineTo(reto * 0.4, z1); s.quadraticCurveTo(reto * 0.6, z1, reto, z1 - 0.02); s.quadraticCurveTo(X - 0.01, z1 - 0.055, X, z1 - 0.2); s.lineTo(X, z0); s.closePath(); }), g = new THREE.ExtrudeGeometry(P, { depth: y1 - y0 - b * 2, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelOffset: -b, bevelSegments: 4, curveSegments: 12 }); g.rotateX(Math.PI / 2); g.translate(0, y1 - b, 0); k.bota(m, g); };
+export const moldado = (k, m, X, z0, z1, y0, y1, reto, b) => { const P = caminho(s => { s.moveTo(-X, z0); s.lineTo(-X, z1 - 0.2); s.quadraticCurveTo(-X + 0.01, z1 - 0.055, -reto, z1 - 0.02); s.quadraticCurveTo(-reto * 0.6, z1, -reto * 0.4, z1); s.lineTo(reto * 0.4, z1); s.quadraticCurveTo(reto * 0.6, z1, reto, z1 - 0.02); s.quadraticCurveTo(X - 0.01, z1 - 0.055, X, z1 - 0.2); s.lineTo(X, z0); s.closePath(); }), g = new THREE.ExtrudeGeometry(P, { depth: y1 - y0 - b * 2, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelOffset: -b, bevelSegments: 4, curveSegments: 12 }); g.rotateX(Math.PI / 2); g.translate(0, y1 - b, 0); k.bota(m, g); };
 
 // Toyota Hilux SR5 cabine dupla de 1998: farol deitado com pisca na quina, grade de barras e para-choque cromado
 function hilux(k, e) {

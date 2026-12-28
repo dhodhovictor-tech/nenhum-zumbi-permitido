@@ -37,7 +37,7 @@ export class Oficina extends Garagem {
       }
       if (!x.ok) return this.recado(`A adaptação custa ${real(x.custo)}. Faltam ${real(x.custo - this.d.din)}.`, 6000);
       this.som.x && this.som.pancada(0.4); this.aoMudar(); this.desenha();
-      const t = (x.de ? `Saiu do ${x.de.nome}, que ficou com ${x.ficou.nome}. ` : '') + (x.foi.length ? 'Foi junto: ' + x.foi.map(c => vista(c, peca(c, x.m[c]), x.m.motor).nome).join(', ') + '.' : ''); if (t) this.recado(t, 6000); document.querySelector(`#ofCorpo [data-p="${d.p}"]`)?.focus({ preventScroll: true }); return;
+      const t = (x.de ? `Saiu do ${x.de.nome}, que ficou com ${x.ficou.nome}. ` : '') + (x.foi.length ? 'Foi junto: ' + x.foi.map(c => vista(c, peca(c, x.m[c]), x.m.motor, peca('cambio', x.m.cambio).auto).nome).join(', ') + '.' : ''); if (t) this.recado(t, 6000); document.querySelector(`#ofCorpo [data-p="${d.p}"]`)?.focus({ preventScroll: true }); return;
     }
     if (d.cor) this.pinta('cor', d.cor); if (d.roda) this.pinta('corRoda', d.roda);
     if (d.loja) { this.aoLoja?.(d.loja); return; }
@@ -80,20 +80,20 @@ export class Oficina extends Garagem {
   }
   pecas(g, m, e, av) {
     const linhas = g.campos.filter(c => !c[3] || c[3] === this.j.carroceria).map(([campo, nome]) => {
-      const at = vista(campo, peca(campo, m[campo]), m.motor), ab = this.aberto === campo, L = this.d.livre;
+      const at = vista(campo, peca(campo, m[campo]), m.motor, peca('cambio', m.cambio).auto), ab = this.aberto === campo, L = this.d.livre;
       const linha = q => {
-        const p = vista(campo, q, m.motor);
+        const p = vista(campo, q, m.motor, peca('cambio', m.cambio).auto);
         const x = this.plano(this.j, campo, p.id), usa = p.id === m[campo], orig = this.original()[campo] === p.id, nao = x.n === 2 && !usa, k = this.chave(campo, p.id), n = this.d.galpao[k] || 0, fora = !L && !usa && !n && this.preco(campo, p.id) ? this.quemUsa(k).find(u => u.j !== this.j) : null, outras = !L && !nao && !usa ? x.faltam.filter(q => q.k !== k || (n && q.n)) : [];
-        const nota = nao ? `<em class="nao">Não cabe. ${x.t}</em>` : x.n === 1 && !usa ? `<em class="ad">Com adaptação: ${x.itens.map(a => a.t).join('; ')}.</em>` : '', junto = !nao && !usa && x.foi.length ? `<em class="ad">Vai junto: ${x.foi.map(c => vista(c, peca(c, x.m[c]), x.m.motor).nome).join(', ')}.</em>` : '', falta = outras.length ? `<em class="nao">Falta no galpão: ${outras.map(q => q.p.nome).join(', ')}.</em>` : '';
+        const nota = nao ? `<em class="nao">Não cabe. ${x.t}</em>` : x.n === 1 && !usa ? `<em class="ad">Com adaptação: ${x.itens.map(a => a.t).join('; ')}.</em>` : '', junto = !nao && !usa && x.foi.length ? `<em class="ad">Vai junto: ${x.foi.map(c => vista(c, peca(c, x.m[c]), x.m.motor, peca('cambio', x.m.cambio).auto).nome).join(', ')}.</em>` : '', falta = outras.length ? `<em class="nao">Falta no galpão: ${outras.map(q => q.p.nome).join(', ')}.</em>` : '';
         return [nao, `<button data-campo="${campo}" data-p="${p.id}" aria-pressed="${usa}"${nao ? ' aria-disabled="true"' : ''}><b>${L || campo !== 'pneu' ? p.medida || p.nome : p.nome}</b><span>${this.dado(campo, p)}</span>${nota}${junto}${falta}<i>${usa ? 'Montado' : nao ? 'Não cabe' : fora ? 'No ' + fora.j.nome : x.custo ? 'Adaptar ' + real(x.custo) : 'Montar'}${n > 1 ? `, tem ${n}` : ''}${orig ? ', original' : ''}</i></button>`];
       };
       // na carreira só aparece o que é seu: na prateleira, neste jipe ou em outro
       const meu = p => L || p.id === m[campo] || !this.preco(campo, p.id) || this.d.galpao[this.chave(campo, p.id)] || this.quemUsa(this.chave(campo, p.id)).length;
-      const li = ab && !(L && campo === 'pneu') ? listaDe(campo).filter(p => (!p.so || p.so === campo) && meu(p)).map(linha) : [], lista = !ab ? '' : L && campo === 'pneu' ? this.pneus(m, linha) : `<div class="lista">${li.filter(q => !q[0]).map(q => q[1]).join('')}${li.filter(q => q[0]).map(q => q[1]).join('')}${L ? '' : `<button class="ir" data-loja="${nomeLista(campo)}">Ver ${nomeDe(nomeLista(campo)).toLowerCase()} na loja</button>`}</div>`;
+      const li = ab && !(L && campo === 'pneu') ? listaDe(campo).filter(p => (!p.so || p.so === campo) && (!p.tras || this.j.tras) && meu(p)).map(linha) : [], lista = !ab ? '' : L && campo === 'pneu' ? this.pneus(m, linha) : `<div class="lista">${li.filter(q => !q[0]).map(q => q[1]).join('')}${li.filter(q => q[0]).map(q => q[1]).join('')}${L ? '' : `<button class="ir" data-loja="${nomeLista(campo)}">Ver ${nomeDe(nomeLista(campo)).toLowerCase()} na loja</button>`}</div>`;
       return `<div class="campo"><button class="cab" data-campo="${campo}" aria-expanded="${ab}"><span>${nome}</span><b>${at.nome}</b></button>${av[campo] ? `<p class="aviso">${av[campo]}</p>` : ''}${lista}</div>`;
     }).join('');
     let extra = ''; const kit = this.d.livre || this.d.tem[this.j.id]?.kit;
-    if (g.nome === 'Câmbio') { const cx = peca('cambio', m.cambio); extra = `<p class="nota">Cardã traseiro com esta montagem: ${carda(this.j, m)} cm. Abaixo de 30 pede junta dupla, abaixo de 16 não dá.</p><h3>Relação de marcha sob medida</h3>` + (kit ? e.marchas.map((v, k) => this.barra('marcha', (k + 1) + 'ª', v, 0.5, 9, 0.01, e, k)).join('') + this.barra('reduzida', 'Reduzida', e.baixa, 1.2, 7, 0.01, e) + `<p class="nota">Entre parênteses, a velocidade no giro máximo em alta.</p><div class="linha">${m.marchas ? `<button data-a="medida" data-q="marchas">Voltar marchas do ${cx.nome.split(',')[0]}</button>` : ''}${m.reduzida ? '<button data-a="medida" data-q="reduzida">Voltar reduzida da caixa</button>' : ''}</div>` : `<p class="nota">Manda cortar engrenagem na medida que quiser, em qualquer câmbio que estiver neste jipe.</p><button data-a="kit" class="forte">Liberar por ${real(KIT)}</button>`); }
+    if (g.nome === 'Câmbio') { const cx = peca('cambio', m.cambio); extra = `<p class="nota">Cardã traseiro com esta montagem: ${carda(this.j, m)} cm. Abaixo de 30 pede junta dupla, abaixo de 16 não dá.</p><h3>Relação de marcha sob medida</h3>` + (kit ? e.marchas.map((v, k) => this.barra('marcha', (k + 1) + 'ª', v, 0.5, 9, 0.01, e, k)).join('') + (e.so2 ? '' : this.barra('reduzida', 'Reduzida', e.baixa, 1.2, 7, 0.01, e)) + `<p class="nota">Entre parênteses, a velocidade no giro máximo em alta.</p><div class="linha">${m.marchas ? `<button data-a="medida" data-q="marchas">Voltar marchas do ${cx.nome.split(',')[0]}</button>` : ''}${m.reduzida ? '<button data-a="medida" data-q="reduzida">Voltar reduzida da caixa</button>' : ''}</div>` : `<p class="nota">Manda cortar engrenagem na medida que quiser, em qualquer câmbio que estiver neste jipe.</p><button data-a="kit" class="forte">Liberar por ${real(KIT)}</button>`); }
     if (g.nome === 'Turbo' && peca('turbo', m.turbo).bar) extra = `<h3>Regulagem</h3>` + this.barra('pressao', 'Pressão', Math.min(m.pressao, peca('turbo', m.turbo).bar), 0.3, peca('turbo', m.turbo).bar, 0.1, e) + (av.bicos ? `<p class="aviso">${av.bicos}</p>` : '') + (av.miolo ? `<p class="aviso">${av.miolo}</p>` : '');
     if (g.nome === 'Rodas e suspensão') extra = `<h3>Regulagem</h3>` + this.barra('mola', 'Dureza da mola', m.mola, 0.75, 1.35, 0.05, e);
     if (g.nome === 'Diferencial' && av.eixo) extra = `<p class="aviso">${av.eixo}</p>`;
@@ -111,8 +111,8 @@ export class Oficina extends Garagem {
     const ap = 'ok' in p || !['motor', 'cambio', 'caixa'].includes(c) ? '' : ', aproximado';
     if (c === 'motor') return `${p.info}. ${p.cv} cv a ${nf(p.rCv)} rpm, ${nf(p.kgfm, 1)} kgfm ${p.pl ? `de ${nf(p.rT)} a ${nf(p.pl)}` : 'a ' + nf(p.rT)} rpm, ${p.fab ? `turbo de fábrica com ${nf(p.fab.bar, 1)} bar, ` : ''}${p.massa} kg${ap}`;
     if (c === 'cambio') return `${p.info}. ${p.m.map(v => nf(v, 2)).join(' / ')}. Aguenta ${nf(p.seg)} kgfm${ap}`;
-    if (c === 'caixa') return `${p.info}. Alta ${nf(p.alta, 2)}, reduzida ${nf(p.baixa, 2)}${ap}`;
-    if (c === 'dianteiro' || c === 'traseiro') return `${p.info}. Pneu até ${p.pn}"${p.hd && p.hd > p.pn ? ` (${p.hd}" com cromo-moly)` : ''}. Resistência ${nf(p.cap / 1000, 1)} de 26, ${p.massa} kg`;
+    if (c === 'caixa' && p.tras) return p.info + '.'; if (c === 'caixa') return `${p.info}. Alta ${nf(p.alta, 2)}, reduzida ${nf(p.baixa, 2)}${ap}`;
+    if (p.livre) return `${p.info}. ${p.massa} kg`; if (c === 'dianteiro' || c === 'traseiro') return `${p.info}. Pneu até ${p.pn}"${p.hd && p.hd > p.pn ? ` (${p.hd}" com cromo-moly)` : ''}. Resistência ${nf(p.cap / 1000, 1)} de 26, ${p.massa} kg`;
     if (c === 'pneu') return `${p.medida ? '' : p.info + '. '}${nf(p.d, 1)}" de altura, aro ${p.aro}, ${nf(p.massa, 1)} kg cada`;
     return p.info || '';
   }

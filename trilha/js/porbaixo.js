@@ -7,10 +7,11 @@ import { Kit } from './kit.js';
 const V = Math.PI * 2, X = [1, 0, 0], Z = [0, 0, 1], cima = new THREE.Vector3(0, 1, 0);
 // forma da carcaça de cada eixo: salisbury (tampa parafusada atrás) ou banjo (miolo removível e costas lisas)
 const EIXO = {
+  aam86: { t: 10, r: 0.038, freio: 'tambor' }, ford88: { t: 10, r: 0.04 }, m226: { t: 12, r: 0.039, nerv: 3 }, emit95: { banjo: 10, r: 0.041 }, emit8: { banjo: 8, r: 0.035 }, etoy82: { banjo: 10, r: 0.038 }, tvw: { t: 8, r: 0.02, freio: 'tambor' },
   dana27: { t: 10, r: 0.033, freio: 'tambor' }, dana30: { t: 10, r: 0.034 }, dana40: { t: 10, r: 0.036 }, dana44: { t: 10, r: 0.038 }, dana60: { t: 10, r: 0.043, nerv: 4, livre: 1 }, dana70: { t: 10, r: 0.047, nerv: 6, livre: 1 }, ef1000: { t: 10, r: 0.045, nerv: 2, livre: 1 },
   esuz: { banjo: 8, r: 0.031, bola: 1 }, ejim: { banjo: 8, r: 0.032, bola: 1 }, rover: { banjo: 10, r: 0.037, bola: 2 }, etoy8: { banjo: 10, r: 0.037, bola: 1 }, eband: { banjo: 10, r: 0.041, bola: 1 }, emit9: { banjo: 10, r: 0.04 }, eengesa: { t: 12, r: 0.042, nerv: 3, cor: 'oliva' }, portal: { t: 12, r: 0.045, nerv: 4, cor: 'oliva', portal: 1, freio: 'tambor' },
 };
-const ALUMINIO = ['suz5', 'r72', 'eaton2405', 'eaton2305a', 'eaton2305c', 'eaton2305m', 'r380', 'g52', 'v5mt1'];
+const ALUMINIO = ['suz5', 'r72', 'eaton2405', 'eaton2305a', 'eaton2305c', 'eaton2305m', 'r380', 'g52', 'v5mt1', 'mt82', 'v5m31', 'r151f', 'fs6r31', 'r5m21', '6r80', '6l50', 'v4a5a', 'v6awh', 'a750f', 're5r05', 're7r01'];
 
 export class PorBaixo {
   constructor(mod, d) {
@@ -45,7 +46,8 @@ export class PorBaixo {
   transferencia(K, z, solta) {
     const id = this.e.m.caixa, Y = this.Y, y = Y(this.y0 + 0.04), x = solta ? -0.04 : 0, dx = -0.14; this.saida = [dx, y, z];
     const corpo = (cor, w, h, l, r = 0.03) => { K.cx([(x + dx) / 2, y + 0.02, z], [w, h, l], cor, r); };
-    if (['bw1354', 'vf1a', 'easysel'].includes(id)) { corpo('aluminio', 0.3, 0.21, 0.17, 0.06); for (let i = 0; i < 5; i++) K.cx([(x + dx) / 2 - 0.1 + i * 0.05, y + 0.02, z], [0.008, 0.222, 0.182], 'aluminio', 0.002); K.cx([(x + dx) / 2, y + 0.02, z - 0.01], [0.315, 0.225, 0.02], 'aluminio', 0.008); }
+    if (id === 'semcx') return;
+    if (['bw1354', 'vf1a', 'easysel', 'bw447', 'bw4484', 'vf2a', 'easy32', 'ss2', 'ss4i', 'tx15b', 'tx15c'].includes(id)) { corpo('aluminio', 0.3, 0.21, 0.17, 0.06); for (let i = 0; i < 5; i++) K.cx([(x + dx) / 2 - 0.1 + i * 0.05, y + 0.02, z], [0.008, 0.222, 0.182], 'aluminio', 0.002); K.cx([(x + dx) / 2, y + 0.02, z - 0.01], [0.315, 0.225, 0.02], 'aluminio', 0.008); }
     else if (id === 'lt230') { corpo('fundido', 0.36, 0.26, 0.22, 0.04); K.cx([(x + dx) / 2, y + 0.155, z], [0.3, 0.012, 0.2], 'acoE', 0.004); K.cil([dx, y - 0.02, z - 0.16], [dx, y - 0.02, z + 0.16], 0.085, 'fundido', 20); K.coroa([dx, y - 0.02, z + 0.16], Z, 0.07, 8, 0.006); K.cil([dx, y, z - 0.16], [dx, y, z - 0.24], 0.08, 'fundidoE', 20); }
     else if (id === 'np205') { corpo('fundidoE', 0.38, 0.23, 0.25, 0.02); K.cil([x, y + 0.06, z - 0.15], [x, y + 0.06, z + 0.15], 0.075, 'fundidoE', 18); K.cil([dx, y - 0.01, z - 0.17], [dx, y - 0.01, z + 0.17], 0.08, 'fundidoE', 18); K.coroa([dx, y - 0.01, z + 0.17], Z, 0.066, 6, 0.008); }
     else if (id.startsWith('atlas')) { corpo('aluminio', 0.32, 0.23, 0.2, 0.012); K.cx([(x + dx) / 2, y + 0.02, z], [0.336, 0.242, 0.024], 'preto', 0.004); K.coroa([dx, y, z + 0.1], Z, 0.06, 8, 0.007, 'zinco'); K.cil([dx, y, z + 0.1], [dx, y, z + 0.12], 0.05, 'preto', 20); K.cil([x, y + 0.05, z + 0.1], [x, y + 0.05, z + 0.115], 0.065, 'vermelho', 24); }
@@ -95,7 +97,8 @@ export class PorBaixo {
   }
   // miolo da frente independente, preso no chassi
   miolo() {
-    const K = new Kit(), b = this.e.bolaBD, al = this.ids[0] === 'ifsmit' ? 'aluminio' : 'fundido', bl = this.e.m.bloqD, x = -0.1; K.esf([x, 0, 0], b, al, [0.85, 0.95, 0.95], 24); K.cil([x, 0, b * 0.55], [x, 0, b * 0.78], b * 0.92, al, 26); K.torno([[0, b * 0.92], [0.012, b * 0.92], [0.012, b * 0.75], [b * 0.2, b * 0.6], [b * 0.26, 0]], [x, 0, b * 0.78], Z, { bl2: 'vermelho', bl5: 'azul', bl3: 'aluminio', bl4: 'ferrugem' }[bl] || al, 26); K.coroa([x, 0, b * 0.79], Z, b * 0.84, 10, 0.0065);
+    const K = new Kit(), b = this.e.bolaBD, al = ['ifsmit', 'ifsmit7', 'aam725', 'dana44i', 'r180'].includes(this.ids[0]) ? 'aluminio' : 'fundido', bl = this.e.m.bloqD, x = -0.1; if (this.e.so2) { for (const y of [0.02, 0.13]) K.cil([-0.36, y, 0], [0.36, y, 0], 0.036, 'preto', 18); K.par(() => K.cx([0.34, 0.075, 0], [0.05, 0.2, 0.1], 'chassi', 0.012)); K.cx([0, 0.075, 0], [0.16, 0.17, 0.05], 'chassi', 0.01); this.bico ||= []; this.bico[0] = [0, 0, 0]; return K.fim(); }
+    K.esf([x, 0, 0], b, al, [0.85, 0.95, 0.95], 24); K.cil([x, 0, b * 0.55], [x, 0, b * 0.78], b * 0.92, al, 26); K.torno([[0, b * 0.92], [0.012, b * 0.92], [0.012, b * 0.75], [b * 0.2, b * 0.6], [b * 0.26, 0]], [x, 0, b * 0.78], Z, { bl2: 'vermelho', bl5: 'azul', bl3: 'aluminio', bl4: 'ferrugem' }[bl] || al, 26); K.coroa([x, 0, b * 0.79], Z, b * 0.84, 10, 0.0065);
     K.torno([[0, b * 0.7], [b * 0.5, 0.055], [b * 0.9, 0.05], [b * 0.9, 0]], [x, 0, -b * 0.5], [0, 0, -1], al, 18); K.cil([x, 0, 0], [0.2, 0, 0], 0.046, al, 18); for (const [a, c] of [[-0.21, -0.17], [0.19, 0.23]]) K.cil([a, 0, 0], [c, 0, 0], 0.062, 'acoE', 20); for (let i = 0; i < 6; i++) K.cx([x + 0.02 + i * 0.03, 0, 0], [0.006, b * 1.5 * (1 - i * 0.1), 0.05], al, 0.002);
     for (const z of [0.14, -0.18]) { K.cx([0, 0.1, z], [0.62, 0.05, 0.06], 'chassi', 0.01); K.par(() => K.cil([0.13, 0.03, z], [0.13, 0.08, z], 0.03, 'borracha', 14)); } this.bico ||= []; this.bico[0] = [x - 0.04, 0, -b * 1.4]; if (bl === 'bl2') K.tubo([[x, b * 0.9, 0], [x + 0.1, b * 1.1, -0.05], [0.3, b * 1.2, -0.1]], 0.0055, 'azul', 8); return K.fim();
   }
@@ -175,7 +178,7 @@ export class PorBaixo {
   // ---- cardãs: cruzeta nas pontas, luva deslizante e, com lift alto, junta dupla na caixa
   cardas() {
     const lift = ['al4', 'al6'].includes(this.e.m.altura), junta = () => { const K = new Kit(), forte = this.e.m.semieixo === 'se1'; K.torno([[-0.016, 0], [-0.016, 0.046], [-0.004, 0.046], [0, 0.036]], [0, 0, 0], [0, 1, 0], 'acoE', 18); for (const q of [-1, 1]) { K.cx([q * 0.028, 0.022, 0], [0.012, 0.055, 0.036], 'fundido', 0.004); K.cx([0, 0.058, q * 0.028], [0.036, 0.055, 0.012], 'fundido', 0.004); } K.cil([-0.038, 0.04, 0], [0.038, 0.04, 0], 0.0115, forte ? 'zinco' : 'aco', 12); K.cil([0, 0.04, -0.038], [0, 0.04, 0.038], 0.0115, forte ? 'zinco' : 'aco', 12); K.cil([0, 0.08, 0], [0, 0.1, 0], 0.034, 'fundido', 16); return K.fim(); }, tubo = () => { const K = new Kit(); K.cil([0, 0, 0], [0, 1, 0], 0.029, 'chassi', 20); return K.fim(); }, luva = () => { const K = new Kit(); if (lift) { for (const q of [-1, 1]) { K.cx([q * 0.03, 0.115, 0], [0.012, 0.06, 0.04], 'fundido', 0.004); } K.cx([0, 0.085, 0], [0.08, 0.02, 0.08], 'fundidoE', 0.008); K.cil([-0.04, 0.125, 0], [0.04, 0.125, 0], 0.0115, 'aco', 12); K.cil([0, 0.15, 0], [0, 0.18, 0], 0.033, 'fundido', 16); } K.torno([...Array(11)].map((_, i) => [0.18 + i * 0.009, 0.033 + (i % 2) * 0.007]), [0, 0, 0], [0, 1, 0], 'borracha', 16, 1.2); K.cil([0, 0.275, 0], [0, 0.31, 0], 0.036, 'acoE', 18); return K.fim(); };
-    const gj = junta(), gt = tubo(), gl = luva(); this.cd = [0, 1].map(k => ({ a: new THREE.Vector3(this.saida[0], this.saida[1], this.saida[2] + (k ? -0.19 : 0.19)), b: this.noEixo(k, ...this.bico[k]), j0: this.malha(gj), j1: this.malha(gj), t: this.malha(gt), l: this.malha(gl) }));
+    const gj = junta(), gt = tubo(), gl = luva(); this.cd = [0, 1].map(k => ({ a: new THREE.Vector3(this.saida[0], this.saida[1], this.saida[2] + (k ? -0.19 : 0.19)), b: this.noEixo(k, ...this.bico[k]), j0: this.malha(gj), j1: this.malha(gj), t: this.malha(gt), l: this.malha(gl) })); if (this.e.so2) for (const k of ['j0', 'j1', 't', 'l']) this.cd[0][k].visible = false;
   }
 
   mostra() {

@@ -35,6 +35,15 @@ export const RONCO = {
   mwm28e: { inj: 'rail', bate: 0.98, bloco: 1000, tubo: 58, abafa: 600, rouco: 0.2, manco: 0.09, valv: 0.2, engr: [31, 0.07], helice: [7, 0.12], adm: [180, 0.3], turbo: [1850, 1.2], vol: 0.95 },
   isf28: { inj: 'rail', bate: 0.72, bloco: 1250, tubo: 64, abafa: 540, rouco: 0.15, manco: 0.06, valv: 0.18, engr: [35, 0.05], helice: [9, 0.1], adm: [200, 0.3], turbo: [2200, 1.3], vol: 0.88 },
   ngd30: { inj: 'rail', bate: 0.82, bloco: 1120, tubo: 60, abafa: 580, rouco: 0.18, manco: 0.07, valv: 0.18, engr: [33, 0.04], helice: [9, 0.11], adm: [190, 0.3], turbo: [2000, 1.4], vol: 0.92 },
+  p5at: { inj: 'rail', bate: 0.86, bloco: 900, tubo: 50, abafa: 700, rouco: 0.3, manco: 0.1, valv: 0.17, helice: [9, 0.1], adm: [165, 0.35], turbo: [1750, 1.4], vol: 1 }, // cinco cilindros: o compasso torto e grosso, meio V8 meio caminhão
+  dura28: { inj: 'rail', bate: 0.78, bloco: 1340, tubo: 55, abafa: 520, rouco: 0.15, manco: 0.05, valv: 0.22, helice: [9, 0.09], adm: [175, 0.3], turbo: [2350, 1.5], vol: 0.92 },
+  '4m41': { inj: 'rail', bate: 1.08, bloco: 780, tubo: 49, abafa: 560, rouco: 0.22, manco: 0.13, valv: 0.3, helice: [8, 0.17], adm: [150, 0.35], turbo: [1650, 1.2], vol: 1 }, // 3.2 em quatro panelas: pancada larga e grave
+  '4n15': { inj: 'rail', bate: 0.55, bloco: 1720, tubo: 68, abafa: 480, rouco: 0.12, manco: 0.04, valv: 0.15, helice: [9, 0.08], adm: [210, 0.28], turbo: [2700, 1.5], vol: 0.84 }, // bloco de alumínio: o mais manso
+  '1kd': { inj: 'rail', bate: 0.92, bloco: 1420, tubo: 57, abafa: 610, rouco: 0.2, manco: 0.08, valv: 0.34, helice: [7, 0.15], adm: [170, 0.35], turbo: [2150, 1.3], vol: 0.94 }, // o tec-tec de bico da Hilux 3.0
+  '4g94': { tubo: 84, abafa: 760, rouco: 0.14, manco: 0.05, valv: 0.2, helice: [0, 0], adm: [270, 0.5], vol: 0.76 },
+  ap18: { tubo: 98, abafa: 1050, rouco: 0.5, manco: 0.18, valv: 0.2, helice: [0, 0], adm: [260, 0.4], vol: 0.9 },
+  yd25: { inj: 'rail', bate: 0.95, bloco: 1580, tubo: 63, abafa: 640, rouco: 0.18, manco: 0.09, valv: 0.42, helice: [8, 0.12], adm: [195, 0.3], turbo: [2450, 1.3], vol: 0.93 }, // corrente de comando chiando
+  ys23: { inj: 'rail', bate: 0.6, bloco: 1480, tubo: 72, abafa: 540, rouco: 0.14, manco: 0.05, valv: 0.18, helice: [9, 0.08], adm: [220, 0.3], turbo: [2950, 1.9], vol: 0.86 }, // duas turbinas assobiando
   '4d56': { inj: 'indireta', bate: 0.72, bloco: 1600, tubo: 70, abafa: 600, rouco: 0.17, manco: 0.1, valv: 0.28, helice: [7, 0.12], adm: [200, 0.3], turbo: [2500, 1.2], vol: 0.9 },
   cum4bt: { inj: 'direta', bate: 1.5, bloco: 590, tubo: 42, abafa: 760, rouco: 0.34, manco: 0.28, valv: 0.3, engr: [25, 0.13], helice: [6, 0.18], adm: [120, 0.3], turbo: [1500, 1.8], vol: 1.12 }, // marreta grave e turbina gritando
 };

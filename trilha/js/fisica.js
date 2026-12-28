@@ -118,7 +118,7 @@ export class Jipe {
     this.troca = Math.max(0, this.troca - dt); this.espera = Math.max(0, this.espera - dt);
 
     // giro do motor preso às rodas; abaixo da lenta a embreagem escorrega
-    let wm = 0; for (const r of this.rodas) wm += r.w / 4;
+    const nt = e.so2 ? 2 : 4; let wm = 0; for (const r of this.rodas) if (!e.so2 || !r.frente) wm += r.w / nt; // rodas que puxam: no 4x2 só as de trás
     const sinal = this.g < 0 ? -1 : 1; let red = this.reducao(this.g < 0 ? -1 : this.g - 1), preso = wm * sinal * red * RAD;
     const arranca = cv.lenta + (Math.max(cv.lenta * 1.15, cv.rkg * 0.62, cv.acorda) - cv.lenta) * this.acel, neutro = c.gas > 0.05 && Math.abs(vf) < 1 && (c.mao || (this.guincho && this.semBat)), engatado = this.troca <= 0 && !neutro;
     let alvo = engatado ? Math.max(preso, arranca) : neutro ? cv.lenta + (cv.corte * 0.75 - cv.lenta) * this.acel : cv.lenta + (this.giro - cv.lenta) * 0.9;
@@ -139,22 +139,24 @@ export class Jipe {
     const doente = (this.junta >= 1 ? 0.45 : 1) * (this.temp > 108 ? lim(1 - (this.temp - 108) / 30, 0.35, 1) : 1);
     kg *= this.acel * doente * this.motor * (neutro ? 0 : 1);
     // embreagem: patina acima do que segura e esquenta sempre que o motor gira solto da roda
-    const seg = e.segEmb * (1 - 0.35 * this.fritou), patinaEmb = engatado ? Math.max(0, this.giro - Math.max(0, preso)) / RAD * Math.min(kg, seg) * G : 0;
+    // no automático quem escorrega é o conversor: multiplica a força na arrancada e só esquenta o óleo
+    if (e.auto && engatado && this.giro > 200) { const s = lim(1 - Math.max(0, preso) / this.giro, 0, 1); kg *= 1 + 0.75 * Math.max(0, s - 0.12); }
+    const seg = e.segEmb * (1 - 0.35 * this.fritou), patinaEmb = engatado && !e.auto ? Math.max(0, this.giro - Math.max(0, preso)) / RAD * Math.min(kg, seg) * G : 0;
     this.fritou = lim(this.fritou + dt * ((kg > seg ? 0.12 : 0) + patinaEmb / (9000 * e.segEmb) - 0.035), 0, 1); if (kg > seg) kg = seg; if (this.fritou > 0.75) kg *= 1 - (this.fritou - 0.75) * 1.2;
     // gases do escape: bomba aberta sem ar derrete pistão
     if (e.egt) { this.egt += (230 + 540 * e.egt * this.acel * this.motor * lim(0.45 + 0.6 * this.giro / cv.rCvRef, 0, 1) - this.egt) * Math.min(1, dt * 0.16); if (this.egt > 800 && this.junta < 1) { this.junta += dt * (this.egt - 800) * 0.0006; if (this.junta >= 1) this.quebras.push('pistão, derretido pelo escape quente'); } }
     if (kg > cv.limite && this.junta < 1) { this.junta += dt * (kg / cv.limite - 1) * 0.35; if (this.junta >= 1) this.quebras.push('junta do cabeçote'); }
     const cx = kg / e.segCambio; if (cx > 1.05 && !this.semCambio) { this.cansaCx = (this.cansaCx || 0) + dt * (cx - 1.05) * 0.25; if (this.cansaCx > 1) { this.cansaCx = 0; if (e.marchas.length > 1 && this.g > 0) { this.quebras.push('dente da ' + this.g + 'ª marcha'); this.engrena(Math.min(e.marchas.length, this.g + 1)); } } }
-    let Tq = engatado ? sinal * kg * G * red * 0.76 / 4 : 0;
+    let Tq = engatado ? sinal * kg * G * red * 0.76 / nt : 0;
     if (engatado && preso > cv.corte) Tq = Math.min(0, Tq);
     // freio motor
-    if (engatado && this.acel < 0.05 && Math.abs(wm) > 0.3) Tq -= Math.sign(wm) * cv.M.kgfm * G * (cv.M.comb === 'd' ? 0.2 : 0.13) * lim(preso / cv.rCvRef, 0.2, 1) * red / 4;
+    if (engatado && this.acel < 0.05 && Math.abs(wm) > 0.3) Tq -= Math.sign(wm) * cv.M.kgfm * G * (cv.M.comb === 'd' ? 0.2 : 0.13) * lim(preso / cv.rCvRef, 0.2, 1) * red / nt;
     this.rpm = this.motor ? lim(this.giro / cv.corte, 0, 1.05) : 0;
     // temperatura: potência esquenta, radiador e vento esfriam; barro no radiador atrapalha
     const pot = kg * this.giro / 716.2, sai = e.frio * (0.55 + Math.min(1, Math.abs(vf) / 9) * 0.6) * (this.agua > 0.1 ? 1.5 : 1) * (e.ic || !cv.bar ? 1 : 0.88);
     this.temp += dt * (pot * 0.0175 * (0.6 + 0.4 * 90 / cv.M.cv) + 0.12 - Math.max(0, this.temp - 72) * 0.045 * sai);
     let encosta = 0, somaDesl = 0;
-    const inercia = cv.M.comb === 'd' ? 0.5 : 0.22, I = 6 + e.pn.massa * (0.29 + 0.0014 * e.pn.inercia) * e.raio * e.raio * 4 + (engatado ? Math.min(70, inercia * red * red / 4) : 0);
+    const inercia = cv.M.comb === 'd' ? 0.5 : 0.22, I = 6 + e.pn.massa * (0.29 + 0.0014 * e.pn.inercia) * e.raio * e.raio * 4 + (engatado ? Math.min(70, inercia * red * red / nt) : 0);
     for (const r of this.rodas) {
       const a = r.frente ? this.vira : 0, ca = Math.cos(a), sa = Math.sin(a);
       const fx = Z[0] * ca + X[0] * sa, fy = Z[1] * ca + X[1] * sa, fz = Z[2] * ca + X[2] * sa;
@@ -182,7 +184,7 @@ export class Jipe {
       // tração
       const outra = this.rodas[this.rodas.indexOf(r) ^ 1];
       const bl = r.frente ? e.blD : e.blT, tv = bl.liga && !this.trava ? 0 : bl.trava;
-      let Td = 0; if (!r.quebrou && !(outra.quebrou && tv < 0.9)) { const lm = outra.agarra * R + 90, ab = lim(Tq, -lm, lm); Td = ab + (Tq - ab) * tv; } // diferencial aberto entrega só o que a roda mais solta segura
+      let Td = 0; if (!(e.so2 && r.frente) && !r.quebrou && !(outra.quebrou && tv < 0.9)) { const lm = outra.agarra * R + 90, ab = lim(Tq, -lm, lm); Td = ab + (Tq - ab) * tv; } // diferencial aberto entrega só o que a roda mais solta segura
       r.w += Td * dt / I;
       const mao = c.mao && !r.frente ? 1 : 0, bf = Math.max(freio, mao, parado && Math.abs(vf) < 0.7 ? 1 : 0) * 2600 * Math.max(1, I / 30) + 6;
       const dw = bf * dt / I; r.w = Math.abs(r.w) <= dw ? 0 : r.w - Math.sign(r.w) * dw;
@@ -250,7 +252,7 @@ export class Jipe {
     const [a1, a2, b1, b2] = this.rodas, junta = (x, y, k) => { if (k <= 0 || x.quebrou || y.quebrou) return; const md = (x.w + y.w) / 2, q = Math.min(1, dt * 60 * k * k); x.w += (md - x.w) * q; y.w += (md - y.w) * q; };
     junta(a1, a2, e.blD.liga && !this.trava ? 0 : e.blD.trava); junta(b1, b2, e.blT.liga && !this.trava ? 0 : e.blT.trava);
     const solto = (x, y, bl) => (x.quebrou || y.quebrou) && (bl.liga && !this.trava ? 0 : bl.trava) < 0.9;
-    if (!solto(a1, a2, e.blD) && !solto(b1, b2, e.blT)) { const d = ((b1.w + b2.w) - (a1.w + a2.w)) / 4 * Math.min(1, dt * 60); a1.w += d; a2.w += d; b1.w -= d; b2.w -= d; }
+    if (!e.so2 && !solto(a1, a2, e.blD) && !solto(b1, b2, e.blT)) { const d = ((b1.w + b2.w) - (a1.w + a2.w)) / 4 * Math.min(1, dt * 60); a1.w += d; a2.w += d; b1.w -= d; b2.w -= d; }
     this.patina = somaDesl / 4;
 
     // assoalho e carroceria no chão

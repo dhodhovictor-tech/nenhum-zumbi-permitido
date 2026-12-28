@@ -34,7 +34,7 @@ export function confere(j, m) {
     const e = peca(c, m[c]); if (dir(c, e.id)) continue; const b = j.bitola * 100, teto = j.massa * 0.135;
     if (e.massa > teto) { nao([c], `Eixo de ${e.massa} kg: a suspensão deste jipe controla até uns ${Math.round(teto)} kg.`); continue; }
     if (e.larg - (e.corte ?? CORTE) > b + SOBRA) { nao([c], `Tem ${e.larg} cm de bitola e não dá para encurtar: sobraria roda para fora.`); continue; }
-    ad(`suporte:${c}:${e.id}`, c, `suportes ${j.molas === 'heli' ? 'de mola e braço' : 'de feixe'} soldados${c === 'dianteiro' ? ' e direção refeita' : ''}`, 2400, 6);
+    ad(`suporte:${c}:${e.id}`, c, `suportes ${j.molas === 'heli' || (j.molas === 'mista' && c === 'dianteiro') ? 'de mola e braço' : 'de feixe'} soldados${c === 'dianteiro' ? ' e direção refeita' : ''}`, 2400, 6);
     if (e.corte !== 0 && e.larg > b + 6) ad(`encurta:${c}:${e.id}`, c, `encurtar ${Math.min(CORTE, Math.round(e.larg - b))} cm, com semieixo novo`, 1900); else if (e.larg < b - 6) ad(`espaca:${c}:${e.id}`, c, `espaçador de roda, eixo ${Math.round(b - e.larg)} cm mais estreito`, 700, 4);
   }
   if (!!peca('dianteiro', m.dianteiro).sobe !== !!peca('traseiro', m.traseiro).sobe) nao(['dianteiro', 'traseiro'], 'Pórtico só funciona nos dois eixos.');

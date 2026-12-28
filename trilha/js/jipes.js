@@ -54,11 +54,11 @@ export const JIPES = [
     vao: { c: 86, max: 92, kg: 360, larg: 72, cambio: 120 }, semRel: 33, pneuMax: 38.5, capota: 'te2', direto: { motor: ['gm250s', 'gm41', 'q20b'], cambio: ['clark240'], caixa: ['dana300'] },
   },
   {
-    id: 'marrua', nome: 'Marruá', base: 'Agrale Marruá AM100 2.8 turbo', tipo: 'longo', carroceria: 'marrua', aro: 16, roda: { furos: 8, janelas: 8, tam: [0.05, 0.12], cubo: '#1b1b1a' }, corRoda: '#3a4032', cor: '#5a6040', molas: 'heli', preco: 0,
-    desc: 'Filho do Engesa e soldado até hoje. Dana 60 atrás, primeira curtíssima e pneu 33 de fábrica. É o mais pesado e o mais largo.',
-    massa: 1960, entre: 2.3, bitola: 1.66, larg: 1.98, comp: 3.8, livre: 0.55, raio0: 0.42, mola: 43000, boca: 1.15,
+    id: 'marrua', nome: 'Marruá', base: 'Agrale Marruá AM200, picape 2.8 turbo', tipo: 'longo', carroceria: 'marrua', aro: 16, roda: { furos: 8, janelas: 8, tam: [0.05, 0.12], cubo: '#1b1b1a' }, corRoda: '#3a4032', cor: '#5a6040', molas: 'mista', preco: 0,
+    desc: 'Filho do Engesa e soldado até hoje. Dana 60 atrás, primeira curtíssima e pneu 33 de fábrica. A picape mais bruta do Brasil: pesada, larga e comprida.',
+    massa: 2280, entre: 2.9, bitola: 1.66, larg: 1.98, comp: 4.92, livre: 0.55, raio0: 0.42, mola: 50000, boca: 1.15,
     orig: { motor: 'mwm28e', cambio: 'eaton2305m', caixa: 'bw1354', dianteiro: 'dana44', traseiro: 'dana60', relacao: 4.56, pneu: 'at33', embreagem: 'emb0' },
-    vao: { c: 76, max: 86, kg: 400, larg: 80, cambio: 140 }, semRel: 35, pneuMax: 38.5, capota: 'te2', direto: { motor: ['isf28', 'mwm28'], cambio: ['eaton2305c', 'eaton2405'] },
+    vao: { c: 76, max: 86, kg: 400, larg: 80, cambio: 140 }, semRel: 35, pneuMax: 38.5, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['isf28', 'mwm28'], cambio: ['eaton2305c', 'eaton2405'] },
   },
   {
     id: 'f75', nome: 'F-75', base: 'Ford / Willys F-75 4x4, seis cilindros', tipo: 'classico', carroceria: 'f75', aro: 16, roda: { furos: 5, janelas: 5, tam: [0.06, 0.18], cubo: '#1b1b1a' }, corRoda: '#eceadf', cor: '#4d7f86', preco: 0,

@@ -83,7 +83,7 @@ export class Garagem {
   plano(j, campo, id) { const m = this.montagem(j), x = encaixa(j, m, campo, id, this.temAd(j)); if (x.n === 2) return x; x.faltam = this.falta(m, x.m); if (this.d.livre) x.custo = 0; return x; }
   poe(j, N, itens = []) {
     const A = this.montagem(j); if (!this.d.livre) { for (const c of CAMPOS) if (A[c] !== N[c]) { this.guardaPeca(this.chave(c, A[c]), 1); } for (const c of CAMPOS) if (A[c] !== N[c]) this.guardaPeca(this.chave(c, N[c]), -1); const t = this.d.tem[j.id] ||= {}; for (const a of itens) t['ad:' + a.k] = 1; }
-    if (A.cambio !== N.cambio) N.marchas = null; if (A.caixa !== N.caixa) N.reduzida = null; if (A.turbo !== N.turbo) { const b = peca('turbo', N.turbo).bar; N.pressao = Math.min(b || 0.7, Math.max(0.5, (b || 1) * 0.7)); }
+    if (A.cambio !== N.cambio) N.marchas = null; if (A.caixa !== N.caixa) N.reduzida = null; if (A.turbo !== N.turbo) { const b = peca('turbo', N.turbo).bar; N.pressao = Math.min(b || 0.7, Math.max(0.5, (b || 1) * 0.7, (peca('motor', N.motor).fab?.bar || 0) + 0.3)); }
     this.d.m[this.modo][j.id] = N;
   }
   instala(j, campo, id) { const x = this.plano(j, campo, id); x.ok = x.n < 2 && !x.faltam.length && x.custo <= this.d.din; if (x.ok) { this.d.din -= x.custo; this.poe(j, x.m, x.itens); this.salva(); } return x; }

@@ -120,18 +120,21 @@ export class Jipe {
     // giro do motor preso às rodas; abaixo da lenta a embreagem escorrega
     let wm = 0; for (const r of this.rodas) wm += r.w / 4;
     const sinal = this.g < 0 ? -1 : 1; let red = this.reducao(this.g < 0 ? -1 : this.g - 1), preso = wm * sinal * red * RAD;
-    const arranca = cv.lenta + (Math.max(cv.lenta * 1.15, cv.rkg * 0.62) - cv.lenta) * this.acel, neutro = c.gas > 0.05 && Math.abs(vf) < 1 && (c.mao || (this.guincho && this.semBat)), engatado = this.troca <= 0 && !neutro;
+    const arranca = cv.lenta + (Math.max(cv.lenta * 1.15, cv.rkg * 0.62, cv.acorda) - cv.lenta) * this.acel, neutro = c.gas > 0.05 && Math.abs(vf) < 1 && (c.mao || (this.guincho && this.semBat)), engatado = this.troca <= 0 && !neutro;
     let alvo = engatado ? Math.max(preso, arranca) : neutro ? cv.lenta + (cv.corte * 0.75 - cv.lenta) * this.acel : cv.lenta + (this.giro - cv.lenta) * 0.9;
     this.giro += (lim(alvo, cv.lenta * 0.9, cv.corte * 1.04) - this.giro) * Math.min(1, dt * (engatado ? 18 : 5)); if (!this.motor) this.giro *= 1 - 3 * dt;
     // câmbio automático na cabeça do piloto (ou manual)
     if (!this.manual && engatado && this.g > 0 && !this.espera) {
       const n = e.marchas.length, sobeEm = (cv.rkg + (cv.rcv - cv.rkg) * (0.25 + 0.7 * this.acel)), queda = this.g < n ? preso * e.marchas[this.g] / e.marchas[this.g - 1] : 0;
       const forca = this.g < n && this.acel > 0.5 && (this.patina > 1.8 || this.rodas.some(r => r.fundo > 0.12)); // no barro não se troca marcha à toa
-      if (this.g < n && preso > (forca ? cv.corte * 0.97 : sobeEm) && queda > cv.lenta * 1.35) this.engrena(this.g + 1);
-      else if (this.g > 1 && preso < Math.max(cv.lenta * 1.25, cv.rkg * (0.42 + 0.22 * this.acel)) && !(this.g === 2 && this.reducao(0) > 48 && preso > cv.lenta * 0.9)) this.engrena(this.g - 1);
+      // na ladeira só sobe marcha se a próxima ainda vencer o morro; senão fica trocando e desce de ré (na areia marcha curta só cava: lá vale o embalo)
+      const cai = queda * (1 - G * Z[1] * 0.7 / Math.max(vf, 0.1)); // giro depois da troca, já com a velocidade que o morro come
+      const segura = Z[1] < 0.08 || t.areia || (cai > Math.max(cv.acorda, cv.lenta * 1.5) && cv.T(cai) * this.acel * this.reducao(this.g) * 0.76 / e.raio > e.massa * (Z[1] + 0.06) * 1.1);
+      if (this.g < n && segura && preso > (forca ? cv.corte * 0.97 : sobeEm) && queda > cv.lenta * 1.35) this.engrena(this.g + 1);
+      else if (this.g > 1 && preso < Math.max(cv.lenta * 1.25, cv.rkg * (0.42 + 0.22 * this.acel), cv.acorda * (0.55 + 0.35 * this.acel)) && !(this.g === 2 && this.reducao(0) > 48 && preso > cv.lenta * 0.9)) this.engrena(this.g - 1);
     }
     // torque na roda
-    const tb = cv.bar ? cv.pressao(this.giro) * (0.25 + 0.75 * this.acel) : 0; this.turbo += (tb - this.turbo) * Math.min(1, dt * 2.6 * e.turboRapido);
+    const tb = cv.bar ? cv.pressao(this.giro) * (0.25 + 0.75 * this.acel) : 0; this.turbo += (tb - this.turbo) * Math.min(1, dt * (cv.kit ? 2.6 : 4.5) * e.turboRapido);
     let kg = cv.T(this.giro); if (cv.bar) { const cheio = cv.pressao(this.giro); if (cheio > 0.05) kg *= (1 + 0.7 * Math.min(this.turbo, cheio)) / (1 + 0.7 * cheio); }
     const doente = (this.junta >= 1 ? 0.45 : 1) * (this.temp > 108 ? lim(1 - (this.temp - 108) / 30, 0.35, 1) : 1);
     kg *= this.acel * doente * this.motor * (neutro ? 0 : 1);

@@ -1,7 +1,7 @@
 // Confere um por um os sistemas de quebra, calibragem, auto-resgate e preparação: node trilha/teste/sistemas.mjs
 import { TRILHAS } from '../js/trilhas.js';
 import { JIPES } from '../js/jipes.js';
-import { monta, montagemOriginal } from '../js/pecas.js';
+import { monta, montagemOriginal, PECAS, peca, curva as motor, vista } from '../js/pecas.js';
 import { confere, encaixa } from '../js/encaixe.js';
 import { Terreno } from '../js/terreno.js';
 import { Jipe } from '../js/fisica.js';
@@ -9,12 +9,20 @@ let ruins = 0; const ok = (n, v, x = '') => { if (!v) ruins++; console.log(v ? '
 const faz = (id, mt = {}, secoes = [{ t: 'livre', len: 120 }], z = 40, mais = {}) => { const b = JIPES.find(j => j.id === id), t = new Terreno({ ...TRILHAS[0], curva: 0, molhado: 0, pocas: 0, raizes: 0, pedra: 0, secoes, ...mais }), e = monta(b, { ...montagemOriginal(b), ...mt }), j = new Jipe(e, t); j.poe(z); anda(j, 1.5, { mao: true }); return j; };
 const anda = (j, s, c = {}, f) => { for (let k = 0; k < s * 60; k++) { j.anda(1 / 60, { gas: 0, re: 0, vira: 0, mao: false, ...(typeof c === 'function' ? c(k / 60) : c) }); if (f?.(j)) return k / 60; } return s; };
 const curva = (mt, libras) => { const j = faz('troller', mt); j.libras = libras; anda(j, 14, t => ({ gas: 0.9, vira: t < 3 ? 0 : Math.sin(t * 1.3) > 0 ? 1 : -1 }), q => q.pneuFora || q.capotado); return j; };
+// curva dos motores: a original tem de bater com a ficha, e turbo de fábrica não é aspirado
+{ const o = montagemOriginal(JIPES[0]), c = (id, mais) => motor({ ...o, motor: id, ...mais }), longe = PECAS.motor.filter(M => { const k = c(M.id); return Math.abs(k.cv - M.cv) > M.cv * 0.01 || Math.abs(k.kgfm - M.kgfm) > 0.1 || Math.abs(k.rcv - M.rCv) > 60 || Math.abs(k.rkg - M.rT) > 60; }).map(M => M.id);
+  ok('todo motor original dá a potência e o torque da ficha, no giro certo', !longe.length, longe.join(' '));
+  const cheio = M => { const k = c(M.id); let n = M.lenta; while (k.T(n) < M.kgfm * 0.9) n += 10; return n / M.rCv; }, D = PECAS.motor.filter(M => M.fab), G = PECAS.motor.filter(M => M.comb === 'g');
+  ok('turbodiesel tem 90% do torque antes de 1.600 rpm', D.every(M => cheio(M) * M.rCv <= 1600)); ok('turbo mostra pressão e aspirado não', D.every(M => c(M.id).bar > 0.8) && G.every(M => !c(M.id).bar));
+  ok('nome da turbina acompanha o motor', vista('turbo', peca('turbo', 'tb0'), 'mwm28').nome === 'Turbina de fábrica' && vista('turbo', peca('turbo', 'tb0'), 't14b').nome === 'Sem turbo');
+  const a = c('mwm28'), p = c('mwm28', { turbo: 'tb1', pressao: 1, bicos: 'bc2' }), g = c('mwm28', { turbo: 'tb3', pressao: 2.4, bicos: 'bc2' });
+  ok('turbina grande dá mais em cima e menos embaixo', g.cv > a.cv * 1.3 && g.T(1500) < a.T(1500), `${a.cv.toFixed(0)} e ${g.cv.toFixed(0)} cv`); ok('turbina menor que a de fábrica avisa', p.fraca && !g.fraca); }
 // calibragem
 ok('10 libras sem beadlock destalona na curva forçada', curva({}, 10).pneus[0] === 'destalonou'); ok('10 libras com beadlock não destalona', !curva({ rodas: 'ro3' }, 10).pneuFora); ok('18 libras não destalona', !curva({}, 18).pneuFora);
 // o poço é irregular: a média de vários pontos é que vale
 { const L = [32, 18, 10].map(p => { let s = 0, n = 0; for (const semente of [3, 7, 11, 23]) for (const z of [55, 62, 69, 76, 83]) { const j = faz('troller', {}, [{ t: 'livre', len: 20 }, { t: 'atoleiro', len: 60, fundo: 0.6, w: 1, larg: 8 }, { t: 'livre', len: 20 }], z, { semente }); j.libras = p; anda(j, 6, { gas: 0.5 }, q => { s += q.rodas.reduce((a, r) => a + r.fundo, 0) / 4; n++; }); } return s / n; }); ok('menos libras afunda menos', L[0] > L[1] && L[1] > L[2], L.map(v => v.toFixed(3)).join(' > ')); }
 // quebra
-{ const força = v => { const j = faz('l200', { bloqD: 'bl2', bloqT: 'bl2', pneu: 'razr-328', altura: 'al4' }, [{ t: 'livre', len: 20 }, { t: 'pedras', len: 60, alt: 0.45 }, { t: 'livre', len: 20 }], 50); j.marcha = 'baixa'; j.trava = true; let mx = 0; anda(j, 7, t => ({ gas: 1, re: 0, vira: v }), q => { mx = Math.max(mx, q.rodas[0].carga, q.rodas[1].carga); }); return mx; }, a = força(0), b = força(1); ok('homocinética sofre mais com a roda virada', b > a * 1.15, `${a.toFixed(2)} e ${b.toFixed(2)}`); }
+{ const força = (v, z) => { const j = faz('l200', { bloqD: 'bl2', bloqT: 'bl2', pneu: 'razr-328', altura: 'al4' }, [{ t: 'livre', len: 20 }, { t: 'pedras', len: 60, alt: 0.45 }, { t: 'livre', len: 20 }], z); j.marcha = 'baixa'; j.trava = true; let mx = 0; anda(j, 7, t => ({ gas: 1, re: 0, vira: v }), q => { mx = Math.max(mx, q.rodas[0].carga, q.rodas[1].carga); }); return mx; }, media = v => [44, 47, 50, 53, 56].reduce((x, z) => x + força(v, z) / 5, 0), a = media(0), b = media(1); ok('homocinética sofre mais com a roda virada', b > a * 1.15, `${a.toFixed(2)} e ${b.toFixed(2)}`); }
 // embreagem
 { const j = faz('hilux', {}); j.guincho = null; for (let k = 0; k < 600; k++) { j.anda(1 / 60, { gas: 1, re: 0, vira: 0 }); j.v = [0, 0, 0]; for (const r of j.rodas) r.w = 0; } ok('embreagem frita segurando o carro no pé', j.fritou > 0.6, j.fritou.toFixed(2)); }
 // guincho e bateria

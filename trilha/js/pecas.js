@@ -19,28 +19,28 @@ export const PECAS = {
     { id: 'gm151', nome: 'GM 151 2.5', info: '4 cilindros, gasolina (Engesa 4, Opala)', comb: 'g', cil: 4, cv: 88, rCv: 4400, kgfm: 19.2, rT: 2400, corte: 5000, lenta: 700, massa: 165, preco: 5800, ok: 1, c: 62, carb: 1, casa: ['clark260', 'clark240', 'clark2615'] },
     { id: 'gm250s', nome: 'GM 250-S 4.1', info: '6 cilindros, gasolina (Engesa 4, Opala SS)', comb: 'g', cil: 6, cv: 138, rCv: 4000, kgfm: 29.5, rT: 2000, corte: 4900, lenta: 700, massa: 222, preco: 14500, ok: 1, c: 84, carb: 1, casa: ['clark260', 'clark240', 'clark2615'] },
     { id: 'v8302', nome: 'Ford 302 V8', info: '8 cilindros, gasolina (Maverick)', comb: 'g', cil: 8, cv: 199, rCv: 4600, kgfm: 39.5, rT: 2400, corte: 5400, lenta: 650, massa: 235, preco: 26000, c: 68, largo: 64, carb: 1, casa: ['clark240'] },
-    { id: 'om324', nome: 'Mercedes OM-324 3.4', info: '4 cilindros, diesel', comb: 'd', cil: 4, cv: 78, rCv: 3000, kgfm: 21, rT: 1700, corte: 3200, lenta: 600, massa: 310, preco: 7000, c: 84, casa: ['band4'] },
-    { id: 'om314', nome: 'Mercedes OM-314 3.8', info: '4 cilindros, diesel', comb: 'd', cil: 4, cv: 85, rCv: 2800, kgfm: 24, rT: 1800, corte: 3100, lenta: 600, massa: 320, preco: 9000, ok: 1, c: 84, casa: ['band4'] },
-    { id: 'om364', nome: 'Mercedes OM-364 4.0', info: '4 cilindros, diesel', comb: 'd', cil: 4, cv: 90, rCv: 2800, kgfm: 27, rT: 1500, corte: 3100, lenta: 600, massa: 325, preco: 12000, c: 84, casa: ['band4', 'band5'] },
-    { id: 't14b', nome: 'Toyota 14B 3.7', info: '4 cilindros, diesel', comb: 'd', cil: 4, cv: 96, rCv: 3400, kgfm: 24.4, rT: 2200, corte: 3800, lenta: 650, massa: 290, preco: 16000, ok: 1, c: 80, casa: ['band5', 'band4'] },
-    { id: 'mwm229', nome: 'MWM D229-4 3.9', info: '4 cilindros, diesel (F1000)', comb: 'd', cil: 4, cv: 83, rCv: 3000, kgfm: 25.3, rT: 1600, corte: 3200, lenta: 650, massa: 360, preco: 9500, ok: 1, c: 84, casa: ['clark240', 'clark2615', 'eaton2305a', 'eaton2305c'] },
-    { id: 'q20b', nome: 'Perkins Q20B 3.9', info: '4 cilindros, diesel (D20, Engesa)', comb: 'd', cil: 4, cv: 86, rCv: 2800, kgfm: 27.5, rT: 1500, corte: 3100, lenta: 650, massa: 330, preco: 10500, ok: 1, c: 82, casa: ['clark240', 'clark2615', 'clark260'] },
-    { id: 'hs28', nome: 'Maxion HS 2.8 turbo', info: '4 cilindros, turbodiesel', comb: 'd', cil: 4, cv: 132, rCv: 3800, kgfm: 34, rT: 1800, corte: 4200, lenta: 750, massa: 230, preco: 22000, deFabrica: 1, c: 68, casa: ['r380', 'eaton2405'] },
-    { id: 'tdi300', nome: 'Land Rover 300Tdi 2.5', info: '4 cilindros, turbodiesel (Defender)', comb: 'd', cil: 4, cv: 113, rCv: 4000, kgfm: 27, rT: 1800, corte: 4500, lenta: 750, massa: 205, preco: 17000, deFabrica: 1, ok: 1, c: 68, casa: ['r380'] },
-    { id: 'mwm28', nome: 'MWM Sprint 2.8 (4.07 TCA)', info: '4 cilindros, turbodiesel (Troller, S10)', comb: 'd', cil: 4, cv: 132, rCv: 3600, kgfm: 34.7, rT: 1800, corte: 4200, lenta: 750, massa: 235, preco: 21000, deFabrica: 1, ok: 1, c: 70, casa: ['eaton2405', 'eaton2305c'] },
-    { id: 'mwm28e', elet: 1, nome: 'MWM Sprint 2.8 eletrônico (4.07 TCE)', info: '4 cilindros, turbodiesel (Marruá, S10)', comb: 'd', cil: 4, cv: 140, rCv: 3500, kgfm: 34.7, rT: 1800, corte: 4200, lenta: 750, massa: 235, preco: 23500, deFabrica: 1, ok: 1, c: 70, casa: ['eaton2405', 'eaton2305c', 'eaton2305m'] },
-    { id: 'isf28', elet: 1, nome: 'Cummins ISF 2.8', info: '4 cilindros, turbodiesel (Marruá)', comb: 'd', cil: 4, cv: 150, rCv: 3200, kgfm: 36.7, rT: 1900, corte: 3900, lenta: 750, massa: 214, preco: 27500, deFabrica: 1, ok: 1, c: 70, casa: ['eaton2305m', 'eaton2405'] },
-    { id: 'ngd30', elet: 1, nome: 'MWM NGD 3.0 eletrônico', info: '4 cilindros, turbodiesel (Troller, Ranger)', comb: 'd', cil: 4, cv: 163, rCv: 3800, kgfm: 38.8, rT: 1900, corte: 4400, lenta: 750, massa: 245, preco: 27000, deFabrica: 1, ok: 1, c: 72, casa: ['eaton2405'] },
+    { id: 'om324', nome: 'Mercedes OM-324 3.4', info: '4 cilindros, diesel aspirado', comb: 'd', cil: 4, cv: 78, rCv: 3000, kgfm: 21, rT: 1700, corte: 3200, lenta: 600, massa: 310, preco: 7000, c: 84, casa: ['band4'] },
+    { id: 'om314', nome: 'Mercedes OM-314 3.8', info: '4 cilindros, diesel aspirado', comb: 'd', cil: 4, cv: 85, rCv: 2800, kgfm: 24, rT: 1800, corte: 3100, lenta: 600, massa: 320, preco: 9000, ok: 1, c: 84, casa: ['band4'] },
+    { id: 'om364', nome: 'Mercedes OM-364 4.0', info: '4 cilindros, diesel aspirado', comb: 'd', cil: 4, cv: 90, rCv: 2800, kgfm: 27, rT: 1500, corte: 3100, lenta: 600, massa: 325, preco: 12000, c: 84, casa: ['band4', 'band5'] },
+    { id: 't14b', nome: 'Toyota 14B 3.7', info: '4 cilindros, diesel aspirado', comb: 'd', cil: 4, cv: 96, rCv: 3400, kgfm: 24.4, rT: 2200, corte: 3800, lenta: 650, massa: 290, preco: 16000, ok: 1, c: 80, casa: ['band5', 'band4'] },
+    { id: 'mwm229', nome: 'MWM D229-4 3.9', info: '4 cilindros, diesel aspirado (F1000)', comb: 'd', cil: 4, cv: 83, rCv: 3000, kgfm: 25.3, rT: 1600, corte: 3200, lenta: 650, massa: 360, preco: 9500, ok: 1, c: 84, casa: ['clark240', 'clark2615', 'eaton2305a', 'eaton2305c'] },
+    { id: 'q20b', nome: 'Perkins Q20B 3.9', info: '4 cilindros, diesel aspirado (D20, Engesa)', comb: 'd', cil: 4, cv: 86, rCv: 2800, kgfm: 27.5, rT: 1500, corte: 3100, lenta: 650, massa: 330, preco: 10500, ok: 1, c: 82, casa: ['clark240', 'clark2615', 'clark260'] },
+    { id: 'hs28', nome: 'Maxion HS 2.8 turbo', info: '4 cilindros, turbodiesel', comb: 'd', cil: 4, cv: 132, rCv: 3800, kgfm: 34, rT: 1800, corte: 4200, lenta: 750, massa: 230, preco: 22000, fab: { bar: 1.1, a: 700, b: 1550, ic: 1 }, c: 68, casa: ['r380', 'eaton2405'] },
+    { id: 'tdi300', nome: 'Land Rover 300Tdi 2.5', info: '4 cilindros, turbodiesel (Defender)', comb: 'd', cil: 4, cv: 113, rCv: 4000, kgfm: 27, rT: 1800, corte: 4500, lenta: 750, massa: 205, preco: 17000, fab: { bar: 0.9, a: 750, b: 1600, ic: 1 }, ok: 1, c: 68, casa: ['r380'] },
+    { id: 'mwm28', nome: 'MWM Sprint 2.8 (4.07 TCA)', info: '4 cilindros, turbodiesel (Troller, S10)', comb: 'd', cil: 4, cv: 132, rCv: 3600, kgfm: 34.7, rT: 1800, corte: 4200, lenta: 750, massa: 235, preco: 21000, fab: { bar: 1.1, a: 700, b: 1550, ic: 1 }, ok: 1, c: 70, casa: ['eaton2405', 'eaton2305c'] },
+    { id: 'mwm28e', elet: 1, nome: 'MWM Sprint 2.8 eletrônico (4.07 TCE)', info: '4 cilindros, turbodiesel (Marruá, S10)', comb: 'd', cil: 4, cv: 140, rCv: 3500, kgfm: 34.7, rT: 1800, pl: 2400, corte: 4200, lenta: 750, massa: 235, preco: 23500, fab: { bar: 1.2, a: 700, b: 1500, ic: 1 }, ok: 1, c: 70, casa: ['eaton2405', 'eaton2305c', 'eaton2305m'] },
+    { id: 'isf28', elet: 1, nome: 'Cummins ISF 2.8', info: '4 cilindros, turbodiesel (Marruá)', comb: 'd', cil: 4, cv: 150, rCv: 3200, kgfm: 36.7, rT: 1800, pl: 2700, corte: 3900, lenta: 750, massa: 214, preco: 27500, fab: { bar: 1.4, a: 700, b: 1500, ic: 1 }, ok: 1, c: 70, casa: ['eaton2305m', 'eaton2405'] },
+    { id: 'ngd30', elet: 1, nome: 'MWM NGD 3.0 eletrônico', info: '4 cilindros, turbodiesel (Troller, Ranger)', comb: 'd', cil: 4, cv: 163, rCv: 3800, kgfm: 38.8, rT: 1600, pl: 2200, corte: 4400, lenta: 750, massa: 245, preco: 27000, fab: { bar: 1.4, a: 650, b: 1400, ic: 1 }, ok: 1, c: 72, casa: ['eaton2405'] },
     { id: 't3l', nome: 'Toyota 3L 2.8', info: '4 cilindros, diesel aspirado (Hilux)', comb: 'd', cil: 4, cv: 80, rCv: 4000, kgfm: 18.5, rT: 2400, corte: 4400, lenta: 700, massa: 215, preco: 11000, ok: 1, c: 66, casa: ['g52'] },
     { id: 't5l', nome: 'Toyota 5L 3.0', info: '4 cilindros, diesel aspirado (Hilux 1999)', comb: 'd', cil: 4, cv: 90, rCv: 4000, kgfm: 19.6, rT: 2400, corte: 4400, lenta: 700, massa: 218, preco: 13500, ok: 1, c: 66, casa: ['g52'] },
-    { id: '4d56', nome: 'Mitsubishi 4D56-T 2.5', info: '4 cilindros, turbodiesel (L200, Pajero)', comb: 'd', cil: 4, cv: 141, rCv: 4000, kgfm: 30.6, rT: 2000, corte: 4500, lenta: 750, massa: 205, preco: 19500, deFabrica: 1, ok: 1, c: 66, casa: ['v5mt1'] },
-    { id: 'cum4bt', nome: 'Cummins 4BT 3.9', info: '4 cilindros, turbodiesel', comb: 'd', cil: 4, cv: 105, rCv: 2500, kgfm: 36.6, rT: 1600, corte: 2900, lenta: 700, massa: 340, preco: 28000, deFabrica: 1, c: 78, casa: ['nv4500', 'eaton4405'] },
+    { id: '4d56', nome: 'Mitsubishi 4D56-T 2.5', info: '4 cilindros, turbodiesel (L200, Pajero)', comb: 'd', cil: 4, cv: 141, rCv: 4000, kgfm: 30.6, rT: 2000, corte: 4500, lenta: 750, massa: 205, preco: 19500, fab: { bar: 1.1, a: 750, b: 1700, ic: 1 }, ok: 1, c: 66, casa: ['v5mt1'] },
+    { id: 'cum4bt', nome: 'Cummins 4BT 3.9', info: '4 cilindros, turbodiesel', comb: 'd', cil: 4, cv: 105, rCv: 2500, kgfm: 36.6, rT: 1600, corte: 2900, lenta: 700, massa: 340, preco: 28000, fab: { bar: 0.9, a: 700, b: 1350, ic: 0 }, c: 78, casa: ['nv4500', 'eaton4405'] },
   ],
   turbo: [
-    { id: 'tb0', nome: 'Aspirado', info: 'Sem kit turbo', preco: 0 },
+    { id: 'tb0', nome: 'Sem turbo', info: 'Motor aspirado', preco: 0 },
     { id: 'tb1', nome: 'Turbina pequena', info: 'Enche cedo, até 1,0 bar', bar: 1.0, a: 0.28, b: 0.5, massa: 14, preco: 4800 },
-    { id: 'tb2', nome: 'Turbina média', info: 'Equilibrada, até 1,6 bar', bar: 1.6, a: 0.36, b: 0.66, massa: 18, preco: 7500 },
-    { id: 'tb3', nome: 'Turbina grande', info: 'Só acorda em alta, até 2,4 bar', bar: 2.4, a: 0.48, b: 0.84, massa: 23, preco: 12500 },
+    { id: 'tb2', nome: 'Turbina média', info: 'Equilibrada, até 1,6 bar', bar: 1.6, a: 0.28, b: 0.55, massa: 18, preco: 7500 },
+    { id: 'tb3', nome: 'Turbina grande', info: 'Só acorda em alta, até 2,4 bar', bar: 2.4, a: 0.42, b: 0.76, massa: 23, preco: 12500 },
   ],
   bomba: [
     { id: 'bo0', nome: 'De fábrica', info: 'Injeção como saiu da concessionária', forca: 1, baixo: 1, calor: 0, preco: 0 },
@@ -252,7 +252,7 @@ export const peca = (campo, id) => { const l = listaDe(campo); return l.find(p =
 
 export function montagemOriginal(j) {
   const m = {}; for (const c in LISTA) m[c] = listaDe(c)[0].id;
-  return { ...m, v: 5, guincho: 'gu1', bloqD: 'bl0', bloqT: 'bl0', ...j.orig, marchas: null, reduzida: null, pressao: 0.7, mola: 1, cor: j.cor, corRoda: j.corRoda || '#d9d0b4' };
+  return { ...m, v: 6, guincho: 'gu1', bloqD: 'bl0', bloqT: 'bl0', ...j.orig, marchas: null, reduzida: null, pressao: 0.7, mola: 1, cor: j.cor, corRoda: j.corRoda || '#d9d0b4' };
 }
 // Conserta montagem salva: peça que sumiu do catálogo volta para a original
 export function acerta(j, m) {
@@ -262,30 +262,49 @@ export function acerta(j, m) {
   if (PNEU_ANTIGO[r.pneu]) r.pneu = PNEU_ANTIGO[r.pneu];
   if (r.relacao === 4.89) r.relacao = 4.88;
   for (const c in LISTA) if (!listaDe(c).some(p => p.id === r[c])) r[c] = o[c];
-  const antes = r.cambio, cx = r.caixa; repara(j, r, o); r.v = 5; if (r.cambio !== antes) r.marchas = null; if (r.caixa !== cx) r.reduzida = null;
+  const antes = r.cambio, cx = r.caixa; repara(j, r, o); r.v = 6; if (r.cambio !== antes) r.marchas = null; if (r.caixa !== cx) r.reduzida = null;
   const n = peca('cambio', r.cambio).m.length; if (!Array.isArray(r.marchas) || r.marchas.length !== n || !r.marchas.every(v => v >= 0.5 && v <= 9)) r.marchas = null;
   if (!(r.reduzida >= 1.2 && r.reduzida <= 7)) r.reduzida = null; r.pressao = lim(+r.pressao || 0.7, 0.2, 2.4); r.mola = lim(+r.mola || 1, 0.75, 1.35);
+  // até a versão 5 o kit somava com o turbo de fábrica; agora entra no lugar dele, então sobe a pressão para ninguém perder força
+  const fab = peca('motor', r.motor).fab, bar = peca('turbo', r.turbo).bar; if (m && !(m.v >= 6) && fab && bar) r.pressao = Math.max(r.pressao, Math.min(bar, fab.bar + 0.3));
   return r;
 }
 
-// Curva do motor: torque em kgfm para cada rotação, já com preparo, turbo e limite de combustível
+// "Sem peça" muda de nome conforme o motor: quem já é turbo de fábrica não aparece como aspirado
+const v1 = v => v.toFixed(1).replace('.', ',');
+export function vista(campo, p, motor) {
+  const f = peca('motor', motor).fab;
+  if (campo === 'turbo' && !p.bar && f) return { ...p, nome: 'Turbina de fábrica', info: `Já vem no motor: ${v1(f.bar)} bar, cheia a ${f.b.toLocaleString('pt-BR')} rpm` };
+  if (campo === 'intercooler' && p.id === 'ic0' && f?.ic) return { ...p, nome: 'Intercooler de fábrica', info: 'Já vem com o motor turbo' };
+  return p;
+}
+// Pressão que a turbina escolhida dá em cada rotação. A de fábrica (fab) começa a encher em a e está cheia em b
+const enche = (bar, a, b) => n => bar * suave(a, b, n);
+// Curva do motor: torque em kgfm para cada rotação, já com preparo, turbo e limite de combustível.
+// Aspirado: sobe aos poucos até rT. Turbo de fábrica: fraco sem pressão, enche cedo e segura o torque cheio de rT até pl.
+// Depois disso a potência ainda cresce, cada vez menos, e chega no número da ficha exatamente em rCv.
 export function curva(m) {
-  const M = peca('motor', m.motor), tb = peca('turbo', m.turbo), pr = peca('preparo', m.preparo), bc = peca('bicos', m.bicos), ic = m.intercooler === 'ic1', bo = peca('bomba', m.bomba), livre = m.escape === 'es1' ? 1.03 : 1;
-  const rCv = M.rCv * (pr.giro || 1), corte = M.corte * (pr.giro || 1), tCv = 716.2 * M.cv / M.rCv, queda = M.comb === 'd' ? 0.42 : 0.5;
-  const bar = tb.bar ? Math.min(m.pressao, tb.bar) * (M.deFabrica ? 0.55 : 1) : 0; // motor que já é turbo ganha menos
-  const pressao = n => !bar ? 0 : bar * suave(tb.a * corte, tb.b * corte, n);
+  const M = peca('motor', m.motor), tb = peca('turbo', m.turbo), pr = peca('preparo', m.preparo), bc = peca('bicos', m.bicos), ic = m.intercooler === 'ic1', bo = peca('bomba', m.bomba), livre = m.escape === 'es1' ? 1.03 : 1, F = M.fab;
+  const rCv = M.rCv * (pr.giro || 1), corte = M.corte * (pr.giro || 1), fim = M.pl || M.rT, cvM = M.cv * (pr.giro || 1), cvF = M.kgfm * fim / 716.2, k = M.kgfm / 716.2 * (rCv - fim) / (cvM - cvF);
+  const rende = ic ? 0.78 : F?.ic ? 0.74 : 0.66, rendeF = F?.ic ? 0.74 : 0.66, pFab = F ? enche(F.bar, F.a, F.b) : () => 0;
+  const kit = tb.bar ? Math.min(m.pressao, tb.bar) : 0, pressao = kit ? enche(kit, tb.a * corte, tb.b * corte) : pFab, bar = kit || F?.bar || 0;
+  const original = n => {
+    if (n > fim) return 716.2 * (cvM - (cvM - cvF) * Math.abs(1 - (n - fim) / (rCv - fim)) ** k) / n;
+    if (n >= M.rT) return M.kgfm; const x = ((M.rT - n) / M.rT) ** 1.7;
+    return F ? M.kgfm * (1 - 0.25 * x) * (1 + pFab(n) * rendeF) / (1 + F.bar * rendeF) : M.kgfm * (1 - (M.comb === 'd' ? 0.42 : 0.5) * x);
+  };
+  const teto = n => 716.2 * M.cv * bc.vaz * (bo.vaz || 1) / Math.max(n, M.rT * 0.9); // combustível disponível
   const T = n => {
     if (n >= corte * 1.03) return 0;
-    let t; if (n < M.rT) t = M.kgfm * (1 - queda * ((M.rT - n) / M.rT) ** 1.7); else t = M.kgfm + (tCv - M.kgfm) * ((n - M.rT) / (rCv - M.rT)) ** 1.8;
-    const f = suave(M.rT * 0.6, rCv, n); t *= (pr.baixo + (pr.pico - pr.baixo) * f) * (bo.baixo + (bo.forca - bo.baixo) * f) * livre; if (tb.bar) t *= 0.97; // contrapressão da turbina
-    t *= 1 + pressao(n) * (ic ? 0.78 : 0.66);
-    const teto = 716.2 * M.cv * bc.vaz * (bo.vaz || 1) / Math.max(n, M.rT * 0.9); // combustível disponível
-    if (t > teto) t = teto; if (n > corte) t *= Math.max(0, 1 - (n - corte) / (corte * 0.03));
+    const f = suave(M.rT * 0.6, rCv, n); let t = original(n) * (pr.baixo + (pr.pico - pr.baixo) * f) * (bo.baixo + (bo.forca - bo.baixo) * f) * livre; if (kit && !F) t *= 0.97; // contrapressão da turbina
+    t *= (1 + pressao(n) * rende) / (1 + pFab(n) * rendeF); // no motor que já é turbo, a turbina nova entra no lugar da antiga
+    t = Math.min(t, teto(n)); if (n > corte) t *= Math.max(0, 1 - (n - corte) / (corte * 0.03));
     return Math.max(0, t);
   };
   let cv = 0, rcv = 0, kg = 0, rkg = 0, falta = false;
-  for (let n = M.lenta; n <= corte; n += 25) { const t = T(n), c = t * n / 716.2; if (c > cv) { cv = c; rcv = n; } if (t > kg + 1e-6) { kg = t; rkg = n; } if (t >= 716.2 * M.cv * bc.vaz * (bo.vaz || 1) / Math.max(n, M.rT * 0.9) - 1e-6) falta = true; }
-  return { T, pressao, M, rCvRef: rCv, corte, lenta: M.lenta, cv, rcv, kgfm: kg, rkg, falta, bar, limite: M.kgfm * peca('miolo', m.miolo).forca };
+  for (let n = M.lenta; n <= corte; n += 25) { const t = T(n), c = t * n / 716.2; if (c > cv + 1e-6) { cv = c; rcv = n; } if (t > kg + 1e-6) { kg = t; rkg = n; } if (t >= teto(n) - 1e-6) falta = true; }
+  let acorda = 0; if (bar) { acorda = M.lenta; while (T(acorda) < kg * 0.85) acorda += 25; acorda = Math.min(acorda, rkg * 0.85); } // giro em que a turbina já empurra: é onde o piloto segura a embreagem
+  return { T, pressao, acorda, M, rCvRef: rCv, corte, lenta: M.lenta, cv, rcv, kgfm: kg, rkg, falta, bar, kit, fraca: !!(kit && F && kit * rende <= F.bar * rendeF), limite: M.kgfm * peca('miolo', m.miolo).forca };
 }
 
 // Junta base + montagem em tudo que a física e a oficina precisam
@@ -303,10 +322,11 @@ export function monta(j, mt) {
   if (cv.kgfm > cv.limite) avisos.push(['miolo', `Motor passa do limite do miolo (${cv.limite.toFixed(0)} kgfm): vai estourar junta.`]);
   if (cv.kgfm > segEmb) avisos.push(['embreagem', `Embreagem segura ${segEmb.toFixed(0)} kgfm: vai patinar.`]);
   if (cv.kgfm > cx.seg) avisos.push(['cambio', `Câmbio aguenta ${cx.seg} kgfm: risco de quebrar.`]);
-  if (cv.bar && cv.falta) avisos.push(['bicos', 'Falta combustível para a pressão do turbo: bico de maior vazão libera mais.']);
+  if (cv.fraca) avisos.push(['turbo', `Este motor já trabalha com ${v1(cv.M.fab.bar)} bar de fábrica: com ${v1(cv.kit)} bar nesta turbina ele perde força.`]);
+  if (cv.kit && cv.falta) avisos.push(['bicos', 'Falta combustível para a pressão do turbo: bico de maior vazão libera mais.']);
   if (ct.seg < cv.kgfm * 9.81 * marchas[0] * 1.02) avisos.push(['caixa', 'Caixa de transferência no limite com essa primeira marcha.']);
   // gases do escape: diesel aberto esquenta, turbina e intercooler dão ar e esfriam
-  const egt = cv.M.comb !== 'd' ? 0 : 1 + P('bomba').calor - (cv.bar && m.bomba === 'bo1' ? 0.13 : 0) - (m.intercooler === 'ic1' ? 0.1 : 0) - (P('escape').solto ? 0.05 : 0);
+  const egt = cv.M.comb !== 'd' ? 0 : 1 + P('bomba').calor - (cv.kit && m.bomba === 'bo1' ? 0.13 : 0) - (m.intercooler === 'ic1' ? 0.1 : 0) - (P('escape').solto ? 0.05 : 0);
   if (egt > 1.12) avisos.push(['bomba', 'Escape muito quente com o pé embaixo: turbina e intercooler dão ar para queimar esse diesel.']);
   // quanto cada eixo aguenta de pneu (tabela de limites) e que relação esse pneu pede
   const forte = e => m.semieixo === 'se1' && e.hd ? e.hd : e.pn, capDe = e => e.cap * (1 + (forte(e) - e.pn) * 0.12) * Math.min(1, (forte(e) + 0.6) / pn.d) ** 2;

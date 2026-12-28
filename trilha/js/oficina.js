@@ -1,5 +1,5 @@
 // Tela da oficina: galpão, montagem, regulagem, ficha e dinamômetro. As regras do que é seu ficam em garagem.js.
-import { GRUPOS, CORES, NOMES_COR, listaDe, nomeLista, peca, monta, curva } from './pecas.js';
+import { vista, GRUPOS, CORES, NOMES_COR, listaDe, nomeLista, peca, monta, curva } from './pecas.js';
 import { JIPES } from './jipes.js';
 import { MODELOS, TIPOS } from './pneus.js';
 import { carda } from './encaixe.js';
@@ -37,7 +37,7 @@ export class Oficina extends Garagem {
       }
       if (!x.ok) return this.recado(`A adaptação custa ${real(x.custo)}. Faltam ${real(x.custo - this.d.din)}.`, 6000);
       this.som.x && this.som.pancada(0.4); this.aoMudar(); this.desenha();
-      const t = (x.de ? `Saiu do ${x.de.nome}, que ficou com ${x.ficou.nome}. ` : '') + (x.foi.length ? 'Foi junto: ' + x.foi.map(c => peca(c, x.m[c]).nome).join(', ') + '.' : ''); if (t) this.recado(t, 6000); document.querySelector(`#ofCorpo [data-p="${d.p}"]`)?.focus({ preventScroll: true }); return;
+      const t = (x.de ? `Saiu do ${x.de.nome}, que ficou com ${x.ficou.nome}. ` : '') + (x.foi.length ? 'Foi junto: ' + x.foi.map(c => vista(c, peca(c, x.m[c]), x.m.motor).nome).join(', ') + '.' : ''); if (t) this.recado(t, 6000); document.querySelector(`#ofCorpo [data-p="${d.p}"]`)?.focus({ preventScroll: true }); return;
     }
     if (d.cor) this.pinta('cor', d.cor); if (d.roda) this.pinta('corRoda', d.roda);
     if (d.loja) { this.aoLoja?.(d.loja); return; }
@@ -80,10 +80,11 @@ export class Oficina extends Garagem {
   }
   pecas(g, m, e, av) {
     const linhas = g.campos.filter(c => !c[3] || c[3] === this.j.carroceria).map(([campo, nome]) => {
-      const at = peca(campo, m[campo]), ab = this.aberto === campo, L = this.d.livre;
-      const linha = p => {
+      const at = vista(campo, peca(campo, m[campo]), m.motor), ab = this.aberto === campo, L = this.d.livre;
+      const linha = q => {
+        const p = vista(campo, q, m.motor);
         const x = this.plano(this.j, campo, p.id), usa = p.id === m[campo], orig = this.original()[campo] === p.id, nao = x.n === 2 && !usa, k = this.chave(campo, p.id), n = this.d.galpao[k] || 0, fora = !L && !usa && !n && this.preco(campo, p.id) ? this.quemUsa(k).find(u => u.j !== this.j) : null, outras = !L && !nao && !usa ? x.faltam.filter(q => q.k !== k || (n && q.n)) : [];
-        const nota = nao ? `<em class="nao">Não cabe. ${x.t}</em>` : x.n === 1 && !usa ? `<em class="ad">Com adaptação: ${x.itens.map(a => a.t).join('; ')}.</em>` : '', junto = !nao && !usa && x.foi.length ? `<em class="ad">Vai junto: ${x.foi.map(c => peca(c, x.m[c]).nome).join(', ')}.</em>` : '', falta = outras.length ? `<em class="nao">Falta no galpão: ${outras.map(q => q.p.nome).join(', ')}.</em>` : '';
+        const nota = nao ? `<em class="nao">Não cabe. ${x.t}</em>` : x.n === 1 && !usa ? `<em class="ad">Com adaptação: ${x.itens.map(a => a.t).join('; ')}.</em>` : '', junto = !nao && !usa && x.foi.length ? `<em class="ad">Vai junto: ${x.foi.map(c => vista(c, peca(c, x.m[c]), x.m.motor).nome).join(', ')}.</em>` : '', falta = outras.length ? `<em class="nao">Falta no galpão: ${outras.map(q => q.p.nome).join(', ')}.</em>` : '';
         return [nao, `<button data-campo="${campo}" data-p="${p.id}" aria-pressed="${usa}"${nao ? ' aria-disabled="true"' : ''}><b>${L || campo !== 'pneu' ? p.medida || p.nome : p.nome}</b><span>${this.dado(campo, p)}</span>${nota}${junto}${falta}<i>${usa ? 'Montado' : nao ? 'Não cabe' : fora ? 'No ' + fora.j.nome : x.custo ? 'Adaptar ' + real(x.custo) : 'Montar'}${n > 1 ? `, tem ${n}` : ''}${orig ? ', original' : ''}</i></button>`];
       };
       // na carreira só aparece o que é seu: na prateleira, neste jipe ou em outro
@@ -108,7 +109,7 @@ export class Oficina extends Garagem {
   }
   dado(c, p) {
     const ap = 'ok' in p || !['motor', 'cambio', 'caixa'].includes(c) ? '' : ', aproximado';
-    if (c === 'motor') return `${p.info}. ${p.cv} cv a ${nf(p.rCv)} rpm, ${nf(p.kgfm, 1)} kgfm a ${nf(p.rT)} rpm, ${p.massa} kg${ap}`;
+    if (c === 'motor') return `${p.info}. ${p.cv} cv a ${nf(p.rCv)} rpm, ${nf(p.kgfm, 1)} kgfm ${p.pl ? `de ${nf(p.rT)} a ${nf(p.pl)}` : 'a ' + nf(p.rT)} rpm, ${p.fab ? `turbo de fábrica com ${nf(p.fab.bar, 1)} bar, ` : ''}${p.massa} kg${ap}`;
     if (c === 'cambio') return `${p.info}. ${p.m.map(v => nf(v, 2)).join(' / ')}. Aguenta ${nf(p.seg)} kgfm${ap}`;
     if (c === 'caixa') return `${p.info}. Alta ${nf(p.alta, 2)}, reduzida ${nf(p.baixa, 2)}${ap}`;
     if (c === 'dianteiro' || c === 'traseiro') return `${p.info}. Pneu até ${p.pn}"${p.hd && p.hd > p.pn ? ` (${p.hd}" com cromo-moly)` : ''}. Resistência ${nf(p.cap / 1000, 1)} de 26, ${p.massa} kg`;
@@ -124,7 +125,7 @@ export class Oficina extends Garagem {
     const L = [['Potência', nf(n.cv) + ' cv', dif(n.cv, o.cv)], ['Torque', nf(n.kgfm, 1) + ' kgfm', dif(n.kgfm, o.kgfm, 1)], ['Peso', nf(n.massa) + ' kg', dif(n.massa, o.massa)], ['Peso por cavalo', nf(n.massa / n.cv, 1) + ' kg/cv', dif(n.massa / n.cv, o.massa / o.cv, 1)], ['Redução total', nf(n.crawl) + ':1', dif(n.crawl, o.crawl)], ['Final no asfalto', nf(n.final) + ' km/h', dif(n.final, o.final)], ['Vão livre no eixo', nf(n.livre * 100) + ' cm', dif(n.livre * 100, o.livre * 100)]];
     const mx = Math.max(...n.vel.map(v => v[0]));
     return (e.avisos.length ? e.avisos.map(a => `<p class="aviso">${a[1]}</p>`).join('') : '') +
-      `<h3>Dinamômetro</h3><div class="graf" id="gCv"></div><div class="graf" id="gKg"></div><p class="legenda"><i></i>Sua montagem <i class="o"></i>Original de fábrica</p>` +
+      `<h3>Dinamômetro</h3><div class="graf" id="gCv"></div><div class="graf" id="gKg"></div>${e.curva.bar ? '<div class="graf" id="gBar"></div>' : ''}<p class="legenda"><i></i>Sua montagem <i class="o"></i>Original de fábrica</p>` +
       `<h3>Ficha</h3><table class="ficha"><tbody>${L.map(([a, b, c]) => `<tr><th scope="row">${a}</th><td>${b}</td><td>${c}</td></tr>`).join('')}</tbody></table>` +
       (e.adapta.length ? `<h3>Adaptações deste jipe</h3><ul class="adapta">${e.adapta.map(a => `<li><b>${NOME[a.campo]}, ${peca(a.campo, m[a.campo]).nome}</b>: ${a.t}</li>`).join('')}</ul>` : '') +
       `<h3>Velocidade máxima por marcha</h3><table class="ficha marchas"><thead><tr><th></th><th>Relação</th><th>Alta</th><th>Reduzida</th></tr></thead><tbody>${n.vel.map((v, k) => `<tr><th scope="row">${k + 1}ª</th><td>${nf(e.marchas[k], 2)}</td><td>${nf(v[0])} km/h</td><td>${nf(v[1])} km/h</td></tr>`).join('')}</tbody></table>` +
@@ -132,12 +133,12 @@ export class Oficina extends Garagem {
   }
   graficos(e, m) {
     const a = e.curva, b = curva(this.original());
-    for (const [id, nome, un, f, d] of [['gCv', 'Potência', 'cv', (c, n) => c.T(n) * n / 716.2, 0], ['gKg', 'Torque', 'kgfm', (c, n) => c.T(n), 1]]) {
-      const el = $(id), W = Math.max(220, el.clientWidth), H = 132, l = 34, r = 10, t = 26, bx = 20, x1 = Math.max(a.corte, b.corte), x0 = 500, serie = c => { const p = []; for (let n = c.lenta; n <= c.corte; n += 50) p.push([n, f(c, n)]); return p; };
-      const A = serie(a), B = serie(b), top = Math.max(...A.map(p => p[1]), ...B.map(p => p[1])), ps = [5, 10, 20, 25, 50, 100, 200, 250].find(s => top / s <= 3.6) || 500, my = Math.ceil(top / ps) * ps;
+    for (const [id, nome, un, f, d] of [['gCv', 'Potência', 'cv', (c, n) => c.T(n) * n / 716.2, 0], ['gKg', 'Torque', 'kgfm', (c, n) => c.T(n), 1], ['gBar', 'Pressão do turbo', 'bar', (c, n) => c.pressao(n), 1]]) {
+      const el = $(id); if (!el) continue; const W = Math.max(220, el.clientWidth), H = 132, l = 34, r = 10, t = 26, bx = 20, x1 = Math.max(a.corte, b.corte), x0 = 500, serie = c => { const p = []; for (let n = c.lenta; n <= c.corte; n += 50) p.push([n, f(c, n)]); return p; };
+      const A = serie(a), B = serie(b), top = Math.max(...A.map(p => p[1]), ...B.map(p => p[1])), ps = [0.5, 1, 5, 10, 20, 25, 50, 100, 200, 250].find(s => top / s <= 3.6) || 500, my = Math.ceil(top / ps) * ps;
       const X = n => l + (n - x0) / (x1 - x0) * (W - l - r), Y = v => H - bx - v / my * (H - bx - t), path = p => 'M' + p.map(q => X(q[0]).toFixed(1) + ' ' + Y(q[1]).toFixed(1)).join('L'), pico = A.reduce((q, p) => p[1] > q[1] ? p : q);
       const gx = []; for (let n = 1000; n <= x1; n += x1 > 4500 ? 2000 : 1000) gx.push(n); const gy = []; for (let v = 0; v <= my; v += ps) gy.push(v);
-      el.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="${nome}: pico de ${nf(pico[1], d)} ${un} a ${nf(pico[0])} rpm"><text x="0" y="13" class="tit">${nome}: ${nf(pico[1], d)} ${un} a ${nf(pico[0])} rpm</text>${gy.map(v => `<path class="gr" d="M${l} ${Y(v)}H${W - r}"/><text x="${l - 5}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`).join('')}${gx.map(n => `<text x="${X(n)}" y="${H - 4}" text-anchor="middle">${nf(n)}</text>`).join('')}<path class="lo" d="${path(B)}"/><path class="la" d="${path(A)}"/><circle class="pi" cx="${X(pico[0])}" cy="${Y(pico[1])}" r="4.500"/><g class="mira" visibility="hidden"><path d="M0 ${t}V${H - bx}"/></g></svg><div class="dica" hidden></div>`;
+      el.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="${nome}: pico de ${nf(pico[1], d)} ${un} a ${nf(pico[0])} rpm"><text x="0" y="13" class="tit">${nome}: ${nf(pico[1], d)} ${un} a ${nf(pico[0])} rpm</text>${gy.map(v => `<path class="gr" d="M${l} ${Y(v)}H${W - r}"/><text x="${l - 5}" y="${Y(v) + 4}" text-anchor="end">${nf(v, ps < 1 ? 1 : 0)}</text>`).join('')}${gx.map(n => `<text x="${X(n)}" y="${H - 4}" text-anchor="middle">${nf(n)}</text>`).join('')}<path class="lo" d="${path(B)}"/><path class="la" d="${path(A)}"/><circle class="pi" cx="${X(pico[0])}" cy="${Y(pico[1])}" r="4.500"/><g class="mira" visibility="hidden"><path d="M0 ${t}V${H - bx}"/></g></svg><div class="dica" hidden></div>`;
       const mira = el.querySelector('.mira'), dica = el.querySelector('.dica'), mv = ev => { const q = el.getBoundingClientRect(), n = Math.max(600, Math.min(x1, Math.round((x0 + (ev.clientX - q.left - l) / (W - l - r) * (x1 - x0)) / 50) * 50)), v = c => n < c.lenta || n > c.corte ? '–' : nf(f(c, n), d) + ' ' + un; mira.setAttribute('visibility', 'visible'); mira.setAttribute('transform', `translate(${X(n)} 0)`); dica.hidden = false; dica.textContent = `${nf(n)} rpm: ${v(a)} (original ${v(b)})`; dica.style.left = Math.max(0, Math.min(W - 210, X(n) - 105)) + 'px'; };
       el.onpointermove = el.onpointerdown = mv; el.onpointerleave = () => { mira.setAttribute('visibility', 'hidden'); dica.hidden = true; };
     }

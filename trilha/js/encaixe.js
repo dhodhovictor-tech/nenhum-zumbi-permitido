@@ -23,12 +23,12 @@ export function confere(j, m) {
     else { ad('coxim:' + M.id, 'motor', 'coxim, escape e linha de combustível feitos sob medida', 3200, 10); if (M.c > V.c) ad('cofre:' + M.id, 'motor', `recuar parede corta-fogo e radiador para ganhar ${M.c - V.c} cm`, 2600, 6); }
   }
   if (m.turbo !== 'tb0' && M.carb) ad('injecao:' + M.id, 'turbo', 'trocar carburador por injeção programável', 2800, 3);
-  if (m.intercooler === 'ic1' && m.turbo === 'tb0' && !M.deFabrica) nao(['intercooler'], 'Sem turbo não há ar quente para esfriar.');
+  if (m.intercooler === 'ic1' && m.turbo === 'tb0' && !M.fab) nao(['intercooler'], 'Sem turbo não há ar quente para esfriar.');
   // preparação: bomba mecânica se abre na chave, motor eletrônico se remapeia
   if (m.bomba === 'bo1' && (M.comb !== 'd' || M.elet)) nao(['bomba', 'motor'], M.elet ? 'Este motor é eletrônico: não tem bomba para abrir, o caminho é o remap.' : 'Só motor a diesel com bomba injetora mecânica.');
   if ((m.bomba === 'bo2' || m.bomba === 'bo3') && !M.elet) nao(['bomba', 'motor'], M.comb === 'd' ? 'Motor de bomba mecânica não tem módulo: o caminho é abrir a bomba.' : 'Remap daqui é só para diesel eletrônico.');
   if (m.bomba === 'bo3' && m.escape !== 'es1') nao(['bomba', 'escape'], 'Stage 2 precisa do escapamento direto.');
-  if (m.escape === 'es1' && m.turbo === 'tb0' && !M.deFabrica) nao(['escape', 'turbo'], 'Downpipe é o cano que sai da turbina: motor aspirado não tem.');
+  if (m.escape === 'es1' && m.turbo === 'tb0' && !M.fab) nao(['escape', 'turbo'], 'Downpipe é o cano que sai da turbina: motor aspirado não tem.');
   if (m.pedal === 'pe1' && !M.elet) nao(['pedal', 'motor'], 'Acelerador a cabo não tem atraso eletrônico para tirar.');
   if (m.vedacao === 'vd1' && !M.carb) nao(['vedacao', 'motor'], M.comb === 'd' ? 'Diesel não tem distribuidor nem vela.' : 'Este motor já tem ignição eletrônica protegida.');
   // câmbio no motor, caixa no câmbio, cardã no que sobra
@@ -85,12 +85,12 @@ export function ajusta(j, m, campo) {
     const [x, y] = relacoes(m), r = +m.relacao; if (x <= y && (r < x || r > y)) { m.relacao = PECAS.relacao.map(q => q.id).filter(q => q >= x && q <= y).sort((p, q) => Math.abs(p - r) - Math.abs(q - r))[0]; foi.push('relacao'); }
     if (m.semieixo === 'se1' && ![m.dianteiro, m.traseiro].some(id => peca('dianteiro', id).hd)) { m.semieixo = 'se0'; foi.push('semieixo'); }
   }
-  if ((campo === 'turbo' || campo === 'motor') && m.turbo === 'tb0' && m.intercooler === 'ic1' && !peca('motor', m.motor).deFabrica) { m.intercooler = 'ic0'; foi.push('intercooler'); }
+  if ((campo === 'turbo' || campo === 'motor') && m.turbo === 'tb0' && m.intercooler === 'ic1' && !peca('motor', m.motor).fab) { m.intercooler = 'ic0'; foi.push('intercooler'); }
   const M = peca('motor', m.motor), zera = (c, v) => { if (m[c] !== v) { m[c] = v; foi.push(c); } };
-  if (campo === 'bomba' && m.bomba === 'bo3' && m.escape !== 'es1' && (m.turbo !== 'tb0' || M.deFabrica)) { m.escape = 'es1'; foi.push('escape'); }
+  if (campo === 'bomba' && m.bomba === 'bo3' && m.escape !== 'es1' && (m.turbo !== 'tb0' || M.fab)) { m.escape = 'es1'; foi.push('escape'); }
   if (campo === 'motor' || campo === 'turbo') {
     if (m.bomba === 'bo1' ? M.comb !== 'd' || M.elet : m.bomba !== 'bo0' && !M.elet) zera('bomba', 'bo0'); if (!M.elet) zera('pedal', 'pe0'); if (!M.carb) zera('vedacao', 'vd0');
-    if (m.turbo === 'tb0' && !M.deFabrica) { zera('escape', 'es0'); if (m.bomba === 'bo3') zera('bomba', 'bo2'); }
+    if (m.turbo === 'tb0' && !M.fab) { zera('escape', 'es0'); if (m.bomba === 'bo3') zera('bomba', 'bo2'); }
   }
   if (campo === 'escape' && m.escape === 'es0' && m.bomba === 'bo3') zera('bomba', 'bo2');
   if (campo === 'teto' && m.bagageiro !== 'ba0' && (m.teto === 'te0' ? j.capota : m.teto) !== 'te3') { m.bagageiro = 'ba0'; foi.push('bagageiro'); }

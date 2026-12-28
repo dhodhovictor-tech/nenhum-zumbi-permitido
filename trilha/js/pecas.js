@@ -149,8 +149,8 @@ export const PECAS = {
   frente: [{ id: 'fr0', nome: 'Farol quadrado', info: 'Bandeirante de 1990 em diante', preco: 0 }, { id: 'fr1', nome: 'Farol redondo', info: 'Bandeirante mais antiga, grade com o nome', preco: 1200 }],
   bagageiro: [{ id: 'ba0', nome: 'Sem bagageiro', preco: 0 }, { id: 'ba2', nome: 'Bagageiro de teto', info: 'Precisa de teto rígido', massa: 30, preco: 1600 }],
 };
-export const CORES = ['#5d6b3a', '#c9c3ae', '#d8842a', '#a5281e', '#2f6f8f', '#e0b52c', '#f0eee6', '#1f2422', '#4a7a4a', '#6d3b2a', '#7d8a92', '#c65a8a'];
-export const NOMES_COR = ['verde oliva', 'areia', 'laranja', 'vermelho', 'azul', 'amarelo', 'branco', 'preto', 'verde', 'marrom', 'cinza', 'rosa'];
+export const CORES = ['#5d6b3a', '#c9c3ae', '#d8842a', '#a5281e', '#2f6f8f', '#e0b52c', '#f0eee6', '#1f2422', '#4a7a4a', '#6d3b2a', '#7d8a92', '#c65a8a', '#d9ae4a', '#c4a878', '#4b4947'];
+export const NOMES_COR = ['verde oliva', 'areia', 'laranja', 'vermelho', 'azul', 'amarelo', 'branco', 'preto', 'verde', 'marrom', 'cinza', 'rosa', 'mostarda', 'bege', 'grafite'];
 
 // Como a oficina organiza as peças. campo = nome dentro da montagem; lista = onde buscar no catálogo.
 export const GRUPOS = [
@@ -168,11 +168,13 @@ export const peca = (campo, id) => { const l = listaDe(campo); return l.find(p =
 
 export function montagemOriginal(j) {
   const m = {}; for (const c in LISTA) m[c] = listaDe(c)[0].id;
-  return { ...m, guincho: 'gu1', bloqD: 'bl0', bloqT: 'bl0', ...j.orig, marchas: null, reduzida: null, pressao: 0.7, mola: 1, cor: j.cor, corRoda: j.corRoda || '#d9d0b4' };
+  return { ...m, v: 3, guincho: 'gu1', bloqD: 'bl0', bloqT: 'bl0', ...j.orig, marchas: null, reduzida: null, pressao: 0.7, mola: 1, cor: j.cor, corRoda: j.corRoda || '#d9d0b4' };
 }
 // Conserta montagem salva: peça que sumiu do catálogo volta para a original
 export function acerta(j, m) {
   const o = montagemOriginal(j), r = { ...o, ...(m || {}) };
+  // montagem salva antes da versão 3: quem estava com o visual de fábrica ganha o novo de fábrica
+  if (m && !m.v) { r.v = 3; if (({ cinquentao: '#5d6b3a', bandeira: '#c9c3ae #4a7a4a', samuca: '#d8842a' }[j.id] || '').includes(m.cor)) r.cor = o.cor; if (['#d9d0b4', '#e4e2d8', '#dfe0dc'].includes(m.corRoda)) r.corRoda = o.corRoda; r.frente = o.frente; }
   for (const c in LISTA) if (!listaDe(c).some(p => p.id === r[c])) r[c] = o[c];
   const n = peca('cambio', r.cambio).m.length; if (!Array.isArray(r.marchas) || r.marchas.length !== n || !r.marchas.every(v => v >= 0.5 && v <= 9)) r.marchas = null;
   if (!(r.reduzida >= 1.2 && r.reduzida <= 7)) r.reduzida = null; r.pressao = lim(+r.pressao || 0.7, 0.2, 2.4); r.mola = lim(+r.mola || 1, 0.75, 1.35);

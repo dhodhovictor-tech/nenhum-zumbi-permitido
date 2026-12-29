@@ -1,7 +1,6 @@
 // Fretes: o que cada veículo pode levar, quanto pesa, quanto paga e como a carga sofre no caminho. Sem tela: só regras, para dar para testar fora do navegador.
-//   Cada trilha aberta oferece três fretes para o veículo escolhido (gente, carga leve, carga pesada) e mostra um de outra classe.
+//   Na carreira os fretes aparecem só em algumas trilhas: quem escolhe onde e quais é servicos.js.
 //   O peso entra de verdade na física: carrega() devolve o jipe montado mais pesado, mais alto de centro e com a mola mais baixa.
-import { aberta } from './carreira.js';
 const lim = (v, a, b) => Math.min(b, Math.max(a, v)), a50 = v => Math.round(v / 50) * 50, G = 9.81;
 
 // ---- quem leva: classe, carga útil na trilha (kg), lugares para passageiro e o espaço da caçamba em metros
@@ -88,22 +87,18 @@ const cabem = (id, c) => { const { classe, leito } = cabeNo(id); return !leito |
 // na trilha mais dura ninguém carrega o caminhão até a boca
 export const folgaPeso = t => t.monstro ? 0.35 : (t.estrelas || 0) >= 12 ? 0.55 : (t.estrelas || 0) >= 8 ? 0.7 : (t.estrelas || 0) >= 4 ? 0.85 : 1;
 export function preco(t, c, n, urgente) {
-  const kg = c.un * n, base = c.tipo === 'pessoas' ? 0.18 + 0.16 * n ** 0.7 : 0.18 + 0.62 * (kg / 1000) ** 0.7 + (c.tipo === 'leve' ? 0.08 : 0);
+  const kg = c.un * n, base = c.tipo === 'pessoas' ? 0.3 + 0.2 * n ** 0.7 : 0.3 + 0.78 * (kg / 1000) ** 0.7 + (c.tipo === 'leve' ? 0.08 : 0);
   return a50(t.premio * base * (1 + c.b) * (urgente ? 1.5 : 1));
 }
 const mistura = n => { n = Math.imul(n ^ n >>> 15, 2246822519); n = Math.imul(n ^ n >>> 13, 3266489917); return (n ^ n >>> 16) >>> 0; };
 const letras = s => [...s].reduce((a, q) => Math.imul(a, 31) + q.charCodeAt(0) | 0, 7);
-const faz = (t, n, id, tipo, urgente) => {
-  const v = cabeNo(id), l = CARGAS.filter(c => c.classe === v.classe && c.tipo === tipo && (!c.so || c.so.includes(id))), s = mistura(letras(t.id) + n * 101 + letras(tipo)), c = l[s % l.length];
-  const q = c.n[0] + (mistura(s + 5) % 1000) / 1000 * (c.n[1] - c.n[0]), max = c.tipo === 'pessoas' ? v.lugares : Math.min(cabem(id, c), Math.floor(v.cap / c.un)), nq = c.um && c.item !== 'mudanca' ? 1 : lim(Math.round(q * (tipo === 'pessoas' ? 1 : folgaPeso(t))), 1, Math.max(1, max));
-  return { ...c, chave: `${n}:${t.id}:${c.id}`, n: nq, kg: c.un * nq, nome: c.um || c.sn ? c.t : `${nq} ${c.t}`, urgente: !!urgente, valor: preco(t, c, nq, urgente) };
-};
-// duas trilhas abertas por vez têm pressa e pagam metade a mais
-export function urgentes(trilhas, est, n) { const l = trilhas.filter(t => aberta(t, est)); return [...new Set([0, 1].map(k => l.length && l[(mistura(n * 7 + 3) + k * (1 + mistura(n + 99) % Math.max(1, l.length - 1))) % l.length].id))].filter(Boolean); }
-export const fretesDe = (t, n, id, urgente) => ['pessoas', 'leve', 'pesada'].map(q => faz(t, n, id, q, urgente));
-// um frete que só outra classe leva, para dar vontade de comprar
-const MODELO = { jipe: 'troller', camionete: 'hilux30', caminhao: 'la1113' };
-export const deOutro = (t, n, id, urgente) => { const o = Object.keys(MODELO).filter(c => c !== classeDe(id)), c = classeDe(id) === 'caminhao' ? o[mistura(n + letras(t.id)) % 2] : 'caminhao'; return { ...faz(t, n, MODELO[c], c === 'jipe' ? 'pessoas' : 'pesada', urgente), classe: c }; };
+// uma carga do catálogo pronta para este veículo: quantos volumes cabem, quanto pesa e quanto paga. s = semente
+export function deCarga(t, c, id, s, urgente, chave) {
+  const v = cabeNo(id), q = c.n[0] + (mistura(s + 5) % 1000) / 1000 * (c.n[1] - c.n[0]), max = c.tipo === 'pessoas' ? v.lugares : Math.min(cabem(id, c), Math.floor(v.cap / c.un)), nq = c.um && c.item !== 'mudanca' ? 1 : lim(Math.round(q * (c.tipo === 'pessoas' ? 1 : folgaPeso(t))), 1, Math.max(1, max));
+  return { ...c, chave, n: nq, kg: c.un * nq, nome: c.um || c.sn ? c.t : `${nq} ${c.t}`, urgente: !!urgente, valor: preco(t, c, nq, urgente) };
+}
+// modo livre: três fretes em toda trilha, só por diversão. Na carreira quem manda é o quadro de servicos.js
+export const fretesDe = (t, n, id) => ['pessoas', 'leve', 'pesada'].map(tipo => { const classe = classeDe(id), l = CARGAS.filter(c => c.classe === classe && c.tipo === tipo && (!c.so || c.so.includes(id))), s = mistura(letras(t.id) + n * 101 + letras(tipo)), c = l[s % l.length]; return { ...deCarga(t, c, id, s, false, `${n}:${t.id}:${c.id}`), q: 'frete' }; });
 // o que o dono do frete exige, em palavras
 // ficha curta do cartão: peso ou gente
 export const peso = kg => kg >= 1000 ? (kg / 1000).toFixed(1).replace('.', ',') + ' t' : kg + ' kg';

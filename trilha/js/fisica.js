@@ -142,7 +142,7 @@ export class Jipe {
     // giro do motor preso às rodas; abaixo da lenta a embreagem escorrega
     const nt = e.so2 ? 2 : 4; let wm = 0; for (const r of this.rodas) if (!e.so2 || !r.frente) wm += r.w / nt; // rodas que puxam: no 4x2 só as de trás
     const sinal = this.g < 0 ? -1 : 1; let red = this.reducao(this.g < 0 ? -1 : this.g - 1), preso = wm * sinal * red * RAD;
-    const arranca = cv.lenta + (Math.max(cv.lenta * 1.15, cv.rkg * 0.62, cv.acorda) - cv.lenta) * this.acel, neutro = c.gas > 0.05 && Math.abs(vf) < 1 && (c.mao || (this.guincho && this.semBat)), engatado = this.troca <= 0 && !neutro;
+    const arranca = cv.lenta + (Math.max(cv.lenta * 1.15, cv.rkg * 0.62, cv.acorda) - cv.lenta) * this.acel, neutro = this.solto || c.gas > 0.05 && Math.abs(vf) < 1 && (c.mao || (this.guincho && this.semBat)), engatado = this.troca <= 0 && !neutro;
     let alvo = engatado ? Math.max(preso, arranca) : neutro ? cv.lenta + (cv.corte * 0.75 - cv.lenta) * this.acel : cv.lenta + (this.giro - cv.lenta) * 0.9;
     this.giro += (lim(alvo, cv.lenta * 0.9, cv.corte * 1.04) - this.giro) * Math.min(1, dt * (engatado ? 18 : 5)); if (!this.motor) this.giro *= 1 - 3 * dt;
     // câmbio automático na cabeça do piloto (ou manual)

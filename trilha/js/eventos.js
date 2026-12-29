@@ -40,10 +40,10 @@ export const LUGAR = {
 const BICHO = ['boi', 'bufalo', 'jacare', 'ovelha', 'capivara', 'onca', 'ema', 'lobo'], CEU = ['chuvarada', 'cerracao', 'vento', 'queimada'];
 // quanto o evento atrasa quem resolve sem enrolar: esse tempo entra na meta das medalhas
 export const FOLGA = { arvore: 22, gigante: 34, barreira: 8, porteira: 10, bicho: 9, atolado: 0, chuvarada: 20, cerracao: 10, vento: 4, areial: 9, queimada: 6 };
-export const AJUDA = 45; // só para quem para e puxa o outro
+export const AJUDA = 45, SOCORRO = 120; // só para quem para e puxa o outro
 
 // devolve [{ t, z, l, bicho? }], cada um num trecho livre diferente, em ordem
-export function sorteia(def, { sorte = Math.random, calouro = false, forca = null } = {}) {
+export function sorteia(def, { sorte = Math.random, calouro = false, forca = null, chamado = null } = {}) {
   const pode = (LUGAR[def.id] || '').split(' ').filter(Boolean), PRE = def.areia ? 130 : 24; let z = PRE; const vagas = [];
   for (const s of def.secoes) { if (s.t === 'livre' && s.len >= 18 && !s.curvas && !s.corte && Math.abs(s.sobe || 0) < s.len * 0.2 && z > PRE + 10) vagas.push([z, s.len]); z += s.len; } vagas.pop(); // a última é a chegada
   let quais = forca || (calouro ? pode.filter(t => t === 'porteira') : null);
@@ -51,7 +51,10 @@ export function sorteia(def, { sorte = Math.random, calouro = false, forca = nul
     const n = (def.estrelas || 0) < 5 ? 1 + (sorte() < 0.55) : 2 + (sorte() < 0.45), mistura = pode.map(t => [sorte() + (t === 'atolado' ? 0.3 : 0), t]).sort((a, b) => a[0] - b[0]).map(q => q[1]); quais = [];
     for (const t of mistura) if (quais.length < n && !(CEU.includes(t) && quais.some(q => CEU.includes(q))) && !(BICHO.includes(t) && quais.some(q => BICHO.includes(q)))) quais.push(t);
   }
-  const sai = []; for (const t of quais) { if (!vagas.length) break;
+  const sai = []; if (chamado) { // quem chamou fica no miolo da trilha, e o resto do caminho vem mais calmo
+    quais = quais.filter(t => t !== 'atolado').slice(0, forca ? 9 : 1); if (!vagas.length) { let q = PRE; for (const s of def.secoes) { if (s.t === 'livre' && s.len >= 16 && q > PRE + 10) vagas.push([q, s.len]); q += s.len; } if (vagas.length > 1) vagas.pop(); }
+    const n = vagas.length, k = n > 2 ? Math.round(n * (0.35 + sorte() * 0.35)) : n - 1; if (n) { const [z0, len] = vagas.splice(Math.min(n - 1, k), 1)[0]; sai.push({ t: 'socorro', ...chamado, z: z0 + len / 2 + 1, l: sorte() < 0.5 ? -1 : 1 }); } }
+  for (const t of quais) { if (!vagas.length) break;
     // o céu muda na primeira metade, para a trilha sentir
     const L = CEU.includes(t) ? Math.max(1, Math.ceil(vagas.length / 2)) : vagas.length, [z0, len] = vagas.splice(sorte() * L | 0, 1)[0];
     sai.push({ t: BICHO.includes(t) ? 'bicho' : t, bicho: BICHO.includes(t) ? t : undefined, z: z0 + 11 + sorte() * Math.max(0, len - 19), l: sorte() < 0.5 ? -1 : 1 }); }
@@ -60,5 +63,5 @@ export function sorteia(def, { sorte = Math.random, calouro = false, forca = nul
 // a trilha do dia: mesma trilha, com os eventos dentro e a meta ajustada
 // Igarapé (rio com varia: [de, até]) amanhece com outra fundura e outro lado raso; ponte com desvio pode ter caído na cheia.
 export const doRio = (def, { sorte = Math.random, forca = null } = {}) => def.secoes.map(s => s.varia ? { ...s, fundo: +(s.varia[0] + sorte() * (s.varia[1] - s.varia[0])).toFixed(2), raso: sorte() < 0.5 ? -1 : 1 } : s.desvio ? { ...s, caida: forca ? forca.includes('caida') : sorte() < 0.4 } : s);
-export const doDia = (def, op = {}) => { const eventos = sorteia(def, { ...op, forca: op.forca && op.forca.filter(t => t !== 'caida') }), secoes = doRio(def, op), f = eventos.reduce((s, e) => s + FOLGA[e.t], 0) + secoes.reduce((s, q) => s + (q.caida ? 8 : q.varia ? 5 : 0), 0); return { ...def, secoes, eventos, medalhas: def.medalhas.map(m => m + f) }; };
+export const doDia = (def, op = {}) => { const eventos = sorteia(def, { ...op, forca: op.forca && op.forca.filter(t => t !== 'caida') }), secoes = doRio(def, op), f = eventos.reduce((s, e) => s + (FOLGA[e.t] || 0), 0) + secoes.reduce((s, q) => s + (q.caida ? 8 : q.varia ? 5 : 0), 0); return { ...def, secoes, eventos, medalhas: def.medalhas.map(m => m + f) }; };
 export const recompensa = def => Math.max(150, Math.round(def.premio * 0.2 / 50) * 50);

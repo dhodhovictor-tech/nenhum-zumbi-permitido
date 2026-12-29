@@ -94,7 +94,7 @@ export class Cenas {
   m_atolado(e) {
     const r = sorteio(e.z * 77 | 0), l = JIPES.filter(q => q.id !== this.g.esp().id), J = l[r() * l.length | 0], esp = monta(J, montagemOriginal(J)), j = e.j = new Jipe(esp, this.t); for (const c of e.corpo) c.dono = j;
     j.poe(e.z); j.p[0] += e.u; j.p[1] = this.t.altura(j.p[0], j.p[2]) + j.cg + 0.35; for (let k = 0; k < 110; k++) j.anda(1 / 60, { gas: 0, re: 0, vira: 0, mao: true }); j.v = [0, 0, 0]; j.o = [0, 0, 0];
-    const m = e.modelo = this.guarda(new ModeloJipe(esp, ['#7a2f22', '#c9c2ae', '#2f4f6b', '#54613a', '#b8862d'][r() * 5 | 0], j.cg)); m.farol.removeFromParent(); m.farol.target.removeFromParent(); m.suj.value = 0.8; m.sujRoda.value = 1; m.mostra(j, 0); this.m.cena.add(m.grupo); e.nome = J.nome; e.z0 = j.p[2]; this.acerta(e);
+    const m = e.modelo = this.guarda(new ModeloJipe(esp, ['#7a2f22', '#c9c2ae', '#2f4f6b', '#54613a', '#b8862d'][r() * 5 | 0], j.cg)); m.farol.removeFromParent(); m.farol.target.removeFromParent(); m.suj.value = 0.8; m.sujRoda.value = 1; m.mostra(j, 0); m.ambiente(this.m.refl, this.m.cena.environmentIntensity); this.m.cena.add(m.grupo); e.nome = J.nome; e.z0 = j.p[2]; this.acerta(e);
     e.corda = new THREE.Mesh(this.cil, this.cor('#e0701c', 0.8)); e.corda.visible = false; e.corda.castShadow = true; this.m.cena.add(e.corda);
   }
   acerta(e) { const j = e.j; for (const c of e.corpo) { c.x = j.p[0] + j.Z[0] * c.d; c.z = j.p[2] + j.Z[2] * c.d; } }

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { DZ, TAIPA, passo, lerp, ruido, sorteio } from './terreno.js';
 import * as Tex from './texturas.js';
+import { reflexo } from './pintura.js';
 import { mergeVertices, toCreasedNormals } from '../lib/BufferGeometryUtils.js';
 
 let tx; export const texturas = () => tx || (tx = { chao: Tex.chao(), solo: Tex.solo(), ondas: Tex.ondas(), folhas: Tex.atlas() });
@@ -71,7 +72,8 @@ export class Mundo {
     this.ceu = new THREE.Mesh(geo, mat); this.ceu.renderOrder = -10; this.ceu.frustumCulled = false; this.cena.add(this.ceu);
     // o céu também ilumina e aparece refletido no barro molhado
     const cs = new THREE.Scene(); cs.add(new THREE.Mesh(geo, mat)); const pm = new THREE.PMREMGenerator(render), rt = pm.fromScene(cs, 0, 1, 1000); pm.dispose();
-    this.guarda(rt); this.cena.environment = rt.texture; this.cena.environmentIntensity = c.luz * 1.15;
+    const seco = { praia: 0.07, lencois: 0.05, sertao: 0.13, jalapao: 0.12, cerrado: 0.18, pantanal: 0.18, geada: 0.16, serra: 0.18, tarde: 0.18 }[this.t.def.clima] ?? 0.32, escuro = (h, k) => K(h).lerp(K(c.neblina), 0.12).multiplyScalar(k * c.luz), rf = reflexo(render, this.ceu, { mato: escuro(seco < 0.1 ? '#7a6a4a' : '#26331a', 0.9), chao: escuro(c.chao || '#6b4a2e', 0.62), alto: seco });
+    this.guarda(rt, rf); this.refl = rf.texture; this.cena.environment = rt.texture; this.cena.environmentIntensity = c.luz * 1.15;
     this.cena.add(new THREE.HemisphereLight(c.meio, c.chao || '#6b4a2e', c.luz * 0.9));
     this.cena.fog = new THREE.Fog(c.neblina, c.perto, c.longe); this.cena.background = K(c.neblina);
 

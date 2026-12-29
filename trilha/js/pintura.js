@@ -27,8 +27,22 @@ export function maquete(malhas, caixa) {
 }
 export const nadaAO = () => { const T = new THREE.Data3DTexture(new Uint8Array(1), 1, 1, 1); T.format = THREE.RedFormat; T.needsUpdate = true; return T; };
 
+// O que a lataria, o vidro e o cromo enxergam em volta: o céu do dia, a silhueta do mato no horizonte e o chão escuro.
+// É a linha entre o claro e o escuro correndo pela chapa que faz a gente ler a curva do carro.
+export function reflexo(render, ceu, { mato = '#28331c', chao = '#4d3a28', alto = 0.3 } = {}) {
+  // chão um pouco lavado: no cromo de verdade ele aparece mais cinza do que visto de cima
+  { const q = new THREE.Color(chao), l = (q.r + q.g + q.b) / 3 * 1.25; chao = q.lerp(new THREE.Color(l, l, l), 0.5); alto *= 0.72; }
+  const c = new THREE.Scene(), G = []; if (ceu.isMesh) c.add(new THREE.Mesh(ceu.geometry, ceu.material)); else c.background = new THREE.Color(ceu);
+  const poe = (g, m) => { G.push(g, m); c.add(new THREE.Mesh(g, m)); }, B = o => new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, fog: false, ...o });
+  { const n = 180, p = [], k = [], R = 60, C = new THREE.Color(mato), D = C.clone().lerp(new THREE.Color(chao), 0.35), h = i => { const a = i / n * Math.PI * 2; return R * alto * (0.55 + 0.2 * Math.sin(a * 3 + 1) + 0.14 * Math.sin(a * 11) + 0.1 * Math.sin(a * 29 + 2) + 0.09 * Math.sin(a * 67)); }, P = (i, y) => [Math.cos(i / n * Math.PI * 2) * R, y, Math.sin(i / n * Math.PI * 2) * R];
+    for (let i = 0; i < n; i++) { p.push(...P(i, -6), ...P(i + 1, -6), ...P(i, h(i)), ...P(i + 1, -6), ...P(i + 1, h(i + 1)), ...P(i, h(i))); for (const q of [0, 0, 1, 0, 1, 1]) { const w = q ? C : D; k.push(w.r, w.g, w.b); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(k, 3)); poe(g, B({ vertexColors: true })); }
+  { const g = new THREE.CircleGeometry(62, 48); g.rotateX(-Math.PI / 2); g.translate(0, -3, 0); poe(g, B({ color: chao })); }
+  const pm = new THREE.PMREMGenerator(render), rt = pm.fromScene(c, 0, 0.5, 1000); pm.dispose(); for (const x of G) x.dispose(); return rt;
+}
+
 // u = { suj, uPo, uInv, tAO, uA0, uA1, uAc } compartilhados pelo jipe. modo: roda (suja por inteiro), kit (metal por vértice), lente (friso do plástico)
-export function acaba(m, u, suj, { roda = false, kit = false, lente = false } = {}) {
+export function acaba(m, u, suj, { roda = false, kit = false, lente = false, vidro = false, tinta = false } = {}) {
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, { uSuj: suj, uPo: u.uPo, uInv: u.uInv, tAO: u.tAO, uA0: u.uA0, uA1: u.uA1, uAc: u.uAc, tRu: { value: ruido() } });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vL, vLn, vA, vAn; uniform mat4 uInv;${kit ? ' attribute vec2 mr; varying vec2 vMr;' : ''}`)
@@ -41,7 +55,8 @@ export function acaba(m, u, suj, { roda = false, kit = false, lente = false } = 
       if(uSuj>.001){ ${roda ? 'lama=smoothstep(.0,.16,uSuj*1.15-nl*.95);' : 'float alt=max(vA.y+.35,0.); lama=smoothstep(0.,.09,uSuj*1.9-alt*1.15-nl*.95); lama=max(lama,smoothstep(.0,.12,uSuj*1.25-alt*.45-1.0+n2.g*.62));'}
         vec2 gx=(texture2D(tRu,vL.zy*4.1+.37).ba-.5)*pw.x, gy=(texture2D(tRu,vL.xz*4.1+.37).ba-.5)*pw.y, gz=(texture2D(tRu,vL.xy*4.1+.37).ba-.5)*pw.z; dL=vec3(gy.x+gz.x,gx.y+gz.y,gx.x+gy.y); }
       float po=uPo*${roda ? '.06' : 'smoothstep(.6,.0,vA.y+.4)*.12'}*(.4+n1.r);
-      ${lente ? 'vec2 fr=vec2(vL.y*110.,(vL.x+vL.z)*110.); float fk=1.-smoothstep(.25,.6,max(fwidth(fr.x),fwidth(fr.y))); diffuseColor.rgb*=1.+fk*(.22*sin(fr.x*6.283)+.1*sin(fr.y*6.283));' : ''}
+      ${lente ? `vec3 vo=normalize(transpose(mat3(viewMatrix)*mat3(1.))*-vViewPosition); vec2 ql=vec2(dot(vL,pw.x>.5?vec3(0.,0.,1.):vec3(1.,0.,0.)),vL.y)*74.-vo.xy*.55; vec2 cl=abs(fract(ql)-.5); float fk=1.-smoothstep(.2,.7,max(fwidth(ql.x),fwidth(ql.y))), pr=max(cl.x,cl.y); diffuseColor.rgb*=mix(1.,.62+.85*smoothstep(.5,.05,pr)*(.82+.36*step(.5,fract(floor(ql.x)*.5+floor(ql.y)*.5)))-.35*smoothstep(.44,.49,pr),fk);` : ''}
+      ${tinta ? 'float vz=abs(dot(normalize(vNormal),normalize(vViewPosition))); diffuseColor.rgb*=mix(1.,.62+.5*vz,metalness*1.6);' : ''}
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.3,.17,.1),po);
       diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.1,.045,.022),vec3(.2,.1,.052),nl*.7+seca*.35),lama*.97);`)
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor=mix(${kit ? 'vMr.y' : 'roughness'}+po*.6,.36+seca*.45+nl*.15,lama);`).replace('#include <metalnessmap_fragment>', `float metalnessFactor=${kit ? 'vMr.x' : 'metalness'}*(1.-lama);`)
@@ -54,6 +69,7 @@ export function acaba(m, u, suj, { roda = false, kit = false, lente = false } = 
         clearcoatSpecularIndirect*=ao;
         #endif
       }`).replace('uniform vec3 uA0, uA1;', 'uniform vec3 uA0, uA1; uniform mat4 uInv;').replace('uInvF', 'uInv');
+    if (vidro) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'float br=max(max(totalSpecular.r,totalSpecular.g),totalSpecular.b), al=clamp(diffuseColor.a+br*(1.-diffuseColor.a),0.,1.); gl_FragColor=vec4((totalDiffuse*diffuseColor.a+totalSpecular)/max(al,.001),al);');
   };
-  m.customProgramCacheKey = () => 'acaba1' + roda + kit + lente; return m;
+  m.customProgramCacheKey = () => 'acaba3' + roda + kit + lente + vidro + tinta; return m;
 }

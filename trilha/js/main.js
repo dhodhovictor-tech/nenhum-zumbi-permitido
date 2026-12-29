@@ -42,7 +42,7 @@ let estudio; const naOficina = () => document.body.classList.contains('of');
 oficina.aoVer = c => { estudio?.original(false); estudio?.campo(c); verBotoes(); };
 function verBotoes() { document.querySelectorAll('#ofVer button').forEach(b => { const v = b.dataset.v; if (v !== 'ronco') b.setAttribute('aria-pressed', v === 'erguer' ? !!estudio.qh : v === 'rodas' ? estudio.sem : v === 'original' ? !!estudio.vendo : v === 'amplo' ? document.body.classList.contains('amplo') : estudio.jeito === v); }); $('ofSelo').hidden = !estudio.vendo; }
 function entraOficina() { estudio ||= new Estudio(render, cel0); if (!estudio.ligada) { estudio.ligada = 1; estudio.liga($('tela'), naOficina); } render.toneMappingExposure = 1.0; estudio.poe(modelo, jipe, esp); estudio.vista('carro'); verBotoes(); }
-function saiOficina() { estudio.sai(); document.body.classList.remove('amplo'); mundo.cena.add(modelo.grupo); modelo.grupo.visible = true; render.toneMappingExposure = mundo.clima.exp; posiciona(); tamanho(); }
+function saiOficina() { estudio.sai(); document.body.classList.remove('amplo'); mundo.cena.add(modelo.grupo); modelo.grupo.visible = true; modelo.ambiente(mundo.refl, mundo.cena.environmentIntensity); render.toneMappingExposure = mundo.clima.exp; posiciona(); tamanho(); }
 // loja e oficina dividem o mesmo galpão: muda só o painel da esquerda
 function vai(q, onde) {
   som.cala();
@@ -73,7 +73,7 @@ function mostraJipe(j, m, frete) {
   esp = carrega(monta(j, m), frete);
   if (modelo) { modelo.descarta(); mundo.cena.remove(modelo.grupo, modelo.cabo, modelo.cinta); }
   jipe = new Jipe(esp, terreno); modelo = new ModeloJipe(esp, esp.m.cor, jipe.cg);
-  jipe.manual = guarda.le('manual', false); modelo.farol.intensity = 2.2 * (def.clima === 'noite' ? 60 * esp.luz : claro() ? 0 : 9 * esp.luz); modelo.farol.angle = 0.5 + esp.luz * 0.08; modelo.M.farol.emissiveIntensity = claro() ? 0.5 : 2.5; modelo.M.lente.emissiveIntensity = claro() ? 0.12 : 1.6; mundo.cena.add(modelo.grupo, modelo.cabo, modelo.cinta);
+  jipe.manual = guarda.le('manual', false); modelo.farol.intensity = 2.2 * (def.clima === 'noite' ? 60 * esp.luz : claro() ? 0 : 9 * esp.luz); modelo.farol.angle = 0.5 + esp.luz * 0.08; modelo.M.farol.emissiveIntensity = claro() ? 0.5 : 2.5; modelo.M.lente.emissiveIntensity = claro() ? 0.12 : 1.6; modelo.ambiente(mundo.refl, mundo.cena.environmentIntensity); mundo.cena.add(modelo.grupo, modelo.cabo, modelo.cinta);
 }
 function posiciona() {
   jipe.poe(terreno.largada - 1); for (let k = 0; k < 90; k++) jipe.anda(1 / 60, { gas: 0, re: 0, vira: 0, mao: true });
@@ -403,7 +403,7 @@ function quadro(agora) {
     }
   }
   if (performance.now() > falaFim) $('fala').classList.remove('on');
-  if (estado !== 'pausa') { modelo.mostra(jipe, dt); part.anda(dt, terreno); moveCamera(dt); mundo.anda(dt, modelo.grupo.position, cam); if (mundo.virando) { render.toneMappingExposure = mundo.exp; part.limpa(null, mundo.cena.fog.near, mundo.cena.fog.far, mundo.cena.fog.color); } }
+  if (estado !== 'pausa') { modelo.mostra(jipe, dt); part.anda(dt, terreno); moveCamera(dt); mundo.anda(dt, modelo.grupo.position, cam); modelo.ambiente(mundo.refl, mundo.cena.environmentIntensity); if (mundo.virando) { render.toneMappingExposure = mundo.exp; part.limpa(null, mundo.cena.fog.near, mundo.cena.fog.far, mundo.cena.fog.color); } }
   som.tique(jipe, corrida?.clima || def.clima, estado === 'jogo' || estado === 'fim');
   render.render(mundo.cena, cam);
 }

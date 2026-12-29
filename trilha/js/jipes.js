@@ -124,10 +124,10 @@ export const JIPES = [
     vao: { c: 80, max: 88, kg: 310, larg: 70, cambio: 110 }, semRel: 33, pneuMax: 35, capota: 'te3', tetos: ['te0', 'te3'], direto: { cambio: ['v5m31'], motor: ['4d56'] },
   },
   {
-    id: 'tritonS', nome: 'Triton Sport', base: 'Mitsubishi L200 Triton Sport HPE-S 2.4 4x4 automática, 2023', tipo: 'longo', carroceria: 'tritonS', aro: 18, roda: { furos: 6, liga: 6, des: 'tritonS', calota: 1, cubo: '#1c2024' }, corRoda: '#d2d6d8', cor: '#d8842a', molas: 'mista', preco: 150000, ifs: 1,
-    desc: 'Bloco de alumínio, frente leve, tração Super Select e bloqueio total atrás de fábrica. A mais esperta das picapes, e das mais caras.',
-    massa: 1970, entre: 3.0, bitola: 1.52, larg: 1.82, comp: 5.23, livre: 0.475, raio0: 0.387, mola: 43500, boca: 1.02,
-    orig: { motor: '4n15', cambio: 'v6awh', caixa: 'ss2', dianteiro: 'ifsmit', traseiro: 'emit95', relacao: 3.69, pneu: 'at31g', bloqT: 'bl5', embreagem: 'emb0' },
+    id: 'tritonS', nome: 'L200 Savana', base: 'Mitsubishi L200 Triton Savana 2.4 4x4 automática, linha 2024', tipo: 'longo', carroceria: 'tritonS', aro: 17, roda: { furos: 6, liga: 6, des: 'savana', cubo: '#1a1c1d' }, corRoda: '#1b1d1e', cor: '#ffb200', molas: 'mista', preco: 160000, ifs: 1,
+    desc: 'A Triton que já sai da loja vestida para a lama: snorkel, plataforma no teto, roda de aço e plástico fosco onde o galho raspa. Super Select e bloqueio total atrás de fábrica.',
+    massa: 1980, entre: 3.0, bitola: 1.52, larg: 1.82, comp: 5.28, livre: 0.483, raio0: 0.395, mola: 43500, boca: 1.02,
+    orig: { motor: '4n15', cambio: 'v6awh', caixa: 'ss2', dianteiro: 'ifsmit', traseiro: 'emit95', relacao: 3.69, pneu: 'at31s', bloqT: 'bl5', embreagem: 'emb0', snorkel: 'sn1' },
     vao: { c: 78, max: 86, kg: 300, larg: 70, cambio: 115 }, semRel: 33, pneuMax: 35, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['4m41'] },
   },
   {

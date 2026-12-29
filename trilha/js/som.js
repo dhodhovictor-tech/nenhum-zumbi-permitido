@@ -8,10 +8,12 @@ export class Som {
     const X = window.AudioContext || window.webkitAudioContext; if (!X) return;
     const x = this.x = new X(), g = (v, para) => { const k = x.createGain(); k.gain.value = v; k.connect(para); return k; };
     this.geral = g(this.mudo ? 0 : 0.8, x.destination); const cp = x.createDynamicsCompressor(); cp.connect(this.geral); this.sai = cp;
+    this.lata = g(1.5, this.geral); // pancada não passa pelo compressor: ele achatava a batida debaixo do ronco
     const n = x.sampleRate * 2, b = this.ruido = x.createBuffer(1, n, x.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
     this.gm = g(0, cp);
     const chiado = (tipo, fr, q) => { const s = x.createBufferSource(); s.buffer = b; s.loop = true; const k = x.createBiquadFilter(); k.type = tipo; k.frequency.value = fr; k.Q.value = q; const v = g(0, cp); s.connect(k); k.connect(v); s.start(0, Math.random()); return { v: v.gain, f: k.frequency }; };
     this.barro = chiado('bandpass', 420, 1.1); this.agua = chiado('bandpass', 900, 0.6); this.chuva = chiado('highpass', 2600, 0.3); this.chao = chiado('lowpass', 190, 0.5);
+    this.ralo = chiado('bandpass', 1150, 1.6); this.ralo2 = chiado('bandpass', 2700, 2.2);
     this.gt = g(0, cp); this.ot = x.createOscillator(); this.ot.type = 'sine'; this.ot.connect(this.gt); this.ot.start(); this.tAnt = 0; this.sopro = chiado('bandpass', 3000, 3);
     this.gg = g(0, cp); const w = this.og = x.createOscillator(); w.type = 'sawtooth'; w.frequency.value = 310; const wf = x.createBiquadFilter(); wf.type = 'bandpass'; wf.frequency.value = 900; w.connect(wf); wf.connect(this.gg); w.start();
   }
@@ -24,7 +26,7 @@ export class Som {
     S(this.agua.v, ativo ? Math.min(1, j.agua * 3) * Math.min(0.5, 0.06 + Math.abs(j.frente) * 0.12) : 0); const mar = clima === 'praia' || clima === 'tarde'; S(this.chuva.v, clima === 'chuva' ? 0.075 : this.vento ? 0.01 + this.vento * 0.06 : mar ? 0.012 + 0.014 * (1 + Math.sin(t * 0.7)) : 0.004, mar ? 0.3 : 0.06); // vento e onda vão e vêm
      S(this.chao.v, ativo ? Math.min(0.5, Math.abs(j.frente) * 0.045) : 0);
     S(this.gg.gain, ativo && j.guincho ? 0.09 : 0); if (j.guincho) S(this.og.frequency, 340 - Math.min(110, j.guincho.tensao * 0.008));
-    if (ativo && j.batida > 1.2 && t - (this.ub || 0) > 0.18) { this.ub = t; this.pancada(Math.min(1, j.batida / 5)); }
+    this.lataria(j, ativo, t, S);
     if (clima !== 'chuva' && !mar && t > (this.pio || 0)) { this.pio = t + 1.5 + Math.random() * 5; this.passaro(); }
   }
   // Prepara as voltas do motor montado: um pedaço por vez, para não travar a tela
@@ -45,7 +47,7 @@ export class Som {
       S(this.gm.gain, vivo ? R.p.vol * (0.42 + 0.34 * giro / e.curva.corte + 0.4 * acel) : 0, vivo ? 0.06 : 0.12);
     }
     // turbina: assobio que sobe com a pressão e o sopro do ar junto
-    const [fT, vT] = R?.p.turbo || [2000, 0], pr = vivo ? Math.min(1.6, turbo) : 0; S(this.gt.gain, Math.min(0.022, pr * 0.013) * vT * (0.3 + 0.7 * acel)); S(this.ot.frequency, fT * (1 + pr * 1.7) + giro * 0.12, 0.09); S(this.sopro.v, Math.min(0.05, pr * 0.028) * vT * (0.35 + 0.65 * acel)); S(this.sopro.f, fT * (0.9 + pr * 0.9), 0.09);
+    const [fT, vT] = R?.p.turbo || [2000, 0], pr = vivo ? Math.min(1.6, turbo) : 0; S(this.gt.gain, Math.min(0.011, pr * 0.007) * vT * (0.3 + 0.7 * acel)); S(this.ot.frequency, fT * (1 + pr * 1.7) + giro * 0.12, 0.09); S(this.sopro.v, Math.min(0.05, pr * 0.028) * vT * (0.35 + 0.65 * acel)); S(this.sopro.f, fT * (0.9 + pr * 0.9), 0.09);
     // gasolina turbinada espirra na válvula de alívio; diesel não tem borboleta, então só solta um sopro curto
     if (vivo && this.tAnt - turbo > 0.02 && turbo > 0.35 && acel < 0.35 && t - (this.ue || 0) > 1.2) { this.ue = t; M.comb === 'd' ? this.espirra(0.05, 1500, 0.22) : this.espirra(); } this.tAnt = turbo;
   }
@@ -60,7 +62,27 @@ export class Som {
   cala() { if (!this.demo) return; clearInterval(this.demo); this.demo = 0; const t = this.x.currentTime; for (const p of [this.gm.gain, this.gt.gain, this.sopro.v]) { p.cancelScheduledValues(t); p.setTargetAtTime(0, t, 0.05); } }
   partida(M) { const x = this.x, d = M.comb === 'd', n = d ? 7 : 6, p = d ? 0.115 : 0.095; for (let i = 0; i < n; i++) { const t = x.currentTime + 0.05 + i * p, o = x.createOscillator(), g = x.createGain(), f = x.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(d ? 150 : 215, t); o.frequency.linearRampToValueAtTime(d ? 95 : 150, t + p * 0.8); f.type = 'bandpass'; f.frequency.value = d ? 620 : 900; f.Q.value = 1.4; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.16, t + 0.015); g.gain.linearRampToValueAtTime(0.03, t + p); o.connect(f); f.connect(g); g.connect(this.sai); o.start(t); o.stop(t + p); } } // motor de arranque
   env(v, d, para = this.sai) { const g = this.x.createGain(), t = this.x.currentTime; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d); g.connect(para); return g; }
-  pancada(f) { const x = this.x, o = x.createOscillator(); o.frequency.setValueAtTime(130, x.currentTime); o.frequency.exponentialRampToValueAtTime(38, x.currentTime + 0.14); o.connect(this.env(0.55 * f, 0.2)); o.start(); o.stop(x.currentTime + 0.25); const s = x.createBufferSource(); s.buffer = this.ruido; const k = x.createBiquadFilter(); k.type = 'lowpass'; k.frequency.value = 900; s.connect(k); k.connect(this.env(0.35 * f, 0.12)); s.start(0, Math.random()); s.stop(x.currentTime + 0.2); }
+  pancada(f) { const x = this.x, o = x.createOscillator(); o.frequency.setValueAtTime(130, x.currentTime); o.frequency.exponentialRampToValueAtTime(38, x.currentTime + 0.14); o.connect(this.env(0.6 * f, 0.2, this.lata)); o.start(); o.stop(x.currentTime + 0.25); const s = x.createBufferSource(); s.buffer = this.ruido; const k = x.createBiquadFilter(); k.type = 'lowpass'; k.frequency.value = 900; s.connect(k); k.connect(this.env(0.4 * f, 0.12, this.lata)); s.start(0, Math.random()); s.stop(x.currentTime + 0.2); }
+  // Pancada por baixo do jipe. corpo: [Hz do começo, Hz do fim, segundos, volume] do baque; faixas: [Hz, Q, volume, segundos] de cada peça que vibra junto.
+  // As faixas são ruído filtrado: cada batida sai um pouco diferente da outra
+  baque(f, corpo, faixas, atraso = 0) {
+    const x = this.x, t = x.currentTime + atraso, v = (0.8 + Math.random() * 0.4), al = 0.94 + Math.random() * 0.12;
+    const cai = (vol, d) => { const g = x.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(Math.max(0.0002, vol), t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + d); g.connect(this.lata); return g; };
+    if (corpo) { const [a, b, d, vol] = corpo, o = x.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(a * al, t); o.frequency.exponentialRampToValueAtTime(b * al, t + d * 0.7); o.connect(cai(vol * f * v, d)); o.start(t); o.stop(t + d + 0.02); }
+    for (const [hz, q, vol, d] of faixas) { const s = x.createBufferSource(), k = x.createBiquadFilter(); s.buffer = this.ruido; k.type = q ? 'bandpass' : 'lowpass'; k.frequency.value = hz * al; if (q) k.Q.value = q; s.connect(k); k.connect(cai(vol * f * v * (q > 3 ? 2 : 1), d)); s.start(t, Math.random() * 1.5); s.stop(t + d + 0.02); }
+  }
+  // Suspensão e assoalho: cada pancada que a física anotou tem a sua voz
+  lataria(j, ativo, t, S) {
+    const s = j.sons, u = this.uP || (this.uP = {}), e = j.e, dir = Math.min(1, 0.35 + 0.0002 * e.massa), pode = (k, min, pausa) => { const f = s[k]; s[k] = 0; if (!ativo || f < min || t - (u[k] || 0) < pausa) return 0; u[k] = t; return Math.sqrt(f) * dir; }; let f;
+    if (f = pode('batente', 0.1, 0.13)) this.baque(f, [105, 46, 0.2, 0.62], [[320, 1.2, 0.5, 0.1], [780, 4, 0.22, 0.12], [1900, 5, 0.1, 0.07]]); // fim de curso: soco seco na borracha, a carroceria responde
+    if (f = pode('estica', 0.15, 0.22)) this.baque(f, [165, 95, 0.09, 0.2], [[640, 5, 0.3, 0.09], [1480, 6, 0.2, 0.07], [2600, 5, 0.08, 0.05]]); // abriu até o fim: tranco metálico, mais fino
+    if (f = pode('mola', 0.08, 0.16)) { this.baque(f, [88, 58, 0.13, 0.2], [[230, 0.9, 0.24, 0.09]]); if (!e.molas || e.molas === 'feixe') for (let i = 0; i < 3; i++) this.baque(f, null, [[1150 + 260 * i, 4, 0.1, 0.045]], 0.012 + i * 0.024 + Math.random() * 0.01); } // feixe de molas chacoalha as lâminas
+    if (f = pode('chao', 0.1, 0.17)) this.baque(f, [82, 40, 0.24, 0.6], [[260, 1, 0.6, 0.13], [520, 5, 0.55, 0.2], [1120, 7, 0.24, 0.17], [2350, 6, 0.1, 0.09]]); // assoalho na pedra: bumbo de chapa
+    if (f = pode('lama', 0.15, 0.25)) this.baque(f, [70, 38, 0.2, 0.42], [[420, 0.7, 0.55, 0.17], [1300, 0.8, 0.16, 0.24]]); // barriga no barro: ploft
+    if (f = pode('diff', 0.12, 0.2)) this.baque(f, [190, 120, 0.08, 0.28], [[880, 9, 0.5, 0.16], [1730, 10, 0.24, 0.13], [3100, 9, 0.09, 0.08]]); // bola do diferencial: ferro maciço na pedra
+    if (f = pode('casca', 0.12, 0.18)) this.pancada(f);
+    const r = ativo ? s.raspa : 0; s.raspa = 0; S(this.ralo.v, r * 0.3, r ? 0.03 : 0.07); S(this.ralo2.v, r * r * 0.1, 0.04); if (r) S(this.ralo.f, 900 + Math.random() * 700, 0.05); // chapa arrastando
+  }
   espirra(vol = 0.22, topo = 3800, dura = 0.4) { const x = this.x, s = x.createBufferSource(), k = x.createBiquadFilter(); s.buffer = this.ruido; k.type = 'bandpass'; k.frequency.setValueAtTime(topo, x.currentTime); k.frequency.exponentialRampToValueAtTime(900, x.currentTime + 0.35); s.connect(k); k.connect(this.env(vol, dura)); s.start(0, Math.random()); s.stop(x.currentTime + 0.45); }
   passaro() { const x = this.x, t = x.currentTime, n = 2 + (Math.random() * 4 | 0), b = 2300 + Math.random() * 1800; for (let i = 0; i < n; i++) { const o = x.createOscillator(), g = x.createGain(), q = t + i * 0.13; o.frequency.setValueAtTime(b, q); o.frequency.exponentialRampToValueAtTime(b * (1.2 + Math.random() * 0.3), q + 0.07); g.gain.setValueAtTime(0, q); g.gain.linearRampToValueAtTime(0.018, q + 0.015); g.gain.linearRampToValueAtTime(0, q + 0.09); o.connect(g); g.connect(this.sai); o.start(q); o.stop(q + 0.1); } }
   // trovão: chiado bem grave que rola e some

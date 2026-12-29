@@ -2,7 +2,7 @@
 // Para cada motor saem várias voltas gravadas em giros diferentes, com o pé no fundo e com o pé fora; js/som.js toca e mistura.
 //
 // inj      diesel: 'direta' (martelada seca e grave), 'indireta' (pré-câmara: tec-tec mais fino) ou 'rail' (eletrônico: batida dupla e macia). Sem isso, gasolina.
-// bate     força da batida de combustão          bloco   Hz da nota do bloco quando leva a batida (ferro grande = grave)
+// bate     força da batida de combustão          bloco   Hz do meio da faixa em que o bloco responde à batida (ferro grande = grave)
 // tubo     Hz em que o escape ressoa             abafa   Hz até onde o silencioso deixa passar        rouco   sopro do gás dentro do pulso
 // manco    diferença de um cilindro para outro (galope da lenta)                                      valv    tique de válvula e tucho
 // engr     [dentes, volume] distribuição por engrenagem: canta com o giro    helice [pás, volume]     adm     [Hz, volume] ronco de admissão no pé fundo
@@ -22,17 +22,17 @@ export const RONCO = {
   // diesel aspirado
   om324: { inj: 'indireta', bate: 0.92, bloco: 950, tubo: 48, abafa: 560, rouco: 0.2, manco: 0.24, valv: 0.24, engr: [23, 0.05], helice: [6, 0.2], adm: [130, 0.35], vol: 0.95 },
   om314: { inj: 'direta', bate: 1.15, bloco: 640, tubo: 44, abafa: 600, rouco: 0.24, manco: 0.26, valv: 0.24, engr: [23, 0.06], helice: [6, 0.2], adm: [120, 0.35], vol: 1 }, // caminhão 608: martelo grave e lento
-  om364: { inj: 'direta', bate: 1, bloco: 700, tubo: 47, abafa: 620, rouco: 0.22, manco: 0.18, valv: 0.2, engr: [25, 0.06], helice: [6, 0.18], adm: [125, 0.35], vol: 1 },
+  om364: { inj: 'direta', bate: 1, bloco: 830, tubo: 53, abafa: 680, rouco: 0.22, manco: 0.18, valv: 0.2, engr: [25, 0.06], helice: [6, 0.18], adm: [125, 0.35], vol: 1 },
   t14b: { inj: 'direta', bate: 1.05, bloco: 820, tubo: 55, abafa: 680, rouco: 0.26, manco: 0.2, valv: 0.26, engr: [29, 0.05], helice: [7, 0.24], adm: [140, 0.4], vol: 1 }, // Bandeirante: toc-toc seco e hélice ventando
   mwm229: { inj: 'direta', bate: 1.25, bloco: 730, tubo: 50, abafa: 720, rouco: 0.3, manco: 0.3, valv: 0.32, engr: [27, 0.1], helice: [6, 0.18], adm: [130, 0.35], vol: 1.05 }, // trator: áspero, engrenagem cantando
   q20b: { inj: 'direta', bate: 1.4, bloco: 900, tubo: 52, abafa: 700, rouco: 0.26, manco: 0.22, valv: 0.4, engr: [28, 0.08], helice: [6, 0.16], adm: [135, 0.35], vol: 1.05 }, // Perkins: o mais batedor de todos
   t3l: { inj: 'indireta', bate: 0.62, bloco: 1450, tubo: 72, abafa: 640, rouco: 0.16, manco: 0.12, valv: 0.24, helice: [7, 0.14], adm: [180, 0.4], vol: 0.85 }, // Hilux: tec-tec fino e regular
-  t5l: { inj: 'indireta', bate: 0.72, bloco: 1120, tubo: 60, abafa: 560, rouco: 0.18, manco: 0.15, valv: 0.22, helice: [7, 0.14], adm: [170, 0.4], vol: 0.88 },
+  t5l: { inj: 'indireta', bate: 0.72, bloco: 980, tubo: 56, abafa: 490, rouco: 0.2, manco: 0.15, valv: 0.22, helice: [7, 0.14], adm: [170, 0.4], vol: 0.88 },
   // turbodiesel: a turbina alisa o escape, a batida do bloco aparece mais
-  hs28: { inj: 'direta', bate: 0.95, bloco: 1080, tubo: 62, abafa: 560, rouco: 0.2, manco: 0.13, valv: 0.24, helice: [7, 0.12], adm: [190, 0.3], turbo: [2100, 1], vol: 0.95 },
+  hs28: { inj: 'direta', bate: 1, bloco: 1200, tubo: 68, abafa: 660, rouco: 0.2, manco: 0.13, valv: 0.24, helice: [7, 0.12], adm: [190, 0.3], turbo: [2100, 1], vol: 0.95 },
   tdi300: { inj: 'direta', bate: 1.1, bloco: 1220, tubo: 66, abafa: 600, rouco: 0.2, manco: 0.17, valv: 0.34, helice: [7, 0.12], adm: [200, 0.3], turbo: [2300, 1.1], vol: 0.95 }, // Tdi: chacoalho aberto e metálico
   mwm28: { inj: 'direta', bate: 1.05, bloco: 980, tubo: 58, abafa: 620, rouco: 0.24, manco: 0.15, valv: 0.24, engr: [31, 0.07], helice: [7, 0.13], adm: [180, 0.3], turbo: [1900, 1.2], vol: 1 },
-  mwm28e: { inj: 'rail', bate: 0.98, bloco: 1000, tubo: 58, abafa: 600, rouco: 0.2, manco: 0.09, valv: 0.2, engr: [31, 0.07], helice: [7, 0.12], adm: [180, 0.3], turbo: [1850, 1.2], vol: 0.95 },
+  mwm28e: { inj: 'rail', bate: 0.8, bloco: 1130, tubo: 53, abafa: 470, rouco: 0.16, manco: 0.09, valv: 0.2, engr: [31, 0.07], helice: [7, 0.12], adm: [180, 0.3], turbo: [1850, 1.2], vol: 0.95 },
   isf28: { inj: 'rail', bate: 0.72, bloco: 1250, tubo: 64, abafa: 540, rouco: 0.15, manco: 0.06, valv: 0.18, engr: [35, 0.05], helice: [9, 0.1], adm: [200, 0.3], turbo: [2200, 1.3], vol: 0.88 },
   ngd30: { inj: 'rail', bate: 0.82, bloco: 1120, tubo: 60, abafa: 580, rouco: 0.18, manco: 0.07, valv: 0.18, engr: [33, 0.04], helice: [9, 0.11], adm: [190, 0.3], turbo: [2000, 1.4], vol: 0.92 },
   p5at: { inj: 'rail', bate: 0.86, bloco: 900, tubo: 50, abafa: 700, rouco: 0.3, manco: 0.1, valv: 0.17, helice: [9, 0.1], adm: [165, 0.35], turbo: [1750, 1.4], vol: 1 }, // cinco cilindros: o compasso torto e grosso, meio V8 meio caminhão
@@ -43,7 +43,7 @@ export const RONCO = {
   '4g94': { tubo: 84, abafa: 760, rouco: 0.14, manco: 0.05, valv: 0.2, helice: [0, 0], adm: [270, 0.5], vol: 0.76 },
   ap18: { tubo: 98, abafa: 1050, rouco: 0.5, manco: 0.18, valv: 0.2, helice: [0, 0], adm: [260, 0.4], vol: 0.9 },
   yd25: { inj: 'rail', bate: 0.95, bloco: 1580, tubo: 63, abafa: 640, rouco: 0.18, manco: 0.09, valv: 0.42, helice: [8, 0.12], adm: [195, 0.3], turbo: [2450, 1.3], vol: 0.93 }, // corrente de comando chiando
-  ys23: { inj: 'rail', bate: 0.6, bloco: 1480, tubo: 72, abafa: 540, rouco: 0.14, manco: 0.05, valv: 0.18, helice: [9, 0.08], adm: [220, 0.3], turbo: [2950, 1.9], vol: 0.86 }, // duas turbinas assobiando
+  ys23: { inj: 'rail', bate: 0.56, bloco: 1950, tubo: 80, abafa: 430, rouco: 0.14, manco: 0.05, valv: 0.18, helice: [9, 0.08], adm: [220, 0.3], turbo: [2950, 1.9], vol: 0.86 }, // duas turbinas assobiando
   '4d56': { inj: 'indireta', bate: 0.72, bloco: 1600, tubo: 70, abafa: 600, rouco: 0.17, manco: 0.1, valv: 0.28, helice: [7, 0.12], adm: [200, 0.3], turbo: [2500, 1.2], vol: 0.9 },
   cum4bt: { inj: 'direta', bate: 1.5, bloco: 590, tubo: 42, abafa: 760, rouco: 0.34, manco: 0.28, valv: 0.3, engr: [25, 0.13], helice: [6, 0.18], adm: [120, 0.3], turbo: [1500, 1.8], vol: 1.12 }, // marreta grave e turbina gritando
 };
@@ -75,14 +75,18 @@ export function giros(M, corte) { const a = M.lenta * 0.95, b = corte * 0.98, n 
 
 // Uma volta emendável: ciclos inteiros de 720°. carga 1 = pé no fundo, 0 = pé fora.
 export function volta(M, p, giro, carga, corte, taxa = 32000) {
-  const ciclos = Math.max(8, Math.round(1.7 * giro / 120)), n = Math.round(ciclos * 120 / giro * taxa), real = ciclos * 120 * taxa / n, T = n / ciclos, cil = M.cil, frac = real / corte;
+  const ciclos = Math.max(p.inj ? 14 : 8, Math.round((p.inj ? 2 : 1.7) * giro / 120)), n = Math.round(ciclos * 120 / giro * taxa), real = ciclos * 120 * taxa / n, T = n / ciclos, cil = M.cil, frac = real / corte;
   const r = sorteio(cil * 7919 + M.massa * 31 + Math.round(M.lenta) + (carga ? 1 : 0)), anel = i => ((i % n) + n) % n, parado = Math.max(0, 1 - (real / M.lenta - 1) / 0.8); // parado: na lenta quem queima é a marcha lenta, mesmo com o pé fora
   const esc = new Float32Array(n), esc2 = p.bancos ? new Float32Array(n) : esc, adm = new Float32Array(n), met = new Float32Array(n), queima = carga ? 1 : 0.32 + 0.3 * parado;
   const jeito = Array.from({ length: cil }, () => 1 + (r() - 0.5) * 2 * p.manco * (0.5 + 0.8 * parado)), atraso = Array.from({ length: cil }, () => (r() - 0.5) * p.manco * 0.05 * T / cil);
-  // batida no metal: um feixe de notas do bloco que morre em milésimos
-  const modos = p.inj ? [[1, 1, 3.4], [1.73, 0.8, 2.6], [2.61, 0.62, 1.9], [3.9, 0.42, 1.2], [5.6, 0.24, 0.8]] : [[1, 1, 2]], bloco = p.bloco || 900;
-  const marreta = (t, a, sobe = 1, dur = 1) => { for (const [m, v, ms] of modos) { const w = TAU * bloco * m * (0.985 + 0.03 * r()) / taxa, d = ms * dur * taxa / 1000, f0 = r() * 0.6, k = a * v * (0.75 + 0.5 * r()) * (m > 1 ? sobe : 1); for (let i = 0, N = d * 6 | 0, z = t | 0; i < N; i++) met[anel(z + i)] += k * Math.exp(-i / d) * Math.sin(w * i + f0) * Math.min(1, i / 5); }
-    const d = 0.7 * taxa / 1000 * dur; for (let i = 0; i < d * 5; i++) met[anel((t | 0) + i)] += a * 0.5 * sobe * (r() - 0.5) * Math.exp(-i / d); };
+  const bloco = p.bloco || 900;
+  // batida do diesel em três camadas: o soco grave da pressão subindo, o estalo que sacode o bloco e a folga do pistão logo atrás.
+  // O estalo é um sopro de ruído curtíssimo; quem dá a voz é o bloco, que responde numa faixa larga (nota pura aqui soa como sino)
+  const bat = p.inj ? new Float32Array(n) : null, soco = p.inj ? new Float32Array(n) : null, panela = Array.from({ length: cil }, () => 0.75 + 0.5 * r());
+  const marreta = (t, a, seco, k) => { const z = t + (r() - 0.5) * T * 0.0022 | 0, d = taxa * 0.00055 / seco * panela[k], ds = taxa * 0.0042;
+    for (let i = 0, N = d * 7 | 0; i < N; i++) bat[anel(z + i)] += a * ((r() - 0.5) * 2 * Math.exp(-i / d) + (i < 5 ? 0.7 : 0));
+    const zf = z + taxa * (0.0021 + 0.0014 * r()) | 0, af = a * (0.2 + 0.3 * r()), df = d * 1.7; for (let i = 0, N = df * 5 | 0; i < N; i++) bat[anel(zf + i)] += af * (r() - 0.5) * 2 * Math.exp(-i / df);
+    for (let i = 0; i < ds * 3; i++) soco[anel(z + i)] += a * (i < ds ? Math.sin(Math.PI * i / ds) : -0.35 * Math.sin(Math.PI * (i - ds) / ds / 2)); };
   for (let c = 0; c < ciclos; c++) for (let k = 0; k < cil; k++) {
     const t0 = (c + k / cil) * T + atraso[k], varia = 1 + (r() - 0.5) * (0.1 + 0.3 * parado * (p.inj ? 1 : 0.8)), a = jeito[k] * varia * queima;
     // escape abrindo: estouro rápido, sopro turbulento e o puxão de volta
@@ -90,7 +94,7 @@ export function volta(M, p, giro, carga, corte, taxa = 32000) {
     for (let i = 0, N = tb * 6 | 0; i < N; i++) { const q = (1 - Math.exp(-i / ta)) * Math.exp(-i / tb) - 0.32 * Math.exp(-((i - tb * 3.1) ** 2) / (tb * tb)); L[anel((sai | 0) + i)] += a * q * (1 + p.rouco * 2.6 * (r() - 0.5)); }
     if (p.inj) { // diesel: a queima começa de pancada
       const f = p.bate * jeito[k] * varia * (carga ? 0.95 : 0.3 + 0.75 * parado);
-      if (p.inj === 'rail') { marreta(t0 - T * 14 / 720, f * 0.42, 0.7, 0.8); marreta(t0, f * 0.62, 0.8); } else if (p.inj === 'indireta') marreta(t0, f * 0.85, 1.15, 0.7); else marreta(t0, f, 1);
+      if (p.inj === 'rail') { marreta(t0 - T * 14 / 720, f * 0.4, 1.1, k); marreta(t0, f * 0.7, 0.75, k); } else if (p.inj === 'indireta') marreta(t0, f * 0.85, 1.25, k); else marreta(t0, f, 1, k);
     } else { if (a > 0) for (let i = 0; i < 90; i++) met[anel((t0 | 0) + i)] += a * 0.05 * Math.exp(-i / 22) * Math.sin(i * TAU * 1100 / taxa); if (!carga && p.rouco > 0.3 && real > M.lenta * 2.2 && r() < 0.05) for (let i = 0; i < 260; i++) L[anel((sai | 0) + i)] += (r() - 0.5) * 3.2 * Math.exp(-i / 60); } // estalo no escape ao tirar o pé
     if (p.adm[1]) { const w = T / cil * 0.8, v = carga ? 1 : 0.14; for (let i = 0; i < w; i++) adm[anel((t0 + T / cil * 0.3 | 0) + i)] += v * jeito[k] * Math.sin(Math.PI * i / w) * (0.8 + 0.5 * r()); }
     for (let q = 0; q < 2; q++) { const z = t0 + T * (q ? 0.47 : 0.03) + r() * T * 0.004 | 0, v = p.valv * (0.6 + 0.8 * r()) * (0.45 + 0.55 * frac) * 0.55, w = TAU * (3100 + 700 * q + 260 * (k % 3)) / taxa; for (let i = 0; i < 130; i++) met[anel(z + i)] += v * Math.exp(-i / 26) * Math.sin(w * i); }
@@ -98,12 +102,17 @@ export function volta(M, p, giro, carga, corte, taxa = 32000) {
   // cano de escape: onda que vai e volta, e o silencioso abafando
   const cano = (x, f, g) => { const D = Math.max(8, Math.round(taxa / f / 2)), y = new Float32Array(n), v = new Float32Array(D); let lp = 0; for (let i = -Math.min(n, taxa >> 2), z = 0; i < n; i++, z = (z + 1) % D) { lp += (v[z] - lp) * 0.42; const s = x[i < 0 ? i + n : i] - g * lp; v[z] = s; if (i >= 0) y[i] = s; } return y; };
   let E = cano(esc, p.tubo, 0.5); if (p.bancos) { const b = cano(esc2, p.tubo * 0.88, 0.5); for (let i = 0; i < n; i++) E[i] += b[i] * 0.8; }
-  const fc = p.abafa * (0.8 + 0.25 * carga) * (0.95 + 0.4 * frac); const aberto = filtra(E, taxa, 'faixa', fc * 1.6, 0.9); E = filtra(filtra(filtra(E, taxa, 'baixa', fc, 0.9), taxa, 'baixa', fc * 1.7), taxa, 'alta', 38); { const m = filtra(E, taxa, 'alta', 130, 0.6); for (let i = 0; i < n; i++) E[i] = E[i] * 0.42 + m[i] * 0.85; } // o grave fica, mas o corpo do ronco tem que sair até no alto-falante do celular
+  const fc = p.abafa * (0.8 + 0.25 * carga) * (0.95 + 0.4 * frac); const aberto = filtra(E, taxa, 'faixa', fc * 1.6, 0.9); E = filtra(filtra(filtra(E, taxa, 'baixa', fc, 0.9), taxa, 'baixa', fc * 1.7), taxa, 'alta', 38); { const m = filtra(E, taxa, 'alta', 130, 0.6); for (let i = 0; i < n; i++) E[i] = E[i] * (p.inj ? 0.26 : 0.42) + m[i] * 0.85; } // o grave fica, mas o corpo do ronco tem que sair até no alto-falante do celular
   const A = filtra(filtra(adm, taxa, 'faixa', p.adm[0], 1.1), taxa, 'alta', 60);
   // engrenagem da distribuição e hélice: voltas inteiras por ciclo, então emendam sozinhas
   const [dentes, vE] = p.engr || [0, 0], [pas, vH] = p.helice, chia = new Float32Array(n); if (vH) for (let i = 0; i < n; i++) chia[i] = (r() - 0.5) * (1 + 0.6 * Math.sin(TAU * pas * 2 * i / T)); const H = vH ? filtra(filtra(chia, taxa, 'baixa', 900, 0.6), taxa, 'alta', 180) : chia;
-  const eE = pico(E), eO = pico(aberto), eA = p.adm[1] ? pico(A) : 1, eH = vH ? pico(H) : 1, y = new Float32Array(n), sop = vH * 0.75 * frac ** 1.6, vA = p.adm[1] * carga * 0.42, vM = p.inj ? 1.25 - 0.6 * frac : 0.42, cheio = (carga ? 1 : 0.62), op = p.aberto ? 0.34 : 0.12;
+  const eE = pico(E), eO = pico(aberto), eA = p.adm[1] ? pico(A) : 1, eH = vH ? pico(H) : 1, y = new Float32Array(n), sop = vH * 0.75 * frac ** 1.6, vA = p.adm[1] * carga * 0.42, vM = p.inj ? 1.25 - 0.6 * frac : 0.42, cheio = (carga ? 1 : 0.62), op = p.aberto ? 0.34 : p.inj ? 0.22 : 0.12;
   for (let i = 0; i < n; i++) { const f = TAU * dentes * 2 * i / T; y[i] = Math.tanh((E[i] / eE * 0.62 * cheio + aberto[i] / eO * op * cheio) * 1.15) + A[i] / eA * vA + met[i] * vM + H[i] / eH * sop + vE * (0.35 + 0.65 * frac) * (Math.sin(f) + 0.5 * Math.sin(2 * f + 1)) * (0.8 + 0.2 * Math.sin(TAU * i / T * cil)); }
+  if (p.inj) { // o bloco responde largo; com giro as batidas se juntam num ronco só e o metal recua
+    const B = new Float32Array(n); for (const [m, v, q] of [[0.42, 0.75, 0.9], [1, 1, 1.3], [1.95, 0.62, 1.5], [3.3, 0.3, 1.6]]) { const F = filtra(bat, taxa, 'faixa', bloco * m, q), eF = pico(F); for (let i = 0; i < n; i++) B[i] += F[i] / eF * v; }
+    const C = filtra(B, taxa, 'baixa', 3600, 0.6), G = filtra(filtra(soco, taxa, 'baixa', 340, 0.8), taxa, 'alta', 70), eC = pico(C), eG = pico(G), f = Math.min(1.4, p.bate), kM = f * (0.22 * parado + 0.6 - 0.26 * frac) * (carga ? 1 : 0.55 + 0.45 * parado) * (p.turbo ? 0.95 : 1.05), kG = f * (0.34 + 0.12 * carga);
+    for (let i = 0; i < n; i++) y[i] += Math.tanh(C[i] / eC * 0.55) / 0.55 * kM + G[i] / eG * kG;
+  }
   const e = pico(filtra(y, taxa, 'alta', 120)), alvo = 0.2; for (let i = 0; i < n; i++) y[i] = Math.tanh(y[i] * alvo / e * 1.05) * 0.95;
   return { y, giro: real, ciclos };
 }

@@ -365,7 +365,7 @@ export class Terreno {
     const nua = this.trechos.filter(s => s.clareira), poe = (z, u, tipo, esc) => {
       if ((this.def.paredao || this.corte(z) > 0) && Math.abs(u) < 26 && this.P[Math.round(z / DZ) * this.m + this.coluna(u)] > 0.5) return; // na rocha viva não nasce árvore
       if (nua.length && Math.abs(u) < 11 && nua.some(s => z > s.z0 - 7 && z < s.z1 + 15)) return;
-      const x = this.centro(z) + u; if (seco) tipo = NOVO[tipo] || tipo; if (this.def.ipe && tipo === 'folhosa' && r() < this.def.ipe) tipo = this.def.ipeCor === 'rosa' ? 'piuva' : 'ipe';
+      const x = this.centro(z) + u; if (seco) tipo = NOVO[tipo] || tipo; if (this.def.ipe && tipo === 'folhosa' && r() < this.def.ipe) tipo = this.def.ipeCor === 'rosa' ? 'piuva' : this.def.ipeCor === 'roxo' ? 'quaresma' : 'ipe';
       if (AM && tipo === 'alta') { const k = r(), a = Math.abs(u) - this.meia(z); tipo = k < 0.06 && a > 6 ? 'sumauma' : k < 0.16 ? 'embauba' : k < 0.27 ? 'babacu' : k < 0.42 ? 'acai' : k < 0.55 ? 'folhosa' : 'alta'; if (tipo === 'sumauma') esc = 0.85 + esc * 0.2; } if (tipo === 'castanheira' && Math.abs(u) < this.meia(z) + 2.4) tipo = 'embauba';
       if (u > 0 && u < 9 && Math.abs(z - this.largada - 3) < 10) return; // clareira da largada
       if (this.vazio(z, u, 1.2) || this.def.taipa && Math.abs(Math.abs(u) * this.cos[Math.round(z / DZ)] - TAIPA) < 1 || !(this.def.aterro && AM) && this.noRio(x, z, 0.3) || Math.abs(z - this.rancho.z) < 6 && Math.abs(u - this.rancho.u) < 7) return;

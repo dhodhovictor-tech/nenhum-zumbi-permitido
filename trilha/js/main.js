@@ -58,7 +58,7 @@ function areaLivre() { const W = innerWidth, H = innerHeight, p = $($('loja').hi
 let forca = null, cenas = null, base, def, esp, terreno, mundo, jipe, modelo, estado = 'menu', corrida, camModo = 0, orb = { a: 0, b: 0, t: 0 }, camPos = new THREE.Vector3(), camAlvo = new THREE.Vector3();
 const CAMS = [{ nome: 'perto', d: 5.4, h: 2.1 }, { nome: 'longe', d: 8.6, h: 3.6 }, { nome: 'capô', d: 0, h: 0 }];
 
-const claro = () => ['sol', 'praia', 'tarde', 'sertao', 'serra', 'cerrado', 'pantanal', 'amazonia', 'jalapao', 'geada'].includes(def.clima);
+const claro = () => ['sol', 'praia', 'tarde', 'sertao', 'serra', 'cerrado', 'pantanal', 'amazonia', 'jalapao', 'geada', 'lencois'].includes(def.clima);
 function abreTrilha() {
   // cada largada sorteia o que aconteceu na trilha; a primeira de todas traz só uma porteira
   def = doDia(TRILHAS.find(t => t.id === escolha.trilha), { calouro: !Object.keys(oficina.d.feitas).length && !oficina.d.livre && escolha.trilha === 'rancho', forca }); cenas?.descarta(); cenas = null; mundo?.descarta(); som.vento = 0;

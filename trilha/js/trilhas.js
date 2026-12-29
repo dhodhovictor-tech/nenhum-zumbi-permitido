@@ -46,6 +46,7 @@
 // palha: capim dourado do cerrado. solo: 'minerio' (vermelho escuro), 'roxa', 'amarela', 'preta' ou 'areia'. quartzito: pedra clara. pinus: plantado em linha. aterro: m da estrada acima da planície alagada. plano: horizonte baixo.
 // troca: troca o tipo de árvore. ipe: parte das folhosas em flor (ipeCor). cupim: cupinzeiros a cada 40 m. fauna: ['boi', 'jacare', 'tuiuiu', 'arara'].
 // rosa: quartzito rosado da Chapada Diamantina. cha: rio de água escura, cor de chá.
+// branca: areia branca dos Lençóis. orgaos: agulhas de granito da Serra dos Órgãos no horizonte (0 a 1, tamanho).
 // granito: true espalha lajedo e pedra grande pela beira. salinas, farol, dromedarios e pico são enfeites.
 export const TRILHAS = [
   {
@@ -702,6 +703,87 @@ export const TRILHAS = [
     secoes: [
       { t: 'livre', len: 34, sobe: 1 }, { t: 'rio', len: 30, fundo: 0.92, varia: [0.75, 1.1] }, { t: 'livre', len: 24, sobe: 3 }, { t: 'melado', len: 48, fundo: 0.2, w: 0.94, larg: 6, sabao: 0.3, curvas: 2, sobe: 5 }, { t: 'livre', len: 18, sobe: 0 }, { t: 'cava', len: 38, parede: 1.8, fundo: 0.5, w: 0.93, sobe: 5 }, { t: 'livre', len: 22, sobe: -2 },
       { t: 'atoleiro', len: 28, fundo: 0.8, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 22, sobe: 1 }, { t: 'ovos', len: 26, fundo: 0.85, sobe: 1 }, { t: 'livre', len: 20, sobe: -1 }, { t: 'atoleiro', len: 34, fundo: 0.56, w: 0.96, larg: 6.4, agua: 0.3, caldeirao: 0.18 }, { t: 'livre', len: 16, sobe: 1 }, { t: 'melado', len: 34, fundo: 0.32, w: 0.95, larg: 5, sabao: 0.44, sobe: 7 }, { t: 'livre', len: 46, sobe: 1 },
+    ],
+  },
+  {
+    uf: 'MA', id: 'amaro', nome: 'Areião de Santo Amaro', nivel: 'Leve', semente: 443, premio: 2300, km: 36, estrelas: 3, fim: 'Vila',
+    desc: 'O caminho de areia que as jardineiras fazem até Santo Amaro: trilho fundo no areião, riacho limpo e o rio Alegre para atravessar na chegada.',
+    areia: true, branca: true, fofo: 0.45, largura: 5.5, coqueiros: 0.5, verde: true, cristal: true, clima: 'lencois', molhado: 0.05, curva: 0.5, lados: [0, 0], medalhas: [95, 125, 170],
+    secoes: [
+      { t: 'livre', len: 50, sobe: 0 }, { t: 'areiao', len: 40, w: 0.78 }, { t: 'livre', len: 36, sobe: 0 }, { t: 'lagoa', len: 24, fundo: 0.32 }, { t: 'livre', len: 34, sobe: 1 }, { t: 'duna', len: 48, alt: 4.5 }, { t: 'livre', len: 32, sobe: 0 },
+      { t: 'areiao', len: 48, w: 0.84 }, { t: 'livre', len: 30, sobe: 0 }, { t: 'lagoa', len: 34, fundo: 0.44 }, { t: 'livre', len: 54, sobe: 0 },
+    ],
+  },
+  {
+    uf: 'MA', id: 'pequenos', nome: 'Pequenos Lençóis', nivel: 'Média', semente: 457, premio: 3900, km: 54, estrelas: 6, fim: 'Farol', farol: true,
+    desc: 'De Barreirinhas a Caburé pelo lado de fora do parque: areia branca, duna com crista torta e lagoa verde no pé de cada uma. A água engana, o fundo é mole.',
+    areia: true, branca: true, fofo: 0.52, largura: 5.6, coqueiros: 0.06, cristal: true, clima: 'lencois', molhado: 0.03, curva: 0.45, lados: [0.02, -0.03], medalhas: [115, 150, 205],
+    secoes: [
+      { t: 'livre', len: 40, sobe: 1 }, { t: 'duna', len: 54, alt: 7, torta: 0.3 }, { t: 'lagoa', len: 30, fundo: 0.4 }, { t: 'livre', len: 20 }, { t: 'duna', len: 56, alt: 8.5, torta: -0.4 }, { t: 'lagoa', len: 26, fundo: 0.46 }, { t: 'livre', len: 18 }, { t: 'lateral', len: 44, tomba: 0.25 },
+      { t: 'areiao', len: 36, w: 0.88 }, { t: 'duna', len: 58, alt: 9.5, queda: 0.38, torta: 0.35 }, { t: 'lagoa', len: 30, fundo: 0.5 }, { t: 'livre', len: 50 },
+    ],
+  },
+  {
+    uf: 'MA', id: 'cheias', nome: 'Lagoas Cheias', preparo: 1, nivel: 'Pesada', semente: 463, premio: 5700, km: 74, estrelas: 10, fim: 'Barraca',
+    desc: 'Junho, depois das chuvas: a lagoa engoliu a baixada e só sobrou passar por cima da duna alta. Pneu original cava, atola e fica.',
+    areia: true, branca: true, fofo: 0.62, largura: 5, coqueiros: 0.03, cristal: true, clima: 'lencois', molhado: 0.03, curva: 0.5, lados: [0.03, -0.04], medalhas: [150, 195, 270],
+    secoes: [
+      { t: 'livre', len: 40 }, { t: 'duna', len: 58, alt: 11.5, torta: 0.3 }, { t: 'lagoa', len: 34, fundo: 0.58 }, { t: 'areiao', len: 36, w: 0.96 }, { t: 'duna', len: 60, alt: 13.5, torta: -0.35 }, { t: 'livre', len: 16 }, { t: 'lateral', len: 48, tomba: 0.32 }, { t: 'lagoa', len: 36, fundo: 0.62 },
+      { t: 'areiao', len: 40, w: 1 }, { t: 'duna', len: 72, alt: 17, queda: 0.38, torta: 0.25 }, { t: 'livre', len: 50 },
+    ],
+  },
+  {
+    uf: 'GO', id: 'lua', nome: 'Estrada do Vale da Lua', nivel: 'Leve', semente: 479, premio: 2100, km: 26, estrelas: 2, fim: 'Vila',
+    desc: 'Alto Paraíso a São Jorge por dentro: cascalho, capim dourado, buriti na vereda e o ribeirão de pedra lisa que deu nome ao vale.',
+    campo: true, capao: 0.4, palha: true, chapada: true, quartzito: true, troca: { araucaria: 'buriti', folhosa: 'torta', xaxim: 'moita' }, mata: { araucaria: 0.16, folhosa: 0.72, xaxim: 0.12 }, ipe: 0.12, ipeCor: 'amarelo', cupim: 4, raizes: 0, fauna: ['arara'], clima: 'cerrado', molhado: 0.05, regos: 1, fundoRego: 0.19, curva: 0.5, pocas: 0.2, pedra: 0.8, capim: 0.7, lados: [0.2, -0.1], medalhas: [145, 190, 260],
+    secoes: [
+      { t: 'livre', len: 44, sobe: 3 }, { t: 'cascalho', len: 30, alt: 0.09, solto: 0.6, sobe: 4 }, { t: 'livre', len: 36, sobe: -4 }, { t: 'rio', len: 18, fundo: 0.3 }, { t: 'livre', len: 36, sobe: 4 }, { t: 'valeta', len: 24, fundo: 0.24, sobe: 3 }, { t: 'livre', len: 36, sobe: -5 },
+      { t: 'leito', len: 28, fundo: 0.26, laje: true }, { t: 'livre', len: 34, sobe: 4 }, { t: 'laje', len: 24, alt: 0.18, limo: 0, torta: 0.3, sobe: 2 }, { t: 'livre', len: 46, sobe: 0 },
+    ],
+  },
+  {
+    uf: 'GO', id: 'pireneus', nome: 'Serra dos Pireneus', nivel: 'Média', semente: 487, premio: 3800, km: 46, estrelas: 5, fim: 'Capela',
+    desc: 'Pirenópolis morro acima: laje de quartzito em escama, erosão de enxurrada que troca de lado e cascalho que rola debaixo do pneu.',
+    campo: true, capao: 0.32, palha: true, chapada: true, quartzito: true, troca: { araucaria: 'folhosa', folhosa: 'torta', xaxim: 'moita' }, mata: { araucaria: 0.3, folhosa: 0.6, xaxim: 0.1 }, ipe: 0.3, ipeCor: 'amarelo', cupim: 5, raizes: 0, clima: 'tarde', molhado: 0.05, regos: 1.1, fundoRego: 0.21, curva: 0.6, pocas: 0.2, pedra: 1.4, capim: 0.4, lados: [0.32, -0.14], medalhas: [170, 220, 305],
+    secoes: [
+      { t: 'livre', len: 38, sobe: 4 }, { t: 'laje', len: 30, alt: 0.28, limo: 0.05, torta: 0.45, sobe: 5 }, { t: 'livre', len: 22, sobe: 1 }, { t: 'vocoroca', len: 32, fundo: 0.36, larg: 0.75, volta: 9, sobe: 3 }, { t: 'livre', len: 24, sobe: -4 }, { t: 'leito', len: 30, fundo: 0.34, alt: 0.3 }, { t: 'livre', len: 22, sobe: 3 },
+      { t: 'cascalho', len: 50, alt: 0.12, solto: 0.75, curvas: 3, sobe: 8 }, { t: 'livre', len: 22, sobe: 0 }, { t: 'degraus', len: 24, alt: 0.3, sobe: 3 }, { t: 'livre', len: 24, sobe: -2 }, { t: 'pedras', len: 26, alt: 0.32, sobe: 4 }, { t: 'livre', len: 46, sobe: 1 },
+    ],
+  },
+  {
+    uf: 'GO', id: 'almas', nome: 'Serra do Vão de Almas', preparo: 2, nivel: 'Pesada', semente: 499, premio: 7400, km: 108, estrelas: 13, fim: 'Comunidade Kalunga',
+    desc: 'Mais de cem quilômetros de Cavalcante, no tempo das águas: descer a serra de pedra, passar o rio que ninguém sabe a fundura e sair do outro lado pelo barro.',
+    canion: true, paredao: 12, campo: true, capao: 0.42, palha: true, chapada: true, quartzito: true, solo: 'minerio', troca: { araucaria: 'buriti', folhosa: 'folhosa', xaxim: 'moita' }, mata: { araucaria: 0.12, folhosa: 0.76, xaxim: 0.12 }, ipe: 0.08, ipeCor: 'amarelo', raizes: 0, clima: 'chuva', molhado: 0.3, regos: 1.2, fundoRego: 0.24, curva: 0.5, pocas: 1.1, fundoPoca: 0.15, pedra: 1.4, capim: 0.4, lados: [0.35, -0.02], medalhas: [290, 380, 525],
+    secoes: [
+      { t: 'livre', len: 36, sobe: 1 }, { t: 'cascalho', len: 50, alt: 0.16, solto: 0.85, curvas: 2, sobe: -8 }, { t: 'livre', len: 20, sobe: -1 }, { t: 'degraus', len: 30, alt: 0.9, sobe: 2, clareira: true }, { t: 'livre', len: 22, sobe: -2 }, { t: 'rio', len: 34, fundo: 0.85, varia: [0.7, 1.05] }, { t: 'livre', len: 24, sobe: 2 },
+      { t: 'atoleiro', len: 28, fundo: 0.82, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 22, sobe: 1 }, { t: 'vocoroca', len: 36, fundo: 0.55, larg: 0.85, volta: 9, sobe: 4 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'ovos', len: 26, fundo: 0.82, sobe: 1 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'melado', len: 34, fundo: 0.3, w: 0.94, larg: 5, sabao: 0.42, sobe: 6 }, { t: 'livre', len: 46, sobe: 1 },
+    ],
+  },
+  {
+    uf: 'RJ', id: 'maua', nome: 'Visconde de Mauá', nivel: 'Leve', semente: 503, premio: 2200, km: 30, estrelas: 3, fim: 'Pousada',
+    desc: 'Estradinha da Mantiqueira entre pasto, araucária e rio de truta. Tem ladeira de terra, poça de sombra que nunca seca e pedra redonda no riacho.',
+    orgaos: 0.5, solo: 'amarela', clima: 'sol', molhado: 0.14, regos: 1.1, fundoRego: 0.19, curva: 0.7, mata: { araucaria: 0.35, folhosa: 0.5, xaxim: 0.15 }, ipe: 0.16, ipeCor: 'roxo', fauna: ['boi'], pocas: 0.8, fundoPoca: 0.08, raizes: 0.35, pedra: 0.7, capim: 0.8, lados: [0.4, -0.2], medalhas: [150, 195, 270],
+    secoes: [
+      { t: 'livre', len: 42, sobe: 5 }, { t: 'pedras', len: 20, alt: 0.18, sobe: 3 }, { t: 'livre', len: 34, sobe: -4 }, { t: 'atoleiro', len: 18, fundo: 0.3, w: 0.78, larg: 4.8, lado: -1 }, { t: 'livre', len: 30, sobe: 3 }, { t: 'livre', len: 48, curvas: 2, sobe: 6 }, { t: 'livre', len: 28, sobe: -5 },
+      { t: 'leito', len: 26, fundo: 0.3, alt: 0.24 }, { t: 'livre', len: 32, sobe: 4 }, { t: 'valeta', len: 24, fundo: 0.26, sobe: 4 }, { t: 'livre', len: 46, sobe: -2 },
+    ],
+  },
+  {
+    uf: 'RJ', id: 'orgaos', nome: 'Fundos da Serra dos Órgãos', nivel: 'Média', semente: 521, premio: 4100, km: 50, estrelas: 7, fim: 'Mirante',
+    desc: 'De Petrópolis a Teresópolis pelos fundos, com o Dedo de Deus na frente: calçamento do Império coberto de limo, granito molhado e riacho em todo grotão.',
+    orgaos: 1, granito: true, solo: 'amarela', clima: 'serra', molhado: 0.22, regos: 1.2, fundoRego: 0.21, curva: 0.75, troca: { araucaria: 'embauba', folhosa: 'folhosa', xaxim: 'xaxim' }, mata: { araucaria: 0.18, folhosa: 0.58, xaxim: 0.24 }, ipe: 0.2, ipeCor: 'roxo', pocas: 0.9, fundoPoca: 0.1, raizes: 0.8, pedra: 1, capim: 0.4, lados: [0.55, -0.35], medalhas: [185, 240, 330],
+    secoes: [
+      { t: 'livre', len: 38, sobe: 4 }, { t: 'calcada', len: 48, alt: 0.15, falta: 0.18, limo: 0.35, curvas: 2, sobe: 8 }, { t: 'livre', len: 22, sobe: 0 }, { t: 'rio', len: 20, fundo: 0.42 }, { t: 'livre', len: 22, sobe: 3 }, { t: 'lajedo', len: 32, alt: 2.4, torta: 0.35, casca: 0.18 }, { t: 'livre', len: 24, sobe: -3 },
+      { t: 'atoleiro', len: 22, fundo: 0.34, w: 0.82, larg: 5, lado: 0.9 }, { t: 'livre', len: 22, sobe: 2 }, { t: 'matacoes', len: 26, alt: 0.42, sobe: 2 }, { t: 'livre', len: 22, sobe: -3 }, { t: 'calcada', len: 40, alt: 0.18, falta: 0.25, limo: 0.4, sobe: 6 }, { t: 'livre', len: 46, sobe: 1 },
+    ],
+  },
+  {
+    uf: 'RJ', id: 'cunha', nome: 'Paraty–Cunha na Lama', preparo: 2, nivel: 'Barro na serra', semente: 541, premio: 7600, km: 64, estrelas: 14, fim: 'Divisa',
+    desc: 'A serra de antes do calçamento, em dia de chuva: lamaçal debaixo do bambuzal, cotovelo de sabão e a última subida, a que separava jipe de carro.',
+    orgaos: 0.35, solo: 'amarela', clima: 'chuva', molhado: 0.5, regos: 1.2, fundoRego: 0.22, curva: 0.7, troca: { araucaria: 'embauba', folhosa: 'folhosa', xaxim: 'xaxim' }, mata: { araucaria: 0.16, folhosa: 0.56, xaxim: 0.28 }, ipe: 0.1, ipeCor: 'roxo', pocas: 1.6, fundoPoca: 0.16, raizes: 1, pedra: 0.9, capim: 0.2, lados: [0.6, -0.4], medalhas: [300, 395, 545],
+    secoes: [
+      { t: 'livre', len: 34, sobe: 2 }, { t: 'leito', len: 32, fundo: 0.45, alt: 0.46 }, { t: 'livre', len: 22, sobe: 3 }, { t: 'melado', len: 46, fundo: 0.2, w: 0.94, larg: 6, sabao: 0.3, curvas: 2, sobe: 5 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'atoleiro', len: 34, fundo: 0.84, w: 0.92, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 22, sobe: 1 },
+      { t: 'pedras', len: 28, alt: 0.46, sobe: 5 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'ovos', len: 26, fundo: 0.84, sobe: 0 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'cava', len: 36, parede: 2, fundo: 0.52, w: 0.93, sobe: 4 }, { t: 'livre', len: 18, sobe: 0 }, { t: 'melado', len: 38, fundo: 0.32, w: 0.95, larg: 5, sabao: 0.45, sobe: 8 }, { t: 'livre', len: 46, sobe: 1 },
     ],
   },
 ];

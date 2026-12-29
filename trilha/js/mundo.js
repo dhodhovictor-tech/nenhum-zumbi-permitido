@@ -15,13 +15,14 @@ export const CLIMAS = {
   pantanal: { topo: '#3f86cc', meio: '#bcd9ea', baixo: '#f0ead6', sol: '#fff0d2', forca: 3.5, luz: 0.85, dir: [0.55, 0.5, 0.42], neblina: '#d6dccf', perto: 70, longe: 300, nuvem: 0.72, exp: 0.92, chao: '#6b6438' },
   amazonia: { topo: '#5c92c0', meio: '#bfd2d8', baixo: '#dde2d4', sol: '#fff2d6', forca: 3.3, luz: 0.92, dir: [0.42, 0.7, 0.4], neblina: '#b4c4ba', perto: 24, longe: 170, nuvem: 0.82, exp: 0.98 },
   jalapao: { topo: '#2c6cc0', meio: '#a6cdec', baixo: '#f0e6d2', sol: '#ffedc6', forca: 3.6, luz: 0.78, dir: [-0.62, 0.6, -0.34], neblina: '#dcd6c8', perto: 80, longe: 320, nuvem: 0.42, exp: 0.88, chao: '#a07c50' },
+  lencois: { topo: '#2470c8', meio: '#9acbf0', baixo: '#e9f1f2', sol: '#fff6e6', forca: 3.4, luz: 0.85, dir: [0.55, 0.52, -0.42], neblina: '#d9e4e8', perto: 95, longe: 350, nuvem: 0.5, exp: 0.8, chao: '#d8d0c0' },
   neblina: { topo: '#7f8fa0', meio: '#d9bfa4', baixo: '#e8cfae', sol: '#ffc78a', forca: 2.6, luz: 0.8, dir: [0.75, 0.34, 0.5], neblina: '#cdb9a3', perto: 14, longe: 105, nuvem: 0.6, exp: 1.0 },
   geada: { topo: '#3f7ac2', meio: '#c3d7e8', baixo: '#f3e3d2', sol: '#ffe2bd', forca: 3.1, luz: 0.95, dir: [0.7, 0.36, 0.4], neblina: '#d3dee6', perto: 55, longe: 270, nuvem: 0.3, exp: 0.95, chao: '#8b8a72' },
   fria: { topo: '#8a979f', meio: '#b5bfc2', baixo: '#c3cbca', sol: '#e6ebe8', forca: 1.5, luz: 1.05, dir: [0.4, 0.7, 0.35], neblina: '#b9c3c4', perto: 14, longe: 120, nuvem: 0.95, exp: 1.02 },
   noite: { topo: '#0a1220', meio: '#1d2c3d', baixo: '#33434d', sol: '#a9c0e0', forca: 0.7, luz: 0.85, dir: [-0.4, 0.6, 0.45], neblina: '#16212a', perto: 10, longe: 120, nuvem: 0.5, exp: 1.15 },
   chuva: { topo: '#4c5a63', meio: '#8b9a9e', baixo: '#a3adab', sol: '#dfe9ee', forca: 1.35, luz: 1.0, dir: [0.3, 0.85, -0.25], neblina: '#8f9c9b', perto: 12, longe: 98, nuvem: 0.95, exp: 1.05 },
 };
-const K = h => new THREE.Color(h);
+const K = h => new THREE.Color(h), lim01 = x => Math.max(0, Math.min(1, x));
 
 // cor do chão de areia: seca clara com ondinha de vento, molhada escura e lisa, falésia em camadas
 const AREIA = `
@@ -89,6 +90,16 @@ export class Mundo {
       g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(co, 3)); g.setIndex(ix);
       const m = new THREE.Mesh(g, this.guarda(new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, side: THREE.DoubleSide }))); m.renderOrder = -8; m.frustumCulled = false; this.serras.add(m);
     }
+    if (this.t.def.orgaos) { // Serra dos Órgãos: agulhas de granito em fila, e o Dedo de Deus separado, apontando para cima
+      const g = this.guarda(new THREE.BufferGeometry()), p = [], co = [], ix = [], N = 900, F = [0, 0.16, 0.3, 0.44, 0.58, 0.72, 0.84, 0.93, 1], E = this.t.def.orgaos, q = new THREE.Color(), mata = K('#26402c'), pedra = K('#7d7f80'), risco = K('#3f4446');
+      // [ângulo, largura, altura, quanto é agulha]: o centro da fila fica na frente de quem larga (a = 90°)
+      const pts = [[1.98, 0.075, 92, 1.6], [1.86, 0.05, 108, 2.2], [1.775, 0.016, 118, 5], [1.7, 0.05, 86, 1.5], [1.58, 0.07, 122, 1.8], [1.46, 0.045, 100, 2.4], [1.36, 0.08, 130, 1.5], [1.2, 0.1, 104, 1.2], [2.2, 0.12, 76, 1.2], [0.95, 0.12, 74, 1.1], [4.5, 0.12, 80, 1.3], [4.8, 0.07, 96, 2]];
+      const alto = a => { let h = 26 + 10 * ruido(a * 9, 3, 5); for (const [c, l, al, f] of pts) { const d = Math.abs(a - c) / l; if (d < 3) h = Math.max(h, 26 + (al - 26) * Math.exp(-(d ** f) * 1.1)); } return h * E * 0.62; };
+      for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2, h = alto(a) + (i % N && i < N ? 2.2 * E * ruido(i / 2.3, 4, 6) : 0), ing = (alto(a + 0.012) - alto(a - 0.012)) / 9, gr = ruido(i / 1.7, 5, 8);
+        F.forEach((f, v) => { const R = 356 + 10 * f; p.push(Math.cos(a) * R, v ? h * f : -40, Math.sin(a) * R); const viva = lim01((h * f / E / 0.62 - 44 + 14 * ruido(i / 6, v, 3)) / 14), luz = Math.max(0.5, Math.min(1.25, 0.9 + ing * 0.3 + 0.22 * gr)); q.copy(mata).lerp(risco.clone().lerp(pedra, lim01(0.6 + 0.7 * ruido(i / 2.6, v / 5, 9))), viva).multiplyScalar(luz).lerp(base, 0.24 + 0.34 * (1 - f)); co.push(q.r, q.g, q.b); if (v < F.length - 1 && i < N) { const k = i * F.length + v; ix.push(k, k + 1, k + F.length, k + 1, k + F.length + 1, k + F.length); } }); }
+      g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(co, 3)); g.setIndex(ix);
+      const m = new THREE.Mesh(g, this.guarda(new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, side: THREE.DoubleSide }))); m.renderOrder = -8; m.frustumCulled = false; this.serras.add(m);
+    }
     if (this.t.def.pico) { // pico do Cabugi: cone de vulcão antigo, sozinho no meio do sertão
       const g = this.guarda(new THREE.BufferGeometry()), p = [], co = [], ix = [], N = 72, V = 16, b = base.clone(), topo = longe.clone().lerp(K('#4c4638'), 0.55), som = topo.clone().multiplyScalar(0.72), n = new THREE.Vector3(), q = new THREE.Color();
       for (let v = 0; v <= V; v++) for (let i = 0; i <= N; i++) { const f = v / V, a = i / N * Math.PI * 2, w = i % N, R = 8 + 150 * (1 - f) ** 1.75 * (1 + 0.1 * ruido(w / 5, v / 4, 8)) + 5 * ruido(w / 2.2, v / 2, 9) * (1 - f), h = -8 + 104 * f - (f > 0.93 ? 3 * ruido(w / 6, 3, 4) : 0); p.push(Math.cos(a) * R, h, Math.sin(a) * R); n.set(Math.cos(a), 0.8, Math.sin(a)).normalize(); q.copy(som).lerp(topo, Math.max(0, n.dot(dir)) * 1.1 + 0.12 * ruido(w / 1.5, v / 3, 7)).lerp(b, 0.18 + 0.6 * (1 - f) ** 2); co.push(q.r, q.g, q.b); if (v < V && i < N) { const k = v * (N + 1) + i; ix.push(k, k + N + 1, k + 1, k + 1, k + N + 1, k + N + 2); } }
@@ -117,7 +128,7 @@ export class Mundo {
           vec4 l=texture2D(t,u); l.xy=(l.xy*2.-1.)*1.3; return l;
         #endif
           vec4 a=texture2D(t,u), b=texture2D(t,mat2(.8,-.6,.6,.8)*u*.37+.31); a.xy=a.xy*2.-1.; b.xy=mat2(.8,.6,-.6,.8)*(b.xy*2.-1.); return vec4(a.xy+b.xy*.55, a.z*.62+b.z*.38, a.w*.68+b.w*.32); }`)
-        .replace('#include <map_fragment>', t.areia ? (t.def.laranja ? AREIA.replace('c*=vTom*(1.-ga*.22);', 'c*=mix(vec3(1.05,.68,.4),vec3(1.),wP)*vTom*(1.-ga*.22);') : AREIA) : `
+        .replace('#include <map_fragment>', t.areia ? (t.def.laranja ? AREIA.replace('c*=vTom*(1.-ga*.22);', 'c*=mix(vec3(1.05,.68,.4),vec3(1.),wP)*vTom*(1.-ga*.22);') : t.def.branca ? AREIA.replace('c*=vTom*(1.-ga*.22);', 'c=mix(mix(vec3(dot(c,vec3(.35,.5,.15))),c,.3)*vec3(1.38,1.3,1.13),c,wP)*vTom*(1.-ga*.22);') : AREIA) : `
         vec3 V=normalize(cameraPosition-vW); float lj=length(cameraPosition-vW), pt=smoothstep(26.,5.,lj);
         // paralaxe: o relevo do barro e da pedra tem fundo de verdade perto da câmera
         vec2 uv=vW.xz, dv=V.xz/max(V.y,.32); float mole=vTipo.x, pd=vTipo.y;
@@ -144,7 +155,7 @@ export class Mundo {
         ${t.def.concreto ? `{ float cc=smoothstep(1.15,1.4,pd); vec4 g1=texture2D(tTerra,vW.xz/.45), g2=texture2D(tTerra,vW.xz/5.); cPedra=mix(cPedra,mix(vec3(.3,.295,.28),vec3(.56,.55,.52),g1.b*.35+g2.b*.65)*(.75+g1.a*.35),cc); P.xy*=1.-cc*.75; P.a=mix(P.a,.6,cc); }` : ''}
         ${t.def.granito ? `{ vec4 g1=texture2D(tTerra,vW.xz/.42), g2=texture2D(tTerra,(vW.xz+vW.y*.6)/7.), g3=texture2D(tMato,vec2(vW.x/2.6,vW.z/9.+vW.y*.2)); float gr=g1.b*.55+g1.a*.45;
           cPedra=mix(vec3(.235,.175,.13),vec3(.47,.385,.31),clamp(.15+g2.b*.75+(P.b-.5)*.35,0.,1.))*(.72+gr*.55); cPedra=mix(cPedra,vec3(.11,.095,.08),smoothstep(.56,.8,g3.a*.6+g2.a*.45)*(.3+.45*smoothstep(1.,.8,normalize(vN).y))); cPedra=mix(cPedra,vec3(.5,.42,.17),smoothstep(.66,.8,g2.a)*.35); P.xy*=.35; }` : ''}
-        vec3 c=mix(cTerra,cMato,wM); c=mix(c,cPedra,wP); c=mix(c,cBarro,wB); c*=vTom*(1.-ga*.3*(1.-wP));
+        vec3 c=mix(cTerra,cMato,wM); c=mix(c,cPedra,wP); c=mix(c,cBarro,wB); c*=${t.def.granito && !t.def.seco ? 'mix(vTom,vec3(dot(vTom,vec3(.34))),wP)' : 'vTom'}*(1.-ga*.3*(1.-wP));
         ${t.def.geada ? `{ float cima=smoothstep(.72,.93,normalize(vN).y), fr=smoothstep(.34,.62,texture2D(tTerra,vW.xz/9.).a*.6+A.b*.45)*cima; c=mix(c,vec3(.74,.79,.83)*(.7+M.a*.45),fr*(.12+.62*wM)*(1.-wP*.6)*(1.-wB)); float gl=smoothstep(.12,.4,-pd); c=mix(c,mix(vec3(.34,.42,.48),vec3(.78,.86,.92),texture2D(tTerra,vW.xz/1.1).b*.6+A.b*.5),gl*.82); }` : ''}
         // água que empoça nos baixos do barro
         float um=clamp(vTipo.x*1.05+uMolha*(1.-wM*.6),0.,1.); altB=mix(mix(A.a,P.a,wP),B.a,wB)-ga*.1; agua=smoothstep(.0,.06,um*.47-altB-.03)*(1.-smoothstep(.12,.3,1.-normalize(vN).y)*.9)*(1.-wM);
@@ -156,7 +167,7 @@ export class Mundo {
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(.96,.74,wP),mix(.62,.3,smoothstep(.35,1.,um)),max(wB,um*.75*(1.-wM))); roughnessFactor=mix(roughnessFactor,.1,agua);' + (t.def.geada ? ' roughnessFactor=mix(roughnessFactor,.16,smoothstep(.12,.4,-vTipo.y));' : ''))
         .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectSpecular*=mix(1.,.42,agua);'); // debaixo da mata a poça reflete copa, não céu aberto
     };
-    mat.customProgramCacheKey = () => 'chao' + (t.areia ? t.def.laranja ? 'al' : 'a' : t.def.granito ? 'g' : t.def.seco ? 's' : '') + (t.def.basalto ? 'b' : '') + (t.def.quartzito ? t.def.rosa ? 'qr' : 'q' : '') + (t.def.pinus ? 'p' : t.def.palha ? 'h' : t.def.campo ? 'c' : '') + (t.def.solo || '') + (t.def.asfalto ? 'A' : '') + (t.def.arenito ? 'r' : '') + (t.def.concreto ? 'k' : '') + (t.def.geada ? 'G' : '');
+    mat.customProgramCacheKey = () => 'chao' + (t.areia ? t.def.laranja ? 'al' : t.def.branca ? 'aw' : 'a' : t.def.granito ? t.def.seco ? 'g' : 'gm' : t.def.seco ? 's' : '') + (t.def.basalto ? 'b' : '') + (t.def.quartzito ? t.def.rosa ? 'qr' : 'q' : '') + (t.def.pinus ? 'p' : t.def.palha ? 'h' : t.def.campo ? 'c' : '') + (t.def.solo || '') + (t.def.asfalto ? 'A' : '') + (t.def.arenito ? 'r' : '') + (t.def.concreto ? 'k' : '') + (t.def.geada ? 'G' : '');
     const ix = []; for (let i = 0; i < LIN; i++) for (let j = 0; j < m - 1; j++) { const a = i * m + j; ix.push(a, a + m, a + 1, a + 1, a + m, a + m + 1); }
     const indice = new THREE.BufferAttribute(new Uint16Array(ix), 1);
     const pula = s => { const o = []; for (let i = 0; i < LIN; i += s) for (let j = 0; j < m - 1; j++) { const a = i * m + j, b = a + s * m; o.push(a, b, a + 1, a + 1, b, b + 1); } return new THREE.BufferAttribute(new Uint16Array(o), 1); };
@@ -346,7 +357,7 @@ export class Mundo {
     for (const [k, l] of Object.entries(itens)) {
       const tipo = k.split('|')[0], im = new THREE.InstancedMesh(geos[tipo], mat, l.length);
       l.forEach(([x, y, z, e, g, c, inc], i) => { E.set(inc, g, inc); M.compose(V.set(x, y, z), Q.setFromEuler(E), Z.set(e, e, e)); im.setMatrixAt(i, M); im.setColorAt(i, t.arenal && tipo === 'capim' ? cor.setRGB(c * 2.9, c * (1.45 + (i % 7) * 0.07), c * 0.62) : t.arenal && tipo === 'moita' ? cor.setRGB(c * 1.7, c * 1.15, c * 0.8) : t.def.geada && (tipo === 'capim' || tipo === 'samambaia') ? cor.setRGB(c * 1.9, c * 1.95, c * 2.6) : t.def.palha && tipo === 'capim' ? cor.setRGB(c * 2.1, c * (1.18 + (i % 7) * 0.06), c * 0.62) : seca && (tipo === 'capim' || tipo === 'moita') ? t.areia ? cor.setRGB(c * 1.6, c * (1.35 + (i % 7) * 0.05), c * 0.95) : tipo === 'moita' ? cor.setRGB(c * 1.9, c * (0.95 + (i % 7) * 0.05), c * 0.85) : cor.setRGB(c * 2.5, c * (1.35 + (i % 7) * 0.05), c * 0.95) : t.def.campo && tipo === 'capim' ? cor.setRGB(c * 1.4, c * (1.02 + (i % 7) * 0.05), c * 0.62) : cor.setRGB(c, c * (0.94 + (i % 7) * 0.02), c * 0.92)); });
-      im.computeBoundingSphere(); im.castShadow = ['araucaria', 'folhosa', 'araucariaL', 'folhosaL', 'xaxim', 'bananeira', 'hortensia', 'moita', 'taquara', 'caida', 'galhos', 'mandacaru', 'mandacaruL', 'coqueiro', 'coqueiroL', 'carnauba', 'carnaubaL', 'juazeiro', 'juazeiroL', 'preguica', 'preguicaL', 'pinus', 'pinusL', 'ipe', 'ipeL', 'piuva', 'piuvaL', 'alta', 'altaL', 'sumauma', 'sumaumaL', 'castanheira', 'castanheiraL', 'acai', 'acaiL', 'babacu', 'babacuL', 'embauba', 'embaubaL', 'buriti', 'buritiL', 'torta', 'tortaL'].includes(tipo); im.receiveShadow = true;
+      im.computeBoundingSphere(); im.castShadow = ['araucaria', 'folhosa', 'araucariaL', 'folhosaL', 'xaxim', 'bananeira', 'hortensia', 'moita', 'taquara', 'caida', 'galhos', 'mandacaru', 'mandacaruL', 'coqueiro', 'coqueiroL', 'carnauba', 'carnaubaL', 'juazeiro', 'juazeiroL', 'preguica', 'preguicaL', 'pinus', 'pinusL', 'ipe', 'ipeL', 'piuva', 'piuvaL', 'quaresma', 'quaresmaL', 'alta', 'altaL', 'sumauma', 'sumaumaL', 'castanheira', 'castanheiraL', 'acai', 'acaiL', 'babacu', 'babacuL', 'embauba', 'embaubaL', 'buriti', 'buritiL', 'torta', 'tortaL'].includes(tipo); im.receiveShadow = true;
       this.cena.add(im); this.guarda(im); this.moitas.push({ im, z: (+k.split('|')[1] + 0.5) * 45, baixo: ['capim', 'samambaia', 'moita', 'hortensia', 'junco'].includes(tipo) });
     }
   }
@@ -607,7 +618,7 @@ function modelosMata() {
     for (let i = 0; i < 5; i++) { const a = r() * 6.28, q = 1 + r() * 1.3, x = Math.cos(a) * q, z = Math.sin(a) * q, b = 2.1 + r() * 1.4; m.tubo([x, 4.9, z], [x + .15, b, z + .1], .014, .012, [.1, .1, .05], 3, 1); }
     G.folhosa = m.fim();
     const l = new Malha(); l.tubo([0, -.3, 0], [.1, 4.4, 0], .24, .12, cs, 4, 1); for (let i = 0; i < 17; i++) { const y = 1 - (i + .5) / 17 * 1.6, q = Math.sqrt(Math.max(0, 1 - y * y)), a = i * 2.39996, R = .75 + r() * .3, d = [Math.cos(a) * q, y, Math.sin(a) * q], e = 2.7 + r() * .7, g = a + 1.57 + (r() - .5), f = .55 + .45 * (y * .5 + .5) + r() * .12; l.carta([d[0] * 2.1 * R, 5.5 + d[1] * 1.8 * R - e / 2, d[2] * 2.1 * R], [Math.cos(g) * e, 0, Math.sin(g) * e], [d[0] * .3, e, d[2] * .3], nor([d[0], d[1] + .5, d[2]]), 0, [f, f, f * .95]); }
-    G.folhosaL = l.fim(); for (const k of ['', 'L']) for (const [n, R] of [['ipe', [4.6, 1.75, 0.3]], ['piuva', [4.4, 0.72, 5.6]]]) { const g = G[n + k] = G['folhosa' + k].clone(), u = g.attributes.uv, c = g.attributes.color; for (let i = 0; i < c.count; i++) if (u.getX(i) < 0.5) c.setXYZ(i, c.getX(i) * R[0], c.getY(i) * R[1], c.getZ(i) * R[2]); }
+    G.folhosaL = l.fim(); for (const k of ['', 'L']) for (const [n, R] of [['ipe', [4.6, 1.75, 0.3]], ['piuva', [4.4, 0.72, 5.6]], ['quaresma', [2.7, 0.5, 6.2]]]) { const g = G[n + k] = G['folhosa' + k].clone(), u = g.attributes.uv, c = g.attributes.color; for (let i = 0; i < c.count; i++) if (u.getX(i) < 0.5) c.setXYZ(i, c.getX(i) * R[0], c.getY(i) * R[1], c.getZ(i) * R[2]); }
   }
   { // taquara: colmos que se curvam para +x (o lado do caminho)
     const m = new Malha(); for (let i = 0; i < 8; i++) { const z0 = (r() - .5) * 1.1, x0 = (r() - .5) * .8, k = .6 + r() * .9, H = 4.4 + r() * 2.2, dz = (r() - .5) * 1.6, P = f => [x0 + k * 2.3 * f ** 2.4, H * (f - .16 * f ** 3 * k), z0 + dz * f], cc = [.13 + r() * .05, .19 + r() * .04, .06]; let a = [x0, -.2, z0]; for (const f of [.35, .7, 1]) { const b = P(f); m.tubo(a, b, .035 * (1.1 - f * .5), .035 * (.9 - f * .5), cc, 4, 1); a = b; }

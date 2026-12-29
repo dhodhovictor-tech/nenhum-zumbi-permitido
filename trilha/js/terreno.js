@@ -53,7 +53,7 @@ export class Terreno {
     this.#eixo(S); if (ar) this.#dunas(S); else this.#relevo(S); this.#coisas(S);
     // toras guardadas por faixa de 4 m: a física consulta o chão centenas de vezes por quadro
     this.porZ = new Map(); for (const t of this.troncos) { const e = Math.abs(t.cz) * t.len / 2 + t.r; for (let k = Math.floor(t.z - e) >> 2; k <= Math.floor(t.z + e) >> 2; k++) { if (!this.porZ.has(k)) this.porZ.set(k, []); this.porZ.get(k).push(t); } }
-    this.#arvores(S); this.#eventos(S); this.#fecha();
+    this.#arvores(S); this.#eventos(S); this.#marcos(); this.#fecha();
   }
 
   trecho(z) { const PRE = this.pre, POS = this.fim - this.chegada - 8; return this.trechos.find(t => z >= t.z0 && z < t.z1) || (z < PRE ? { t: 'livre', z0: 0, z1: PRE, e0: 0, sobe: 0, len: PRE } : { t: 'livre', z0: this.chegada + 8, z1: this.fim, e0: this.trechos.at(-1).e0 + this.trechos.at(-1).sobe, sobe: 0, len: POS }); }
@@ -351,7 +351,7 @@ export class Terreno {
   desvio(s, z) { return s.desvio * 5.4 * passo(s.z0 - 15, s.z0 - 3, z) * (1 - passo(s.z1 + 3, s.z1 + 15, z)); }
   // por onde se passa hoje: o meio da estrada, ou o desvio quando a ponte caiu
   linha(z) { let c = this.centro(z); for (const s of this.trechos) if (s.desvio && (s.caida || s.vai) && z > s.z0 - 15 && z < s.z1 + 15) c += this.desvio(s, z); return c; }
-  vazio(z, u, folga = 0.8) { return this.fontes.length && this.fontes.some(f => Math.hypot(this.centro(z) + u - f.x, z - f.z) < f.r + 0.4 + folga) || this.eventos.some(e => e.t === 'queimada' && u * e.l > 0 && u * e.l < 13 && Math.abs(z - e.z) < 9) || this.trechos.some(s => s.desvio && z > s.z0 - 16 && z < s.z1 + 16 && Math.abs(u - this.desvio(s, z)) < 2 + folga) || u < 0 && this.abre0(z) > 0 && -u > this.borda(z) - folga && -u < 75 || this.eventos.some(e => e.t === 'barreira' && u * e.l > -0.3 && u * e.l < 9 && Math.abs(z - e.z) < 5); }
+  vazio(z, u, folga = 0.8) { return this.marcos?.some(m => m.cerca && Math.abs(z - m.z) < m.cerca[0] + folga && u * m.l > 0 && Math.abs(u) < Math.abs(m.u) + m.cerca[1] + folga && (m.cerca[2] || Math.abs(u) > Math.abs(m.u) - m.cerca[1] - folga)) || this.fontes.length && this.fontes.some(f => Math.hypot(this.centro(z) + u - f.x, z - f.z) < f.r + 0.4 + folga) || this.eventos.some(e => e.t === 'queimada' && u * e.l > 0 && u * e.l < 13 && Math.abs(z - e.z) < 9) || this.trechos.some(s => s.desvio && z > s.z0 - 16 && z < s.z1 + 16 && Math.abs(u - this.desvio(s, z)) < 2 + folga) || u < 0 && this.abre0(z) > 0 && -u > this.borda(z) - folga && -u < 75 || this.eventos.some(e => e.t === 'barreira' && u * e.l > -0.3 && u * e.l < 9 && Math.abs(z - e.z) < 5); }
   taipa(z, l) { if (!this.def.taipa || z < this.largada + 22 || z > this.chegada - 8) return 0; const T = this.trechos; if (T.some(s => s.t !== 'livre' && z > s.z0 - 6 && z < s.z1 + 6)) return 0; return passo(-0.25, -0.1, ruido(z / 34, 50 + l, this.def.semente)) * (0.8 + 0.2 * ruido(z / 2.3, 52, this.def.semente)) * (ruido(z / 11, 54 + l, this.def.semente) > 0.66 ? 0 : 1); }
   #rumo(z) { return (this.centro(z + 0.5) - this.centro(z - 0.5)); }
   // tora ou raiz deitada: g = giro em relação à trilha, acompanha a queda do chão
@@ -418,6 +418,18 @@ export class Terreno {
   // terra caída não para em pé: a encosta do monte fica perto dos 37 graus de verdade
   #monte(b, z, u) { const d = Math.abs(z - b.z + 0.8 * ruido(u / 1.7, b.z, 91)); if (d > 6.8) return 0; const s = u * b.l + 0.45 * ruido(z / 1.6, b.z, 92); return (1 - passo(1.4, 6.6, d)) * passo(-0.35, 3.8, s) * (1 - passo(6, 12, s)) * (0.88 + 0.16 * ruido(u / 1.1, z / 1.1, 93)); }
 
+  // peças de lugar (lugares.js): [tipo, ponto de 0 a 1 da trilha, lado]. Procura um trecho livre, abre a mata em volta e, se for coisa dura, bate no jipe
+  #marcos() {
+    this.marcos = []; const TAM = { loco: [6.6, 1.1, 2], vagoes: [8.2, 1.1, 2], oca: [2.4, 2.4, 3.2], cruzes: [3.2, 1.6, 2.4], zero: [2.4, 2.6, 5], roda: [19, 19, 1.4, 1], quadro: [19, 19, 1.4, 1] };
+    for (const [tipo, f, l] of this.def.marcos || []) {
+      const [L, w, longe, oco] = TAM[tipo]; let z = lerp(this.largada, this.chegada, f); if (!oco && f < 1) { let m = 1e9, z0 = z; for (const s of this.trechos) if (s.t === 'livre' && s.len > L * 2) for (let q = s.z0 + L * 0.7; q <= s.z1 - L * 0.7; q += 1) { if (this.eventos.some(e => Math.abs(e.z - q) < L + 5) || this.trechos.some(c => c.corte && q > c.z0 - L - 8 && q < c.z1 + L + 8)) continue; const c = this.centro(q), u = l * (this.meia(q) + longe + w), hs = [-L, 0, L].flatMap(d => [-w, w].map(e => this.altura(c + u + e, q + d))), k = Math.abs(q - z0) * 0.5 + 14 * (Math.max(...hs) - Math.min(...hs)); if (k < m) { m = k; z = q; } } } // o ponto mais plano ali por perto
+      const u = l * (this.meia(z) + longe + w), x = this.centro(z) + u, giro = Math.atan2(this.centro(z + 2) - this.centro(z - 2), 4), h = d => this.altura(x + Math.sin(giro) * d, z + Math.cos(giro) * d), D = L * 0.75, a = h(-D), b = h(D);
+      this.arvores = this.arvores.filter(q => Math.abs(q.z - z) > L + 1 || Math.abs(q.u - u) > w + (oco ? 0 : 1.6)); const reto = tipo === 'loco' || tipo === 'vagoes'; this.marcos.push({ tipo, reto, x, z, u, l, giro, y: reto ? (a + b) / 2 : this.altura(x, z), inc: reto ? -Math.atan2(b - a, 2 * D) : 0, raio: 13, cerca: oco ? null : [L + (tipo === 'oca' ? 3 : 0), w, tipo === 'oca' || tipo === 'cruzes'] });
+      if (!oco) for (let d = -L + w; d <= L - w + 0.01; d += Math.max(0.8, Math.min(1.2, w))) this.obst.push({ x: x + Math.sin(giro) * d, z: z + Math.cos(giro) * d, r: w, e: null });
+    }
+    this.obst.sort((a, b) => a.z - b.z);
+  }
+
   // o que os eventos põem no caminho. obst = colunas que batem no jipe, como as árvores
   #eventos(S) {
     this.obst = [];
@@ -434,7 +446,7 @@ export class Terreno {
       }
       if (e.t === 'barreira') { limpa(e.z, 7, e.l > 0 ? -hw - 0.9 : -9, e.l > 0 ? 9 : hw + 0.9); for (let k = 0; k < 4; k++) { const z = e.z + (k - 1.5) * 1.7 + (r() - 0.5), u = e.l * (2.1 + r() * 1.9), esc = 0.42 + r() * 0.45, x = this.centro(z) + u; this.arvores.push({ x, z, u, y: this.altura(x, z) - 0.1 - 0.32 * esc, tipo: 'matacao', esc, giro: r() * 6.28, r: 0.92 * esc }); } this.arvores.sort((a, b) => a.z - b.z); }
       if (e.t === 'porteira') { limpa(e.z, 0.9, -hw - 12, hw + 12); e.vao = hw + 0.35; for (let u = -e.vao; u <= e.vao + 0.01; u += e.vao / 5) poe(e, e.z, u, 0.1); for (const l of [-1, 1]) for (let u = e.vao + 0.5; u < e.vao + 12; u += 0.6) if (!this.vazio(e.z, l * u, 0)) poe(null, e.z, l * u, 0.08); }
-      if (e.t === 'bicho') { const n = { boi: 2, jacare: 1, ovelha: 5, capivara: 4, onca: 1, ema: 3, lobo: 1 }[e.bicho]; e.bichos = Array.from({ length: n }, (_, k) => Object.assign(poe(e, e.z + (n > 1 ? (r() - 0.5) * 3.4 : 0), n > 1 ? lerp(-hw, hw, (k + 0.5) / n) + (r() - 0.5) * 0.4 : 0, { boi: 0.55, jacare: 0.6, ovelha: 0.4, capivara: 0.38, onca: 0.45, ema: 0.35, lobo: 0.4 }[e.bicho]), { k, giro: ['jacare', 'onca', 'lobo'].includes(e.bicho) ? e.l * 1.4 : r() * 6.28 })); }
+      if (e.t === 'bicho') { const n = { boi: 2, bufalo: 2, jacare: 1, ovelha: 5, capivara: 4, onca: 1, ema: 3, lobo: 1 }[e.bicho]; e.bichos = Array.from({ length: n }, (_, k) => Object.assign(poe(e, e.z + (n > 1 ? (r() - 0.5) * 3.4 : 0), n > 1 ? lerp(-hw, hw, (k + 0.5) / n) + (r() - 0.5) * 0.4 : 0, { boi: 0.55, bufalo: 0.6, jacare: 0.6, ovelha: 0.4, capivara: 0.38, onca: 0.45, ema: 0.35, lobo: 0.4 }[e.bicho]), { k, giro: ['jacare', 'onca', 'lobo'].includes(e.bicho) ? e.l * 1.4 : r() * 6.28 })); }
       if (e.t === 'atolado') { // escorregou para fora: fica do lado mais baixo
         const alto = l => { const x = this.centro(e.z) + l * (hw + 1), v = this.vazio(e.z, l * (hw + 1), 1.8) || this.noRio(x, e.z, 0.2); return v ? 99 : Math.abs(this.altura(x, e.z) - this.altura(this.centro(e.z), e.z)); };
         e.l = alto(1) < alto(-1) ? 1 : -1; e.u = e.l * (hw + (this.areia ? -1 : 1.05)); limpa(e.z + 3, 7, e.l > 0 ? 0 : -hw - 3.4, e.l > 0 ? hw + 3.4 : 0); e.corpo = [-1.35, 0, 1.35].map(d => Object.assign(poe(e, e.z + d, e.u, 0.78), { d })); }

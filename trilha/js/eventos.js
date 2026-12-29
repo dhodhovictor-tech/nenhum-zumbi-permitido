@@ -18,9 +18,12 @@ export const LUGAR = {
   capivara: 'porteira boi atolado vento', viana: 'porteira boi atolado', confusoes: 'boi atolado vento',
   catimbau: 'porteira boi atolado vento', cocos: 'porteira boi atolado', engenho: 'porteira boi atolado', pedraazul: 'porteira boi atolado chuvarada cerracao', pontoes: 'porteira boi atolado chuvarada', teresa: 'arvore barreira atolado',
   lavrado: 'porteira boi ema atolado queimada', tepequem: 'barreira atolado chuvarada', uiramuta: 'boi atolado',
+  foz: 'vento atolado', xingo: 'vento boi atolado', barriga: 'porteira boi atolado', saramem: 'vento atolado', angico: 'porteira boi atolado', betume: 'boi atolado',
+  azul: 'porteira boi ema atolado queimada', bartolomeu: 'porteira boi atolado chuvarada', fercal: 'arvore barreira atolado', forte: 'jacare capivara atolado chuvarada', mamore: 'arvore gigante atolado chuvarada', linha: 'gigante boi atolado',
+  geoglifos: 'porteira boi atolado chuvarada', xapuri: 'arvore gigante onca atolado chuvarada', feijo: 'gigante atolado', curiau: 'bufalo jacare atolado chuvarada', navio: 'arvore gigante barreira atolado chuvarada', oiapoque: 'gigante onca atolado',
   mateiros: 'ema boi areial atolado', ferve: 'ema lobo areial queimada atolado', espirito: 'vento atolado', velha: 'ema lobo areial queimada atolado',
 };
-const BICHO = ['boi', 'jacare', 'ovelha', 'capivara', 'onca', 'ema', 'lobo'], CEU = ['chuvarada', 'cerracao', 'vento', 'queimada'];
+const BICHO = ['boi', 'bufalo', 'jacare', 'ovelha', 'capivara', 'onca', 'ema', 'lobo'], CEU = ['chuvarada', 'cerracao', 'vento', 'queimada'];
 // quanto o evento atrasa quem resolve sem enrolar: esse tempo entra na meta das medalhas
 export const FOLGA = { arvore: 22, gigante: 34, barreira: 8, porteira: 10, bicho: 9, atolado: 0, chuvarada: 20, cerracao: 10, vento: 4, areial: 9, queimada: 6 };
 export const AJUDA = 45; // só para quem para e puxa o outro

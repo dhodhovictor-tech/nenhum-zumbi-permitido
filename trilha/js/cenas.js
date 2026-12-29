@@ -9,7 +9,7 @@ import { AJUDA, recompensa } from './eventos.js';
 import { texturas } from './mundo.js';
 
 const lim = (v, a, b) => Math.max(a, Math.min(b, v)), CIMA = new THREE.Vector3(0, 1, 0);
-const NOME = { boi: 'Gado', jacare: 'Jacaré', ovelha: 'Ovelha', capivara: 'Capivara', onca: 'Onça-pintada', ema: 'Ema', lobo: 'Lobo-guará' };
+const NOME = { boi: 'Gado', jacare: 'Jacaré', ovelha: 'Ovelha', capivara: 'Capivara', onca: 'Onça-pintada', ema: 'Ema', lobo: 'Lobo-guará', bufalo: 'Búfalo' };
 
 export class Cenas {
   // g: { jipe(), esp(), corrida(), fala, ocupa, som, toque() }

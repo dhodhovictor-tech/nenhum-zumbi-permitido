@@ -49,6 +49,8 @@
 // branca: areia branca dos Lençóis. orgaos: agulhas de granito da Serra dos Órgãos no horizonte (0 a 1, tamanho).
 // blocos: pedras gigantes do Cariri a cada 100 m. saca: [[ponto de 0 a 1, lado]], pilha da Saca de Lã. salina: as fontes viram salinas do Pantanal.
 // lavoura: 'cana' ou 'cafe' plantada em linha (só com campo). pontoes: morros de granito do Espírito Santo no horizonte. tepui: Monte Roraima (com chapada; 0 a 1, tamanho).
+// marcos: [[peça, ponto de 0 a 1, lado]] põe na beira uma peça de lugares.js: 'loco', 'vagoes' (batem), 'oca', 'cruzes', 'zero' (Marco Zero e a linha do Equador), 'roda' e 'quadro' (geoglifos).
+// farolMar: farol tombado dentro do mar. lago: represa no fundo do cânion. torreDigital: a torre de Brasília no horizonte. forte: a muralha depois da chegada. trilhos: dormente e trilho velho. seringa: seringueira riscada. lavoura: 'arroz' precisa de aterro. fauna: 'bufalo'.
 // granito: true espalha lajedo e pedra grande pela beira. salinas, farol, dromedarios e pico são enfeites.
 export const TRILHAS = [
   {
@@ -948,6 +950,171 @@ export const TRILHAS = [
     secoes: [
       { t: 'livre', len: 34, sobe: 1 }, { t: 'atoleiro', len: 34, fundo: 0.84, w: 0.92, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 22, sobe: 2 }, { t: 'pedras', len: 34, alt: 0.46, sobe: 7 }, { t: 'livre', len: 26, sobe: -3 }, { t: 'ponte', len: 22, furo: 0.7, desvio: 1, vau: 0.55, lama: 0.22 }, { t: 'livre', len: 30, sobe: 1 },
       { t: 'ovos', len: 28, fundo: 0.86, sobe: 0 }, { t: 'livre', len: 22, sobe: -1 }, { t: 'rio', len: 32, fundo: 0.85, varia: [0.7, 1.05] }, { t: 'livre', len: 24, sobe: 3 }, { t: 'degraus', len: 30, alt: 0.86, sobe: 3, clareira: true }, { t: 'livre', len: 22, sobe: 0 }, { t: 'melado', len: 36, fundo: 0.3, w: 0.95, larg: 5, sabao: 0.44, sobe: 6 }, { t: 'livre', len: 46, sobe: 1 },
+    ],
+  },
+  {
+    uf: 'AL', id: 'foz', nome: 'Foz do São Francisco', nivel: 'Leve', semente: 653, premio: 2300, km: 34, estrelas: 2, fim: 'Barraca',
+    desc: 'De Piaçabuçu até onde o Velho Chico encontra o mar: coqueiral, braço de água doce e a duna que anda com o vento.',
+    areia: true, praia: true, verde: true, fofo: 0.48, largura: 6.5, coqueiros: 0.6, clima: 'praia', molhado: 0.05, curva: 0.36, lados: [0, 0], medalhas: [105, 140, 190],
+    secoes: [
+      { t: 'livre', len: 50, sobe: 0 }, { t: 'areiao', len: 40, w: 0.82 }, { t: 'livre', len: 30 }, { t: 'rio', len: 26, fundo: 0.38 }, { t: 'livre', len: 34 }, { t: 'duna', len: 52, alt: 6 }, { t: 'livre', len: 22 }, { t: 'lagoa', len: 26, fundo: 0.36 }, { t: 'livre', len: 26 },
+      { t: 'duna', len: 58, alt: 8, torta: 0.3 }, { t: 'livre', len: 20 }, { t: 'areiao', len: 46, w: 0.87 }, { t: 'livre', len: 56 },
+    ],
+  },
+  {
+    uf: 'AL', id: 'xingo', nome: 'Beira dos Cânions', nivel: 'Média', semente: 659, premio: 4300, km: 48, estrelas: 6, fim: 'Mirante',
+    desc: 'Olho d\'Água do Casado, sertão alagoano: laje de arenito, pedra solta e, à direita, o São Francisco verde lá no fundo do paredão.',
+    canion: true, lago: true, arenito: true, seco: true, clima: 'sertao', molhado: 0.02, mata: { araucaria: 0, folhosa: 0.44, xaxim: 0.56 }, densa: 0.4, regos: 1.1, fundoRego: 0.21, curva: 0.5, pocas: 0, raizes: 0, pedra: 1.3, capim: 0.1, lados: [0.24, 0.02], medalhas: [170, 225, 310],
+    secoes: [
+      { t: 'livre', len: 42, sobe: 3 }, { t: 'laje', len: 30, alt: 0.24, limo: 0, torta: 0.3, sobe: 3 }, { t: 'livre', len: 26, sobe: -1 }, { t: 'lateral', len: 26, tomba: 0.2 }, { t: 'livre', len: 20, sobe: 1 }, { t: 'vocoroca', len: 30, fundo: 0.34, larg: 0.75, volta: 9, sobe: 3 }, { t: 'livre', len: 22, sobe: -2 },
+      { t: 'pedras', len: 30, alt: 0.32, sobe: 5 }, { t: 'livre', len: 24, sobe: 0 }, { t: 'cascalho', len: 40, alt: 0.12, solto: 0.7, sobe: -5 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'laje', len: 32, alt: 0.3, limo: 0, torta: -0.4, sobe: 4 }, { t: 'livre', len: 60, sobe: 1 },
+    ],
+  },
+  {
+    uf: 'AL', id: 'barriga', nome: 'Subida da Serra da Barriga', preparo: 2, nivel: 'Barro puro', semente: 661, premio: 7000, km: 76, estrelas: 12, fim: 'Serra da Barriga',
+    desc: 'União dos Palmares no inverno. Sai do canavial encharcado e sobe a serra onde ficou o maior quilombo do Brasil, em barro vermelho e pedra lisa.',
+    campo: true, lavoura: 'cana', marcos: [['oca', 0.3, 1], ['oca', 0.66, -1], ['oca', 1.02, 1], ['oca', 1.05, -1], ['oca', 1.09, 1]], solo: 'minerio', capao: 0.5, troca: { araucaria: 'coqueiro', folhosa: 'folhosa', xaxim: 'moita' }, mata: { araucaria: 0.16, folhosa: 0.84, xaxim: 0 }, clima: 'chuva', molhado: 0.48, regos: 1.2, fundoRego: 0.22, curva: 0.65, pocas: 1.5, fundoPoca: 0.16, raizes: 0, pedra: 0.4, capim: 0.2, lados: [0.34, -0.18], medalhas: [310, 405, 560],
+    secoes: [
+      { t: 'livre', len: 34, sobe: 0 }, { t: 'atoleiro', len: 32, fundo: 0.84, w: 0.92, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 22, sobe: 2 }, { t: 'melado', len: 42, fundo: 0.27, w: 0.94, larg: 5.4, sabao: 0.43, sobe: 7 }, { t: 'livre', len: 18, sobe: 0 }, { t: 'ovos', len: 28, fundo: 0.84, sobe: 0 }, { t: 'livre', len: 20, sobe: -2 },
+      { t: 'rio', len: 22, fundo: 0.65 }, { t: 'livre', len: 22, sobe: 3 }, { t: 'cava', len: 40, parede: 1.9, fundo: 0.5, w: 0.93, sobe: 4 }, { t: 'livre', len: 52, curvas: 3, sobe: 9 }, { t: 'pedras', len: 28, alt: 0.42, sobe: 5 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'melado', len: 32, fundo: 0.3, w: 0.95, larg: 5, sabao: 0.44, sobe: 6 }, { t: 'livre', len: 46, sobe: 1 },
+    ],
+  },
+  {
+    uf: 'SE', id: 'saramem', nome: 'Rumo ao Saramém', nivel: 'Leve', semente: 673, premio: 2500, km: 42, estrelas: 3, fim: 'Povoado',
+    desc: 'Brejo Grande, lado sergipano da foz. O mar comeu a vila do Cabeço e deixou só o farol dentro da água, torto.',
+    areia: true, praia: true, verde: true, farolMar: true, fofo: 0.5, largura: 6.5, coqueiros: 0.72, clima: 'praia', molhado: 0.06, curva: 0.34, lados: [0, 0], medalhas: [105, 140, 190],
+    secoes: [
+      { t: 'livre', len: 46, sobe: 0 }, { t: 'rio', len: 24, fundo: 0.32 }, { t: 'livre', len: 36 }, { t: 'areiao', len: 50, w: 0.85 }, { t: 'livre', len: 30 }, { t: 'lagoa', len: 30, fundo: 0.42 }, { t: 'livre', len: 28 }, { t: 'duna', len: 54, alt: 6.5, torta: -0.25 }, { t: 'livre', len: 24 }, { t: 'rio', len: 30, fundo: 0.44 },
+      { t: 'livre', len: 32 }, { t: 'areiao', len: 48, w: 0.88 }, { t: 'livre', len: 60 },
+    ],
+  },
+  {
+    uf: 'SE', id: 'angico', nome: 'Rota do Cangaço', nivel: 'Média', semente: 677, premio: 4200, km: 60, estrelas: 6, fim: 'Grota do Angico',
+    desc: 'Poço Redondo, o caminho que desce para a grota onde Lampião e Maria Bonita caíram em 1938. Lajedo, espinho e riacho seco.',
+    seco: true, granito: true, marcos: [['cruzes', 0.96, 1]], blocos: 4, molhado: 0.02, mata: { araucaria: 0, folhosa: 0.4, xaxim: 0.6 }, densa: 0.5, fauna: ['boi'], clima: 'sertao', regos: 1.2, fundoRego: 0.22, curva: 0.65, pocas: 0, raizes: 0, pedra: 1.4, capim: 0.1, lados: [0.3, -0.18], medalhas: [165, 220, 305],
+    secoes: [
+      { t: 'livre', len: 40, sobe: 1 }, { t: 'costela', len: 30, alt: 0.15 }, { t: 'livre', len: 28, sobe: -2 }, { t: 'leito', len: 34, fundo: 0.05, alt: 0.36 }, { t: 'livre', len: 24, sobe: 3 }, { t: 'lajedo', len: 36, alt: 3.4, torta: 0.35, casca: 0.17 }, { t: 'livre', len: 22, sobe: 0 },
+      { t: 'valeta', len: 28, fundo: 0.34, sobe: 2 }, { t: 'livre', len: 20, sobe: 1 }, { t: 'matacoes', len: 26, alt: 0.42, sobe: 2 }, { t: 'livre', len: 22, sobe: -2 }, { t: 'pedras', len: 30, alt: 0.34, sobe: -5 }, { t: 'livre', len: 50, sobe: -1 },
+    ],
+  },
+  {
+    uf: 'SE', id: 'betume', nome: 'Arrozal do Betume', preparo: 2, nivel: 'Barro puro', semente: 683, premio: 6800, km: 88, estrelas: 11, fim: 'Vila',
+    desc: 'Dique de terra preta no meio do arrozal alagado, na beira do São Francisco. Trator de arroz passou antes e deixou a rodeira dele.',
+    campo: true, varzea: true, plano: true, lavoura: 'arroz', solo: 'preta', aterro: 0.9, troca: { araucaria: 'coqueiro', folhosa: 'folhosa', xaxim: 'moita' }, mata: { araucaria: 0.6, folhosa: 0.4, xaxim: 0 }, capao: 0.8, clima: 'chuva', molhado: 0.5, regos: 0.8, fundoRego: 0.18, curva: 0.45, pocas: 1.8, fundoPoca: 0.18, raizes: 0, pedra: 0, capim: 0.4, lados: [0, 0], medalhas: [300, 395, 545],
+    secoes: [
+      { t: 'livre', len: 34, sobe: 0 }, { t: 'atoleiro', len: 38, fundo: 0.58, w: 0.94, larg: 5.6, lado: 0.3 }, { t: 'livre', len: 22, sobe: 0 }, { t: 'ponte', len: 20, furo: 0.6 }, { t: 'livre', len: 24, sobe: 0 }, { t: 'ovos', len: 28, fundo: 0.86, sobe: 0 }, { t: 'livre', len: 22, sobe: 0 },
+      { t: 'atoleiro', len: 32, fundo: 0.84, w: 0.92, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 24, sobe: 0 }, { t: 'cava', len: 36, parede: 0.8, fundo: 0.54, w: 0.94, sobe: 0 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'ponte', len: 24, furo: 0.7 }, { t: 'livre', len: 22, sobe: 0 }, { t: 'atoleiro', len: 34, fundo: 0.86, w: 0.93, larg: 18.5, clareira: true }, { t: 'livre', len: 46, sobe: 0 },
+    ],
+  },
+  {
+    uf: 'DF', id: 'azul', nome: 'Poço Azul de Brazlândia', nivel: 'Leve', semente: 691, premio: 2000, km: 50, estrelas: 2, fim: 'Poço Azul',
+    desc: 'Quarenta minutos do Plano Piloto e já é cerrado de verdade: cascalho, capim dourado, laje clara e ribeirão transparente.',
+    campo: true, capao: 0.4, palha: true, chapada: true, quartzito: true, cristal: true, troca: { araucaria: 'buriti', folhosa: 'torta', xaxim: 'moita' }, mata: { araucaria: 0.1, folhosa: 0.78, xaxim: 0.12 }, ipe: 0.16, ipeCor: 'amarelo', cupim: 5, fauna: ['ema', 'boi'], clima: 'cerrado', molhado: 0.05, regos: 1.1, fundoRego: 0.2, curva: 0.5, pocas: 0.2, raizes: 0, pedra: 0.8, capim: 0.6, lados: [0.2, -0.1], medalhas: [150, 195, 270],
+    secoes: [
+      { t: 'livre', len: 42, sobe: 2 }, { t: 'cascalho', len: 32, alt: 0.1, solto: 0.6, sobe: 4 }, { t: 'livre', len: 32, sobe: 0 }, { t: 'costela', len: 28, alt: 0.13 }, { t: 'livre', len: 32, sobe: -4 }, { t: 'rio', len: 18, fundo: 0.32 }, { t: 'livre', len: 32, sobe: 3 }, { t: 'valeta', len: 24, fundo: 0.25, sobe: 3 }, { t: 'livre', len: 30, sobe: -2 },
+      { t: 'laje', len: 26, alt: 0.2, limo: 0, torta: 0.3, sobe: 2 }, { t: 'livre', len: 28, sobe: -4 }, { t: 'leito', len: 24, fundo: 0.26, laje: true }, { t: 'livre', len: 46, sobe: 1 },
+    ],
+  },
+  {
+    uf: 'DF', id: 'bartolomeu', nome: 'Vale do São Bartolomeu', nivel: 'Média', semente: 701, premio: 4100, km: 36, estrelas: 5, fim: 'Chácara',
+    desc: 'Atrás de Sobradinho a chuva abriu o morro inteiro. Desce no cascalho vermelho, cruza o rio e sobe olhando a Torre Digital lá em cima.',
+    campo: true, capao: 0.34, palha: true, torreDigital: true, solo: 'minerio', troca: { araucaria: 'folhosa', folhosa: 'torta', xaxim: 'moita' }, mata: { araucaria: 0.3, folhosa: 0.7, xaxim: 0 }, ipe: 0.2, ipeCor: 'roxo', cupim: 4, fauna: ['boi'], clima: 'tarde', molhado: 0.12, regos: 1.3, fundoRego: 0.22, curva: 0.65, pocas: 0.5, fundoPoca: 0.08, raizes: 0, pedra: 1, capim: 0.4, lados: [0.32, -0.2], medalhas: [170, 225, 310],
+    secoes: [
+      { t: 'livre', len: 38, sobe: 0 }, { t: 'cascalho', len: 50, alt: 0.13, solto: 0.75, curvas: 2, sobe: -8 }, { t: 'livre', len: 22, sobe: -1 }, { t: 'vocoroca', len: 32, fundo: 0.38, larg: 0.78, volta: 9, sobe: -3 }, { t: 'livre', len: 22, sobe: -1 }, { t: 'rio', len: 26, fundo: 0.52, varia: [0.42, 0.64] }, { t: 'livre', len: 24, sobe: 3 },
+      { t: 'ovos', len: 20, fundo: 0.3, sobe: 1 }, { t: 'livre', len: 20, sobe: 2 }, { t: 'pedras', len: 28, alt: 0.34, sobe: 6 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'melado', len: 28, fundo: 0.14, w: 0.84, larg: 5, sabao: 0.34, sobe: 5 }, { t: 'livre', len: 46, sobe: 1 },
+    ],
+  },
+  {
+    uf: 'DF', id: 'fercal', nome: 'Fercal no Tempo das Águas', preparo: 1, nivel: 'Pesada', semente: 709, premio: 5400, km: 40, estrelas: 9, fim: 'Fazenda',
+    desc: 'A trilha de quem mora em Brasília: mata fechada, ladeira de barro vermelho, erosão atrás de erosão e o ribeirão cheio lá embaixo.',
+    solo: 'minerio', troca: { araucaria: 'folhosa', folhosa: 'folhosa', xaxim: 'moita' }, mata: { araucaria: 0.3, folhosa: 0.62, xaxim: 0.08 }, densa: 0.8, ipe: 0.12, ipeCor: 'amarelo', cupim: 2, clima: 'neblina', molhado: 0.36, regos: 1.4, fundoRego: 0.24, curva: 0.75, pocas: 1.2, fundoPoca: 0.13, raizes: 0.6, pedra: 1, capim: 0.3, lados: [0.5, -0.32], medalhas: [230, 305, 420],
+    secoes: [
+      { t: 'livre', len: 34, sobe: 2 }, { t: 'vocoroca', len: 36, fundo: 0.48, larg: 0.82, volta: 9, sobe: 4 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'melado', len: 32, fundo: 0.22, w: 0.9, larg: 5, sabao: 0.43, sobe: -6 }, { t: 'livre', len: 20, sobe: -1 }, { t: 'rio', len: 28, fundo: 0.72, varia: [0.6, 0.85] }, { t: 'livre', len: 22, sobe: 2 },
+      { t: 'atoleiro', len: 28, fundo: 0.75, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 20, sobe: 1 }, { t: 'pedras', len: 30, alt: 0.42, sobe: 7 }, { t: 'livre', len: 18, sobe: 0 }, { t: 'ovos', len: 26, fundo: 0.74, sobe: 0 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'melado', len: 32, fundo: 0.24, w: 0.92, larg: 5, sabao: 0.44, sobe: 6 }, { t: 'livre', len: 46, sobe: 1 },
+    ],
+  },
+  {
+    uf: 'RO', id: 'forte', nome: 'Forte Príncipe da Beira', nivel: 'Leve', semente: 719, premio: 2600, km: 90, estrelas: 3, fim: 'Real Forte',
+    desc: 'Costa Marques, vale do Guaporé: campo alagado, ponte de tábua e, no fim da estrada, uma fortaleza de pedra de 1776 no meio do nada.',
+    campo: true, varzea: true, plano: true, forte: true, aterro: 1, troca: { araucaria: 'buriti', folhosa: 'folhosa', xaxim: 'moita' }, mata: { araucaria: 0.44, folhosa: 0.56, xaxim: 0 }, capao: 0.36, raizes: 0, pedra: 0, cupim: 3, fauna: ['jacare', 'tuiuiu', 'arara'], solo: 'minerio', clima: 'pantanal', molhado: 0.12, regos: 1.2, fundoRego: 0.2, curva: 0.42, pocas: 0.9, fundoPoca: 0.08, capim: 0.5, lados: [0, 0], medalhas: [140, 185, 255],
+    secoes: [
+      { t: 'livre', len: 42, sobe: 0 }, { t: 'ovos', len: 18, fundo: 0.2 }, { t: 'livre', len: 32 }, { t: 'ponte', len: 20, furo: 0.3 }, { t: 'livre', len: 32 }, { t: 'atoleiro', len: 18, fundo: 0.3, w: 0.76, larg: 4.6, lado: 0.9 }, { t: 'livre', len: 30 }, { t: 'costela', len: 28, alt: 0.13 }, { t: 'livre', len: 28 },
+      { t: 'ponte', len: 24, furo: 0.38 }, { t: 'livre', len: 30 }, { t: 'atoleiro', len: 18, fundo: 0.32, w: 0.76, larg: 4.6, lado: -0.9 }, { t: 'livre', len: 60 },
+    ],
+  },
+  {
+    uf: 'RO', id: 'mamore', nome: 'Trilhos da Madeira-Mamoré', nivel: 'Média', semente: 727, premio: 4400, km: 70, estrelas: 7, fim: 'Estação velha',
+    desc: 'A Ferrovia do Diabo, de Porto Velho a Guajará-Mirim, parada desde 1972. O mato engoliu a locomotiva e a trilha segue em cima dos dormentes.',
+    amazonia: true, trilhos: true, marcos: [['loco', 0.5, 1], ['vagoes', 0.86, -1]], troca: { araucaria: 'castanheira', folhosa: 'alta', xaxim: 'acai' }, mata: { araucaria: 0.03, folhosa: 0.8, xaxim: 0.17 }, fauna: ['arara'], solo: 'minerio', raizes: 0.7, pedra: 0.2, clima: 'amazonia', molhado: 0.2, regos: 1.1, fundoRego: 0.2, curva: 0.35, pocas: 0.9, fundoPoca: 0.1, capim: 0.6, lados: [0.12, -0.08], medalhas: [165, 220, 305],
+    secoes: [
+      { t: 'livre', len: 40, sobe: 1 }, { t: 'troncos', len: 18, raio: 0.1 }, { t: 'livre', len: 30, sobe: -1 }, { t: 'atoleiro', len: 22, fundo: 0.36, w: 0.8, larg: 5, lado: 0.9 }, { t: 'livre', len: 24, sobe: 0 }, { t: 'ponte', len: 24, furo: 0.42 }, { t: 'livre', len: 32, sobe: 1 }, { t: 'troncos', len: 22, raio: 0.12 }, { t: 'livre', len: 24, sobe: 2, corte: 0.6 },
+      { t: 'ovos', len: 20, fundo: 0.3 }, { t: 'livre', len: 22, sobe: -2 }, { t: 'rio', len: 22, fundo: 0.46, varia: [0.35, 0.58] }, { t: 'livre', len: 26, sobe: 2 }, { t: 'troncos', len: 18, raio: 0.12 }, { t: 'livre', len: 48, sobe: 0 },
+    ],
+  },
+  {
+    uf: 'RO', id: 'linha', nome: 'Linha C-70 no Inverno', preparo: 2, nivel: 'Barro puro', semente: 733, premio: 8000, km: 130, estrelas: 15, fim: 'Sítio',
+    desc: 'Vicinal de Rondônia em janeiro: o leite precisa sair, o caminhão de tora abriu a rodeira e a ponte da linha ninguém sabe se aguenta.',
+    amazonia: true, solo: 'amarela', troca: { araucaria: 'castanheira', folhosa: 'alta', xaxim: 'acai' }, mata: { araucaria: 0.04, folhosa: 0.78, xaxim: 0.18 }, fauna: ['arara'], raizes: 0.8, pedra: 0, clima: 'chuva', molhado: 0.5, regos: 0.8, fundoRego: 0.19, curva: 0.4, pocas: 1.8, fundoPoca: 0.18, capim: 0.2, lados: [0.16, -0.1], medalhas: [340, 450, 615],
+    secoes: [
+      { t: 'livre', len: 34, sobe: 0 }, { t: 'atoleiro', len: 40, fundo: 0.62, w: 0.95, larg: 6.2, lado: 0.4 }, { t: 'livre', len: 22, sobe: 2 }, { t: 'melado', len: 36, fundo: 0.3, w: 0.95, larg: 5, sabao: 0.45, sobe: 7 }, { t: 'livre', len: 18, sobe: 0 }, { t: 'cava', len: 40, parede: 1.8, fundo: 0.52, w: 0.94, sobe: -4 }, { t: 'livre', len: 22, sobe: -1 },
+      { t: 'ponte', len: 24, furo: 0.8, desvio: 1, vau: 0.55, lama: 0.24 }, { t: 'livre', len: 32, sobe: 2 }, { t: 'atoleiro', len: 32, fundo: 0.86, w: 0.92, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 22, sobe: 1 }, { t: 'ovos', len: 28, fundo: 0.88, sobe: 0 }, { t: 'livre', len: 20, sobe: -1 }, { t: 'rio', len: 28, fundo: 0.8, varia: [0.6, 1] }, { t: 'livre', len: 26, sobe: 3 },
+      { t: 'melado', len: 34, fundo: 0.3, w: 0.95, larg: 5, sabao: 0.45, sobe: 6 }, { t: 'livre', len: 46, sobe: 1 },
+    ],
+  },
+  {
+    uf: 'AC', id: 'geoglifos', nome: 'Ramal dos Geoglifos', nivel: 'Leve', semente: 739, premio: 2400, km: 40, estrelas: 3, fim: 'Fazenda',
+    desc: 'Entre Rio Branco e Xapuri o pasto esconde desenho gigante: círculo e quadrado cavados na terra há mais de mil anos. A castanheira ficou de guarda.',
+    campo: true, marcos: [['roda', 0.17, 1], ['quadro', 0.48, 1], ['roda', 0.8, 1]], solo: 'amarela', troca: { araucaria: 'castanheira', folhosa: 'babacu', xaxim: 'acai' }, mata: { araucaria: 0.4, folhosa: 0.4, xaxim: 0.2 }, capao: 0.62, ralo: 0.05, fauna: ['boi', 'arara'], clima: 'sol', molhado: 0.14, regos: 1.2, fundoRego: 0.2, curva: 0.55, pocas: 0.9, fundoPoca: 0.09, raizes: 0, pedra: 0, capim: 0.7, lados: [0.1, -0.06], medalhas: [150, 195, 270],
+    secoes: [
+      { t: 'livre', len: 42, sobe: 2 }, { t: 'valeta', len: 24, fundo: 0.25, sobe: 2 }, { t: 'livre', len: 34, sobe: -3 }, { t: 'pinguela', len: 14 }, { t: 'livre', len: 34, sobe: 3 }, { t: 'atoleiro', len: 18, fundo: 0.3, w: 0.76, larg: 4.8, lado: 0.9 }, { t: 'livre', len: 32, sobe: 2 }, { t: 'ovos', len: 18, fundo: 0.2, sobe: 0 }, { t: 'livre', len: 30, sobe: -3 },
+      { t: 'rio', len: 18, fundo: 0.32 }, { t: 'livre', len: 30, sobe: 3 }, { t: 'atoleiro', len: 18, fundo: 0.32, w: 0.76, larg: 4.8, lado: -0.9 }, { t: 'livre', len: 46, sobe: 0 },
+    ],
+  },
+  {
+    uf: 'AC', id: 'xapuri', nome: 'Ramal do Seringal', nivel: 'Média', semente: 743, premio: 4300, km: 60, estrelas: 7, fim: 'Colocação',
+    desc: 'Xapuri, terra de Chico Mendes. Estrada de seringa por baixo da mata em pé: raiz, ladeira de barro amarelo e igarapé atrás de igarapé.',
+    amazonia: true, seringa: true, solo: 'amarela', troca: { araucaria: 'castanheira', folhosa: 'alta', xaxim: 'acai' }, mata: { araucaria: 0.05, folhosa: 0.77, xaxim: 0.18 }, fauna: ['arara'], raizes: 1.4, pedra: 0, clima: 'amazonia', molhado: 0.22, regos: 1.2, fundoRego: 0.21, curva: 0.75, pocas: 1, fundoPoca: 0.1, capim: 0.4, lados: [0.24, -0.16], medalhas: [170, 225, 310],
+    secoes: [
+      { t: 'livre', len: 38, sobe: 2 }, { t: 'melado', len: 26, fundo: 0.14, w: 0.82, larg: 5, sabao: 0.33, sobe: 4 }, { t: 'livre', len: 24, sobe: -3 }, { t: 'rio', len: 20, fundo: 0.42, varia: [0.3, 0.54] }, { t: 'livre', len: 26, sobe: 3 }, { t: 'valeta', len: 28, fundo: 0.34, sobe: 3 }, { t: 'livre', len: 22, sobe: -2 }, { t: 'pinguela', len: 14 }, { t: 'livre', len: 26, sobe: 2 },
+      { t: 'atoleiro', len: 24, fundo: 0.38, w: 0.82, larg: 5, lado: 0.8 }, { t: 'livre', len: 22, sobe: 2 }, { t: 'melado', len: 28, fundo: 0.14, w: 0.84, larg: 5, sabao: 0.34, sobe: -5 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'troncos', len: 16, raio: 0.12 }, { t: 'livre', len: 46, sobe: 1 },
+    ],
+  },
+  {
+    uf: 'AC', id: 'feijo', nome: 'BR-364, de Sena a Feijó', preparo: 2, nivel: 'Expedição', semente: 751, premio: 9000, km: 230, estrelas: 17, fim: 'Balsa',
+    desc: 'No Acre não tem pedra: é tabatinga, barro que vira sabão. No inverno o asfalto derrete e a cidade do outro lado espera o que você leva.',
+    amazonia: true, asfalto: true, rodovia: ['BR-364', 'km 330'], solo: 'amarela', troca: { araucaria: 'castanheira', folhosa: 'alta', xaxim: 'acai' }, mata: { araucaria: 0.03, folhosa: 0.8, xaxim: 0.17 }, fauna: ['arara'], raizes: 0.4, pedra: 0, clima: 'chuva', molhado: 0.55, regos: 0.8, fundoRego: 0.18, curva: 0.4, pocas: 1.9, fundoPoca: 0.18, capim: 0.2, lados: [0.2, -0.14], medalhas: [430, 570, 780],
+    secoes: [
+      { t: 'livre', len: 32, sobe: 0 }, { t: 'asfalto', len: 34, buraco: 0.36, falta: 0.5 }, { t: 'livre', len: 22, sobe: -1 }, { t: 'atoleiro', len: 42, fundo: 0.64, w: 0.97, larg: 6.4, agua: 0.36, caldeirao: 0.2 }, { t: 'livre', len: 22, sobe: 2 }, { t: 'melado', len: 38, fundo: 0.3, w: 0.96, larg: 5, sabao: 0.48, sobe: 7 }, { t: 'livre', len: 16, sobe: 0 }, { t: 'melado', len: 32, fundo: 0.24, w: 0.95, larg: 5, sabao: 0.5, sobe: -6 },
+      { t: 'livre', len: 22, sobe: -1 }, { t: 'rio', len: 30, fundo: 0.9, varia: [0.7, 1.1] }, { t: 'livre', len: 26, sobe: 3 }, { t: 'atoleiro', len: 34, fundo: 0.86, w: 0.92, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 22, sobe: 1 }, { t: 'asfalto', len: 30, buraco: 0.4, falta: 0.7 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'ovos', len: 28, fundo: 0.9, sobe: 0 }, { t: 'livre', len: 20, sobe: 1 },
+      { t: 'melado', len: 36, fundo: 0.3, w: 0.96, larg: 5, sabao: 0.47, sobe: 7 }, { t: 'livre', len: 46, sobe: 0 },
+    ],
+  },
+  {
+    uf: 'AP', id: 'curiau', nome: 'Linha do Equador ao Curiaú', nivel: 'Leve', semente: 757, premio: 2400, km: 20, estrelas: 3, fim: 'Vila do Curiaú',
+    desc: 'Larga em um hemisfério e chega no outro. Macapá: campo alagado, ponte de tábua e búfalo com água pela barriga.',
+    campo: true, varzea: true, plano: true, marcos: [['zero', 0.08, 1]], aterro: 1, troca: { araucaria: 'buriti', folhosa: 'folhosa', xaxim: 'acai' }, mata: { araucaria: 0.5, folhosa: 0.34, xaxim: 0.16 }, capao: 0.42, raizes: 0, pedra: 0, fauna: ['bufalo', 'tuiuiu', 'arara'], clima: 'pantanal', molhado: 0.16, regos: 1.1, fundoRego: 0.2, curva: 0.42, pocas: 1, fundoPoca: 0.09, capim: 0.5, lados: [0, 0], medalhas: [140, 185, 255],
+    secoes: [
+      { t: 'livre', len: 52, sobe: 0 }, { t: 'ponte', len: 18, furo: 0.3 }, { t: 'livre', len: 32 }, { t: 'atoleiro', len: 18, fundo: 0.3, w: 0.76, larg: 4.6, lado: 0.9 }, { t: 'livre', len: 32 }, { t: 'ovos', len: 18, fundo: 0.2 }, { t: 'livre', len: 28 }, { t: 'ponte', len: 24, furo: 0.38 }, { t: 'livre', len: 30 },
+      { t: 'banhado', len: 28, fundo: 0.24, w: 0.6 }, { t: 'livre', len: 32 }, { t: 'ponte', len: 18, furo: 0.36 }, { t: 'livre', len: 50 },
+    ],
+  },
+  {
+    uf: 'AP', id: 'navio', nome: 'Serra do Navio', nivel: 'Média', semente: 761, premio: 4600, km: 200, estrelas: 8, fim: 'Vila',
+    desc: 'O manganês foi embora de trem e deixou a cidade no meio da floresta. Terra escura, corte de mina e vagão enferrujado na beira.',
+    amazonia: true, trilhos: true, marcos: [['vagoes', 0.3, 1], ['vagoes', 0.72, 1]], solo: 'minerio', troca: { araucaria: 'castanheira', folhosa: 'alta', xaxim: 'acai' }, mata: { araucaria: 0.03, folhosa: 0.8, xaxim: 0.17 }, fauna: ['arara'], raizes: 0.6, pedra: 1, clima: 'amazonia', molhado: 0.2, regos: 1.2, fundoRego: 0.21, curva: 0.7, pocas: 0.8, fundoPoca: 0.1, capim: 0.3, lados: [0.42, -0.26], medalhas: [175, 230, 320],
+    secoes: [
+      { t: 'livre', len: 38, sobe: 3 }, { t: 'cascalho', len: 50, alt: 0.13, solto: 0.75, curvas: 2, sobe: 7 }, { t: 'livre', len: 24, sobe: 0, corte: 0.7 }, { t: 'pedras', len: 28, alt: 0.32, sobe: 4 }, { t: 'livre', len: 22, sobe: -3 }, { t: 'rio', len: 22, fundo: 0.48, varia: [0.36, 0.6] }, { t: 'livre', len: 24, sobe: 3 }, { t: 'ovos', len: 20, fundo: 0.3, sobe: 0 }, { t: 'livre', len: 24, sobe: 2 },
+      { t: 'vocoroca', len: 32, fundo: 0.36, larg: 0.75, volta: 9, sobe: 4 }, { t: 'livre', len: 22, sobe: -2 }, { t: 'melado', len: 28, fundo: 0.14, w: 0.84, larg: 5, sabao: 0.34, sobe: 5 }, { t: 'livre', len: 46, sobe: 0 },
+    ],
+  },
+  {
+    uf: 'AP', id: 'oiapoque', nome: 'BR-156 até o Oiapoque', preparo: 2, nivel: 'Expedição', semente: 769, premio: 9600, km: 590, estrelas: 18, fim: 'Oiapoque',
+    desc: 'O último trecho de terra antes da Guiana Francesa. Cento e tantos quilômetros de mata, ponte de madeira e atoleiro que segura carreta por dias.',
+    amazonia: true, rodovia: ['BR-156', 'km 690'], solo: 'minerio', troca: { araucaria: 'castanheira', folhosa: 'alta', xaxim: 'acai' }, mata: { araucaria: 0.03, folhosa: 0.8, xaxim: 0.17 }, fauna: ['arara'], raizes: 0.8, pedra: 0.2, clima: 'chuva', molhado: 0.55, regos: 0.9, fundoRego: 0.2, curva: 0.5, pocas: 1.9, fundoPoca: 0.19, capim: 0.2, lados: [0.26, -0.16], medalhas: [430, 570, 780],
+    secoes: [
+      { t: 'livre', len: 34, sobe: 0 }, { t: 'atoleiro', len: 34, fundo: 0.86, w: 0.92, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 22, sobe: 2 }, { t: 'ponte', len: 26, furo: 0.85, desvio: -1, vau: 0.6, lama: 0.26 }, { t: 'livre', len: 32, sobe: 2 }, { t: 'melado', len: 36, fundo: 0.3, w: 0.96, larg: 5, sabao: 0.46, sobe: 7 }, { t: 'livre', len: 18, sobe: 0 },
+      { t: 'cava', len: 44, parede: 2, fundo: 0.53, w: 0.95, sobe: -4 }, { t: 'livre', len: 20, sobe: -1 }, { t: 'rio', len: 30, fundo: 0.9, varia: [0.7, 1.1] }, { t: 'livre', len: 26, sobe: 3 }, { t: 'troncos', len: 18, raio: 0.15 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'ovos', len: 28, fundo: 0.9, sobe: 0 }, { t: 'livre', len: 22, sobe: -1 },
+      { t: 'ponte', len: 24, furo: 0.85, desvio: 1, vau: 0.6, lama: 0.26 }, { t: 'livre', len: 30, sobe: 1 }, { t: 'atoleiro', len: 34, fundo: 0.87, w: 0.93, larg: 18.5, clareira: true }, { t: 'livre', len: 22, sobe: 1 }, { t: 'melado', len: 34, fundo: 0.3, w: 0.96, larg: 5, sabao: 0.46, sobe: 6 }, { t: 'livre', len: 46, sobe: 0 },
     ],
   },
 ];

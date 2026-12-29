@@ -38,7 +38,7 @@ export class Mundo {
     this.t = terreno; this.cena = new THREE.Scene(); this.clima = CLIMAS[terreno.def.clima];
     this.tempo = { value: 0 }; this.lixo = [];
     this.#ceu(render); this.#chao(); this.#pedras(); this.#agua(); this.#mata(); this.#objetos();
-    if (terreno.def.clima === 'chuva') this.#chuva();
+    this.caiu = { value: 1 }; if (terreno.def.clima === 'chuva') this.#chuva(); else if (terreno.eventos.some(e => e.t === 'chuvarada')) { this.#chuva(); this.caiu.value = 0; }
   }
   guarda(...x) { this.lixo.push(...x); return x[0]; }
   descarta() { for (const x of this.lixo) x.dispose(); this.lixo = []; }
@@ -92,7 +92,7 @@ export class Mundo {
     const { t } = this, { n, m, U, C } = t, LIN = 90; this.LIN = LIN; // 90 divide por 2 e por 3: os pedaços de longe pulam linhas e as bordas ainda casam
     this.pedacos = [];
     const T = texturas().solo;
-    const mat = this.guarda(new THREE.MeshStandardMaterial({ roughness: 0.95, envMapIntensity: 0.8 })), molha = { value: t.def.clima === 'chuva' ? 0.35 : t.def.clima === 'neblina' ? 0.12 : 0 };
+    const mat = this.guarda(new THREE.MeshStandardMaterial({ roughness: 0.95, envMapIntensity: 0.8 })), molha = this.molha = { value: t.def.clima === 'chuva' ? 0.35 : t.def.clima === 'neblina' ? 0.12 : 0 };
     // tipo = quanto há de barro, pedra, mato e marca de pneu em cada vértice; a textura decide quem aparece em cada pixel pela altura
     mat.onBeforeCompile = s => {
       Object.assign(s.uniforms, { tTerra: { value: T.terra }, tBarro: { value: T.barro }, tPedra: { value: T.pedra }, tMato: { value: T.mato }, uMolha: molha, uT: this.tempo }); if (t.areia) s.uniforms.tMato.value = T.areia;
@@ -197,10 +197,10 @@ export class Mundo {
   // pedras de verdade por cima do relevo: a física usa a mesma posição, raio e altura
   #pedras() {
     const { t } = this, r = sorteio(t.def.semente * 9), T = texturas().solo;
-    const mat = this.guarda(new THREE.MeshStandardMaterial({ roughness: 0.85, envMapIntensity: 0.65 })), umido = t.def.clima === 'chuva' ? 0.6 : 0.1 + t.def.molhado * 0.5;
+    const mat = this.guarda(new THREE.MeshStandardMaterial({ roughness: 0.85, envMapIntensity: 0.65 })), umido = t.def.clima === 'chuva' ? 0.6 : 0.1 + t.def.molhado * 0.5; this.umido = { value: umido };
     mat.customProgramCacheKey = () => 'rocha' + (t.def.granito ? 'g' : t.def.basalto ? 'b' : t.def.quartzito ? 'q' : '');
     mat.onBeforeCompile = s => {
-      Object.assign(s.uniforms, { tPedra: { value: T.pedra }, tBarro: { value: T.barro }, uU: { value: umido }, uMu: { value: t.def.seco ? 0.12 : 0.8 } });
+      Object.assign(s.uniforms, { tPedra: { value: T.pedra }, tBarro: { value: T.barro }, uU: this.umido, uMu: { value: t.def.seco ? 0.12 : 0.8 } });
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO, vNo; varying float vY, vH, vE; varying vec3 vTi;').replace('#include <begin_vertex>', '#include <begin_vertex>\n{ vec4 q=instanceMatrix*vec4(position,1.); vO=q.xyz; vNo=normalize(mat3(instanceMatrix)*(normal/vec3(dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz),dot(instanceMatrix[1].xyz,instanceMatrix[1].xyz),dot(instanceMatrix[2].xyz,instanceMatrix[2].xyz)))); vE=length(instanceMatrix[1].xyz); vH=position.y; vY=vH*vE; vTi=vec3(fract(instanceMatrix[3].x*3.7),fract(instanceMatrix[3].z*5.3),0.); }');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vO, vNo, vTi; varying float vY, vH, vE; uniform sampler2D tPedra,tBarro; uniform float uU,uMu; vec3 nR;')
         .replace('#include <map_fragment>', `vec3 n0=normalize(vNo), pn=pow(abs(n0),vec3(4.)); pn/=pn.x+pn.y+pn.z; vec3 o=vO/1.25+vTi*3.; vec4 a=texture2D(tPedra,o.zy), b=texture2D(tPedra,o.xz), c=texture2D(tPedra,o.xy), g=a*pn.x+b*pn.y+c*pn.z, d=texture2D(tPedra,o.xz*3.1+o.y);
@@ -278,7 +278,7 @@ export class Mundo {
         // galho colado na câmera se desfaz em pontinhos em vez de tapar a vista
         .replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\n{ float dc=length(vViewPosition); if(dc<3.4&&fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))>smoothstep(1.4,3.4,dc)) discard; }');
     };
-    const geos = modelosMata(); for (const g of Object.values(geos)) this.guarda(g);
+    const geos = this.geosMata = modelosMata(); this.matMata = mat; for (const g of Object.values(geos)) this.guarda(g);
     const itens = {}; const TROCA = t.def.seco ? { samambaia: 'galhos', hortensia: 'capim', bananeira: 'galhos', taquara: null, caida: null } : {}; const poe = (tipo, x, y, z, e, g, c, inc = 0) => { if (tipo in TROCA) tipo = TROCA[tipo]; if (!tipo) return; const k = tipo + '|' + Math.floor(z / 45); (itens[k] || (itens[k] = [])).push([x, y, z, e, g, c, inc]); };
     for (const a of t.arvores) if (a.tipo !== 'matacao') poe(a.tipo !== 'xaxim' && Math.abs(a.u) > (a.tipo === 'pinus' ? 7 : this.leve ? 9 : 13) ? a.tipo + 'L' : a.tipo, a.x, a.y, a.z, a.esc, a.giro, 0.82 + r() * 0.36, (r() - 0.5) * 0.08);
     const serra = t.def.clima !== 'neblina', seca = t.def.seco || t.areia;
@@ -368,12 +368,12 @@ export class Mundo {
     varios(cil, casca, tc); varios(cil, liso('#c79a62', 0.85), tp);
     if (t.def.cupim) { const g = this.guarda(new THREE.IcosahedronGeometry(1, 5)), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), f = (y > 0 ? 1 - 0.45 * y * y : 1) * (1 + 0.16 * ruido(x * 2.4 + 5, z * 2.4 + y, 3) + 0.07 * ruido(x * 7, y * 7 + z * 5, 4)); p.setXYZ(i, x * f, y * (1 + 0.12 * ruido(x * 3, z * 3, 5)), z * f); } const h = mergeVertices((g.deleteAttribute('uv'), g.deleteAttribute('normal'), g), 1e-4); h.computeVertexNormals(); this.guarda(h);
       const L = []; for (let z = 6; z < t.fim - 6; z += 40 / t.def.cupim) { const u = (r() < 0.5 ? -1 : 1) * (t.meia(z) + 2 + r() ** 1.5 * 40), x = t.centro(z) + u, y = t.altura(x, z), e = 0.22 + r() * 0.36; if (t.noRio(x, z, 0.3) || t.arvores.some(a => Math.abs(a.x - x) < 1.2 && Math.abs(a.z - z) < 1.2)) continue; L.push([[x, y + e * 0.55, z], [e * (0.8 + r() * 0.3), e * (1.3 + r() * 0.7), e * (0.8 + r() * 0.3)], [(r() - 0.5) * 0.2, r() * 6, 0], 0.8 + r() * 0.35]); } varios(h, liso({ minerio: '#7d3a22', preta: '#77644a' }[t.def.solo] || '#96613c', 1), L); }
-    if (t.def.fauna) this.#fauna(cil, liso, r);
+    if (t.def.fauna || t.eventos.some(e => e.bicho === 'boi' || e.bicho === 'jacare')) this.#fauna(cil, liso, r);
   }
   #fauna(cil, liso, r) {
     const { t } = this, bola = this.guarda(new THREE.SphereGeometry(1, 12, 9)), cone = this.guarda(new THREE.ConeGeometry(1, 1, 9)), preto = liso('#12100e', 0.4);
-    const solta = (monta, N, busca, nome) => { for (let k = 0, q = 0; k < N && q < N * 40; q++) { const p = busca(k); if (!p) continue; const [z, u] = p, x = t.centro(z) + u, y = t.altura(x, z); if (z < 8 || z > t.fim - 6 || Math.abs(u) < t.meia(z) + 1.8 || Math.abs(z - t.rancho.z) < 5 || t.vazio(z, u, 2) || t.arvores.some(a => Math.abs(a.x - x) < 1.3 && Math.abs(a.z - z) < 1.3)) continue; const n = t.nivelAgua(x, z); if (p[2] ? y > n - p[2] || y < n - p[3] : y < n + 0.08) continue; k++; const G = new THREE.Group(); G.name = nome; G.position.set(x, y, z); G.rotation.y = r() * 6.28; monta(G, (g, m, p, e, q) => { const o = new THREE.Mesh(g, m); if (p) o.position.set(...p); if (e) o.scale.set(...e); if (q) o.rotation.set(...q); o.castShadow = o.receiveShadow = true; G.add(o); }, k); this.cena.add(G); } };
-    const F = t.def.fauna, vao = t.trechos.filter(s => s.t === 'livre' && s.z0 > t.largada + 15), mol = t.trechos.filter(s => ['banhado', 'ponte', 'rio'].includes(s.t));
+    const solta = (monta, N, busca, nome) => { const po = G => (g, m, p, e, q) => { const o = new THREE.Mesh(g, m); if (p) o.position.set(...p); if (e) o.scale.set(...e); if (q) o.rotation.set(...q); o.castShadow = o.receiveShadow = true; G.add(o); }; (this.molde ||= {})[nome] = k => { const G = new THREE.Group(); monta(G, po(G), k); return G; }; if (!t.def.fauna?.includes(nome)) return; for (let k = 0, q = 0; k < N && q < N * 40; q++) { const p = busca(k); if (!p) continue; const [z, u] = p, x = t.centro(z) + u, y = t.altura(x, z); if (z < 8 || z > t.fim - 6 || Math.abs(u) < t.meia(z) + 1.8 || Math.abs(z - t.rancho.z) < 5 || t.vazio(z, u, 2) || t.arvores.some(a => Math.abs(a.x - x) < 1.3 && Math.abs(a.z - z) < 1.3)) continue; const n = t.nivelAgua(x, z); if (p[2] ? y > n - p[2] || y < n - p[3] : y < n + 0.08) continue; k++; const G = new THREE.Group(); G.name = nome; G.position.set(x, y, z); G.rotation.y = r() * 6.28; monta(G, po(G), k); this.cena.add(G); } };
+    const F = [...(t.def.fauna || []), ...t.eventos.map(e => e.bicho)], vao = t.trechos.filter(s => s.t === 'livre' && s.z0 > t.largada + 15), mol = t.trechos.filter(s => ['banhado', 'ponte', 'rio'].includes(s.t));
     if (F.includes('boi')) { // nelore: branco, cupim alto e barbela
       const corpo = this.#casco([[1.06, -1.02, 0.02, 0.02, 0.02], [1.06, -0.97, 0.19, 0.2, 0.22], [1.08, -0.62, 0.29, 0.25, 0.33], [1.05, 0, 0.32, 0.27, 0.38], [1.08, 0.42, 0.29, 0.3, 0.37], [1.14, 0.62, 0.22, 0.46, 0.38, 0.35], [1.18, 0.84, 0.15, 0.2, 0.36], [1.27, 1.02, 0.11, 0.13, 0.24], [1.32, 1.1, 0.02, 0.02, 0.02]]), cara = this.#casco([[1.36, 0.96, 0.08, 0.1, 0.12], [1.4, 1.08, 0.115, 0.12, 0.15], [1.29, 1.23, 0.098, 0.1, 0.12], [1.16, 1.35, 0.078, 0.075, 0.085], [1.1, 1.41, 0.066, 0.06, 0.06], [1.08, 1.43, 0.02, 0.02, 0.02]]), perna = (z, l) => this.#casco([[0.98, z, 0.1, 0.15, 0.15], [0.55, z - 0.02, 0.055, 0.065, 0.065], [0.3, z, 0.042, 0.05, 0.05], [0.07, z, 0.045, 0.055, 0.055], [0, z + 0.02, 0.055, 0.07, 0.07]], { x0: l * 0.17 }), ps = [perna(0.55, 1), perna(0.62, -1), perna(-0.78, 1), perna(-0.7, -1)];
       const pelo = ['#cfc8ba', '#c2b9a8', '#d8d2c6', '#9b8f7f'].map(c => liso(c, 0.95)), focinho = liso('#3a332d', 0.6); let g0 = null;
@@ -397,7 +397,7 @@ export class Mundo {
     for (const s of lugar) { const z0 = cap ? (r() < 0.5 ? s.z0 - 4 : s.z1 + 3) : s.z0 + r() * s.len, l = r() < 0.5 ? -1 : 1, u0 = l * (cap ? 6.5 + r() * 4 : 8 + r() * 9); for (let k = 0, N = 3 + r() * 4 | 0; k < N; k++) {
       const z = z0 + (r() - 0.5) * 6, u = u0 + (r() - 0.5) * 6, x = t.centro(z) + u, y = t.altura(x, z); if (Math.abs(u) < 5.5 || t.vazio(z, u, 2) || y < t.nivelAgua(x, z) - 0.12 || t.arvores.some(a => Math.abs(a.x - x) < 0.8 && Math.abs(a.z - z) < 0.8)) continue;
       const G = new THREE.Group(), m = pelo[k % 3], po = (g, mt, p, e) => { const o = new THREE.Mesh(g, mt); if (p) o.position.set(...p); if (e) o.scale.set(...e); o.castShadow = o.receiveShadow = true; G.add(o); }; G.name = 'bicho'; G.position.set(x, y - 0.02, z); G.rotation.y = r() * 6.28; G.scale.setScalar((cap ? 1.05 : 1) * (k === N - 1 ? 0.62 : 0.9 + r() * 0.2));
-      po(corpo, m); if (cara) po(cara, escuro); for (const g of pernas) po(g, escuro); for (const a of [-1, 1]) { po(bola, cap ? escuro : escuro, cap ? [a * 0.075, 0.675, 0.52] : [a * 0.12, 0.9, 0.56], cap ? [0.022, 0.032, 0.026] : [0.06, 0.02, 0.03]); po(bola, preto, cap ? [a * 0.088, 0.615, 0.62] : [a * 0.066, 0.9, 0.66], [0.012, 0.014, 0.016]); } this.cena.add(G); } }
+      (this.molde ||= {}).bicho ||= () => G.clone(); po(corpo, m); if (cara) po(cara, escuro); for (const g of pernas) po(g, escuro); for (const a of [-1, 1]) { po(bola, cap ? escuro : escuro, cap ? [a * 0.075, 0.675, 0.52] : [a * 0.12, 0.9, 0.56], cap ? [0.022, 0.032, 0.026] : [0.06, 0.02, 0.03]); po(bola, preto, cap ? [a * 0.088, 0.615, 0.62] : [a * 0.066, 0.9, 0.66], [0.012, 0.014, 0.016]); } this.cena.add(G); } }
   }
   // cânion: neblina que sobe do fundo e quedas-d'água na parede de lá
   #canion() {
@@ -452,11 +452,24 @@ export class Mundo {
     for (let i = 0; i < N; i++) { const x = r() * 26, y = r() * 14, z = r() * 26; p.set([x, y, z, x, y, z], i * 6); q[i * 2 + 1] = 1; }
     const g = this.guarda(new THREE.BufferGeometry()); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('q', new THREE.BufferAttribute(q, 1));
     this.olho = { value: new THREE.Vector3() };
-    const m = this.guarda(new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uT: this.tempo, o: this.olho }, vertexShader: 'attribute float q; uniform float uT; uniform vec3 o; varying float a; void main(){ vec3 b=vec3(26.,14.,26.); vec3 p=mod(position+vec3(uT*1.5,-uT*17.,0.)-o,b)-b*.5+o; p+=q*vec3(-.05,.5,0.); vec4 v=viewMatrix*vec4(p,1.); a=smoothstep(.6,3.,-v.z)*(1.-q*.7); gl_Position=projectionMatrix*v; }', fragmentShader: 'varying float a; void main(){ gl_FragColor=vec4(.8,.87,.9,a*.34); }' }));
+    const m = this.guarda(new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uT: this.tempo, o: this.olho, k: this.caiu }, vertexShader: 'attribute float q; uniform float uT; uniform vec3 o; varying float a; void main(){ vec3 b=vec3(26.,14.,26.); vec3 p=mod(position+vec3(uT*1.5,-uT*17.,0.)-o,b)-b*.5+o; p+=q*vec3(-.05,.5,0.); vec4 v=viewMatrix*vec4(p,1.); a=smoothstep(.6,3.,-v.z)*(1.-q*.7); gl_Position=projectionMatrix*v; }', fragmentShader: 'varying float a; uniform float k; void main(){ gl_FragColor=vec4(.8,.87,.9,a*.34*k); }' }));
     const l = new THREE.LineSegments(g, m); l.frustumCulled = false; l.renderOrder = 5; this.cena.add(l);
   }
 
+  // o tempo vira durante a trilha: céu, sol, neblina e chão vão mudando aos poucos
+  vira(nome) {
+    const c = this.clima, a = nome === 'chuva' ? { ...CLIMAS.chuva, perto: 12, longe: Math.min(c.longe, 115) } : { ...c, topo: '#a9b4b8', meio: '#bcc5c6', baixo: '#c6cdcc', neblina: '#bfc8c8', sol: '#e4e6e0', forca: c.forca * 0.3, perto: 3, longe: 38, nuvem: 1, exp: c.exp * 0.96 }, u = this.ceu.material.uniforms, f = this.cena.fog;
+    this.virando = { k: 0, dura: nome === 'chuva' ? 16 : 13, chuva: nome === 'chuva', de: { cor: ['a', 'b', 'c', 's', 'f'].map(q => u[q].value.clone()), n: u.n.value, perto: f.near, longe: f.far, forca: this.sol.intensity, exp: this.exp ?? c.exp, molha: this.molha.value, umido: this.umido.value }, para: { cor: [a.topo, a.meio, a.baixo, a.sol, a.neblina].map(K), n: a.nuvem, perto: a.perto, longe: a.longe, forca: a.forca, exp: a.exp } };
+  }
+  raio() { this.clarao = 1; }
+  #tempoVira(dt) {
+    const v = this.virando; v.k = Math.min(1, v.k + dt / v.dura); const q = passo(0, 1, v.k), { de, para } = v, u = this.ceu.material.uniforms; ['a', 'b', 'c', 's', 'f'].forEach((n, i) => u[n].value.lerpColors(de.cor[i], para.cor[i], q)); u.n.value = lerp(de.n, para.n, q);
+    const f = this.cena.fog; f.color.copy(u.f.value); this.cena.background.copy(u.f.value); f.near = lerp(de.perto, para.perto, q); f.far = lerp(de.longe, para.longe, q); this.sol.color.copy(u.s.value); this.forca = lerp(de.forca, para.forca, q); this.sol.intensity = this.forca; this.exp = lerp(de.exp, para.exp, q);
+    if (v.chuva) { this.caiu.value = passo(0.35, 0.9, v.k); this.molha.value = lerp(de.molha, Math.max(de.molha, 0.35), passo(0.4, 1, v.k)); this.umido.value = lerp(de.umido, 0.6, passo(0.4, 1, v.k)); } if (v.k === 1) this.virando = null;
+  }
+
   anda(dt, alvo, cam) {
+    if (this.virando) this.#tempoVira(dt); if (this.clarao) { this.clarao = Math.max(0, this.clarao - dt * 3.2); this.cena.environmentIntensity = this.clima.luz * 1.15 * (1 + 2.2 * this.clarao ** 2 * (this.clarao > 0.55 && this.clarao < 0.7 ? 0.2 : 1)); }
     this.tempo.value += dt; if (this.pas) for (const p of this.pas) p.rotation.z += dt * 1.1; this.ceu.position.copy(cam.position); this.serras.position.set(cam.position.x, cam.position.y - 6, cam.position.z); this.olho?.value.copy(cam.position);
     // passo inteiro de textura para a sombra não tremer
     const g = 48 / 2048 * 8, x = Math.round(alvo.x / g) * g, z = Math.round(alvo.z / g) * g;

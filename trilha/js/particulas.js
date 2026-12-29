@@ -11,7 +11,7 @@ export class Particulas {
     this.malha = new THREE.Points(g, this.m); this.malha.frustumCulled = false; this.malha.renderOrder = 4;
     this.malha.onBeforeRender = (r, s, cam) => { this.m.uniforms.alt.value = r.domElement.height * cam.projectionMatrix.elements[5]; };
   }
-  limpa(f, a, b) { for (const q of this.l) q.vida = 0; this.m.uniforms.f.value.set(f); this.m.uniforms.n.value.set(a, b); }
+  limpa(f, a, b, cor) { if (cor) this.m.uniforms.f.value.copy(cor); else { for (const q of this.l) q.vida = 0; this.m.uniforms.f.value.set(f); } this.m.uniforms.n.value.set(a, b); }
   // n pode ser fração: vira chance
   solta(n, f) { let k = Math.floor(n) + (Math.random() < n % 1 ? 1 : 0); while (k-- > 0) { const q = f(); q.max = q.vida *= 0.7 + Math.random() * 0.6; this.l[this.i = (this.i + 1) % N] = q; } }
   anda(dt, ter) {

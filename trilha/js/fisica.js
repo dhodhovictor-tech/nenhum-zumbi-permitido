@@ -305,8 +305,8 @@ export class Jipe {
     if (this.calco || this.molhou > 1) this.motor = 0; else if (this.molhou < 0.4) this.motor = 1;
 
     // árvores
-    for (const a of t.arvores) {
-      if (a.z < p[2] - 4) continue; if (a.z > p[2] + 4) break;
+    for (const L of [t.arvores, t.obst]) for (const a of L) { // obst = o que os eventos puseram no caminho
+      if (a.z < p[2] - 4 || a.dono === this) continue; if (a.z > p[2] + 4) { if (L === t.obst) continue; break; }
       const dx = a.x - p[0], dz = a.z - p[2], nz = Math.hypot(Z[0], Z[2]) || 1, zx = Z[0] / nz, zz = Z[2] / nz;
       const lz = dx * zx + dz * zz, lx = dx * zz - dz * zx, mx = e.larg / 2, mz = e.comp / 2;
       const cx = lim(lx, -mx, mx), cz = lim(lz, -mz, mz); let ex = lx - cx, ez = lz - cz, d = Math.hypot(ex, ez), pen;

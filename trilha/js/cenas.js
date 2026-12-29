@@ -1,0 +1,124 @@
+// O que se vê e o que se faz em cada evento da trilha. As regras e o sorteio estão em eventos.js; o que bate no jipe, em terreno.js.
+import * as THREE from 'three';
+import { lerp, passo, sorteio } from './terreno.js';
+import { JIPES } from './jipes.js';
+import { monta, montagemOriginal } from './pecas.js';
+import { Jipe } from './fisica.js';
+import { ModeloJipe } from './modelo.js';
+import { AJUDA, recompensa } from './eventos.js';
+
+const lim = (v, a, b) => Math.max(a, Math.min(b, v)), CIMA = new THREE.Vector3(0, 1, 0);
+const NOME = { boi: 'Gado', jacare: 'Jacaré', ovelha: 'Ovelha', capivara: 'Capivara' };
+
+export class Cenas {
+  // g: { jipe(), esp(), corrida(), fala, ocupa, som, toque() }
+  constructor(mundo, terreno, g) {
+    this.m = mundo; this.t = terreno; this.g = g; this.lixo = []; this.rajada = 0; this.T = 0; this.cil = this.guarda(new THREE.CylinderGeometry(1, 1, 1, 9)); this.cubo = this.guarda(new THREE.BoxGeometry(1, 1, 1));
+    this.madeira = this.cor('#8a6d4c'); this.mourao = this.cor('#5d4330'); this.terra = this.cor('#3c2314', 1); this.fio = this.cor('#8d9190', 0.5);
+    for (const e of terreno.eventos) this['m_' + e.t]?.(e);
+  }
+  guarda(x) { this.lixo.push(x); return x; }
+  cor(c, r = 0.9) { return this.guarda(new THREE.MeshStandardMaterial({ color: c, roughness: r })); }
+  descarta() { for (const x of this.lixo) (x.dispose || x.descarta).call(x); this.lixo = []; }
+  bota(G, g, m, p, s, r) { const o = new THREE.Mesh(g, m); o.position.set(...p); if (s) o.scale.set(...s); if (r) o.rotation.set(...r); o.castShadow = o.receiveShadow = true; G.add(o); return o; }
+  entre(G, m, a, b, e) { const v = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), o = this.bota(G, this.cil, m, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], [e, v.length(), e]); o.quaternion.setFromUnitVectors(CIMA, v.normalize()); o.castShadow = e > 0.02; return o; }
+  chao(z, u) { const x = this.t.centro(z) + u; return [x, this.t.altura(x, z), z]; }
+
+  // ---- árvore caída: uma das árvores da mata, deitada, com a raiz arrancada
+  m_arvore(e) {
+    const G = e.G = new THREE.Group(), g = this.m.geosMata[e.tipo], a = new THREE.Mesh(g, this.m.matMata), H = e.tipo === 'folhosa' ? (Math.abs(e.u0) + 0.15) / 3.7 : e.tipo === 'pinus' ? 0.95 : 0.8; a.scale.set(H * 1.3, H, H * 1.3); a.castShadow = a.receiveShadow = true; G.add(a); e.alt = 5 * H;
+    const b = this.bota(G, this.guarda(new THREE.IcosahedronGeometry(1, 2)), this.terra, [0, -0.15, 0], [0.75, 0.22, 0.75]); b.name = 'raiz'; for (let k = 0; k < 9; k++) { const q = k * 0.7, r = 0.7 + (k % 3) * 0.22; this.entre(G, this.mourao, [Math.cos(q) * 0.25, -0.05, Math.sin(q) * 0.25], [Math.cos(q) * r, -0.35 - (k % 2) * 0.2, Math.sin(q) * r], 0.035); }
+    this.deita(e, 0); this.m.cena.add(G);
+  }
+  // k: 0 atravessada, 1 encostada na beira, ao longo da estrada
+  deita(e, k) {
+    const s = k * k * (3 - 2 * k), P = this.chao(e.z, e.u0 + e.l * 0.5 * s), dir = lerp(0, 1.5, s), dx = -e.l * Math.cos(dir), dz = Math.sin(dir) + e.giro * (1 - s);
+    const px = P[0] + dx * e.alt, pz = P[2] + dz * e.alt, y = Math.max(this.t.altura(px, pz), this.t.altura((px + P[0]) / 2, (pz + P[2]) / 2) * 2 - P[1]); const d = new THREE.Vector3(dx * e.alt, y - P[1], dz * e.alt).normalize();
+    e.G.position.set(P[0], P[1] + e.r + 0.05, P[2]); e.G.quaternion.setFromUnitVectors(CIMA, d);
+  }
+
+  // ---- porteira fechada
+  m_porteira(e) {
+    const G = new THREE.Group(), { t } = this, h = u => this.chao(e.z, u), v = e.vao; e.F = new THREE.Group();
+    for (const l of [-1, 1]) { const p = h(l * v); this.entre(G, this.mourao, [p[0], p[1] - 0.4, p[2]], [p[0], p[1] + 1.75, p[2]], 0.13); let a = p; for (let u = v + 2; u < v + 12.5; u += 2) { if (t.vazio(e.z, l * u, 0.2)) break; const q = h(l * u); this.entre(G, this.mourao, [q[0], q[1] - 0.3, q[2]], [q[0], q[1] + 1.2, q[2]], 0.06); for (const y of [0.3, 0.6, 0.9, 1.15]) this.entre(G, this.fio, [a[0], a[1] + y, a[2]], [q[0], q[1] + y, q[2]], 0.009); a = q; } }
+    const p = h(-e.l * v), q = h(e.l * v), L = v * 2 - 0.22, y = Math.max(p[1], q[1], h(0)[1]) + 0.2; e.F.position.set(p[0] + e.l * 0.13, y, p[2]); e.F.name = 'folha';
+    for (let k = 0; k < 5; k++) this.bota(e.F, this.cubo, this.madeira, [e.l * L / 2, k * 0.25, 0], [L, 0.13, 0.04]); for (const x of [0.06, L / 2, L - 0.06]) this.bota(e.F, this.cubo, this.madeira, [e.l * x, 0.5, 0.035], [0.12, 1.2, 0.04]); this.entre(e.F, this.madeira, [0, 0, -0.04], [e.l * L, 1, -0.04], 0.045);
+    G.add(e.F); this.m.cena.add(G);
+  }
+
+  // ---- bicho na pista: o mesmo modelo dos que pastam na beira
+  m_bicho(e) {
+    const nome = { ovelha: 'bicho', capivara: 'bicho' }[e.bicho] || e.bicho, faz = this.m.molde?.[nome]; if (!faz) { this.t.resolve(e); return; }
+    for (const b of e.bichos) { const G = b.G = faz(b.k); G.scale.setScalar(e.bicho === 'jacare' ? 1.35 : 1.05 - (b.k % 3) * 0.07); b.pernas = G.children.filter(c => { if (c.scale.x !== 1) return false; c.geometry.boundingBox || c.geometry.computeBoundingBox(); const q = c.geometry.boundingBox; return q.min.y < 0.05 && q.max.y > 0.25 && q.max.z - q.min.z < 0.6; }).map(c => ({ c, y: c.geometry.boundingBox.max.y, z: (c.geometry.boundingBox.max.z + c.geometry.boundingBox.min.z) / 2 })); b.f = b.k * 2; this.poeBicho(b); this.m.cena.add(G); }
+  }
+  poeBicho(b) { const x = b.x, z = b.z, { t } = this; b.G.position.set(x, Math.max(t.altura(x, z) - 0.02, t.nivelAgua(x, z) - 0.25), z); b.G.rotation.y = b.giro; }
+  espanta(e, susto) { if (e.sai) return; e.sai = 1; e.susto = susto; const { hw } = e; for (const b of e.bichos) { const u = b.x - this.t.centro(b.z), l = e.bicho === 'jacare' ? e.l : Math.abs(u) < 0.4 ? e.l : Math.sign(u); b.alvo = l * (hw + (this.t.def.taipa ? 1.3 : 3.2 + b.k * 0.8)); if (this.t.vazio(b.z, b.alvo, 1.5)) b.alvo = Math.abs(b.alvo); b.v = (susto ? 3.4 : e.bicho === 'jacare' ? 0.8 : 1.3) * (0.85 + b.k * 0.08); } }
+  buzina() { const j = this.g.jipe(); for (const e of this.t.eventos) if (e.t === 'bicho' && !e.feito && !e.sai && e.z > j.p[2] - 4 && e.z < j.p[2] + 26) { e.buz = (e.buz || 0) + 1; if (e.buz >= (e.bicho === 'jacare' ? 3 : 1)) { this.espanta(e); this.g.fala(e.bicho === 'jacare' ? 'Ele se convenceu. Espera sair todo.' : 'Estão saindo. Espera o último passar.', 3); } else this.g.fala(e.buz === 1 ? 'Jacaré não liga para buzina. Insiste, ou espera ele ir para a água.' : 'Levantou a cabeça. Mais uma!', 3); } }
+
+  // ---- outro jipe fora da estrada: é um jipe de verdade, com física própria, para dar para puxar
+  m_atolado(e) {
+    const r = sorteio(e.z * 77 | 0), l = JIPES.filter(q => q.id !== this.g.esp().id), J = l[r() * l.length | 0], esp = monta(J, montagemOriginal(J)), j = e.j = new Jipe(esp, this.t); for (const c of e.corpo) c.dono = j;
+    j.poe(e.z); j.p[0] += e.u; j.p[1] = this.t.altura(j.p[0], j.p[2]) + j.cg + 0.35; for (let k = 0; k < 110; k++) j.anda(1 / 60, { gas: 0, re: 0, vira: 0, mao: true }); j.v = [0, 0, 0]; j.o = [0, 0, 0];
+    const m = e.modelo = this.guarda(new ModeloJipe(esp, ['#7a2f22', '#c9c2ae', '#2f4f6b', '#54613a', '#b8862d'][r() * 5 | 0], j.cg)); m.farol.removeFromParent(); m.farol.target.removeFromParent(); m.suj.value = 0.8; m.sujRoda.value = 1; m.mostra(j, 0); this.m.cena.add(m.grupo); e.nome = J.nome; e.z0 = j.p[2]; this.acerta(e);
+    e.corda = new THREE.Mesh(this.cil, this.cor('#e0701c', 0.8)); e.corda.visible = false; e.corda.castShadow = true; this.m.cena.add(e.corda);
+  }
+  acerta(e) { const j = e.j; for (const c of e.corpo) { c.x = j.p[0] + j.Z[0] * c.d; c.z = j.p[2] + j.Z[2] * c.d; } }
+  puxa(e, dt) {
+    const J = this.g.jipe(), j = e.j, A = J.mundo(0, -0.15, -J.e.comp / 2 - 0.05), B = j.mundo(0, -0.15, j.e.comp / 2 + 0.05), D = [A[0] - B[0], A[1] - B[1], A[2] - B[2]], d = Math.hypot(...D) || 1; let F = 0;
+    if (d > e.L) { const vr = ((J.v[0] - j.v[0]) * D[0] + (J.v[1] - j.v[1]) * D[1] + (J.v[2] - j.v[2]) * D[2]) / d; F = lim((d - e.L) * 26000 + vr * 2600, 0, Math.min(J.e.massa, j.e.massa) * 9); for (let k = 0; k < 3; k++) { J.v[k] -= D[k] / d * F / J.e.massa * dt; j.v[k] += D[k] / d * F / j.e.massa * dt; } }
+    // quem está atolado ajuda no motor quando sente o tranco
+    const lx = D[0] * j.X[0] + D[2] * j.X[2], lz = D[0] * j.Z[0] + D[2] * j.Z[2], preso = Math.max(0, 1 - (j.p[2] - e.z0) / 4); j.marcha = 'baixa'; j.anda(dt, { gas: F > 500 && j.frente < J.frente + 0.6 ? 0.55 : 0, re: 0, vira: lim(Math.atan2(lx, lz) * 2, -1, 1), mao: d < e.L - 0.5 && j.frente > 1 });
+    if (preso) { const f = Math.exp(-dt * 2.6 * preso); j.v[0] *= f; j.v[2] *= f; } this.acerta(e); e.modelo.mostra(j, dt);
+    const c = e.corda, folga = Math.max(0, e.L - d) * 0.25; c.visible = true; c.position.set((A[0] + B[0]) / 2, (A[1] + B[1]) / 2 - folga, (A[2] + B[2]) / 2); c.scale.set(0.022, d, 0.022); c.quaternion.setFromUnitVectors(CIMA, new THREE.Vector3(...D).divideScalar(d));
+    if (j.p[2] - e.z0 > 7 && Math.abs(j.p[0] - this.t.centro(j.p[2])) < e.hw + 0.5) {
+      e.feito = true; e.livre = 2; c.visible = false; const C = this.g.corrida(), v = recompensa(this.t.def); C.extras.push([`Ajuda: ${e.nome} desatolado`, v]); C.puxando = null; C.ajudas = (C.ajudas || 0) + 1; this.t.def.medalhas = this.t.def.medalhas.map(m => m + AJUDA); this.g.som.nota([523, 659, 784]);
+      this.g.fala(`Saiu! Valeu demais, parceiro. ${this.g.livre() ? '' : `Mais R$ ${v} no fim, e `}${this.g.livre() ? 'A' : 'a'} meta da medalha ganhou ${AJUDA} segundos.`, 5.5);
+    }
+    if (d > e.L + 3.5 || J.capotado) { e.presa = false; c.visible = false; this.g.corrida().puxando = null; this.g.fala('A cinta escapou! Para na frente dele e amarra de novo.', 4); }
+  }
+
+  // ---- o que dá para fazer agora: [texto do botão, ação]
+  acao() {
+    const j = this.g.jipe(), z = j.p[2], anda = Math.abs(j.frente) > 1.2, { fala, ocupa } = this.g;
+    for (const e of this.t.eventos) {
+      if (e.feito || e.fazendo) continue; const d = e.z - z - j.e.comp / 2;
+      if (e.t === 'arvore' && d > -2.5 && d < 11) { const gu = !!j.e.guincho.forca; return [gu ? 'Puxar a árvore' : 'Cortar a árvore', () => { if (anda) return fala('Para o jipe primeiro.', 2.5); const T = gu ? 8 : 17; e.fazendo = T; e.dura = T; ocupa(T, gu ? 'Cabo no tronco. O guincho vai encostando a árvore na beira…' : 'No machado, sem guincho, demora mais. Cortando e rolando para a beira…', () => { this.t.resolve(e); e.fazendo = 0; this.deita(e, 1); fala('Estrada livre!', 2.5); }); }]; }
+      if (e.t === 'porteira' && d > -1 && d < 9) return ['Abrir a porteira', () => { if (anda) return fala('Para o jipe primeiro.', 2.5); if (d < 0.35) return fala('Dá uma ré: a porteira precisa de espaço.', 3); e.fazendo = e.dura = 4; ocupa(4, 'Abrindo a porteira…', () => { this.t.resolve(e); e.fazendo = 0; e.F.rotation.y = e.l * -1.75; fala('Pode passar. Quem vem atrás fecha.', 3); }); }];
+      if (e.t === 'bicho' && !e.sai && d > -1 && d < 24) return ['Buzinar', () => { this.g.som.buzina(); this.buzina(); }];
+      if (e.t === 'atolado') { const q = z - e.j.p[2]; if (e.presa) return ['Soltar a cinta', () => { e.presa = false; e.corda.visible = false; this.g.corrida().puxando = null; fala('Cinta solta.', 2); }]; const tras = q - j.e.comp / 2 - e.j.e.comp / 2; if (tras > 0.6 && tras < 9) return ['Amarrar a cinta', () => { if (anda) return fala('Para o jipe primeiro.', 2.5); ocupa(5, 'Amarrando a cinta de um gancho no outro…', () => { const A = j.mundo(0, -0.15, -j.e.comp / 2 - 0.05), B = e.j.mundo(0, -0.15, e.j.e.comp / 2 + 0.05); e.L = Math.max(3.2, Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]) + 0.15); e.presa = true; this.g.corrida().puxando = e; fala('Cinta presa. Reduzida e sai de leve, sem tranco.', 4); }); }]; }
+    }
+    return null;
+  }
+  // chegou de resgate com a estrada fechada: o trator já limpou
+  resgate(z) { for (const e of this.t.eventos) { if (e.t === 'atolado') { if (e.presa) { e.presa = false; e.corda.visible = false; this.g.corrida().puxando = null; } continue; } if (['arvore', 'porteira', 'bicho'].includes(e.t) && !e.feito && Math.abs(e.z - z) < 14) { this.t.resolve(e); e.fazendo = 0; if (e.t === 'arvore') this.deita(e, 1); if (e.t === 'porteira') e.F.rotation.y = e.l * -1.75; if (e.t === 'bicho') this.espanta(e); } } }
+
+  anda(dt) {
+    const j = this.g.jipe(), z = j.p[2], C = this.g.corrida(), T = this.g.toque(), diz = (e, t, s) => { if (e.dito) return; e.dito = 1; this.g.fala(t, s); }, tecla = T ? '' : ' (Enter)'; this.T += dt;
+    for (const e of this.t.eventos) {
+      const d = e.z - z;
+      if (e.t === 'arvore') {
+        if (d < 30 && d > 0) diz(e, `Árvore caída na estrada! ${j.e.guincho.forca ? 'Encosta e puxa com o guincho' : 'Encosta e corta no machado'}${tecla}${e.copa ? ', ou força passagem pela copa' : ''}.`, 5.5);
+        if (e.fazendo) { e.fazendo = Math.max(0, e.fazendo - dt); const k = 1 - e.fazendo / e.dura; this.deita(e, j.e.guincho.forca ? k : lim((k - 0.7) / 0.3, 0, 1)); }
+        else if (!e.feito && e.copa && Math.abs(d) < 1.9) { const u = (j.p[0] - this.t.centro(z)) * -e.l; if (u > -0.6) { const f = Math.exp(-dt * 1.5); j.v[0] *= f; j.v[2] *= f; if (Math.abs(j.frente) > 2.6) j.amassou += dt * 0.5; if (!e.raspa) { e.raspa = 1; this.g.fala('Pela copa! Devagar, que galho fura radiador.', 3); } } }
+      }
+      if (e.t === 'porteira') { if (d < 26 && d > 0) diz(e, `Porteira fechada. Para perto e abre${tecla}.`, 4); if (e.fazendo) { e.fazendo = Math.max(0, e.fazendo - dt); e.F.rotation.y = e.l * -1.75 * passo(0, 1, 1 - e.fazendo / e.dura); } }
+      if (e.t === 'barreira' && d < 34 && d > 0) diz(e, 'Caiu barreira! A terra tapou um lado. Passa devagar pelo que sobrou, uma roda no pé do monte.', 5.5);
+      if (e.t === 'bicho' && e.bichos[0].G) {
+        if (d < 34 && d > 0) diz(e, `${NOME[e.bicho]} na estrada! Tira o pé. Espera ou buzina${T ? '' : ' (H)'}.`, 5); if (d < -45) { for (const b of e.bichos) b.G.visible = false; continue; }
+        const longe = Math.min(...e.bichos.map(b => Math.hypot(b.x - j.p[0], b.z - j.p[2]))) - j.e.comp / 2, v = Math.abs(j.frente);
+        if (!e.sai) { if (longe < 13 && v < 1) { if ((e.espera = (e.espera || 0) + dt) > (e.bicho === 'jacare' ? 9 : 6)) this.espanta(e); } if (longe < 1.1 + v * 0.55 && v > 2.4) { this.espanta(e, 1); C.multa += 10; this.g.fala('Quase! Assustou a bicharada: mais 10 segundos.', 4); } else if (longe < 0.7) this.espanta(e); }
+        if (e.sai && !e.feito) { let falta = 0; for (const b of e.bichos) { const c = this.t.centro(b.z), u = b.x - c, r = b.alvo - u; if (Math.abs(r) < 0.15) { b.v = 0; continue; } const s = Math.sign(r), alvo = s > 0 ? Math.PI / 2 : -Math.PI / 2; let g = alvo - b.giro; g = Math.atan2(Math.sin(g), Math.cos(g)); b.giro += lim(g, -dt * 4, dt * 4); if (Math.abs(g) < 0.8) b.x += s * b.v * dt; if (Math.abs(u) > e.hw + 0.9) b.r = 0; else falta++; b.f += dt * b.v * 5; b.pernas.forEach((p, i) => { const a = Math.sin(b.f + (i === 0 || i === 3 ? 0 : Math.PI)) * 0.45; p.c.rotation.x = a; p.c.position.set(0, p.y - (p.y * Math.cos(a) - p.z * Math.sin(a)), p.z - (p.y * Math.sin(a) + p.z * Math.cos(a))); }); this.poeBicho(b); if (e.bicho === 'jacare') b.G.rotation.y += Math.sin(b.f * 1.6) * 0.12; }
+          if (!falta && e.bichos.every(b => !b.v)) this.t.resolve(e); }
+      }
+      if (e.t === 'atolado') { const q = e.j.p[2] - z; e.modelo.grupo.visible = Math.abs(q) < 95; if (d < 28 && d > 0) diz(e, `Tem um ${e.nome} fora da estrada pedindo ajuda. Passa, para na frente dele e amarra a cinta${tecla}.`, 6); if (e.presa && !e.feito) this.puxa(e, dt); else if (e.livre > 0) { e.livre -= dt; e.j.anda(dt, { gas: 0, re: 0, vira: 0, mao: true }); this.acerta(e); e.modelo.mostra(e.j, dt); } }
+      if (e.t === 'chuvarada') { if (d < 4 && d > -30) { if (!e.dito) { this.m.vira('chuva'); C.clima = 'chuva'; } diz(e, 'Fechou o tempo! Vem chuvarada: o chão vai virar sabão. Alivia o pé.', 5.5); } if (e.dito) { this.t.encharca = Math.min(1, this.t.encharca + dt / 28); if ((e.raio = (e.raio ?? 7) - dt) < 0) { e.raio = 9 + Math.random() * 14; this.m.raio(); this.g.som.trovao(0.4 + Math.random() * 1.6); } } }
+      if (e.t === 'cerracao' && d < 4 && d > -30) { if (!e.dito) this.m.vira('cerracao'); diz(e, 'Baixou a cerração! Quase não se vê a estrada. Vai no passo.', 5); }
+      if (e.t === 'vento') { if (d < 4 && d > -30) diz(e, `${this.t.areia ? 'Ventania! A areia corre de lado' : 'Minuano! O vento corta de lado'} e empurra o jipe. Segura a direção.`, 5); if (e.dito) this.venta(e, dt, j); }
+    }
+  }
+  venta(e, dt, j) {
+    const onda = Math.sin(this.T * 0.55) * 0.6 + Math.sin(this.T * 1.7 + 1) * 0.4, f = this.rajada = lerp(this.rajada, Math.max(0, 0.35 + onda), 1 - Math.exp(-dt * 2)), lado = -e.l, mov = lim(Math.hypot(j.v[0], j.v[2]) / 3, 0, 1);
+    j.v[0] += lado * f * 2.6 * mov * dt; j.o[2] -= lado * f * 0.35 * dt * mov; this.g.som.vento = f;
+    const c = this.t.areia ? [0.8, 0.64, 0.44] : [0.75, 0.78, 0.74], P = this.g.part(); P.solta(f * dt * 60 * (this.t.areia ? 2.2 : 0.7), () => { const x = j.p[0] - lado * (4 + Math.random() * 9), z = j.p[2] - 3 + Math.random() * 18; return { x, y: this.t.altura(x, z) + 0.1 + Math.random() ** 2 * 1.6, z, vx: lado * (8 + Math.random() * 6), vy: 0.1, vz: (Math.random() - 0.5) * 1.5, tam: 0.5 + Math.random() * 0.9, cor: c, a: 0.13, vida: 1.1, g: -0.1, cresce: 0.8 }; });
+  }
+}

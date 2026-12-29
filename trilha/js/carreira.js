@@ -41,6 +41,7 @@ export function recibo(t, c, e, primeira, pedido) {
   so(primeira && ['Primeira vez nesta trilha', t.premio]);
   so(!c.resgates && !c.guinchos && !c.quebras.length && ['Passou sem guincho, resgate ou quebra', a50(t.premio * 0.15)]);
   const fez = !!pedido && pedido.ok(c, t, e.id); so(fez && ['Encomenda cumprida', pedido.valor]);
+  for (const q of c.extras || []) l.push(q); // o que os eventos renderam no caminho
   const km = t.km * 2, litros = km / Math.max(3.5, 11 - e.numeros.massa / 500 - e.numeros.cv / 60) + c.tempo / 60 * 0.4; l.push([`Combustível (${Math.round(litros)} litros, ida e volta)`, -Math.round(litros * LEI.litro / 5) * 5]);
   so(c.resgates && [`Trator do resgate (${c.resgates}x)`, -LEI.trator * c.resgates]); so(c.furos && [`Conserto de pneu (${c.furos}x)`, -LEI.furo * c.furos]);
   for (const q of new Set(c.quebras)) { const n = c.quebras.filter(x => x === q).length; l.push([`Conserto: ${q.replace(/^[oa]s? |[,:].*$/g, '')}${n > 1 ? ` (${n}x)` : ''}`, -conserto(q) * n]); }

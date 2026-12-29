@@ -63,7 +63,7 @@ const claro = () => ['sol', 'praia', 'tarde', 'sertao', 'serra', 'cerrado', 'pan
 function abreTrilha() {
   // cada largada sorteia o que aconteceu na trilha; a primeira de todas traz só uma porteira
   def = doDia(TRILHAS.find(t => t.id === escolha.trilha), { calouro: !Object.keys(oficina.d.feitas).length && !oficina.d.livre && escolha.trilha === 'rancho', forca }); cenas?.descarta(); cenas = null; mundo?.descarta(); som.vento = 0;
-  terreno = new Terreno(def); mundo = new Mundo(terreno, render, matchMedia('(pointer: coarse)').matches); render.toneMappingExposure = mundo.clima.exp;
+  terreno = new Terreno(def); mundo = new Mundo(terreno, render, matchMedia('(pointer: coarse)').matches); mundo.relva?.alivia(leveza); render.toneMappingExposure = mundo.clima.exp;
   pranchas.length = 0; mundo.cena.add(part.malha); part.limpa(mundo.clima.neblina, mundo.clima.perto, mundo.clima.longe); if (modelo) mundo.cena.add(modelo.grupo, modelo.cabo, modelo.cinta);
   montaRota();
 }
@@ -387,7 +387,7 @@ function quadro(agora) {
   // um engasgo isolado não conta; três quadros muito lentos seguidos, sim
   if (real < 200) { media += (real - media) * 0.03; lentos = 0; } else if (++lentos > 2) media = 40;
   if (estado === 'jogo' && agora > ajuste) {
-    if (media > 25) { ajuste = agora + 2500; media = 18; if (escala > PISO) { teto = Math.max(PISO, escala - 0.25); escala = teto; tamanho(); } else if (leveza < 2) { leveza++; if (leveza === 1) render.shadowMap.autoUpdate = false; else { mundo.sol.shadow.mapSize.set(1024, 1024); mundo.sol.shadow.map?.dispose(); mundo.sol.shadow.map = null; } } else if (escala > 0.85) { escala = teto = Math.max(0.85, escala - 0.1); tamanho(); } }
+    if (media > 25) { ajuste = agora + 2500; media = 18; if (escala > PISO) { teto = Math.max(PISO, escala - 0.25); escala = teto; tamanho(); } else if (leveza < 2) { leveza++; mundo.relva?.alivia(leveza); if (leveza === 1) render.shadowMap.autoUpdate = false; else { mundo.sol.shadow.mapSize.set(1024, 1024); mundo.sol.shadow.map?.dispose(); mundo.sol.shadow.map = null; } } else if (escala > 0.85) { escala = teto = Math.max(0.85, escala - 0.1); tamanho(); } }
     else if (media < 17.6 && escala + 0.05 < teto && !leveza) { ajuste = agora + 5000; escala = Math.min(teto, escala + 0.25); tamanho(); } else if (media < 17.6) ajuste = agora + 1000;
   }
   if (leveza) { vez = !vez; if (vez) render.shadowMap.needsUpdate = true; }

@@ -8,7 +8,7 @@ const POL = 0.0254, CORTE = 28, SOBRA = 22; // quanto dá para encurtar um eixo 
 export const carda = (j, m) => Math.round(j.entre * 100 - 25 - peca('motor', m.motor).c - peca('cambio', m.cambio).c - peca('caixa', m.caixa).c);
 const relacoes = m => { const a = peca('dianteiro', m.dianteiro).rel, b = peca('traseiro', m.traseiro).rel; return [Math.max(a[0], b[0]) - 0.02, Math.min(a[1], b[1]) + 0.02]; };
 const folga = (j, m, corte = 0) => { // pneu que cabe no para-lama, em metros de raio
-  const portal = Math.min(peca('dianteiro', m.dianteiro).sobe || 0, peca('traseiro', m.traseiro).sobe || 0); return peca('pneu', j.orig.pneu).d * POL / 2 + 0.018 + (peca('altura', m.altura).sobe * POL + portal) * 0.62 + corte + 0.001;
+  const portal = Math.min(peca('dianteiro', m.dianteiro).sobe || 0, peca('traseiro', m.traseiro).sobe || 0); const p0 = Math.min(peca('dianteiro', j.orig.dianteiro).sobe || 0, peca('traseiro', j.orig.traseiro).sobe || 0); return peca('pneu', j.orig.pneu).d * POL / 2 + 0.018 + (j.folgaR || 0) + (peca('altura', m.altura).sobe * POL + portal - p0) * 0.62 + corte + 0.001;
 };
 
 export function confere(j, m) {
@@ -20,8 +20,17 @@ export function confere(j, m) {
   if (j.tras) { for (const c of ['cambio', 'caixa', 'dianteiro', 'traseiro']) if (m[c] !== O[c]) nao([c], T4); if (m.bloqD !== 'bl0') nao(['bloqD'], 'A frente não tem diferencial para travar.'); if (!['bl0', 'bl6'].includes(m.bloqT)) nao(['bloqT'], 'Não existe bloqueio para o transeixo VW: o que ele tem é o Selectraction.'); }
   else { for (const c of ['cambio', 'caixa', 'dianteiro', 'traseiro']) if (peca(c, m[c]).tras) nao([c], 'Esta peça é do Gurgel, que é 4x2 com câmbio atrás: não serve em 4x4.'); for (const c of ['bloqD', 'bloqT']) if (m[c] === 'bl6') nao([c], 'O Selectraction é do Gurgel: são duas alavancas de freio, uma para cada roda de trás.'); }
   if (C.auto && m.embreagem !== 'emb0') nao(['embreagem', 'cambio'], 'Câmbio automático não tem embreagem: quem liga o motor às rodas é o conversor de torque.');
-  if (C.auto && m.guincho === 'gu6') nao(['guincho', 'cambio'], 'Câmbio automático não tem tomada de força para o guincho mecânico.');
+  if (C.auto && ['gu6', 'gu9'].includes(m.guincho)) nao(['guincho', 'cambio'], 'Câmbio automático não tem tomada de força para o guincho mecânico.');
   if (C.auto && !dir('cambio', C.id)) ad('modulo:' + C.id, 'cambio', 'módulo eletrônico e radiador de óleo para o automático', 3800, 5);
+  // caminhão e jipe não trocam peça de ferro: o tamanho é outro
+  for (const c of ['motor', 'cambio', 'caixa', 'dianteiro', 'traseiro', 'relacao', 'bloqD', 'bloqT', 'guincho']) { const p = peca(c, m[c]); if (dir(c, p.id)) continue;
+    if (p.cam && !j.cam) nao([c], c === 'relacao' ? 'Coroa e pinhão de eixo de caminhão.' : c.startsWith('bloq') ? 'Só existe para o eixo de pórtico do Unimog.' : `Peça de caminhão${p.massa ? `, ${p.massa} kg` : ''}: o chassi deste jipe não carrega.`);
+    if (j.cam && !p.cam && ['caixa', 'dianteiro', 'traseiro'].includes(c)) nao([c], `Peça de jipe: não aguenta ${j.massa.toLocaleString('pt-BR')} kg de caminhão.`);
+    if (j.unimog && ['cambio', 'caixa', 'dianteiro', 'traseiro'].includes(c)) nao([c], 'No Unimog o cardã corre dentro de um tubo que liga câmbio e eixo: o conjunto é um só, e só entra o do próprio modelo.'); }
+  if (j.cam && !dir('motor', M.id) && M.kgfm < 32) nao(['motor'], `${Math.round(M.kgfm)} kgfm não tira ${j.massa.toLocaleString('pt-BR')} kg do lugar.`);
+  if (j.cam && !dir('cambio', C.id) && (C.seg < 60 || C.auto)) nao(['cambio'], 'Câmbio de jipe: o primeiro atoleiro com esse peso arranca os dentes.');
+  if (j.cam && !j.unimog) { for (const c of ['cambio', 'caixa']) if (/^(ug|cxu)/.test(m[c])) nao([c], 'Peça do Unimog: o cardã sai dela dentro de um tubo, não serve em chassi comum.'); for (const c of ['dianteiro', 'traseiro']) if (!dir(c, m[c]) && peca(c, m[c]).cap < j.massa * 8) nao([c], `Eixo de Unimog pequeno: ${j.massa.toLocaleString('pt-BR')} kg é demais para ele.`); }
+  for (const [b, c] of [['bloqD', 'dianteiro'], ['bloqT', 'traseiro']]) if (m[b] === 'bl7' && !peca(c, m[c]).sobe) nao([b, c], 'Só existe para o eixo de pórtico do Unimog.');
   // motor no cofre
   if (!dir('motor', M.id)) {
     if (M.massa > V.kg) nao(['motor'], `${M.massa} kg na frente: a suspensão e o chassi deste jipe vão até uns ${V.kg} kg.`);
@@ -47,7 +56,7 @@ export function confere(j, m) {
   const ed = peca('dianteiro', m.dianteiro), ifs = !!ed.ifs, sobeu = peca('altura', m.altura).sobe;
   for (const c of ['dianteiro', 'traseiro']) {
     const e = peca(c, m[c]); if (e.so && e.so !== c) { nao([c], e.ifs ? 'Este conjunto é da frente: leva homocinética para esterçar e fica preso no chassi.' : 'Eixo traseiro não esterça: não tem munhão nem homocinética.'); continue; }
-    if (dir(c, e.id)) continue; const b = j.bitola * 100, teto = j.massa * 0.135;
+    if (dir(c, e.id) || (e.cam && !j.cam) || (j.cam && !e.cam) || j.unimog) continue; const b = j.bitola * 100, teto = j.massa * 0.135;
     if (e.ifs) { nao([c], j.ifs ? 'A carcaça e as bandejas só encaixam no chassi da picape de origem.' : 'Suspensão independente não se adapta em chassi de eixo rígido: faltam torre, bandeja e berço do diferencial.'); continue; }
     if (e.massa > teto) { nao([c], `Eixo de ${e.massa} kg: a suspensão deste jipe controla até uns ${Math.round(teto)} kg.`); continue; }
     if (e.larg - (e.corte ?? CORTE) > b + SOBRA) { nao([c], `Tem ${e.larg} cm de bitola e não dá para encurtar: sobraria roda para fora.`); continue; }
@@ -66,6 +75,13 @@ export function confere(j, m) {
     else if (pn.d > 33.6 && (sobeu < 4 || m.semieixo !== 'se1')) nao(['pneu', 'altura', 'semieixo', 'dianteiro'], `Pneu de ${Math.round(pn.d)}" com suspensão independente pede lift de 4" com diferencial rebaixado e homocinética de cromo-moly.`);
     if (m.direcao === 'di1') nao(['direcao', 'dianteiro'], 'Hidráulica total empurra as duas rodas por uma barra só: precisa de eixo rígido na frente.');
   }
+  // roda: caminhão usa aro 20 em cubo de seis ou oito furos enormes
+  if (pn.cam && !j.cam) nao(['pneu'], `Pneu de caminhão, aro ${pn.aro}: a roda não parafusa em cubo de jipe.`);
+  if (j.cam && pn.aro < 20) { if (!j.unimog) nao(['pneu'], 'O tambor de freio tem mais de 40 cm: roda menor que aro 20 não entra.'); else if (pn.aro < 17 || pn.d < 38) nao(['pneu'], 'O pórtico não cabe dentro de roda pequena: aro 17 com pneu de 40" para cima, ou aro 20.'); else ad('roda17', 'pneu', 'jogo de rodas aro 17 usinado para o cubo do Unimog', 9800); }
+  if (j.cam && pn.aro >= 20 && !pn.cam && pn.d < 40) nao(['pneu'], 'Pneu de caminhonete: não aguenta a carga do caminhão.');
+  if (pn.agro && ![m.dianteiro, m.traseiro].every(id => peca('dianteiro', id).sobe || id === 'ee15' || id === 'ehl4' || id === 'eal3')) nao(['pneu', 'dianteiro', 'traseiro'], 'Pneu de trator só em eixo de caminhão pesado.');
+  if (j.cam && m.rodas === 'ro2') nao(['rodas'], 'Ninguém faz roda de liga leve para esse cubo de caminhão.');
+  if (j.cam && m.amortecedor === 'am3') nao(['amortecedor'], 'Coilover de competição é feito para carro de até umas 2,5 toneladas.');
   // pneu no para-lama
   const r = pn.d * POL / 2, teto4 = (j.pneuCorte || j.pneuMax + 4) + 0.1, forte = [m.dianteiro, m.traseiro].every(id => peca('dianteiro', id).pn >= 38);
   if (pn.d > j.pneuMax + 0.6 && pn.d <= teto4) { // jipe cortado
@@ -74,8 +90,8 @@ export function confere(j, m) {
   else if (r > folga(j, m, 0.028)) { const a = PECAS.altura.find(q => r <= folga(j, { ...m, altura: q.id }, 0.028)); nao(['pneu', 'altura'], a ? `Pneu de ${Math.round(pn.d)}" raspa no para-lama: precisa de lift de ${a.sobe}" ou mais.` : 'Não cabe no para-lama nem com o maior lift.'); }
   else if (r > folga(j, m)) ad('corta:' + pn.id, 'pneu', 'cortar a borda do para-lama', 900);
   // miudezas
-  if (['gu2', 'gu3', 'gu5', 'gu6'].includes(m.guincho)) if (m.parachoque === 'pc0') ad('base', 'guincho', 'base reforçada: o para-choque original não segura', 900, 9);
-  if (m.guincho === 'gu6') ad('tdf:' + C.id, 'guincho', `tomada de força no ${curto(C)} e cardã até a frente`, 1900, 12); if (m.guincho === 'gu5') ad('bomba', 'guincho', 'bomba e mangueiras de alta pressão', 1300, 6);
+  if (['gu2', 'gu3', 'gu5', 'gu6', 'gu7', 'gu8', 'gu9'].includes(m.guincho) && !dir('guincho', m.guincho)) if (m.parachoque === 'pc0') ad('base', 'guincho', 'base reforçada: o para-choque original não segura', 900, 9);
+  if (['gu6', 'gu9'].includes(m.guincho)) ad('tdf:' + C.id, 'guincho', `tomada de força no ${curto(C)} e cardã até a frente`, 1900, 12); if (['gu5', 'gu7'].includes(m.guincho) && !dir('guincho', m.guincho)) ad('bomba', 'guincho', 'bomba e mangueiras de alta pressão', 1300, 6);
   if (m.amortecedor === 'am3') ad('4link', 'amortecedor', ifs ? `torre de coilover ${j.molas ? 'reforçada na frente' : 'no lugar da barra de torção'} e 4-link atrás` : j.molas === 'heli' ? 'torres e braços longos' : 'trocar feixe de mola por 4-link, com torres novas', j.molas === 'heli' ? 3200 : 6500, 15);
   if (m.direcao === 'di1' && peca('altura', m.altura).sobe < 2) ad('pistao', 'direcao', 'reposicionar o pistão: com altura original ele pega no cárter', 800, 2);
   if (m.amortecedor === 'am2' && peca('altura', m.altura).sobe < 4) ad('torre', 'amortecedor', 'torre nova para caber o curso maior', 1100, 5);

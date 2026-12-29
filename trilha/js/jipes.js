@@ -172,4 +172,34 @@ export const JIPES = [
     orig: { motor: 'ap18', cambio: 'tork5', caixa: 'semcx', dianteiro: 'evw', traseiro: 'tvw', relacao: 4.11, pneu: 'at28g', embreagem: 'emb0', bloqT: 'bl6' },
     vao: { c: 58, max: 64, kg: 150, larg: 60, cambio: 80 }, semRel: 30, pneuMax: 31, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['ap20'] },
   },
+  // ---- caminhões 4x4. cam: peça de caminhão, aro 20. unimog: câmbio, caixa e eixos são um conjunto só.
+  // alto: quanto o centro de massa sobe além do de um jipe; teto: quanto a cabine passa; folgaR: folga a mais na caixa de roda (m)
+  {
+    id: 'u406', nome: 'Unimog 406', base: 'Mercedes-Benz Unimog 406, cabine fechada e carroceria de madeira, 1970', tipo: 'longo', carroceria: 'u406', aro: 20, roda: { des: 'unimog', furos: 6, janelas: 8, tam: [0.05, 0.1] }, corRoda: '#c9c4b4', cor: '#5d6b3a', molas: 'heli', preco: 230000, cam: 1, unimog: 1,
+    desc: 'O Unimog clássico: eixo acima da roda, bloqueio nas duas pontas e cascata que anda mais devagar que gente a pé. Não corre; também não para.',
+    massa: 3350, entre: 2.38, bitola: 1.6, larg: 2.0, comp: 4.1, livre: 0.74, raio0: 0.4635, mola: 74000, boca: 1.05, alto: 0.12, esterco: 1.05, teto: 0.35, folgaR: 0.062,
+    orig: { motor: 'om352u', cambio: 'ug227', caixa: 'cxu406', dianteiro: 'portal406', traseiro: 'portal406', relacao: 6.53, pneu: 'mpt04-365', embreagem: 'emb0', bloqD: 'bl7', bloqT: 'bl7', guincho: 'gu3', snorkel: 'sn1' },
+    vao: { c: 104, max: 110, kg: 480, larg: 80, cambio: 180 }, semRel: 44, pneuMax: 44, pneuCorte: 44, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['om352'] },
+  },
+  {
+    id: 'u1300', nome: 'Unimog U1300L', base: 'Mercedes-Benz Unimog U1300L (série 435) com casa de expedição, 1982', tipo: 'longo', carroceria: 'u1300', aro: 20, roda: { des: 'unimog2', furos: 6, janelas: 8, tam: [0.05, 0.1] }, corRoda: '#d6d2c4', cor: '#c4a878', molas: 'heli', preco: 420000, cam: 1, unimog: 1,
+    desc: 'Casa nas costas e pórtico embaixo: cruza rio de 1,20 m e atravessa continente. Alto e pesado, pede calma na inclinação.',
+    massa: 4650, entre: 3.25, bitola: 1.86, larg: 2.3, comp: 5.54, livre: 0.82, raio0: 0.4915, mola: 102000, boca: 1.25, alto: 0.27, esterco: 1.22, teto: 0.85, folgaR: 0.095,
+    orig: { motor: 'om352', cambio: 'ug340', caixa: 'cxu435', dianteiro: 'portal435', traseiro: 'portal435', relacao: 6.53, pneu: 'mpt04-387', embreagem: 'emb0', bloqD: 'bl7', bloqT: 'bl7', guincho: 'gu3', snorkel: 'sn1' },
+    vao: { c: 106, max: 114, kg: 520, larg: 84, cambio: 200 }, semRel: 46, pneuMax: 48, pneuCorte: 48, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['om352a', 'om366a'], caixa: ['cxu435s'] },
+  },
+  {
+    id: 'la1113', nome: 'Mercedes LA-1113', base: 'Mercedes-Benz LA-1113 4x4, carroceria curta de madeira, 1975', tipo: 'longo', carroceria: 'la1113', aro: 20, roda: { des: 'mb1113', furos: 8, janelas: 8, tam: [0.06, 0.13] }, corRoda: '#b9b7ad', cor: '#2f6f8f', preco: 125000, cam: 1,
+    desc: 'O bicudo que construiu estrada no Brasil, na versão com tração nas quatro. Ferro de sobra e peça em qualquer cidade, mas a bola do diferencial raspa.',
+    massa: 4400, entre: 3.6, bitola: 1.8, larg: 2.38, comp: 6.45, livre: 0.8, raio0: 0.509, mola: 98000, boca: 0.95, alto: 0.17, esterco: 1.22, teto: 0.6, folgaR: 0.052,
+    orig: { motor: 'om352', cambio: 'g340', caixa: 'vg500', dianteiro: 'eal3', traseiro: 'ehl4', relacao: 4.88, pneu: 'borr-401', embreagem: 'emb0', guincho: 'gu3', snorkel: 'sn1' },
+    vao: { c: 110, max: 118, kg: 540, larg: 90, cambio: 220 }, semRel: 44, pneuMax: 46.5, pneuCorte: 46.5, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['om352a', 'om366a'] },
+  },
+  {
+    id: 'ee15', nome: 'Engesa EE-15', base: 'Engesa EE-15 4x4, caminhão militar de 1,5 tonelada, 1984', tipo: 'longo', carroceria: 'ee15', aro: 20, roda: { des: 'engpes', furos: 8, janelas: 8, tam: [0.06, 0.12] }, corRoda: '#4d5636', cor: '#5d6b3a', preco: 185000, cam: 1,
+    desc: 'O irmão grande do Engesa 4, feito em São José dos Campos para o Exército. Eixo de blindado, diferencial de trás que trava sozinho e lona na carroceria.',
+    massa: 4200, entre: 3.3, bitola: 1.8, larg: 2.26, comp: 5.45, livre: 0.8, raio0: 0.509, mola: 94000, boca: 1.05, alto: 0.15, esterco: 1.2, teto: 0.55, folgaR: 0.052,
+    orig: { motor: 'om352', cambio: 'cl390', caixa: 'et2', dianteiro: 'ee15', traseiro: 'ee15', relacao: 6.14, pneu: 'ps22-401', embreagem: 'emb0', bloqT: 'bl3', guincho: 'gu3', snorkel: 'sn1' },
+    vao: { c: 108, max: 116, kg: 520, larg: 86, cambio: 210 }, semRel: 44, pneuMax: 46.5, pneuCorte: 46.5, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['om352a', 'om366a'] },
+  },
 ];

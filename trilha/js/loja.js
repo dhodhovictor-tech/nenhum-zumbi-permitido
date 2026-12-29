@@ -43,7 +43,7 @@ export class Loja {
   }
   desenha() {
     const din = this.of.d.din; $('ljCaixa').innerHTML = `Em caixa <b>${real(din)}</b>`;
-    $('ljAlas').innerHTML = [['jipes', 'Jipes'], ['pecas', 'Peças e acessórios']].map(([i, n]) => `<button data-ala="${i}" aria-pressed="${this.ala === i}">${n}</button>`).join('');
+    $('ljAlas').innerHTML = [['jipes', 'Veículos'], ['pecas', 'Peças e acessórios']].map(([i, n]) => `<button data-ala="${i}" aria-pressed="${this.ala === i}">${n}</button>`).join('');
     $('ljAbas').hidden = this.ala === 'jipes'; $('ljAbas').innerHTML = SECOES.map(s => `<button data-sec="${s.nome}" aria-pressed="${s.nome === this.secao}">${s.nome}</button>`).join('');
     $('ljCorpo').innerHTML = this.ala === 'jipes' ? this.jipes() : this.pecas();
   }
@@ -56,7 +56,7 @@ export class Loja {
     return s.listas.map(l => { const ab = this.lista === l, c = camposDe(l)[0], ps = listaDe(c).filter(p => this.of.preco(c, p.id)), mi = Math.min(...ps.map(p => this.of.preco(c, p.id))); return `<div class="campo"><button class="cab" data-lista="${l}" aria-expanded="${ab}"><span>${nomeDe(l)}</span><b>desde ${real(mi)}</b></button>${ab ? `<div class="lista">${l === 'pneu' ? this.pneus(ps) : ps.map(p => this.peca(l, c, p)).join('')}</div>` : ''}</div>`; }).join('');
   }
   pneus(ps) {
-    return TIPOS.map(([t, nome]) => `<h4>${nome}</h4>` + (t === 'fabrica' ? [{ id: 'fabrica', nome: 'Medidas originais', info: 'Os pneus que vieram nos jipes' }] : MODELOS.filter(q => q.tipo === t)).map(q => { const l = ps.filter(p => p.mod === q.id), ab = this.mod === q.id; return l.length ? `<button class="mod" data-mod="${q.id}" aria-expanded="${ab}"><b>${q.nome}</b><span>${q.info}${q.notas ? '. ' + NOTAS(q) : ''}</span><i>desde ${real(Math.min(...l.map(p => p.preco)))}</i></button>${ab ? `<div class="medidas">${l.map(p => this.peca('pneu', 'pneu', p)).join('')}</div>` : ''}` : ''; }).join('')).join('');
+    return TIPOS.map(([t, nome]) => `<h4>${nome}</h4>` + (t === 'fabrica' ? [{ id: 'fabrica', nome: 'Medidas originais', info: 'Os pneus que vieram de fábrica' }] : MODELOS.filter(q => q.tipo === t)).map(q => { const l = ps.filter(p => p.mod === q.id), ab = this.mod === q.id; return l.length ? `<button class="mod" data-mod="${q.id}" aria-expanded="${ab}"><b>${q.nome}</b><span>${q.info}${q.notas ? '. ' + NOTAS(q) : ''}</span><i>desde ${real(Math.min(...l.map(p => p.preco)))}</i></button>${ab ? `<div class="medidas">${l.map(p => this.peca('pneu', 'pneu', p)).join('')}</div>` : ''}` : ''; }).join('')).join('');
   }
   peca(l, c, p) {
     const k = this.of.chave(c, p.id), ab = this.item === k, v = this.of.preco(c, p.id), n = this.of.d.galpao[k] || 0, us = this.of.quemUsa(k);

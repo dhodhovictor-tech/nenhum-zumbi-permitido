@@ -44,6 +44,11 @@ export const PECAS = {
     { id: 'yd25', elet: 1, nome: 'Nissan YD25 2.5 dCi', info: '4 cilindros, turbodiesel (Frontier 2012 a 2016)', comb: 'd', cil: 4, cv: 190, rCv: 3600, kgfm: 45.8, rT: 2000, pl: 2500, corte: 4300, lenta: 750, massa: 224, preco: 33000, fab: { bar: 1.7, a: 750, b: 1600, ic: 1 }, ok: 1, c: 70, casa: ['re5r05', 'fs6r31'] },
     { id: 'ys23', elet: 1, nome: 'Nissan YS23 2.3 biturbo', info: '4 cilindros, duas turbinas (Frontier 2017 em diante)', comb: 'd', cil: 4, cv: 190, rCv: 3750, kgfm: 45.9, rT: 1500, pl: 2500, corte: 4500, lenta: 750, massa: 196, preco: 42000, fab: { bar: 2, a: 550, b: 1200, ic: 1 }, ok: 1, c: 68, casa: ['re7r01'] },
     { id: 'cum4bt', nome: 'Cummins 4BT 3.9', info: '4 cilindros, turbodiesel', comb: 'd', cil: 4, cv: 105, rCv: 2500, kgfm: 36.6, rT: 1600, corte: 2900, lenta: 700, massa: 340, preco: 28000, fab: { bar: 0.9, a: 700, b: 1350, ic: 0 }, c: 78, casa: ['nv4500', 'eaton4405'] },
+    // caminhão
+    { id: 'om352u', cam: 1, nome: 'Mercedes OM-352 5.7 do Unimog', info: '6 cilindros, diesel aspirado (Unimog 406)', comb: 'd', cil: 6, cv: 110, rCv: 2550, kgfm: 36, rT: 1600, corte: 2850, lenta: 600, massa: 430, preco: 24000, ok: 1, c: 100, casa: ['ug227', 'ug340', 'g340', 'cl390'] },
+    { id: 'om352', cam: 1, nome: 'Mercedes OM-352 5.7', info: '6 cilindros, diesel aspirado (LA-1113, EE-15)', comb: 'd', cil: 6, cv: 130, rCv: 2800, kgfm: 37, rT: 1700, corte: 3100, lenta: 600, massa: 430, preco: 28000, ok: 1, c: 100, casa: ['ug227', 'ug340', 'g340', 'cl390'] },
+    { id: 'om352a', cam: 1, nome: 'Mercedes OM-352A 5.7 turbo', info: '6 cilindros, turbodiesel (LA-1313 em diante)', comb: 'd', cil: 6, cv: 156, rCv: 2800, kgfm: 44, rT: 1600, corte: 3100, lenta: 600, massa: 450, preco: 42000, fab: { bar: 0.7, a: 700, b: 1500, ic: 0 }, c: 102, casa: ['ug340', 'g340', 'cl390'] },
+    { id: 'om366a', cam: 1, nome: 'Mercedes OM-366A 6.0 turbo', info: '6 cilindros, turbodiesel (LA-1418)', comb: 'd', cil: 6, cv: 184, rCv: 2600, kgfm: 60, rT: 1500, corte: 2900, lenta: 600, massa: 470, preco: 68000, fab: { bar: 1.1, a: 650, b: 1400, ic: 0 }, ok: 1, c: 102, casa: ['ug340', 'g340', 'cl390'] },
   ],
   turbo: [
     { id: 'tb0', nome: 'Sem turbo', info: 'Motor aspirado', preco: 0 },
@@ -130,6 +135,11 @@ export const PECAS = {
     { id: 're7r01', auto: 1, nome: 'Jatco JR710E, automático de 7', info: 'Frontier 2.3: marcha para tudo', m: [4.783, 3.102, 1.984, 1.371, 1, 0.87, 0.775], re: 3.858, seg: 56, massa: 94, preco: 17500, ok: 1, c: 72, casa: ['tx15c'] },
     { id: 'eaton4405', nome: 'Eaton FSO-4405, 5 marchas', info: 'Sobremarcha, para motor forte', m: [5.99, 3.34, 1.79, 1, 0.77], re: 5.7, seg: 62, massa: 112, preco: 11500, c: 62, casa: [] },
     { id: 'nv4500', nome: 'NV4500, 5 marchas', info: 'Caminhonete americana', m: [5.61, 3.04, 1.67, 1, 0.75], re: 5.61, seg: 70, massa: 95, preco: 16500, c: 60, casa: ['np205'] },
+    // caminhão
+    { id: 'ug227', cam: 1, nome: 'Mercedes UG 2/27, 6 marchas', info: 'Unimog 406', m: [6.29, 3.45, 2.21, 1.56, 1.24, 1], re: 6.0, seg: 62, massa: 150, preco: 22000, ok: 1, c: 58, casa: ['cxu406'] },
+    { id: 'ug340', cam: 1, nome: 'Mercedes UG 3/40, 8 marchas', info: 'Unimog U1300L: quatro marchas em dois grupos, estrada e trabalho', m: [2.84, 1.97, 1.38, 1], re: 2.66, seg: 82, massa: 175, preco: 34000, ok: 1, c: 62, casa: ['cxu435', 'cxu435s'] },
+    { id: 'g340', cam: 1, nome: 'Mercedes G3/40, 5 marchas', info: 'LA-1113: primeira de força', m: [7.5, 4.29, 2.42, 1.45, 1], re: 7.28, seg: 66, massa: 145, preco: 14500, ok: 1, c: 66, casa: ['vg500', 'et2'] },
+    { id: 'cl390', cam: 1, nome: 'Clark CL-390, 5 marchas', info: 'Engesa EE-15', m: [7.28, 4.09, 2.41, 1.44, 1], re: 7.28, seg: 62, massa: 142, preco: 13500, ok: 1, c: 64, casa: ['et2', 'vg500'] },
   ],
   caixa: [
     { id: 'dana18', nome: 'Dana 18', info: 'Original Willys', alta: 1, baixa: 2.46, seg: 1300, massa: 38, preco: 1600, ok: 1, c: 14 },
@@ -154,6 +164,11 @@ export const PECAS = {
     { id: 'tx15c', nome: 'Nissan TX15B da D23', info: 'Frontier 2017 em diante, reduz um pouco mais', alta: 1, baixa: 2.717, seg: 2900, massa: 38, preco: 5400, ok: 1, c: 30 },
     { id: 'semcx', nome: 'Sem caixa: 4x2', info: 'Tração só atrás e sem reduzida', alta: 1, baixa: 1, seg: 9999, massa: 0, preco: 0, ok: 1, c: 0, tras: 1 },
     { id: 'atlas38', nome: 'Atlas 3.8', info: 'Alumínio, redução funda', alta: 1, baixa: 3.8, seg: 4200, massa: 45, preco: 21000, c: 24 },
+    { id: 'cxu406', cam: 1, nome: 'Unimog 406, grupo cascata', info: 'Dentro da carcaça do câmbio: anda no passo de gente a pé', alta: 1, baixa: 5.53, seg: 9000, massa: 60, preco: 16000, ok: 1, c: 8 },
+    { id: 'cxu435', cam: 1, nome: 'Unimog 435, grupo de trabalho', info: 'Junto do câmbio: dobra as quatro marchas em oito', alta: 1, baixa: 3.37, seg: 9000, massa: 60, preco: 18000, ok: 1, c: 8 },
+    { id: 'cxu435s', cam: 1, nome: 'Unimog 435, super-reduzida', info: 'Grupo cascata de fábrica, opcional: reduz ainda mais', alta: 1, baixa: 5.76, seg: 9000, massa: 72, preco: 39000, ok: 1, c: 8 },
+    { id: 'vg500', cam: 1, nome: 'Mercedes VG 500', info: 'LA-1113 e 1313 com tração nas quatro', alta: 1.05, baixa: 1.82, seg: 9000, massa: 130, preco: 12500, ok: 1, c: 36 },
+    { id: 'et2', cam: 1, nome: 'Engesa ET-2', info: 'EE-15 e EE-25: engrenagem de tanque', alta: 1, baixa: 2.05, seg: 9500, massa: 135, preco: 15500, ok: 1, c: 34 },
     { id: 'atlas5', nome: 'Atlas 5.0', info: 'A mais reduzida da loja', alta: 1, baixa: 5.0, seg: 4200, massa: 46, preco: 24000, c: 24 },
   ],
   // cap: torque de quebra do eixo (Nm, game). bola: raio da bola do diferencial em metros (tira vão livre)
@@ -188,8 +203,14 @@ export const PECAS = {
     { id: 'dana60', nome: 'Dana 60', info: 'Coroa 9,75", 30 a 35 estrias', cap: 19500, coroa: 9.75, bola: 0.16, massa: 135, preco: 11500, larg: 160, pn: 40, hd: 42, rel: [3.54, 7.17] },
     { id: 'dana70', nome: 'Dana 70', info: 'Coroa 10,5", 35 estrias', cap: 26000, coroa: 10.5, bola: 0.175, massa: 165, preco: 15000, larg: 165, pn: 42, hd: 44, rel: [3.54, 7.17] },
     { id: 'portal', nome: 'Pórtico (Unimog 404)', info: 'Eixo acima da roda: 13 cm a mais de vão', cap: 17500, coroa: 9.0, bola: 0.14, sobe: 0.13, massa: 180, preco: 32000, larg: 163, corte: 0, pn: 40, rel: [7.17, 7.17] },
+    // caminhão
+    { id: 'portal406', cam: 1, nome: 'Pórtico do Unimog 406', info: 'Redução no cubo da roda, com cardã dentro do tubo', cap: 30000, coroa: 9.5, bola: 0.155, sobe: 0.105, massa: 230, preco: 42000, larg: 156, corte: 0, pn: 44, rel: [6.53, 6.53] },
+    { id: 'portal435', cam: 1, nome: 'Pórtico do Unimog 435', info: 'U1300L: cubo redutor largo, o eixo que manda nas expedições', cap: 42000, coroa: 11, bola: 0.16, sobe: 0.11, massa: 305, preco: 64000, larg: 186, corte: 0, pn: 48, rel: [6.06, 6.53] },
+    { id: 'eal3', cam: 1, nome: 'Mercedes AL3', info: 'Dianteiro do LA-1113, flutuante', so: 'dianteiro', cap: 33000, coroa: 13, bola: 0.198, massa: 350, preco: 19000, larg: 180, corte: 0, pn: 46, rel: [4.88, 5.71] },
+    { id: 'ehl4', cam: 1, nome: 'Mercedes HL4', info: 'Traseiro do LA-1113: coroa de caminhão, bola grande que raspa', so: 'traseiro', cap: 40000, coroa: 14, bola: 0.2, massa: 390, preco: 21000, larg: 178, corte: 0, pn: 46, rel: [4.88, 5.71] },
+    { id: 'ee15', cam: 1, nome: 'Engesa pesado', info: 'EE-15: carcaça de blindado, feita no Brasil', cap: 40000, coroa: 12.5, bola: 0.174, massa: 330, preco: 28000, larg: 176, corte: 0, pn: 46, rel: [5.57, 6.14] },
   ],
-  relacao: [3.08, 3.42, 3.54, 3.69, 3.7, 3.73, 3.92, 4.09, 4.11, 4.27, 4.56, 4.64, 4.78, 4.88, 5.13, 5.29, 5.38, 5.86, 6.17, 7.17].map(r => ({ id: r, nome: r.toFixed(2).replace('.', ',') + ':1', info: r < 4 ? 'Longa: mais final, menos força' : r < 4.95 ? 'Média' : 'Curta: mais força, menos final', preco: 1600 })),
+  relacao: [3.08, 3.42, 3.54, 3.69, 3.7, 3.73, 3.92, 4.09, 4.11, 4.27, 4.56, 4.64, 4.78, 4.88, 5.13, 5.29, 5.38, 5.57, 5.71, 5.86, 6.06, 6.14, 6.17, 6.53, 7.17].map(r => ({ id: r, cam: [5.57, 6.06, 6.14, 6.53].includes(r) ? 1 : 0, nome: r.toFixed(2).replace('.', ',') + ':1', info: r < 4 ? 'Longa: mais final, menos força' : r < 4.95 ? 'Média' : 'Curta: mais força, menos final', preco: 1600 })),
   semieixo: [
     { id: 'se0', nome: 'Original', info: 'Aço comum, de fábrica', preco: 0 },
     { id: 'se1', nome: 'Cromo-moly 4340', info: 'Forjado, com cruzeta reforçada: aguenta pneu maior', preco: 6800 },
@@ -201,6 +222,7 @@ export const PECAS = {
     { id: 'bl5', nome: 'Eletrônico (E-Locker)', info: 'Liga no botão: trava 100%', trava: 1, liga: 1, massa: 3, preco: 5200 },
     { id: 'bl3', nome: 'Locker mecânico', info: 'Trava sozinho; puxa na curva', trava: 0.85, preco: 4200 },
     { id: 'bl6', nome: 'Selectraction', info: 'Só no Gurgel: uma alavanca freia a roda que patina e a força vai para a outra', trava: 0.72, liga: 1, tras: 1, preco: 900 },
+    { id: 'bl7', cam: 1, nome: 'Bloqueio do Unimog', info: 'De fábrica nos pórticos: liga no botão e trava 100%', trava: 1, liga: 1, massa: 6, preco: 9500 },
     { id: 'bl4', nome: 'Soldado', info: 'Barato e bruto: 100% travado, sempre', trava: 1, preco: 350 },
   ],
   pneu: PNEUS,
@@ -234,6 +256,9 @@ export const PECAS = {
     { id: 'gu3', nome: '15.000 lb rápido', tipo: 'e', info: 'Forte e ligeiro', forca: 42000, vel: 1.0, massa: 48, preco: 9500 },
     { id: 'gu5', nome: 'Hidráulico', tipo: 'h', info: 'Usa a bomba da direção: força constante', forca: 37000, vel: 0.5, massa: 45, preco: 8200 },
     { id: 'gu6', nome: 'Mecânico (TDF)', tipo: 'm', info: 'Puxado pelo câmbio: o mais forte, e lento', forca: 50000, vel: 0.36, massa: 68, preco: 7400 },
+    { id: 'gu7', cam: 1, nome: 'Hidráulico de 18.000 lb', tipo: 'h', info: 'De caminhão, na bomba da direção: não cansa', forca: 80000, vel: 0.42, massa: 95, preco: 24000 },
+    { id: 'gu8', cam: 1, nome: 'Elétrico 24 V de 20.000 lb', tipo: 'e', info: 'Forte, mas chupa bateria', forca: 89000, vel: 0.36, massa: 78, preco: 19500 },
+    { id: 'gu9', cam: 1, nome: 'Mecânico de 30.000 lb (TDF)', tipo: 'm', info: 'Tambor militar puxado pelo câmbio: arranca caminhão do brejo', forca: 133000, vel: 0.28, massa: 150, preco: 29000 },
   ],
   cinta: [
     { id: 'ci0', nome: 'Sem cinta', info: 'O cabo morde a casca: mais 5 s por árvore', preco: 0 },
@@ -359,9 +384,9 @@ export function monta(j, mt) {
   const m = acerta(j, mt), o = montagemOriginal(j), P = c => peca(c, m[c]), O = c => peca(c, o[c]), cv = curva(m);
   let massa = j.massa; for (const c in LISTA) if (c !== 'relacao') massa += ((P(c).massa || 0) - (O(c).massa || 0)) * (c === 'pneu' || c === 'rodas' ? 5 : 1);
   const adapta = confere(j, m).filter(a => a.n === 1); for (const a of adapta) massa += a.kg || 0; // coxim, flange e suporte também pesam
-  const pn0 = P('pneu'), pn = { ...pn0, massa: pn0.massa + (P('rodas').massa || 0) }, raio = pol(pn.d) / 2, sobe = pol(P('altura').sobe), ed = P('dianteiro'), et = P('traseiro'), portal = Math.min(ed.sobe || 0, et.sobe || 0);
+  const pn0 = P('pneu'), pn = { ...pn0, massa: pn0.massa + (P('rodas').massa || 0) }, raio = pol(pn.d) / 2, sobe = pol(P('altura').sobe), ed = P('dianteiro'), et = P('traseiro'), portal = Math.min(ed.sobe || 0, et.sobe || 0), portal0 = Math.min(O('dianteiro').sobe || 0, O('traseiro').sobe || 0);
   const ifs = !!ed.ifs, alto = ifs ? 0.03 + sobe - (P('altura').sobe > 3 ? 0.064 : 0) : 0; // independente: a bola anda com o chassi, e o kit de 4" rebaixa um pouco
-  const dy = raio - pol(O('pneu').d) / 2 + sobe + portal, r0 = pol(O('pneu').d) / 2; // quanto a carroceria subiu
+  const dy = raio - pol(O('pneu').d) / 2 + sobe + portal - portal0, r0 = pol(O('pneu').d) / 2; // quanto a carroceria subiu
   const cx = P('cambio'), ct = P('caixa'), marchas = m.marchas || cx.m, baixa = ct.tras ? 1 : m.reduzida || ct.baixa, rel = +m.relacao, amo = P('amortecedor'), em = P('embreagem');
   const segEmb = cx.auto ? cx.seg * 1.25 : Math.max(em.seg || 0, O('motor').kgfm * 1.35), avisos = [], sn = P('snorkel');
   const final = (n, tr) => cv.corte / 60 * 2 * Math.PI / (n * tr * rel) * raio * 3.6;
@@ -383,7 +408,7 @@ export function monta(j, mt) {
   const trator = cv.kgfm * 9.81 * marchas[0] * baixa * rel * 0.85, agarra = massa * 9.81 * 0.95 * raio;
   for (const [c, e] of [['dianteiro', ed], ['traseiro', et]]) if (Math.min(trator, agarra) * 0.75 > capDe(e) * 0.62 && !(m[c] === o[c] && m.pneu === o.pneu && m.motor === o.motor && m.turbo === 'tb0') && !avisos.some(a => a[0] === c)) avisos.push([c, `Eixo ${c} fraco para esse pneu e essa força: pé leve na pedra.`]);
   return {
-    ...j, r0, bitola: (portal ? Math.max(j.bitola, 1.63) : j.bitola) + (pn.larg - O('pneu').larg) * 0.9, m, massa: Math.round(massa), raio, dy, boca: j.boca + dy + sn.boca, esterco: P('direcao').esterco, bead: !!P('rodas').bead, compressor: m.compressor === 'co1', roda: P('rodas').id === 'ro0' ? j.roda : { ...j.roda, des: undefined, calota: undefined, liga: P('rodas').liga, bead: P('rodas').bead, janelas: 8, tam: [0.075, 0.13] }, molas: m.amortecedor === 'am3' ? 'heli' : j.molas, livreEixo: raio + portal - Math.max(ed.bola - alto, et.bola), ifs, alto, livre: j.livre + dy,
+    ...j, r0, cg: 0.76 + (j.raio0 - 0.39) + dy * 0.9 + (j.alto || 0), bitola: (portal && !portal0 ? Math.max(j.bitola, 1.63) : j.bitola) + (pn.larg - O('pneu').larg) * 0.9, m, massa: Math.round(massa), raio, dy, boca: j.boca + dy + sn.boca, esterco: P('direcao').esterco * (j.esterco || 1), bead: !!P('rodas').bead, compressor: m.compressor === 'co1', roda: P('rodas').id === 'ro0' ? j.roda : { ...j.roda, des: undefined, calota: undefined, liga: P('rodas').liga, bead: P('rodas').bead, janelas: 8, tam: [0.075, 0.13] }, molas: m.amortecedor === 'am3' ? 'heli' : j.molas, livreEixo: raio + portal - Math.max(ed.bola - alto, et.bola), ifs, alto, livre: j.livre + dy,
     mola: j.mola * m.mola * (0.5 + 0.5 * massa / j.massa) * (P('altura').sobe > 3 ? 0.94 : 1), curso: amo.curso, cursoD: ifs ? 0.13 + amo.curso * 0.38 : amo.curso, barra: ifs ? 9000 : 0, amort: amo.amort, aguenta: amo.amort ** 1.4 * amo.curso / 0.34, aguentaFrente: P('parachoque').quina ? 2.5 : 1, curva: cv, marchas, auto: cx.auto, so2: ct.tras, re: cx.re, alta: ct.alta, baixa, rel,
     capD: capDe(ed), capT: capDe(et), bolaBD: ed.bola, bolaBT: et.bola, bolaD: ed.bola - (ed.sobe || 0), bolaT: et.bola - (et.sobe || 0), blD: P('bloqD'), blT: P('bloqT'), pn, segEmb, segCambio: cx.seg, segCaixa: ct.seg, frio: P('radiador').frio, ic: m.intercooler === 'ic1',
     guincho: P('guincho'), atrito: P('assoalho').atrito, quina: P('parachoque').quina || 0, egt, fumaca: m.bomba === 'bo1' ? 1 : m.bomba === 'bo3' ? 0.35 : 0, turboRapido: P('escape').solto ? 1.6 : 1, pedal: P('pedal').rapido ? 3.2 : 1.1, carga: P('bateria').carga, cinta: m.cinta === 'ci1', patesca: m.patesca === 'pt1', prancha: m.prancha === 'pa1', hilift: m.hilift === 'hi1', distribuidor: cv.M.carb && m.vedacao === 'vd0' ? j.boca + dy - 0.2 : 0, luz: P('luz').forca, avisos, adapta,

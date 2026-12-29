@@ -78,7 +78,8 @@ function posiciona() {
   jipe.poe(terreno.largada - 1); for (let k = 0; k < 90; k++) jipe.anda(1 / 60, { gas: 0, re: 0, vira: 0, mao: true });
   modelo.mostra(jipe, 0); cola();
 }
-function cola() { const { p, Z } = jipe, n = Math.hypot(Z[0], Z[2]) || 1, c = CAMS[camModo]; camPos.set(p[0] - Z[0] / n * c.d, p[1] + c.h, p[2] - Z[2] / n * c.d); camAlvo.set(p[0], p[1] + 0.6, p[2]); }
+const recua = () => { const e = jipe.e; return e.cam ? [e.comp / 3.9 * 0.95, 0.1 + (e.teto || 0) * 2.1] : [1, 0]; }; // caminhão: câmera mais longe e mais alta
+function cola() { const { p, Z } = jipe, n = Math.hypot(Z[0], Z[2]) || 1, c = CAMS[camModo], [k, h] = recua(); camPos.set(p[0] - Z[0] / n * c.d * k, p[1] + c.h + h, p[2] - Z[2] / n * c.d * k); camAlvo.set(p[0], p[1] + 0.6, p[2]); }
 
 // ---- menu ------------------------------------------------------------------
 const real = v => 'R$ ' + v.toLocaleString('pt-BR'), acesso = t => oficina.d.livre || aberta(t, oficina.d.est), pedidos = () => oficina.d.livre ? {} : encomendas(TRILHAS, oficina.d.est, oficina.d.n, oficina.d.meus);
@@ -102,7 +103,7 @@ function desenhaMenu() {
   $('jNome').textContent = meu ? esp.nome : 'Garagem vazia'; $('jipeDesc').textContent = meu ? `${Math.round(esp.numeros.cv)} cv, ${esp.numeros.kgfm.toFixed(1).replace('.', ',')} kgfm, ${Math.round(esp.numeros.massa).toLocaleString('pt-BR')} kg, pneu de ${Math.round(esp.pn?.d || oficina.abreChave('pneu:' + esp.m.pneu).p.d)}"` : `Você tem ${real(d.din)}. Compre o primeiro jipe na loja.`;
   const prontos = [...new Set(TRILHAS.map(t => t.uf))].map(u => doEstado(u).nome).join(', ').replace(/, ([^,]*)$/, ' e $1');
   S('abreMapa', `${prontos}: ${d.livre ? TRILHAS.length : TRILHAS.filter(acesso).length + ' de ' + TRILHAS.length} trilhas abertas`.replace(/(\d+) trilhas abertas/, d.livre ? '$1 trilhas' : '$1 trilhas abertas'), meu);
-  S('abreLoja', d.livre ? 'No modo livre tudo já é seu' : 'Jipes, peças e acessórios', !meu); $('abreLoja').disabled = $('ofLoja').hidden = d.livre; $('abreOf').disabled = !meu;
+  S('abreLoja', d.livre ? 'No modo livre tudo já é seu' : 'Veículos, peças e acessórios', !meu); $('abreLoja').disabled = $('ofLoja').hidden = d.livre; $('abreOf').disabled = !meu;
   S('abreOf', d.livre ? 'Monte com qualquer peça' : n ? `Montar e ver o galpão: ${n} ${n > 1 ? 'peças guardadas' : 'peça guardada'}` : 'Montar e ver o galpão'); desenhaMapa();
 }
 let semCheia = false; // quem saiu da tela cheia não é posto de volta à força
@@ -319,8 +320,8 @@ function moveCamera(dt) {
   }
   if (cam.view) cam.clearViewOffset();
   orb.t -= dt; if (orb.t < 0 && Math.abs(jipe.frente) > 0.7) { const k = Math.exp(-dt * 2.2); orb.a *= k; orb.b *= k; }
-  const c = CAMS[camModo];
-  if (camModo === 2) { const P = jipe.mundo(0, 0.95, -0.05), Q = jipe.mundo(Math.sin(orb.a) * 6, 0.72, Math.cos(orb.a) * 6); cam.position.set(...P); cam.up.set(...Y); cam.lookAt(...Q); cam.up.set(0, 1, 0); return; }
+  const [kd, kh] = recua(), c = { d: CAMS[camModo].d * kd, h: CAMS[camModo].h + kh };
+  if (camModo === 2) { const oy = esp.cam ? 1.02 + (esp.teto || 0) - (esp.alto || 0) + 0.12 : 0.95, P = jipe.mundo(0, oy, esp.cam ? 0.7 : -0.05), Q = jipe.mundo(Math.sin(orb.a) * 6, oy - 0.23, Math.cos(orb.a) * 6); cam.position.set(...P); cam.up.set(...Y); cam.lookAt(...Q); cam.up.set(0, 1, 0); return; }
   const rx = fx * Math.cos(orb.a) + fz * Math.sin(orb.a), rz = fz * Math.cos(orb.a) - fx * Math.sin(orb.a), d = c.d * Math.cos(orb.b * 0.8);
   let tx = p[0] - rx * d, tz = p[2] - rz * d, ty = p[1] + c.h + Math.sin(orb.b) * c.d - Z[1] * c.d * 0.55; ty = Math.max(ty, terreno.altura(tx, tz) + 0.7, terreno.nivelAgua(tx, tz) + 0.6);
   const k = 1 - Math.exp(-dt * (orb.t > 0 ? 14 : 5.5)); camPos.x += (tx - camPos.x) * k; camPos.z += (tz - camPos.z) * k; camPos.y += (ty - camPos.y) * (1 - Math.exp(-dt * 4)); camPos.y = Math.max(camPos.y, terreno.altura(camPos.x, camPos.z) + 0.45);

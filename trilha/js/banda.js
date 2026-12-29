@@ -2,7 +2,7 @@
 // Escala do decalque: a banda tem 620 de largura (0 = beira esquerda, 310 = meio, 620 = beira direita) e y desce em volta do pneu.
 // p = altura de uma repetição (ou H = altura de 80 graus); N = quantas vezes o desenho se repete na volta. m = o lado esquerdo é o direito espelhado, meio passo adiante.
 // c = cravos (contorno do topo, "x,y x,y ..."); E e D são as beiradas que descem pelo ombro. b = cravos baixos. s = lamelas (cortes finos); k = cortes grossos.
-export const ALTURA = { mi: 0.017, at: 0.011, ko: 0.0125, k3: 0.0125, br: 0.013, ra: 0.0125, ro: 0.0095, ta: 0.0105, ga: 0.0095, xa: 0.0145, gt: 0.0095, g5: 0.0095, bt: 0.012, km: 0.0165, rz: 0.0175, bh: 0.0175, pm: 0.0165, tr: 0.0205, cr: 0.021, op: 0.046, o3: 0.042, og: 0.046, si: 0.027, nm: 0.031, sf: 0.032, ig: 0.038, in: 0.037, mp: 0.023, rj: 0.023, fr: 0.024 };
+export const ALTURA = { mi: 0.017, at: 0.011, ko: 0.0125, k3: 0.0125, br: 0.013, ra: 0.0125, ro: 0.0095, ta: 0.0105, ga: 0.0095, xa: 0.0145, gt: 0.0095, g5: 0.0095, bt: 0.012, km: 0.0165, rz: 0.0175, bh: 0.0175, pm: 0.0165, tr: 0.0205, cr: 0.021, op: 0.046, o3: 0.042, og: 0.046, si: 0.027, nm: 0.031, sf: 0.032, ig: 0.038, in: 0.037, mp: 0.023, rj: 0.023, fr: 0.024, xl: 0.02, m8: 0.0165, mt: 0.02, ps: 0.018, r2: 0.046 };
 const T = {
   // KO2: ganchos que se travam no meio, ombro com rasgo reto e rasgo inclinado
   ko: { N: 20, H: 1132, c: `E,468 60,462 121,452 79,501 84,505 133,453 156,458 161,472 153,499 117,498 127,512 127,537 121,552 45,551 E,546
@@ -283,6 +283,26 @@ E,300 25,300 25,365 E,365
   // Fronteira 7.50 R16: espinha de peixe de trator
   fr: { N: 17, p: 390, c: `300,125 300,262 240,315 100,445 40,500 E,520 E,420 15,400 100,325 200,220
 302,322 400,412 520,515 600,582 D,592 D,735 590,725 450,600 302,468` },
+  // Michelin XZL: losangos de cinco lados encaixados num zigue-zague fundo, decalcado da foto de frente
+  xl: { N: 32, p: 201, c: `208,45 268,50 285,63 308,140 297,154 252,188 236,188 163,121 157,105 189,52
+380,176 465,257 464,271 419,320 398,327 380,316 361,316 347,325 312,241 319,224
+E,138 70,133 85,138 159,203 158,217 121,263 102,264 E,241
+D,133 521,108 506,109 460,162 464,176 551,237 D,237` },
+  // Continental MPT 81: feijões e pastilhas inclinadas no miolo, ombro em bloco grosso
+  m8: { N: 36, p: 165, c: `E,145 112,147 142,120 140,70 110,47 E,53
+D,20 508,18 478,45 480,95 510,118 D,112
+240,50 220,66 172,60 146,40 150,12 172,-2 192,7 212,-7 238,12
+380,115 400,99 448,105 474,125 470,153 448,167 428,158 408,172 382,153
+225,138 190,146 160,124 164,90 202,82 226,104
+395,27 430,19 460,41 456,75 418,83 394,61
+258,100 340,22 366,24 364,66 280,146 256,140` },
+  // Mitas MPT-04: garra em V larga com bloco solto no meio (aproximado: não achei foto de frente)
+  mt: { N: 24, p: 262, m: 1, c: `E,30 120,28 190,52 282,120 286,170 240,165 165,122 110,108 E,108
+330,52 372,30 430,42 452,78 400,112 340,104` },
+  // Militar NDT: barras retas de cada lado, desencontradas, com o meio fechado
+  ps: { N: 33, p: 274, m: 1, c: `E,16 205,16 262,0 352,0 352,137 278,137 214,156 E,156` },
+  // Trator R-1: garra comprida e curva a 23 graus, uma de cada lado
+  r2: { N: 16, p: 343, m: 1, c: `E,26 90,30 190,70 318,178 342,214 330,246 292,236 170,146 84,116 E,110` },
 };
 // px da prancha <-> x do pneu (0 no meio, 0,865 onde começa o ombro, 1,36 no pé do ombro)
 const paraX = p => { const t = (p - 310) / 310, a = Math.abs(t); return Math.sign(t) * (a <= 0.84 ? a * 1.03 : Math.min(1.36, 0.865 + (a - 0.84) * 2.1)); };

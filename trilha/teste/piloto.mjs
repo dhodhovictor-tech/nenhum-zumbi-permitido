@@ -11,13 +11,16 @@ export function pilota(def, esp, { marcha = 'baixa', murcho = true, guincho = tr
   const t = new Terreno(def), j = new Jipe(esp, t); j.poe(t.largada - 6);
   for (let k = 0; k < 200; k++) j.anda(1 / 60, { gas: 0, re: 0, vira: 0 });
   j.marcha = marcha; j.libras = !murcho ? 32 : esp.bead ? 10 : 18;
-  let T = 0, preso = 0, usos = 0, resets = 0, nq = 0, solto = 0, zmax = 0, parou = 0, livre = 0; const onde = [];
+  let re = 0, manobras = 0, T = 0, preso = 0, usos = 0, resets = 0, nq = 0, solto = 0, zmax = 0, parou = 0, livre = 0; const onde = [];
   while (T < 900 && j.p[2] < t.chegada) {
-    const cot = [-2, 0, 5].some(d => t.trecho(j.p[2] + d).curvas); let alvo = j.p[2] + 4 + Math.abs(j.frente) * 0.5; if (cot) { let L = 3.6 + Math.abs(j.frente) * 0.4; alvo = j.p[2]; while (L > 0) { L -= Math.hypot(0.25, t.linha(alvo + 0.25) - t.linha(alvo)); alvo += 0.25; } } // cotovelo: mira pela distância na estrada
+    const cot = [-2, 0, 5].some(d => t.trecho(j.p[2] + d).curvas); let alvo = j.p[2] + 4 + Math.abs(j.frente) * 0.5; if (cot) { let L = 3.6 + Math.abs(j.frente) * 0.4 + (esp.cam ? 1.4 : 0); alvo = j.p[2]; while (L > 0) { L -= Math.hypot(0.25, t.linha(alvo + 0.25) - t.linha(alvo)); alvo += 0.25; } } // cotovelo: mira pela distância na estrada
     const dx = t.linha(alvo) - j.p[0], dz = alvo - j.p[2];
     const l = dx * j.X[0] + dz * j.X[2], f = dx * j.Z[0] + dz * j.Z[2];
-    const tr = [3, t.areia ? 3 + j.frente * 1.6 : 3].map(d => t.trecho(j.p[2] + d).t).reduce((a, b) => b === 'rio' || b === 'lagoa' ? b : a), sg = t.trecho(j.p[2] + 3), vq = tr === 'melado' ? (sg.sobe > 0 ? 7.5 : 2.6) * embalo : t.areia && (tr === 'livre' || tr === 'lateral') ? 12 :  { livre: 6.5, atoleiro: 7.5, rio: 3.2, pedras: 2.2, valeta: 3.4, lateral: 4, troncos: 3, pinguela: 3, ovos: 2, gelo: 2.6, concreto: 6, degraus: 2.2, duna: 13, areiao: 11, lagoa: 5, lajedo: 3.4, matacoes: 1.7, laje: 2.6, leito: 2.6, banhado: 7.5, cascalho: 4.2, vocoroca: 2.6, calcada: 3.2, tocos: 2.4, cava: 5, ponte: 2.6, asfalto: 4.5, costela: 3, ...(t.arenal ? { areiao: 6.5, banhado: 6 } : {}) }[tr] * embalo;
+    const tr = [3, t.areia ? 3 + j.frente * 1.6 : 3].map(d => t.trecho(j.p[2] + d).t).reduce((a, b) => b === 'rio' || b === 'lagoa' ? b : a), sg = t.trecho(j.p[2] + 3), v0 = tr === 'melado' ? (sg.sobe > 0 ? 7.5 : 2.6) * embalo : t.areia && (tr === 'livre' || tr === 'lateral') ? 12 :  { livre: 6.5, atoleiro: 7.5, rio: 3.2, pedras: 2.2, valeta: 3.4, lateral: 4, troncos: 3, pinguela: 3, ovos: 2, gelo: 2.6, concreto: 6, degraus: 2.2, duna: 13, areiao: 11, lagoa: 5, lajedo: 3.4, matacoes: 1.7, laje: 2.6, leito: 2.6, banhado: 7.5, cascalho: 4.2, vocoroca: 2.6, calcada: 3.2, tocos: 2.4, cava: 5, ponte: 2.6, asfalto: 4.5, costela: 3, ...(t.arenal ? { areiao: 6.5, banhado: 6 } : {}) }[tr] * embalo;
+    const vq = esp.cam && cot ? Math.min(v0, 1.9) : v0; // caminhão faz cotovelo devagar
     const gas = Math.max(0, Math.min(1, (vq - j.frente) * 0.7));
+    // cotovelo apertado para caminhão: ré com o volante ao contrário e tenta de novo
+    if (esp.cam && cot && preso > 1.2 && !re && manobras < 24) { re = 2.6; manobras++; } if (re > 0) { re -= 1 / 60; j.anda(1 / 60, { gas: 0, re: j.frente < -1.6 ? 0 : 0.8, vira: Math.atan2(l, f) > 0 ? -1 : 1 }); T += 1 / 60; if (re <= 0) { re = 0; preso = -4; } continue; }
     j.anda(1 / 60, { gas, re: j.frente > vq + 1.2 && (!t.areia || tr === 'rio' || tr === 'lagoa') ? 0.6 : 0, vira: Math.max(-1, Math.min(1, Math.atan2(l, f) * 2.2)) }); T += 1 / 60;
     if (!j.p.every(Number.isFinite)) throw Error('NaN em ' + T);
     if (j.p[2] > zmax + 0.4) { zmax = j.p[2]; preso = 0; } else preso += 1 / 60;
@@ -40,6 +43,7 @@ if (process.argv[1]?.endsWith('piloto.mjs')) {
   for (const b of ['ranger', 'ranger30', 's10v', 's10n', 'hilux30', 'triton', 'tritonS', 'frontier40', 'frontier23']) forte[b] = { ...pica, ...{ ranger: { relacao: 4.56 }, ranger30: { relacao: 4.56, embreagem: 'emb1' }, s10v: { relacao: 4.56, embreagem: 'emb1' }, s10n: { relacao: 4.56 }, hilux30: { relacao: 4.56 }, triton: { relacao: 4.56 }, tritonS: { relacao: 4.56 }, frontier40: { relacao: 4.56 }, frontier23: { relacao: 4.56 } }[b] };
   forte.troller30 = { ...pica, altura: 'al6', pneu: 'mamute-37', embreagem: 'emb1', relacao: 4.88 }; forte.troller32 = { ...pica, pneu: 'mamute-37', embreagem: 'emb2', relacao: 4.88 };
   forte.tr4 = { altura: 'al2', pneu: 'mamute2-31', bloqT: 'bl2', semieixo: 'se1', assoalho: 'as2', guincho: 'gu1', snorkel: 'sn1', relacao: 5.29 }; forte.carajas = { motor: 'ap20', altura: 'al2', pneu: 'mamute2-31', embreagem: 'emb1', assoalho: 'as1', guincho: 'gu1', snorkel: 'sn1' };
+  const peso = { pneu: 'xzl-43', bloqD: 'bl2', bloqT: 'bl2', guincho: 'gu7', snorkel: 'sn1', assoalho: 'as3', motor: 'om366a', embreagem: 'emb3' }; forte.u406 = { ...peso, motor: 'om352', embreagem: 'emb1', bloqD: 'bl7', bloqT: 'bl7' }; forte.u1300 = { ...peso, bloqD: 'bl7', bloqT: 'bl7' }; forte.la1113 = forte.ee15 = peso;
   const quais = process.argv[3]?.split(','); // opcional: só estes jipes, separados por vírgula
   for (const d of TRILHAS) if (!so || d.id === so) for (const b of JIPES) if (!quais || quais.includes(b.id)) for (const f of [0, 1]) {
     const e = monta(b, { ...montagemOriginal(b), ...(f ? forte[b.id] : {}) }), seco = !f && d.estrelas < 5, r = pilota(d, e, { guincho: !seco }); // trilha de entrada: jipe original, sem guincho

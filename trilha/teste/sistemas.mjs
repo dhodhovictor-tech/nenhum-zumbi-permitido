@@ -13,7 +13,7 @@ const curva = (mt, libras) => { const j = faz('troller', mt); j.libras = libras;
 { const o = montagemOriginal(JIPES[0]), c = (id, mais) => motor({ ...o, motor: id, ...mais }), longe = PECAS.motor.filter(M => { const k = c(M.id); return Math.abs(k.cv - M.cv) > M.cv * 0.01 || Math.abs(k.kgfm - M.kgfm) > 0.1 || Math.abs(k.rcv - M.rCv) > 60 || Math.abs(k.rkg - M.rT) > 60; }).map(M => M.id);
   ok('todo motor original dá a potência e o torque da ficha, no giro certo', !longe.length, longe.join(' '));
   const cheio = M => { const k = c(M.id); let n = M.lenta; while (k.T(n) < M.kgfm * 0.9) n += 10; return n / M.rCv; }, D = PECAS.motor.filter(M => M.fab), G = PECAS.motor.filter(M => M.comb === 'g');
-  ok('turbodiesel tem 90% do torque antes de 1.600 rpm', D.every(M => cheio(M) * M.rCv <= 1600)); ok('turbo mostra pressão e aspirado não', D.every(M => c(M.id).bar > 0.8) && G.every(M => !c(M.id).bar));
+  ok('turbodiesel tem 90% do torque antes de 1.600 rpm', D.every(M => cheio(M) * M.rCv <= 1600)); ok('turbo mostra pressão e aspirado não', D.every(M => c(M.id).bar > 0.6) && G.every(M => !c(M.id).bar));
   ok('nome da turbina acompanha o motor', vista('turbo', peca('turbo', 'tb0'), 'mwm28').nome === 'Turbina de fábrica' && vista('turbo', peca('turbo', 'tb0'), 't14b').nome === 'Sem turbo');
   const a = c('mwm28'), p = c('mwm28', { turbo: 'tb1', pressao: 1, bicos: 'bc2' }), g = c('mwm28', { turbo: 'tb3', pressao: 2.4, bicos: 'bc2' });
   ok('turbina grande dá mais em cima e menos embaixo', g.cv > a.cv * 1.3 && g.T(1500) < a.T(1500), `${a.cv.toFixed(0)} e ${g.cv.toFixed(0)} cv`); ok('turbina menor que a de fábrica avisa', p.fraca && !g.fraca); }

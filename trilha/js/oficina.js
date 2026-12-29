@@ -72,7 +72,7 @@ export class Oficina extends Garagem {
   // tudo o que é seu num lugar só: jipes e prateleiras
   galpao() {
     const L = this.d.livre, pr = this.soltas(), js = this.jipes;
-    const jipes = `<h3>${L ? 'Jipes' : js.length > 1 ? 'Seus jipes' : 'Seu jipe'}</h3><div class="vagas">${js.map(j => `<button data-jipe="${j.id}" aria-pressed="${j === this.j}"><b>${j.nome}</b><span>${j === this.j ? 'na oficina' : 'trazer'}</span></button>`).join('')}</div>`;
+    const jipes = `<h3>${L ? 'Veículos' : js.length > 1 ? 'Seus veículos' : 'Seu veículo'}</h3><div class="vagas">${js.map(j => `<button data-jipe="${j.id}" aria-pressed="${j === this.j}"><b>${j.nome}</b><span>${j === this.j ? 'na oficina' : 'trazer'}</span></button>`).join('')}</div>`;
     if (L) return jipes + '<p class="nota">No modo livre a prateleira tem tudo: abra uma parte do jipe e monte o que quiser.</p>';
     const venda = js.length > 1 ? `<button data-a="vendeJipe"${this.vendendo ? ' class="forte"' : ''}>${this.vendendo ? 'Confirmar: vender' : 'Vender'} o ${this.j.nome} por ${real(this.valeJipe(this.j))}</button>` : '';
     const listas = [...new Set(GRUPOS.flatMap(g => g.campos.map(c => nomeLista(c[0]))))];
@@ -102,7 +102,7 @@ export class Oficina extends Garagem {
   // pneus: por tipo, depois marca e modelo, e só então as medidas
   pneus(m, linha) {
     const usa = peca('pneu', m.pneu), nota = NOTAS;
-    return '<div class="lista">' + TIPOS.map(([tipo, nome]) => `<h4>${nome}</h4>` + (tipo === 'fabrica' ? [{ id: 'fabrica', nome: 'Medidas originais', info: 'Os pneus que vieram nos jipes' }] : MODELOS.filter(q => q.tipo === tipo)).map(q => {
+    return '<div class="lista">' + TIPOS.map(([tipo, nome]) => `<h4>${nome}</h4>` + (tipo === 'fabrica' ? [{ id: 'fabrica', nome: 'Medidas originais', info: 'Os pneus que vieram de fábrica' }] : MODELOS.filter(q => q.tipo === tipo)).map(q => {
       const ps = listaDe('pneu').filter(p => p.mod === q.id), ab = this.mod === q.id, li = ab ? ps.map(linha) : [], cabe = ps.some(p => p.id === m.pneu || this.plano(this.j, 'pneu', p.id).n < 2);
       return `<button class="mod" data-mod="${q.id}" aria-expanded="${ab}"><b>${q.nome}</b><span>${q.info}${q.barro ? '. ' + nota(q) : ''}</span><i>${usa.mod === q.id ? 'Montado' : cabe ? ps.length + (ps.length > 1 ? ' medidas' : ' medida') : 'Não cabe agora'}</i></button>` + (ab ? `<div class="medidas">${li.map(x => x[1]).join('')}</div>` : '');
     }).join('')).join('') + '</div>';

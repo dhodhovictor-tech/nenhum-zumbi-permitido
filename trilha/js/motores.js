@@ -45,6 +45,11 @@ export const RONCO = {
   yd25: { inj: 'rail', bate: 0.95, bloco: 1580, tubo: 63, abafa: 640, rouco: 0.18, manco: 0.09, valv: 0.42, helice: [8, 0.12], adm: [195, 0.3], turbo: [2450, 1.3], vol: 0.93 }, // corrente de comando chiando
   ys23: { inj: 'rail', bate: 0.56, bloco: 1950, tubo: 80, abafa: 430, rouco: 0.14, manco: 0.05, valv: 0.18, helice: [9, 0.08], adm: [220, 0.3], turbo: [2950, 1.9], vol: 0.86 }, // duas turbinas assobiando
   '4d56': { inj: 'indireta', bate: 0.72, bloco: 1600, tubo: 70, abafa: 600, rouco: 0.17, manco: 0.1, valv: 0.28, helice: [7, 0.12], adm: [200, 0.3], turbo: [2500, 1.2], vol: 0.9 },
+  // caminhão: seis panelas grandes, giro baixo
+  om352u: { inj: 'direta', bate: 1.2, bloco: 600, tubo: 38, abafa: 520, rouco: 0.22, manco: 0.14, valv: 0.24, engr: [27, 0.1], helice: [6, 0.24], adm: [105, 0.4], vol: 1.05 },
+  om352: { inj: 'direta', bate: 1.25, bloco: 620, tubo: 40, abafa: 620, rouco: 0.28, manco: 0.15, valv: 0.24, engr: [27, 0.09], helice: [6, 0.22], adm: [110, 0.4], vol: 1.08 }, // o ronco do 1113 subindo a serra
+  om352a: { inj: 'direta', bate: 1.0, bloco: 760, tubo: 52, abafa: 480, rouco: 0.16, manco: 0.08, valv: 0.24, engr: [27, 0.09], helice: [6, 0.22], adm: [115, 0.35], turbo: [1450, 1.4], vol: 1.08 },
+  om366a: { inj: 'direta', bate: 1.2, bloco: 700, tubo: 42, abafa: 700, rouco: 0.28, manco: 0.1, valv: 0.22, engr: [29, 0.1], helice: [8, 0.2], adm: [118, 0.35], turbo: [1600, 1.7], vol: 1.1 },
   cum4bt: { inj: 'direta', bate: 1.5, bloco: 590, tubo: 42, abafa: 760, rouco: 0.34, manco: 0.28, valv: 0.3, engr: [25, 0.13], helice: [6, 0.18], adm: [120, 0.3], turbo: [1500, 1.8], vol: 1.12 }, // marreta grave e turbina gritando
 };
 

@@ -9,11 +9,11 @@ const V = Math.PI * 2, X = [1, 0, 0], Z = [0, 0, 1], cima = new THREE.Vector3(0,
 // forma da carcaça de cada eixo: salisbury (tampa parafusada atrás) ou banjo (miolo removível e costas lisas)
 const EIXO = {
   aam86: { t: 10, r: 0.038, freio: 'tambor' }, ford88: { t: 10, r: 0.04 }, m226: { t: 12, r: 0.039, nerv: 3 }, emit95: { banjo: 10, r: 0.041 }, emit8: { banjo: 8, r: 0.035 }, etoy82: { banjo: 10, r: 0.038 }, tvw: { t: 8, r: 0.02, freio: 'tambor' },
-  dana27: { t: 10, r: 0.033, freio: 'tambor' }, dana30: { t: 10, r: 0.034 }, dana40: { t: 10, r: 0.036 }, dana44: { t: 10, r: 0.038 }, dana60: { t: 10, r: 0.043, nerv: 4, livre: 1 }, dana70: { t: 10, r: 0.047, nerv: 6, livre: 1 }, ef1000: { t: 10, r: 0.045, nerv: 2, livre: 1 },
+  dana27: { t: 10, r: 0.033, freio: 'tambor' }, dana30: { t: 10, r: 0.034 }, dana40: { t: 10, r: 0.036 }, dana44: { t: 10, r: 0.038 }, dana60: { t: 10, r: 0.043, nerv: 4, livre: 1 }, dana70: { t: 10, r: 0.047, nerv: 6, livre: 1 }, dana80: { t: 10, r: 0.05, nerv: 6, livre: 1, freio: 'tambor' }, aam925: { t: 12, r: 0.043, nerv: 3 }, aam115: { t: 14, r: 0.05, nerv: 5 }, ef1000: { t: 10, r: 0.045, nerv: 2, livre: 1 },
   esuz: { banjo: 8, r: 0.031, bola: 1 }, ejim: { banjo: 8, r: 0.032, bola: 1 }, rover: { banjo: 10, r: 0.037, bola: 2 }, etoy8: { banjo: 10, r: 0.037, bola: 1 }, eband: { banjo: 10, r: 0.041, bola: 1 }, emit9: { banjo: 10, r: 0.04 }, eengesa: { t: 12, r: 0.042, nerv: 3, cor: 'oliva' }, portal: { t: 12, r: 0.045, nerv: 4, cor: 'oliva', portal: 1, freio: 'tambor' },
   portal406: { t: 12, r: 0.052, nerv: 3, cor: 'chassi', portal: 1, freio: 'tambor' }, portal435: { t: 12, r: 0.058, nerv: 4, cor: 'chassi', portal: 1 }, eal3: { banjo: 12, r: 0.05, cor: 'chassi', freio: 'tambor' }, ehl4: { banjo: 14, r: 0.062, cor: 'chassi', freio: 'tambor' }, ee15: { banjo: 12, r: 0.054, cor: 'oliva', freio: 'tambor' },
 };
-const ALUMINIO = ['suz5', 'r72', 'eaton2405', 'eaton2305a', 'eaton2305c', 'eaton2305m', 'r380', 'g52', 'v5mt1', 'mt82', 'v5m31', 'r151f', 'fs6r31', 'r5m21', '6r80', '6l50', 'v4a5a', 'v6awh', 'a750f', 're5r05', 're7r01'];
+const ALUMINIO = ['suz5', 'r72', 'eaton2405', 'eaton2305a', 'eaton2305c', 'eaton2305m', 'r380', 'g52', 'v5mt1', 'mt82', 'v5m31', 'r151f', 'fs6r31', 'r5m21', '6r80', '6l50', 'v4a5a', 'v6awh', 'a750f', 're5r05', 're7r01', 'zf420', 're48', 'rfe68'];
 
 export class PorBaixo {
   constructor(mod, d) {
@@ -49,7 +49,7 @@ export class PorBaixo {
     const id = this.e.m.caixa, Y = this.Y, y = Y(this.y0 + 0.04), x = solta ? -0.04 : 0, dx = -0.14; this.saida = [dx, y, z];
     const corpo = (cor, w, h, l, r = 0.03) => { K.cx([(x + dx) / 2, y + 0.02, z], [w, h, l], cor, r); };
     if (id === 'semcx') return;
-    if (['bw1354', 'vf1a', 'easysel', 'bw447', 'bw4484', 'vf2a', 'easy32', 'ss2', 'ss4i', 'tx15b', 'tx15c'].includes(id)) { corpo('aluminio', 0.3, 0.21, 0.17, 0.06); for (let i = 0; i < 5; i++) K.cx([(x + dx) / 2 - 0.1 + i * 0.05, y + 0.02, z], [0.008, 0.222, 0.182], 'aluminio', 0.002); K.cx([(x + dx) / 2, y + 0.02, z - 0.01], [0.315, 0.225, 0.02], 'aluminio', 0.008); }
+    if (['bw1354', 'vf1a', 'easysel', 'bw447', 'bw4484', 'vf2a', 'easy32', 'ss2', 'ss4i', 'tx15b', 'tx15c', 'bw1356', 'nv271'].includes(id)) { corpo('aluminio', 0.3, 0.21, 0.17, 0.06); for (let i = 0; i < 5; i++) K.cx([(x + dx) / 2 - 0.1 + i * 0.05, y + 0.02, z], [0.008, 0.222, 0.182], 'aluminio', 0.002); K.cx([(x + dx) / 2, y + 0.02, z - 0.01], [0.315, 0.225, 0.02], 'aluminio', 0.008); }
     else if (id === 'lt230') { corpo('fundido', 0.36, 0.26, 0.22, 0.04); K.cx([(x + dx) / 2, y + 0.155, z], [0.3, 0.012, 0.2], 'acoE', 0.004); K.cil([dx, y - 0.02, z - 0.16], [dx, y - 0.02, z + 0.16], 0.085, 'fundido', 20); K.coroa([dx, y - 0.02, z + 0.16], Z, 0.07, 8, 0.006); K.cil([dx, y, z - 0.16], [dx, y, z - 0.24], 0.08, 'fundidoE', 20); }
     else if (id === 'np205') { corpo('fundidoE', 0.38, 0.23, 0.25, 0.02); K.cil([x, y + 0.06, z - 0.15], [x, y + 0.06, z + 0.15], 0.075, 'fundidoE', 18); K.cil([dx, y - 0.01, z - 0.17], [dx, y - 0.01, z + 0.17], 0.08, 'fundidoE', 18); K.coroa([dx, y - 0.01, z + 0.17], Z, 0.066, 6, 0.008); }
     else if (id.startsWith('atlas')) { corpo('aluminio', 0.32, 0.23, 0.2, 0.012); K.cx([(x + dx) / 2, y + 0.02, z], [0.336, 0.242, 0.024], 'preto', 0.004); K.coroa([dx, y, z + 0.1], Z, 0.06, 8, 0.007, 'zinco'); K.cil([dx, y, z + 0.1], [dx, y, z + 0.12], 0.05, 'preto', 20); K.cil([x, y + 0.05, z + 0.1], [x, y + 0.05, z + 0.115], 0.065, 'vermelho', 24); }

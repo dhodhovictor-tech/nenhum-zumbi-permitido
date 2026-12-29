@@ -24,9 +24,18 @@ export function confere(j, m) {
   if (C.auto && !dir('cambio', C.id)) ad('modulo:' + C.id, 'cambio', 'módulo eletrônico e radiador de óleo para o automático', 3800, 5);
   // caminhão e jipe não trocam peça de ferro: o tamanho é outro
   for (const c of ['motor', 'cambio', 'caixa', 'dianteiro', 'traseiro', 'relacao', 'bloqD', 'bloqT', 'guincho']) { const p = peca(c, m[c]); if (dir(c, p.id)) continue;
-    if (p.cam && !j.cam) nao([c], c === 'relacao' ? 'Coroa e pinhão de eixo de caminhão.' : c.startsWith('bloq') ? 'Só existe para o eixo de pórtico do Unimog.' : `Peça de caminhão${p.massa ? `, ${p.massa} kg` : ''}: o chassi deste jipe não carrega.`);
+    if (p.porte > j.massa) nao([c], `${p.nome}: peça de caminhonete grande, não cabe embaixo de um carro de ${j.massa.toLocaleString('pt-BR')} kg.`);
+    if (p.cam && !j.cam && !(j.gr && p.id === 'gu7')) nao([c], c === 'relacao' ? 'Coroa e pinhão de eixo de caminhão.' : c.startsWith('bloq') ? 'Só existe para o eixo de pórtico do Unimog.' : `Peça de caminhão${p.massa ? `, ${p.massa} kg` : ''}: o chassi deste jipe não carrega.`);
     if (j.cam && !p.cam && ['caixa', 'dianteiro', 'traseiro'].includes(c)) nao([c], `Peça de jipe: não aguenta ${j.massa.toLocaleString('pt-BR')} kg de caminhão.`);
     if (j.unimog && ['cambio', 'caixa', 'dianteiro', 'traseiro'].includes(c)) nao([c], 'No Unimog o cardã corre dentro de um tubo que liga câmbio e eixo: o conjunto é um só, e só entra o do próprio modelo.'); }
+  // caminhonete pesada usa peça de ferro grosso, mas não a de caminhão de aro 20
+  if (j.gr) { const kg = j.massa.toLocaleString('pt-BR');
+    if (!dir('motor', M.id) && M.kgfm < 30) nao(['motor'], `${Math.round(M.kgfm)} kgfm não tira ${kg} kg do lugar.`);
+    if (!dir('cambio', C.id) && C.seg < 45) nao(['cambio'], `Câmbio de jipe, para ${C.seg} kgfm: não segura ${kg} kg.`);
+    if (!dir('caixa', X.id) && X.seg < 3800) nao(['caixa'], `Caixa de jipe: a corrente não aguenta ${kg} kg na reduzida.`);
+    for (const c of ['dianteiro', 'traseiro']) { const e = peca(c, m[c]); if (!dir(c, e.id) && !e.cam && !e.ifs && e.cap < j.massa * 5.1) nao([c], `${e.nome}: eixo fino para ${kg} kg.`); }
+    { const a = j.id === 'ram2500' ? 17 : 16; if (pn.aro < a) nao(['pneu'], `O disco de freio é grande demais: roda menor que aro ${a} não entra.`); }
+    if (pn.d < Math.min(31, peca('pneu', O.pneu).d)) nao(['pneu'], `Pneu de carro leve: não aguenta a carga de ${kg} kg.`); }
   if (j.cam && !dir('motor', M.id) && M.kgfm < 32) nao(['motor'], `${Math.round(M.kgfm)} kgfm não tira ${j.massa.toLocaleString('pt-BR')} kg do lugar.`);
   if (j.cam && !dir('cambio', C.id) && (C.seg < 60 || C.auto)) nao(['cambio'], 'Câmbio de jipe: o primeiro atoleiro com esse peso arranca os dentes.');
   if (j.cam && !j.unimog) { for (const c of ['cambio', 'caixa']) if (/^(ug|cxu)/.test(m[c])) nao([c], 'Peça do Unimog: o cardã sai dela dentro de um tubo, não serve em chassi comum.'); for (const c of ['dianteiro', 'traseiro']) if (!dir(c, m[c]) && peca(c, m[c]).cap < j.massa * 8) nao([c], `Eixo de Unimog pequeno: ${j.massa.toLocaleString('pt-BR')} kg é demais para ele.`); }
@@ -76,7 +85,9 @@ export function confere(j, m) {
     if (m.direcao === 'di1') nao(['direcao', 'dianteiro'], 'Hidráulica total empurra as duas rodas por uma barra só: precisa de eixo rígido na frente.');
   }
   // roda: caminhão usa aro 20 em cubo de seis ou oito furos enormes
-  if (pn.cam && !j.cam) nao(['pneu'], `Pneu de caminhão, aro ${pn.aro}: a roda não parafusa em cubo de jipe.`);
+  if (pn.duplo && O.pneu !== pn.id) nao(['pneu'], 'Medida de caminhão com rodado duplo: só na F-4000.');
+  if (!pn.duplo && peca('pneu', O.pneu).duplo) ad('simples', 'pneu', 'rodado simples atrás, com cubo deslocado (Super Single)', 4800, -58);
+  if (pn.cam && j.gr === 2) ad('roda20', 'pneu', 'jogo de rodas aro 20 usinado para o cubo de oito furos', 7800); else if (pn.cam && !j.cam) nao(['pneu'], `Pneu de caminhão, aro ${pn.aro}: a roda não parafusa em cubo de jipe.`);
   if (j.cam && pn.aro < 20) { if (!j.unimog) nao(['pneu'], 'O tambor de freio tem mais de 40 cm: roda menor que aro 20 não entra.'); else if (pn.aro < 17 || pn.d < 38) nao(['pneu'], 'O pórtico não cabe dentro de roda pequena: aro 17 com pneu de 40" para cima, ou aro 20.'); else ad('roda17', 'pneu', 'jogo de rodas aro 17 usinado para o cubo do Unimog', 9800); }
   if (j.cam && pn.aro >= 20 && !pn.cam && pn.d < 40) nao(['pneu'], 'Pneu de caminhonete: não aguenta a carga do caminhão.');
   if (pn.agro && ![m.dianteiro, m.traseiro].every(id => peca('dianteiro', id).sobe || id === 'ee15' || id === 'ehl4' || id === 'eal3')) nao(['pneu', 'dianteiro', 'traseiro'], 'Pneu de trator só em eixo de caminhão pesado.');

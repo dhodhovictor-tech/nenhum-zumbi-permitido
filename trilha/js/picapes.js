@@ -84,9 +84,9 @@ const capo = (k, C, { z0, base, topo, cai = 2.1, lado = 0.012, res = () => 0, d 
 
 // abas, estribo e retrovisor que todos usam
 const abas = (k, D, { ez, yR, rx, ry, a0 }) => { const { hx, xo } = D;
-    for (const z of [ez, -ez]) { const g = D.aba || 0.06, m = D.matAba || 'lata', f = z > 0, w = xo - hx; k.aba(m, z, yR, D.matAba ? [[hx - 0.003, rx + g, ry + g], [hx + w * 0.7, rx + g * 0.93, ry + g * 0.93], [xo - 0.006, rx + g * 0.75, ry + g * 0.75], [xo, rx + g * 0.3, ry + g * 0.3], [xo - 0.006, rx - 0.004, ry - 0.004], [hx - 0.03, rx - 0.012, ry - 0.012]] : [[hx + 0.001, rx + 0.012, ry + 0.012], [hx + 0.005, rx + 0.006, ry + 0.006], [hx + 0.005, rx - 0.002, ry - 0.002], [hx, rx - 0.009, ry - 0.009], [hx - 0.05, rx - 0.013, ry - 0.013]], f ? a0 + 0.02 : D.abaT ?? a0 + 0.02, f ? D.abaF ?? 0.42 : a0 + 0.02); }
+    for (const z of D.semCama ? [ez] : [ez, -ez]) { const g = D.aba || 0.06, m = D.matAba || 'lata', f = z > 0, w = xo - hx; k.aba(m, z, yR, D.matAba ? [[hx - 0.003, rx + g, ry + g], [hx + w * 0.7, rx + g * 0.93, ry + g * 0.93], [xo - 0.006, rx + g * 0.75, ry + g * 0.75], [xo, rx + g * 0.3, ry + g * 0.3], [xo - 0.006, rx - 0.004, ry - 0.004], [hx - 0.03, rx - 0.012, ry - 0.012]] : [[hx + 0.001, rx + 0.012, ry + 0.012], [hx + 0.005, rx + 0.006, ry + 0.006], [hx + 0.005, rx - 0.002, ry - 0.002], [hx, rx - 0.009, ry - 0.009], [hx - 0.05, rx - 0.013, ry - 0.013]], f ? a0 + 0.02 : D.abaT ?? a0 + 0.02, f ? D.abaF ?? 0.42 : a0 + 0.02); }
 };
-const retro = (k, D) => { const { hx, cint } = D;
+const retro = (k, D) => { const { hx, cint } = D; if (D.espelho === 0) return;
     { const [x, y, z] = [hx + 0.13, cint + 0.115, D.porta - 0.06]; k.fio('plastico', [[hx - 0.02, cint + 0.03, z + 0.03], [hx + 0.05, y - 0.05, z + 0.01]], 0.03, 8); k.caixa(D.espelho || 'lata', 0.2, 0.155, 0.1, x, y, z, 0.045); k.caixa('plastico', 0.185, 0.05, 0.092, x, y - 0.062, z, 0.02); k.placa('cromo', 0.165, 0.12, 0.03, 0.006, x, y, z - 0.053); k.caixa('ambar', 0.085, 0.012, 0.02, x + 0.03, y + 0.005, z + 0.045, 0.004); }
 };
 // esculpe a lateral inteira de uma vez: vincos = [[altura, quanto sai, inclinação]]
@@ -144,12 +144,12 @@ const cabine = (k, D) => () => {
 const asa = (k, D, m = 'lata', L = 0.5) => { const z0 = D.zc + 0.015, y1 = D.teto - 0.09, x = D.hx - 0.075, t = D.tomba ?? 0.2, b = D.borda; k.par(() => { const S = new THREE.Shape(); S.moveTo(z0, b - 0.02); S.lineTo(z0, y1); S.lineTo(z0 - 0.13, y1 - 0.01); S.quadraticCurveTo(z0 - 0.2, y1 - 0.03, z0 - 0.25, y1 - 0.13); S.quadraticCurveTo(z0 - 0.31, b + 0.09, z0 - L, b + 0.045); S.lineTo(z0 - L - 0.03, b - 0.02); S.closePath(); const fora = [], g = k.bota; k.bota = (m, q) => fora.push([m, q]); k.chapa(m, S, x, 0.09); delete k.bota; for (const [m, q0] of fora) { const q = q0.index ? q0.toNonIndexed() : q0, P = q.attributes.position; for (let i = 0; i < P.count; i++) P.setX(i, P.getX(i) - t * Math.max(0, P.getY(i) - D.cint)); q.computeVertexNormals(); k.bota(m, q); } }); const w = (x - t * (y1 - D.cint)) * 2 - 0.02; k.caixa(m, w, 0.075, 0.15, 0, y1 - 0.03, z0 - 0.09, 0.03); k.caixa('freio', 0.26, 0.02, 0.01, 0, y1 - 0.025, z0 - 0.167, 0.004); };
 
 // Picape de cabine dupla. D traz as medidas e os desenhos de cada marca
-function picape(k, e, D) {
+export function picape(k, e, D) {
   const pc0 = e.m.parachoque === 'pc0', { hx, piso, cint, zt, zc, F, borda } = D, ez = e.entre / 2, yR = e.r0 + 0.01, rx = D.rx || e.r0 + 0.095, ry = D.ry || e.r0 + 0.08, xo = D.xo;
   const C = new Casco(k, { hx, ...D.nariz }), B = new Casco(k, { hx, dir: -1, z: -zt, bow: 0.02, R: 0.1, Rz: 0.1, ...D.rabo }), a0 = Math.asin((piso - yR) / ry), c = Math.cos(a0) * rx;
   const cp = capo(k, C, { z0: D.zp0, ...D.capo }), arco = y => C.uz(ez + (rx - 0.012) * Math.sqrt(Math.max(0, 1 - ((y - yR) / ry) ** 2))), arcoT = y => B.uz(-ez - (rx - 0.012) * Math.sqrt(Math.max(0, 1 - ((y - yR) / ry) ** 2)));
   const rec = D.rec || 0, zl = C.zq - rec, yf = D.yf || Math.max(0.55, yR + ry * Math.sqrt(Math.max(0, 1 - ((zl - ez) / rx) ** 2)) + 0.004);
-  dupla(k, e, { hx, piso, cint, ez, zt: -B.zq, zc, yR, rx, ry, borda, pb: D.pb || 0.6, porta: D.porta, meio: D.meio, maca: D.maca, puxa: D.puxa || 'lata', nariz: [[zl + (rec > 0.03 ? 0.012 : 0), yf], [zl + (rec > 0.03 ? 0.012 : 0), rec ? cp.lado(zl) : cp.P(1, 1)[1] + 0.02]], linha: [...cp.linha.filter(q => q[0] < zl - 0.02), [D.zp0 - 0.05, cint]], alto: D.alto, jota: D.jota });
+  dupla(k, e, { hx, piso, cint, ez, zt: -B.zq, zc, yR, rx, ry, borda, pb: D.pb || 0.6, porta: D.porta, meio: D.meio, maca: D.maca, puxa: D.puxa || 'lata', nariz: [[zl + (rec > 0.03 ? 0.012 : 0), yf], [zl + (rec > 0.03 ? 0.012 : 0), rec ? cp.lado(zl) : cp.P(1, 1)[1] + 0.02]], linha: [...cp.linha.filter(q => q[0] < zl - 0.02), [D.zp0 - 0.05, cint]], alto: D.alto, jota: D.jota, cs: D.cs, semCama: D.semCama });
   // folga do capô, vinco da porta, abas e estribo
   for (const s of [1, -1]) { const f = D.junta || 0.86; k.risco3([...Array(33)].map((_, i) => { const q = cp.P(s * f, i / 32 * 0.975); return [q[0], q[1] + 0.0045, q[2]]; })); }
   k.par(() => {
@@ -160,8 +160,8 @@ function picape(k, e, D) {
     // retrovisor grande com pisca
     retro(k, D);
     k.gancho(0.34, D.yb - 0.16, F - 0.06); k.caixa('preto', 0.05, 0.09, 0.26, 0.34, D.yb - 0.13, F - 0.24, 0.01);
-    for (const z of [zc - 0.62, zt + 0.24]) k.fio('ferro', [[hx - 0.045, borda - 0.1, z], [hx - 0.075, borda - 0.12, z], [hx - 0.045, borda - 0.15, z]], 0.006, 5);
-    k.caixa('plastico', 0.075, 0.03, zc - zt - 0.14, hx - 0.035, borda + 0.012, (zc + zt) / 2, 0.012); // protetor da borda
+    if (!D.semCama) for (const z of [zc - 0.62, zt + 0.24]) k.fio('ferro', [[hx - 0.045, borda - 0.1, z], [hx - 0.075, borda - 0.12, z], [hx - 0.045, borda - 0.15, z]], 0.006, 5);
+    if (!D.semCama) k.caixa('plastico', 0.075, 0.03, zc - zt - 0.14, hx - 0.035, borda + 0.012, (zc + zt) / 2, 0.012); // protetor da borda
     if (D.rack && !D.jan) { const y = D.teto + 0.045, x = D.lb / 2 - 0.07; k.fio(D.rack, [[x, y - 0.05, D.zs - 0.12], [x, y + 0.012, D.zs - 0.24], [x, y + 0.012, zc + 0.36], [x, y - 0.05, zc + 0.2]], 0.017, 10); }
   });
   // para-lama de dentro, base do para-brisa e parede atrás da grade
@@ -175,33 +175,33 @@ function picape(k, e, D) {
   return { hx, cint, piso, zp: D.porta, zt, zc, zg: C.zq, F, yb: D.yb, lp: 1.6, yt: D.teto, zs: D.zs, lb: D.lb, tomba: 0.15, zb: D.meio, xs: hx - 0.05, ys: cint - 0.16, arco: Math.max(rx, ry) + 0.005, est: [0, 0.5, zt], estBaixo: zt + 0.42, janelaT: 1.2, paraC: 'nenhum', banco: -0.02, teto: 'rigido', porta: 1, corTeto: 'lata', alarga: xo, cofre: cint - 0.22, janelaUma: 1, redondo: 1, liso: 1, coluna: D.coluna || 0.12, moderna: { inclina: D.inclina }, cabine: D.jan && cabine(k, { zR: zc, ...D }), ...D.mais };
 }
 // Pedaços que se repetem nas traseiras: tampa com puxador, câmera, placa e para-choque de degrau
-const tampa = ({ k, D, B }, { y0 = 0.62, u = B.ux(D.hx - 0.17), alca = 'plastico', degrau = 'cromo', cava = 0 } = {}) => {
+export const tampa = ({ k, D, B }, { y0 = 0.62, u = B.ux(D.hx - 0.17), alca = 'plastico', degrau = 'cromo', cava = 0 } = {}) => {
   const y1 = D.borda + 0.005; B.pel('lata', mole(meio([[u, y1], [u + 0.01, y0 + 0.08], [u - 0.02, y0]]), 0.02), -0.05, 0.004); if (cava) { B.fio('lata', [[-u + 0.05, cava], [u - 0.05, cava]], 0.011, 0.004); }
   B.pel('radiador', mole(meio([[0.13, y1 - 0.055], [0.125, y1 - 0.125]]), 0.015), 0, 0.007); B.pel(alca, mole(meio([[0.12, y1 - 0.055], [0.12, y1 - 0.088]]), 0.01), 0, 0.02); B.em3(0, y1 - 0.108, 0.006, () => k.domo('radiador', 0, 0, 0, 0.012, 0.01, 1));
   k.caixa('lata', (B.hx - 0.1) * 2, 0.03, 0.05, 0, y1 - 0.01, -B.zq - 0.075, 0.014);
   if (degrau) { const U = B.uq + 0.1, L = mole(meio([[U, D.yp + 0.095], [U, D.yp + 0.0], [B.ux(D.hx - 0.12), D.yp - 0.06]]), 0.03); B.pel(degrau, L, -0.03, 0.07, { ch: 0.022 }); k.caixa('plastico', D.hx * 1.5, 0.012, 0.09, 0, D.yp + 0.098, D.zt - 0.02, 0.004); B.pel('plastico', mole(meio([[0.42, D.yp + 0.1], [0.36, D.yp + 0.045], [0.33, D.yp - 0.07]]), 0.015), 0.05, 0.08, { ch: 0.008 }); B.pel('plastico', mole(meio([[B.ux(D.hx - 0.16), D.yp - 0.055], [B.ux(D.hx - 0.24), D.yp - 0.1]]), 0.015), -0.03, 0.055); B.adesivo('placa', 0, D.yp + 0.01, 0.4, 0.125, 0.082); k.par(() => {  k.caixa('ferro', 0.05, 0.08, 0.2, 0.4, D.yp - 0.02, D.zt + 0.06, 0.01); }); }
 };
 // quina da caçamba com a lanterna: L é o contorno dela em (u, y)
-const quina = ({ k, D, B }, L, { y0 = 0.62, re, pisca, u = B.ux(D.hx - 0.17) + 0.008, escuro } = {}) => k.par(() => {
+export const quina = ({ k, D, B }, L, { y0 = 0.62, re, pisca, u = B.ux(D.hx - 0.17) + 0.008, escuro } = {}) => k.par(() => {
   const y1 = D.borda + 0.005, f = B.uq + 0.01; B.pel('lata', [[u, y1], [f, y1], [f, y0], [u, y0]], -0.05, 0.002, { ch: 0.002 }); B.pel('preto', L, -0.01, 0.012, { ch: 0.002 }); const c = [L.reduce((s, q) => s + q[0], 0) / L.length, L.reduce((s, q) => s + q[1], 0) / L.length], enc = L.map(([a, b]) => [mix(a, c[0], 0.07), mix(b, c[1], 0.035)]);
   B.pel(escuro ? 'freio' : 'freio', enc, 0.01, 0.024, { ch: 0.008 }); if (re) B.pel('branco', re, 0.018, 0.028, { ch: 0.004 }); if (pisca) B.pel('ambar', pisca, 0.018, 0.028, { ch: 0.004 });
 });
 
 // Fachada inteira numa chapa só: da linha do capô até embaixo, com os vãos de farol, grade e boca.
 // baixo = contorno de baixo da quina para o meio; furos de um lado só entram espelhados
-const fachada = ({ C, D, cp, arco, rec, yf }, { furos = [], doMeio = [], baixo, fim = 0.52 }) => {
+export const fachada = ({ C, D, cp, arco, rec, yf }, { furos = [], doMeio = [], baixo, fim = 0.52 }) => {
   const corte = !baixo; if (corte) { fim = Math.max(yf - 0.004, D.yb + 0.1); const corta1 = f => corta(f, 1, fim + 0.012, 1); furos = furos.map(corta1).filter(f => f.length > 2); doMeio = doMeio.map(corta1).filter(f => f.length > 2); baixo = []; } // com para-choque de aço a chapa acaba atrás dele
   const T = u => u <= C.uq ? reta(D.capo.topo, C.em(u)[0]) - 0.02 : cp.lado(C.zq - (u - C.uq)) - 0.004, U = C.uq + rec, L = []; for (let i = 0; i <= 90; i++) { const u = U * i / 90; L.push([u, T(u)]); }
   const y1 = T(U), a1 = arco(yf - 0.004), borda = y => y > yf - 0.004 ? mix(Math.min(a1, corte || fim > yf ? U : a1), U, Math.min(1, (y - yf + 0.004) / (y1 - yf + 0.004))) : arco(y); for (const f of furos) for (const q of f) q[0] = Math.min(q[0], borda(q[1]) - 0.02); // nicho não entra na caixa de roda
   for (let i = 0; i <= 12; i++) { const y = mix(yf - 0.004, fim, i / 12); if ((corte || fim > yf - 0.03) && i < 12) continue; L.push([corte || fim > yf ? Math.min(U, arco(y)) : arco(y), y]); } L.push(...baixo); C.pel('lata', meio(L), -0.06, 0.003, { furos: [...doMeio, ...furos, ...furos.map(f => f.map(([u, y]) => [-u, y]))], ch: 0.004 }); return T;
 };
-const topoDe = ({ C, D, cp }) => u => u <= C.uq ? reta(D.capo.topo, C.em(u)[0]) - 0.02 : cp.lado(C.zq - (u - C.uq)) - 0.004;
+export const topoDe = ({ C, D, cp }) => u => u <= C.uq ? reta(D.capo.topo, C.em(u)[0]) - 0.02 : cp.lado(C.zq - (u - C.uq)) - 0.004;
 // contorno que nunca passa da linha do capô
-const molda = (x, L, r) => { const T = topoDe(x), P = mole(L, r); return P.flatMap((a, i) => { const b = P[(i + 1) % P.length], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.02)); return [...Array(n)].map((_, j) => [mix(a[0], b[0], j / n), mix(a[1], b[1], j / n)]); }).map(([u, y]) => [u, Math.min(y, T(Math.abs(u)) - 0.022, T(Math.abs(u) + 0.018) - 0.012)]); };
-const barras = (C, m, L, h, d0, d1, r = 0.005) => { for (const [y, w, w2 = w] of L) C.pel(m, mole(meio([[w, y + h / 2], [w2, y - h / 2]]), r), d0, d1, { ch: Math.min(0.006, h / 3) }); };
-const aro = (C, m, L0, esp, d0, d1, ch = 0.007) => { const L = L0.flatMap((a, i) => { const b = L0[(i + 1) % L0.length], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.015)); return [...Array(n)].map((_, j) => [mix(a[0], b[0], j / n), mix(a[1], b[1], j / n)]); }), N = L.length, ar = L.reduce((s, a, i) => { const b = L[(i + 1) % N]; return s + a[0] * b[1] - b[0] * a[1]; }, 0) > 0 ? 1 : -1, D = L.map((q, i) => { const a = L[(i + N - 1) % N], b = L[(i + 1) % N], f = (s, e) => { const l = Math.hypot(e[0] - s[0], e[1] - s[1]) || 1; return [-(e[1] - s[1]) / l * ar, (e[0] - s[0]) / l * ar]; }, u = f(a, q), w = f(q, b), k = Math.max(0.4, (1 + u[0] * w[0] + u[1] * w[1]) / 2); return [q[0] + (u[0] + w[0]) / 2 / k * esp, q[1] + (u[1] + w[1]) / 2 / k * esp]; }), longe = q => L.every((a, i) => { const b = L[(i + 1) % N], x = b[0] - a[0], y = b[1] - a[1], t = Math.max(0, Math.min(1, ((q[0] - a[0]) * x + (q[1] - a[1]) * y) / (x * x + y * y || 1))); return Math.hypot(q[0] - a[0] - t * x, q[1] - a[1] - t * y) > esp * 0.93; }); { const J = D.filter(longe); D.length = 0; D.push(...J); } C.pel(m, L, d0, d1, { furos: [D], ch: Math.min(ch, esp * 0.3) }); return D; };
-const fundo = (C, L, tela) => { C.pel('radiador', L, -0.1, -0.075, { ch: 0.001 }); if (tela) { const us = L.map(q => q[0]), ys = L.map(q => q[1]); C.folha('tela', Math.min(...us) * 0.97, Math.max(...us) * 0.97, Math.min(...ys) + 0.008, Math.max(...ys) - 0.008, -0.07); } };
-const placaF = (C, y, d) => C.adesivo('placa', 0, y, 0.4, 0.125, d);
+export const molda = (x, L, r) => { const T = topoDe(x), P = mole(L, r); return P.flatMap((a, i) => { const b = P[(i + 1) % P.length], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.02)); return [...Array(n)].map((_, j) => [mix(a[0], b[0], j / n), mix(a[1], b[1], j / n)]); }).map(([u, y]) => [u, Math.min(y, T(Math.abs(u)) - 0.022, T(Math.abs(u) + 0.018) - 0.012)]); };
+export const barras = (C, m, L, h, d0, d1, r = 0.005) => { for (const [y, w, w2 = w] of L) C.pel(m, mole(meio([[w, y + h / 2], [w2, y - h / 2]]), r), d0, d1, { ch: Math.min(0.006, h / 3) }); };
+export const aro = (C, m, L0, esp, d0, d1, ch = 0.007) => { const L = L0.flatMap((a, i) => { const b = L0[(i + 1) % L0.length], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.015)); return [...Array(n)].map((_, j) => [mix(a[0], b[0], j / n), mix(a[1], b[1], j / n)]); }), N = L.length, ar = L.reduce((s, a, i) => { const b = L[(i + 1) % N]; return s + a[0] * b[1] - b[0] * a[1]; }, 0) > 0 ? 1 : -1, D = L.map((q, i) => { const a = L[(i + N - 1) % N], b = L[(i + 1) % N], f = (s, e) => { const l = Math.hypot(e[0] - s[0], e[1] - s[1]) || 1; return [-(e[1] - s[1]) / l * ar, (e[0] - s[0]) / l * ar]; }, u = f(a, q), w = f(q, b), k = Math.max(0.4, (1 + u[0] * w[0] + u[1] * w[1]) / 2); return [q[0] + (u[0] + w[0]) / 2 / k * esp, q[1] + (u[1] + w[1]) / 2 / k * esp]; }), longe = q => L.every((a, i) => { const b = L[(i + 1) % N], x = b[0] - a[0], y = b[1] - a[1], t = Math.max(0, Math.min(1, ((q[0] - a[0]) * x + (q[1] - a[1]) * y) / (x * x + y * y || 1))); return Math.hypot(q[0] - a[0] - t * x, q[1] - a[1] - t * y) > esp * 0.93; }); { const J = D.filter(longe); D.length = 0; D.push(...J); } C.pel(m, L, d0, d1, { furos: [D], ch: Math.min(ch, esp * 0.3) }); return D; };
+export const fundo = (C, L, tela) => { C.pel('radiador', L, -0.1, -0.075, { ch: 0.001 }); if (tela) { const us = L.map(q => q[0]), ys = L.map(q => q[1]); C.folha('tela', Math.min(...us) * 0.97, Math.max(...us) * 0.97, Math.min(...ys) + 0.008, Math.max(...ys) - 0.008, -0.07); } };
+export const placaF = (C, y, d) => C.adesivo('placa', 0, y, 0.4, 0.125, d);
 // tomada de ar em cima do capô
 const tomada = (k, z, y, w, l, h, ang = 0.1) => { const Q = (dz, w, h) => ({ z: z + dz, p: [[-w, -0.02], [-w * 0.92, h * 0.75], [-w * 0.72, h], [0, h * 1.08], [w * 0.72, h], [w * 0.92, h * 0.75], [w, -0.02]].reverse().map(([x, q]) => [x, y - dz * ang + q]) }); k.loft('lata', [Q(-l, w * 0.86, 0.004), Q(-l * 0.6, w * 0.95, h * 0.7), Q(-l * 0.15, w, h), Q(0, w * 0.98, h * 0.96)], 0.8); k.placa('radiador', w * 1.62, h * 0.72, 0.014, 0.02, 0, y + h * 0.5, z - 0.004); };
 

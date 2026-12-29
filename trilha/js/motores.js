@@ -50,6 +50,11 @@ export const RONCO = {
   om352: { inj: 'direta', bate: 1.25, bloco: 620, tubo: 40, abafa: 620, rouco: 0.28, manco: 0.15, valv: 0.24, engr: [27, 0.09], helice: [6, 0.22], adm: [110, 0.4], vol: 1.08 }, // o ronco do 1113 subindo a serra
   om352a: { inj: 'direta', bate: 1.0, bloco: 760, tubo: 52, abafa: 480, rouco: 0.16, manco: 0.08, valv: 0.24, engr: [27, 0.09], helice: [6, 0.22], adm: [115, 0.35], turbo: [1450, 1.4], vol: 1.08 },
   om366a: { inj: 'direta', bate: 1.2, bloco: 700, tubo: 42, abafa: 700, rouco: 0.28, manco: 0.1, valv: 0.22, engr: [29, 0.1], helice: [8, 0.2], adm: [118, 0.35], turbo: [1600, 1.7], vol: 1.1 },
+  c4btaa: { inj: 'direta', bate: 1.35, bloco: 720, tubo: 50, abafa: 620, rouco: 0.26, manco: 0.22, valv: 0.28, engr: [27, 0.12], helice: [7, 0.18], adm: [130, 0.3], turbo: [1750, 1.5], vol: 1.08 },
+  isbe39: { inj: 'rail', bate: 1, bloco: 960, tubo: 47, abafa: 780, rouco: 0.26, manco: 0.1, valv: 0.26, engr: [33, 0.1], helice: [9, 0.14], adm: [145, 0.35], turbo: [1900, 1.7], vol: 1.05 }, // MaxPower: marreta mais fina e turbina presente
+  mwm412: { inj: 'rail', bate: 1.18, bloco: 670, tubo: 45, abafa: 520, rouco: 0.2, manco: 0.2, valv: 0.36, engr: [31, 0.14], helice: [8, 0.2], adm: [118, 0.35], turbo: [1550, 1.3], vol: 1.08 }, // três válvulas por panela, engrenagem de trator
+  isb59: { inj: 'rail', bate: 1.1, bloco: 880, tubo: 44, abafa: 900, rouco: 0.3, manco: 0.05, valv: 0.3, engr: [35, 0.1], helice: [8, 0.16], adm: [125, 0.35], turbo: [1800, 1.9], vol: 1.1 },
+  isb67: { inj: 'rail', bate: 0.82, bloco: 780, tubo: 38, abafa: 640, rouco: 0.18, manco: 0.04, valv: 0.2, engr: [35, 0.07], helice: [9, 0.13], adm: [112, 0.35], turbo: [2050, 2.1], vol: 1.05 }, // Ram: seis em linha grave e o assobio longo da geometria variável
   cum4bt: { inj: 'direta', bate: 1.5, bloco: 590, tubo: 42, abafa: 760, rouco: 0.34, manco: 0.28, valv: 0.3, engr: [25, 0.13], helice: [6, 0.18], adm: [120, 0.3], turbo: [1500, 1.8], vol: 1.12 }, // marreta grave e turbina gritando
 };
 

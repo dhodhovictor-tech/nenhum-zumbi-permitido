@@ -3,27 +3,27 @@ import * as THREE from 'three';
 import { alargador } from './carrocerias.js';
 
 const { abs, sqrt, sin, cos, PI, max, min } = Math;
-const espelha = L => [...L, ...L.slice(0, -1).reverse().map(([x, y]) => [-x, y])];
-const faixa = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
-const suave = (z, P) => { for (let i = 1; i < P.length; i++) if (z <= P[i][0]) { const [a, p] = P[i - 1], [b, q] = P[i], t = (z - a) / (b - a); return p + (q - p) * t; } return P.at(-1)[1]; };
+export const espelha = L => [...L, ...L.slice(0, -1).reverse().map(([x, y]) => [-x, y])];
+export const faixa = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
+export const suave = (z, P) => { for (let i = 1; i < P.length; i++) if (z <= P[i][0]) { const [a, p] = P[i - 1], [b, q] = P[i], t = (z - a) / (b - a); return p + (q - p) * t; } return P.at(-1)[1]; };
 // contorno com quina redonda e pontos no meio das retas (para poder entortar depois)
-const arred = (P, r, C = THREE.Path, passo = 0.12) => { const n = P.length, o = [], v = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+export const arred = (P, r, C = THREE.Path, passo = 0.12) => { const n = P.length, o = [], v = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   for (let i = 0; i < n; i++) { const A = P[(i + n - 1) % n], B = P[i], D = P[(i + 1) % n], u = v(B, A, min(0.45, r / d(A, B))), w = v(B, D, min(0.45, r / d(B, D))); for (let k = 0; k <= 6; k++) { const t = k / 6, p = v(u, B, t), q = v(B, w, t); o.push(v(p, q, t)); } const x = v(D, B, min(0.45, r / d(B, D))), m = Math.ceil(d(w, x) / passo); for (let k = 1; k < m; k++) o.push(v(w, x, k / m)); }
   const c = new C(); o.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.pts = o; return c; };
 // tudo que f criar passa por q(ponto)
-const mexe = (k, f, q) => { const n = {}; for (const m in k.P) n[m] = k.P[m].length; f(); for (const m in n) for (const g of k.P[m].slice(n[m])) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const o = q(p.getX(i), p.getY(i), p.getZ(i)); p.setXYZ(i, ...o); } g.computeVertexNormals(); } };
+export const mexe = (k, f, q) => { const n = {}; for (const m in k.P) n[m] = k.P[m].length; f(); for (const m in n) for (const g of k.P[m].slice(n[m])) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const o = q(p.getX(i), p.getY(i), p.getZ(i)); p.setXYZ(i, ...o); } g.computeVertexNormals(); } };
 // casco: fatias ao longo do carro; f(z) diz meia largura w, barriga b, altura t, raio r da quina e abaulado c
-const casco = (k, m, Z, f, ang = 0.5) => k.loft(m, Z.map(z => { const { w, b, t, r, c = 0 } = f(z), L = [[w, b], [w, (b + t - r) / 2], [w, t - r]]; for (let i = 1; i <= 7; i++) { const a = i / 7 * PI / 2; L.push([w - r + cos(a) * r, t - r + sin(a) * r]); } for (const q of [0.75, 0.5, 0.25, 0]) L.push([(w - r) * q, t + c * (1 - q * q)]); return { z, p: espelha(L) }; }), ang);
-const tampa = (k, m, z, { w, b, t, r, c = 0 }) => { const L = [[w, b], [w, t - r]]; for (let i = 1; i <= 7; i++) { const a = i / 7 * PI / 2; L.push([w - r + cos(a) * r, t - r + sin(a) * r]); } for (const q of [0.5, 0]) L.push([(w - r) * q, t + c * (1 - q * q)]); const S = new THREE.Shape(); espelha(L).forEach(([x, y], i) => i ? S.lineTo(x, y) : S.moveTo(x, y)); S.closePath(); k.frente(m, S, z - 0.012, 0.014); };
+export const casco = (k, m, Z, f, ang = 0.5) => k.loft(m, Z.map(z => { const { w, b, t, r, c = 0 } = f(z), L = [[w, b], [w, (b + t - r) / 2], [w, t - r]]; for (let i = 1; i <= 7; i++) { const a = i / 7 * PI / 2; L.push([w - r + cos(a) * r, t - r + sin(a) * r]); } for (const q of [0.75, 0.5, 0.25, 0]) L.push([(w - r) * q, t + c * (1 - q * q)]); return { z, p: espelha(L) }; }), ang);
+export const tampa = (k, m, z, { w, b, t, r, c = 0 }) => { const L = [[w, b], [w, t - r]]; for (let i = 1; i <= 7; i++) { const a = i / 7 * PI / 2; L.push([w - r + cos(a) * r, t - r + sin(a) * r]); } for (const q of [0.5, 0]) L.push([(w - r) * q, t + c * (1 - q * q)]); const S = new THREE.Shape(); espelha(L).forEach(([x, y], i) => i ? S.lineTo(x, y) : S.moveTo(x, y)); S.closePath(); k.frente(m, S, z - 0.012, 0.014); };
 // quina do bico vista de cima: quanto a lateral fecha perto da ponta zn
-const quina = (z, zn, r) => { const d = zn - z; return d >= r ? 0 : r - sqrt(max(0, r * r - (r - d) ** 2)); };
-const passos = (z0, zn, r, n = 16) => [...faixa(z0, zn - r, n), ...[0.25, 0.5, 0.7, 0.85, 0.95, 1].map(q => zn - r + r * q)];
-const arcoRoda = (z, ez, y, rz, ry, base) => abs(z - ez) < rz ? max(base, y + ry * sqrt(1 - ((z - ez) / rz) ** 2)) : base;
+export const quina = (z, zn, r) => { const d = zn - z; return d >= r ? 0 : r - sqrt(max(0, r * r - (r - d) ** 2)); };
+export const passos = (z0, zn, r, n = 16) => [...faixa(z0, zn - r, n), ...[0.25, 0.5, 0.7, 0.85, 0.95, 1].map(q => zn - r + r * q)];
+export const arcoRoda = (z, ez, y, rz, ry, base) => abs(z - ez) < rz ? max(base, y + ry * sqrt(1 - ((z - ez) / rz) ** 2)) : base;
 
 // lado da cabine abaixo da cintura
-const flanco = (k, x, z0, z1, topo, b) => k.par(() => k.loft('lata', faixa(z0, z1, 26).map(z => ({ z, p: [[x, b(z)], [x, (b(z) + topo) / 2], [x, topo]] })), 0.4));
+export const flanco = (k, x, z0, z1, topo, b) => k.par(() => k.loft('lata', faixa(z0, z1, 26).map(z => ({ z, p: [[x, b(z)], [x, (b(z) + topo) / 2], [x, topo]] })), 0.4));
 // da cintura para cima: laterais com janela, costas e coluna
-const cabine = (k, D) => {
+export const cabine = (k, D) => {
   const { hx, cint, topo, zc, zs, zb, tomba, jan, quebra, olho, R = 0.09, vig = [0.5, 0.2] } = D, inc = (x, y, z) => [x - Math.sign(x) * max(0, y - cint) * tomba, y, z];
   k.par(() => mexe(k, () => {
     const S = new THREE.Shape(); S.moveTo(zc + R, cint - 0.01); S.lineTo(zb, cint - 0.01); S.lineTo(zs, topo); S.lineTo(zc + R, topo); S.closePath(); const J = arred(jan, 0.045); S.holes.push(J); let O; if (olho) { const [a, b, c, d] = olho; O = arred([[a, c], [b, c], [b, d], [a, d]], 0.04); S.holes.push(O); }
@@ -35,13 +35,13 @@ const cabine = (k, D) => {
   k.frente('lata', S, zc, 0.016); for (const x of xs) { k.moldura('plastico', wj + 0.03, vy * 2 + 0.03, 0.05, 0.02, 0.012, x, ym, zc - 0.004); const g = new THREE.PlaneGeometry(wj, vy * 2); g.translate(x, ym, zc + 0.008); k.bota('vidro', g); }
 };
 // teto abaulado com calha
-const teto = (k, { w0, w1, z0, z1, t, h = 0.07, m = 'lata', r = 0.16, calha = 1 }) => {
+export const teto = (k, { w0, w1, z0, z1, t, h = 0.07, m = 'lata', r = 0.16, calha = 1 }) => {
   const W = z => w0 + (w1 - w0) * (z - z0) / (z1 - z0), sec = (z, x, kf) => ({ z, p: espelha([[W(z) - x + 0.012, -0.012], [W(z) - x + 0.014, 0], [W(z) - x, 0.008], [W(z) - x - 0.012, h * 0.45], [W(z) - x - 0.05, h * 0.78], [W(z) - x - 0.12, h * 0.94], [W(z) * 0.5, h * 1.06], [0, h * 1.12]].map(([a, b]) => [a, t + b * (b > 0 ? kf : 1)])) }), E = [[0, 0.02, 0.05], [0.015, 0.4, 0.03], [0.045, 0.7, 0.012], [0.09, 0.9, 0.003], [r, 1, 0]], L = [];
   for (const [d, q, x] of E) L.push(sec(z0 + d, x, q)); for (const q of [0.4, 0.6]) L.push(sec(z0 + (z1 - z0) * q, 0, 1)); for (const [d, q, x] of E.slice().reverse()) L.push(sec(z1 - d, x, q)); k.loft(m, L, 0.6);
   if (calha) k.par(() => k.fio(m, [[W(z0) + 0.006, t - 0.004, z0 + 0.06], [W(z1) + 0.006, t - 0.004, z1 - 0.05]], 0.011, 6)); k.caixa('plastico', (w0 - 0.05) * 2, 0.012, z1 - z0 - 0.12, 0, t - 0.02, (z0 + z1) / 2, 0);
 };
 // para-brisa em trapézio, com a ponta encurvada d para trás
-const vidraca = (k, { wb, wt, y0, y1, z0, z1, b = 0.06, bc = b, meio = 0, d = 0, r = 0.07, limpa = 'baixo' }) => {
+export const vidraca = (k, { wb, wt, y0, y1, z0, z1, b = 0.06, bc = b, meio = 0, d = 0, r = 0.07, limpa = 'baixo' }) => {
   const H = Math.hypot(y1 - y0, z0 - z1), ny = (z0 - z1) / H, nz = (y1 - y0) / H, W = s => wb + (wt - wb) * s / H, q = (x, s, n) => [x, y0 + (y1 - y0) * s / H + ny * n, z0 + (z1 - z0) * s / H + nz * n - d * (abs(x) / wb) ** 3];
   mexe(k, () => {
     const S = arred([[-wb, 0], [wb, 0], [wt, H], [-wt, H]], 0.03, THREE.Shape), P = meio ? [1, -1].map(l => { const a = [[meio / 2, b], [W(b) - bc, b], [W(H - b) - bc, H - b], [meio / 2, H - b]].map(([x, s]) => [x * l, s]); return l > 0 ? a : a.reverse(); }) : [[[-W(b) + bc, b], [W(b) - bc, b], [W(H - b) - bc, H - b], [-W(H - b) + bc, H - b]]];
@@ -54,16 +54,16 @@ const vidraca = (k, { wb, wt, y0, y1, z0, z1, b = 0.06, bc = b, meio = 0, d = 0,
 const estrela = (k, x, y, z, r) => { mexe(k, () => { k.torno3('cromo', [[r * 0.86, 0], [r * 0.88, 0.008], [r * 0.96, 0.012], [r, 0.004], [r, -0.01]], 40, 1); const p = []; for (let i = 0; i < 3; i++) { const a = PI / 2 + i * PI * 2 / 3, T = [cos(a) * r * 0.9, sin(a) * r * 0.9, 0], C = [0, 0, 0.016]; for (const s of [1, -1]) { const B = [cos(a + s * PI / 3) * r * 0.16, sin(a + s * PI / 3) * r * 0.16, 0]; p.push(...(s > 0 ? [...T, ...B, ...C] : [...B, ...T, ...C])); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); k.bota('cromo', g); }, (a, b, c) => [a + x, b + y, c + z]); };
 // arco de para-lama com testa: aba larga que sai da lataria
 const paralama = (k, ez, y, rz, ry, xi, xo, a = 0.1, b = 0.1, l = 0.075) => k.par(() => { k.aba('lata', ez, y, [[xi, rz + l, ry + l], [xo - 0.05, rz + l, ry + l], [xo - 0.018, rz + l - 0.01, ry + l - 0.01], [xo, rz + l - 0.035, ry + l - 0.035], [xo, rz, ry], [xo - 0.02, rz - 0.004, ry - 0.004]], a, b); k.aba('preto', ez, y, [[xi - 0.36, rz + 0.01, ry + 0.01], [xo - 0.03, rz + 0.004, ry + 0.004]], a, b); });
-const espelho = (k, a, b, w, h) => { k.fio('preto', [a, [b[0], a[1] + 0.02, b[2]], [b[0], b[1] + h / 2, b[2]]], 0.011, 8); k.fio('preto', [[a[0], a[1] + h * 0.9, a[2] - 0.05], [b[0], b[1] + h * 0.4, b[2]]], 0.009, 8); k.placa('plastico', w, h, 0.04, 0.05, b[0] + 0.02, b[1], b[2]); k.placa('cromo', w - 0.03, h - 0.03, 0.03, 0.006, b[0] + 0.02, b[1], b[2] - 0.027); };
-const tanque = (k, z0, z1, y0, y1, xi, xo, s = 1) => { const f = s < 0 ? (x => -x) : (x => x), xm = f((xi + xo) / 2); k.caixa('prata', xo - xi, y1 - y0, z1 - z0, xm, (y0 + y1) / 2, (z0 + z1) / 2, 0.07); for (const q of [0.22, 0.78]) { const z = z0 + (z1 - z0) * q; k.caixa('grafite', xo - xi + 0.012, y1 - y0 + 0.012, 0.035, xm, (y0 + y1) / 2, z, 0.07); k.caixa('preto', 0.2, 0.05, 0.05, f(xi - 0.05), y1 - 0.06, z, 0.005); } k.tubo('ferro', [f(xo - 0.1), y1 - 0.01, z1 - 0.13], [f(xo - 0.1), y1 + 0.035, z1 - 0.13], 0.045, 18); };
-const macaneta = (k, x, y, z) => { k.placa('preto', 0.15, 0.06, 0.012, 0.012, x + 0.002, y, z, PI / 2); k.caixa('cromo', 0.018, 0.026, 0.14, x + 0.026, y + 0.004, z, 0.008); };
-const porta = (k, x, P) => k.fio('radiador', P.map(([z, y]) => [x + 0.001, y, z]), 0.005, 5);
-const painel = (k, x, y, z) => { k.caixa('grafite', x * 2 - 0.08, 0.2, 0.24, 0, y, z, 0.05); k.decal('relogioT', 0.44, 0.13, k.xb || 0.45, y + 0.02, z - 0.122, PI); };
+export const espelho = (k, a, b, w, h) => { k.fio('preto', [a, [b[0], a[1] + 0.02, b[2]], [b[0], b[1] + h / 2, b[2]]], 0.011, 8); k.fio('preto', [[a[0], a[1] + h * 0.9, a[2] - 0.05], [b[0], b[1] + h * 0.4, b[2]]], 0.009, 8); k.placa('plastico', w, h, 0.04, 0.05, b[0] + 0.02, b[1], b[2]); k.placa('cromo', w - 0.03, h - 0.03, 0.03, 0.006, b[0] + 0.02, b[1], b[2] - 0.027); };
+export const tanque = (k, z0, z1, y0, y1, xi, xo, s = 1) => { const f = s < 0 ? (x => -x) : (x => x), xm = f((xi + xo) / 2); k.caixa('prata', xo - xi, y1 - y0, z1 - z0, xm, (y0 + y1) / 2, (z0 + z1) / 2, 0.07); for (const q of [0.22, 0.78]) { const z = z0 + (z1 - z0) * q; k.caixa('grafite', xo - xi + 0.012, y1 - y0 + 0.012, 0.035, xm, (y0 + y1) / 2, z, 0.07); k.caixa('preto', 0.2, 0.05, 0.05, f(xi - 0.05), y1 - 0.06, z, 0.005); } k.tubo('ferro', [f(xo - 0.1), y1 - 0.01, z1 - 0.13], [f(xo - 0.1), y1 + 0.035, z1 - 0.13], 0.045, 18); };
+export const macaneta = (k, x, y, z) => { k.placa('preto', 0.15, 0.06, 0.012, 0.012, x + 0.002, y, z, PI / 2); k.caixa('cromo', 0.018, 0.026, 0.14, x + 0.026, y + 0.004, z, 0.008); };
+export const porta = (k, x, P) => k.fio('radiador', P.map(([z, y]) => [x + 0.001, y, z]), 0.005, 5);
+export const painel = (k, x, y, z) => { k.caixa('grafite', x * 2 - 0.08, 0.2, 0.24, 0, y, z, 0.05); k.decal('relogioT', 0.44, 0.13, k.xb || 0.45, y + 0.02, z - 0.122, PI); };
 // chassi alto da carroceria: travessas, mão francesa e olhal traseiro
-const berco = (k, z0, z1, y0, yc, hw, n = 5) => { for (const z of faixa(z0 + 0.12, z1 - 0.12, n)) k.caixa('preto', hw * 2 - 0.1, 0.07, 0.07, 0, y0 - 0.035, z, 0.006); k.par(() => { k.caixa('preto', 0.08, y0 - 0.07 - yc, z1 - z0, 0.36, (y0 - 0.07 + yc) / 2, (z0 + z1) / 2, 0.006); }); k.caixa('preto', 0.9, 0.12, 0.05, 0, yc - 0.0, z0 + 0.02, 0.008); k.tubo('ferro', [0, yc, z0 - 0.02], [0, yc, z0 - 0.1], 0.035, 14); k.caixa('ferro', 0.1, 0.14, 0.05, 0, yc, z0 - 0.12, 0.02); };
-const cauda = (k, x, y, z) => { k.caixa('preto', x * 2 + 0.3, 0.05, 0.05, 0, y + 0.075, z + 0.03, 0.006); k.par(() => { k.caixa('preto', 0.05, 0.2, 0.05, 0.5, y + 0.12, z + 0.05, 0.006); k.caixa('preto', 0.3, 0.12, 0.04, x, y, z + 0.02, 0.01); k.caixa('freio', 0.12, 0.09, 0.03, x + 0.07, y, z - 0.008, 0.012); k.caixa('ambar', 0.1, 0.09, 0.03, x - 0.06, y, z - 0.008, 0.012); }); k.decal('placa', 0.4, 0.13, -0.3, y, z - 0.004, PI); k.caixa('preto', 0.42, 0.15, 0.012, -0.3, y, z + 0.006, 0.004); };
+export const berco = (k, z0, z1, y0, yc, hw, n = 5) => { for (const z of faixa(z0 + 0.12, z1 - 0.12, n)) k.caixa('preto', hw * 2 - 0.1, 0.07, 0.07, 0, y0 - 0.035, z, 0.006); k.par(() => { k.caixa('preto', 0.08, y0 - 0.07 - yc, z1 - z0, 0.36, (y0 - 0.07 + yc) / 2, (z0 + z1) / 2, 0.006); }); k.caixa('preto', 0.9, 0.12, 0.05, 0, yc - 0.0, z0 + 0.02, 0.008); k.tubo('ferro', [0, yc, z0 - 0.02], [0, yc, z0 - 0.1], 0.035, 14); k.caixa('ferro', 0.1, 0.14, 0.05, 0, yc, z0 - 0.12, 0.02); };
+export const cauda = (k, x, y, z) => { k.caixa('preto', x * 2 + 0.3, 0.05, 0.05, 0, y + 0.075, z + 0.03, 0.006); k.par(() => { k.caixa('preto', 0.05, 0.2, 0.05, 0.5, y + 0.12, z + 0.05, 0.006); k.caixa('preto', 0.3, 0.12, 0.04, x, y, z + 0.02, 0.01); k.caixa('freio', 0.12, 0.09, 0.03, x + 0.07, y, z - 0.008, 0.012); k.caixa('ambar', 0.1, 0.09, 0.03, x - 0.06, y, z - 0.008, 0.012); }); k.decal('placa', 0.4, 0.13, -0.3, y, z - 0.004, PI); k.caixa('preto', 0.42, 0.15, 0.012, -0.3, y, z + 0.006, 0.004); };
 // carroceria de grade: assoalho, tábuas e fueiros. tab: quantas tábuas; col: posição das colunas (0 a 1)
-const carroceria = (k, { z0, z1, y0, y1, hw, tab, col, m = 'madeira', ferro = 'preto', liso }) => {
+export const carroceria = (k, { z0, z1, y0, y1, hw, tab, col, m = 'madeira', ferro = 'preto', liso }) => {
   k.caixa(m, hw * 2, 0.045, z1 - z0, 0, y0 + 0.022, (z0 + z1) / 2, 0.006); k.par(() => k.caixa(ferro, 0.05, 0.08, z1 - z0 + 0.02, hw - 0.01, y0 + 0.0, (z0 + z1) / 2, 0.008)); for (const z of [z0, z1]) k.caixa(ferro, hw * 2 + 0.03, 0.08, 0.05, 0, y0, z, 0.008);
   const a = y0 + 0.05, h = (y1 - a) / tab, lado = (w, x, z, vira) => { for (let i = 0; i < tab; i++) { const y = a + h * (i + 0.5); if (vira) k.caixa(m, 0.03, h - 0.01, w, x, y, z, 0.005); else k.caixa(m, w, h - 0.01, 0.03, x, y, z, 0.005); if (liso) { const d = 0.018; if (vira) k.caixa(m, 0.02, h * 0.4, w - 0.1, x + d * Math.sign(x), y, z, 0.006); else k.caixa(m, w - 0.1, h * 0.4, 0.02, x, y, z + d * Math.sign(z), 0.006); } } };
   k.par(() => { lado(z1 - z0 - 0.02, hw - 0.018, (z0 + z1) / 2, 1); for (const c of col) { const z = z0 + (z1 - z0) * c; k.caixa(ferro, 0.022, y1 - y0 + 0.03, 0.045, hw + 0.012, (y0 + y1) / 2 - 0.01, z, 0.004); k.tubo(ferro, [hw + 0.02, y0 - 0.0, z - 0.04], [hw + 0.02, y0 - 0.0, z + 0.04], 0.018, 10); k.caixa(ferro, 0.03, 0.05, 0.03, hw + 0.026, y1 - 0.05, z, 0.006); } k.caixa(ferro, 0.05, y1 - y0 + 0.05, 0.05, hw - 0.012, (y0 + y1) / 2, z0 + 0.01, 0.006); k.caixa(ferro, 0.05, y1 - y0 + 0.05, 0.05, hw - 0.012, (y0 + y1) / 2, z1 - 0.01, 0.006); });
@@ -71,7 +71,7 @@ const carroceria = (k, { z0, z1, y0, y1, hw, tab, col, m = 'madeira', ferro = 'p
 };
 const paralamaLiso = (k, ez, y, r) => k.par(() => k.caixa('plastico', 0.34, 0.42, 0.012, 0.86, y - 0.02, -ez - r - 0.1, 0.004));
 const farolC = (k, x, y, z, r) => k.farolR(x, y, z, r, 'cromo');
-const volta = { teto: 'rigido', porta: 1, paraC: 'nenhum', cam: 1, alarga: 1.2, tomba: 0.09 };
+export const volta = { teto: 'rigido', porta: 1, paraC: 'nenhum', cam: 1, alarga: 1.2, tomba: 0.09 };
 
 // ---------------------------------------------------------------- Unimog 406
 function u406(k, e) {

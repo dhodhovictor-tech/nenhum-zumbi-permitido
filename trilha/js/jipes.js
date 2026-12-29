@@ -172,6 +172,35 @@ export const JIPES = [
     orig: { motor: 'ap18', cambio: 'tork5', caixa: 'semcx', dianteiro: 'evw', traseiro: 'tvw', relacao: 4.11, pneu: 'at28g', embreagem: 'emb0', bloqT: 'bl6' },
     vao: { c: 58, max: 64, kg: 150, larg: 60, cambio: 80 }, semRel: 30, pneuMax: 31, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['ap20'] },
   },
+  // ---- caminhonetes pesadas. gr: não troca peça com jipe pequeno nem com caminhão de aro 20 (gr: 2 aceita o pneu dele com roda sob medida)
+  {
+    id: 'f4000', nome: 'F-4000', base: 'Ford F-4000 4x4, Cummins 3.9 e carroceria de alumínio', tipo: 'longo', carroceria: 'f4000', aro: 17.5, roda: { des: 'f4000', furos: 8, janelas: 8, tam: [0.05, 0.1] }, corRoda: '#3b3d3e', cor: '#aeb0a8', preco: 95000, gr: 2,
+    desc: 'O caminhãozinho que socorre todo mundo. Primeira de trator e Dana 80 atrás; o rodado duplo é ótimo de carga e péssimo de barro.',
+    massa: 3260, entre: 3.33, bitola: 1.68, larg: 2.13, comp: 5.5, livre: 0.53, raio0: 0.3835, mola: 71000, boca: 0.95, alto: 0.1, esterco: 1.15, teto: 0.3, olho: [0.82, 0.45], folgaR: 0.043,
+    orig: { motor: 'c4btaa', cambio: 'fs4205', caixa: 'bw1356', dianteiro: 'dana60', traseiro: 'dana80', relacao: 4.88, pneu: 'com30', embreagem: 'emb0' },
+    vao: { c: 92, max: 104, kg: 470, larg: 84, cambio: 160 }, semRel: 38.5, pneuMax: 38.5, pneuCorte: 42, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['isf28', 'cum4bt'], cambio: ['eaton4405'] },
+  },
+  {
+    id: 'f250', nome: 'F-250', base: 'Ford F-250 XLT 4x4 cabine simples, Cummins MaxPower, 2009', tipo: 'longo', carroceria: 'f250', aro: 16, roda: { furos: 8, liga: 8, des: 'f250', calota: 1, cubo: '#232526' }, corRoda: '#2b2d2e', cor: '#82878a', molas: 'mista', preco: 118000, gr: 1,
+    desc: '203 cavalos em quatro cilindros de caminhão e dois eixos rígidos de Dana. Anda como picape e puxa como trator; na trilha estreita o tamanho cobra.',
+    massa: 2900, entre: 3.48, bitola: 1.72, larg: 2.03, comp: 5.8, livre: 0.52, raio0: 0.4013, mola: 63500, boca: 1.0, alto: 0.05, esterco: 1.16, teto: 0.15, olho: [0.77, 0.58], folgaR: 0.012,
+    orig: { motor: 'isbe39', cambio: 'zf420', caixa: 'bw1356', dianteiro: 'dana60', traseiro: 'dana70', relacao: 3.73, pneu: 'at31f', bloqT: 'bl1', embreagem: 'emb0' },
+    vao: { c: 90, max: 102, kg: 460, larg: 84, cambio: 155 }, semRel: 37, pneuMax: 37, pneuCorte: 42, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['c4btaa'], cambio: ['fs4205'], traseiro: ['dana80'] },
+  },
+  {
+    id: 'marrua300', nome: 'Marruá AM300', base: 'Agrale Marruá AM300 cabine dupla, MWM 4.8, versão de expedição', tipo: 'longo', carroceria: 'marrua300', aro: 16, roda: { des: 'marrua', furos: 8, janelas: 10, tam: [0.05, 0.075], cubo: '#1b1b1a' }, corRoda: '#2c2e2f', cor: '#4a5336', preco: 165000, gr: 2,
+    desc: 'O irmão maior do Marruá: Dana 60 na frente, Dana 70 atrás e primeira que sobe parede. Quatro portas, baú e bagageiro para atravessar o Brasil.',
+    massa: 3180, entre: 3.35, bitola: 1.8, larg: 2.13, comp: 5.33, livre: 0.58, raio0: 0.42, mola: 69500, boca: 1.15, alto: 0.12, esterco: 1.15, teto: 0.35, olho: [0.76, 0.5], folgaR: 0.014,
+    orig: { motor: 'mwm412', cambio: 'fs4205', caixa: 'bw1356', dianteiro: 'dana60', traseiro: 'dana70', relacao: 4.88, pneu: 'at33', embreagem: 'emb0', snorkel: 'sn1' },
+    vao: { c: 92, max: 102, kg: 470, larg: 84, cambio: 160 }, semRel: 38.5, pneuMax: 38.5, pneuCorte: 42, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['isf28'], cambio: ['eaton4405'] },
+  },
+  {
+    id: 'ram2500', nome: 'Ram 2500', base: 'Ram 2500 Laramie 6.7 cabine dupla 4x4, 2016', tipo: 'longo', carroceria: 'ram2500', aro: 18, roda: { furos: 8, liga: 8, des: 'ram', calota: 1, cubo: '#1d1f20' }, corRoda: '#26282a', cor: '#8f9395', molas: 'heli', preco: 290000, gr: 1,
+    desc: 'Seis cilindros Cummins e 104 quilos de torque: não existe subida, existe tração. Mas são seis metros e três toneladas e meia para manobrar no mato.',
+    massa: 3480, entre: 3.797, bitola: 1.74, larg: 2.01, comp: 6.07, livre: 0.53, raio0: 0.4216, mola: 76000, boca: 0.98, alto: 0.05, esterco: 1.24, teto: 0.18, olho: [0.76, 0.74], folgaR: 0.012,
+    orig: { motor: 'isb67', cambio: 'rfe68', caixa: 'nv271', dianteiro: 'aam925', traseiro: 'aam115', relacao: 3.73, pneu: 'at33r', bloqT: 'bl1', embreagem: 'emb0' },
+    vao: { c: 112, max: 118, kg: 540, larg: 84, cambio: 190 }, semRel: 37, pneuMax: 37, pneuCorte: 40, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['isb59'], cambio: ['re48'] },
+  },
   // ---- caminhões 4x4. cam: peça de caminhão, aro 20. unimog: câmbio, caixa e eixos são um conjunto só.
   // alto: quanto o centro de massa sobe além do de um jipe; teto: quanto a cabine passa; folgaR: folga a mais na caixa de roda (m)
   {

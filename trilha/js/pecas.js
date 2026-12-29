@@ -44,6 +44,12 @@ export const PECAS = {
     { id: 'yd25', elet: 1, nome: 'Nissan YD25 2.5 dCi', info: '4 cilindros, turbodiesel (Frontier 2012 a 2016)', comb: 'd', cil: 4, cv: 190, rCv: 3600, kgfm: 45.8, rT: 2000, pl: 2500, corte: 4300, lenta: 750, massa: 224, preco: 33000, fab: { bar: 1.7, a: 750, b: 1600, ic: 1 }, ok: 1, c: 70, casa: ['re5r05', 'fs6r31'] },
     { id: 'ys23', elet: 1, nome: 'Nissan YS23 2.3 biturbo', info: '4 cilindros, duas turbinas (Frontier 2017 em diante)', comb: 'd', cil: 4, cv: 190, rCv: 3750, kgfm: 45.9, rT: 1500, pl: 2500, corte: 4500, lenta: 750, massa: 196, preco: 42000, fab: { bar: 2, a: 550, b: 1200, ic: 1 }, ok: 1, c: 68, casa: ['re7r01'] },
     { id: 'cum4bt', nome: 'Cummins 4BT 3.9', info: '4 cilindros, turbodiesel', comb: 'd', cil: 4, cv: 105, rCv: 2500, kgfm: 36.6, rT: 1600, corte: 2900, lenta: 700, massa: 340, preco: 28000, fab: { bar: 0.9, a: 700, b: 1350, ic: 0 }, c: 78, casa: ['nv4500', 'eaton4405'] },
+    // caminhonete pesada
+    { id: 'c4btaa', nome: 'Cummins 4BTAA 3.9', info: '4 cilindros, turbodiesel com intercooler (F-4000)', comb: 'd', cil: 4, cv: 120, rCv: 2400, kgfm: 45, rT: 1500, corte: 2850, lenta: 700, massa: 345, preco: 36000, fab: { bar: 1.1, a: 650, b: 1350, ic: 1 }, ok: 1, c: 80, casa: ['fs4205', 'nv4500', 'eaton4405'] },
+    { id: 'isbe39', elet: 1, nome: 'Cummins MaxPower 3.9 (ISBe)', info: '4 cilindros, turbodiesel (F-250 de 2006 em diante)', comb: 'd', cil: 4, cv: 203, rCv: 2900, kgfm: 56.1, rT: 1500, pl: 2300, corte: 3350, lenta: 700, massa: 365, preco: 62000, fab: { bar: 1.7, a: 650, b: 1400, ic: 1 }, ok: 1, c: 82, casa: ['zf420', 'fs4205'] },
+    { id: 'mwm412', elet: 1, nome: 'MWM Acteon 4.12 TCE 4.8', info: '4 cilindros, turbodiesel (Marruá AM300)', comb: 'd', cil: 4, cv: 150, rCv: 2200, kgfm: 56.1, rT: 1300, pl: 1700, corte: 2700, lenta: 700, massa: 430, preco: 52000, fab: { bar: 1.5, a: 600, b: 1200, ic: 1 }, ok: 1, c: 88, casa: ['fs4205'] },
+    { id: 'isb59', elet: 1, nome: 'Cummins ISB 5.9 24V', info: '6 cilindros, turbodiesel (Ram 2500 até 2009)', comb: 'd', cil: 6, cv: 330, rCv: 2900, kgfm: 83, rT: 1600, pl: 2500, corte: 3300, lenta: 750, massa: 490, preco: 98000, fab: { bar: 2, a: 750, b: 1500, ic: 1 }, ok: 1, c: 108, casa: ['re48', 'rfe68'] },
+    { id: 'isb67', elet: 1, nome: 'Cummins ISB 6.7 24V', info: '6 cilindros, turbodiesel de geometria variável (Ram 2500)', comb: 'd', cil: 6, cv: 330, rCv: 2800, kgfm: 104, rT: 1600, pl: 2100, corte: 3200, lenta: 700, massa: 500, preco: 135000, fab: { bar: 2.1, a: 650, b: 1400, ic: 1 }, ok: 1, c: 110, casa: ['rfe68', 're48'] },
     // caminhão
     { id: 'om352u', cam: 1, nome: 'Mercedes OM-352 5.7 do Unimog', info: '6 cilindros, diesel aspirado (Unimog 406)', comb: 'd', cil: 6, cv: 110, rCv: 2550, kgfm: 36, rT: 1600, corte: 2850, lenta: 600, massa: 430, preco: 24000, ok: 1, c: 100, casa: ['ug227', 'ug340', 'g340', 'cl390'] },
     { id: 'om352', cam: 1, nome: 'Mercedes OM-352 5.7', info: '6 cilindros, diesel aspirado (LA-1113, EE-15)', comb: 'd', cil: 6, cv: 130, rCv: 2800, kgfm: 37, rT: 1700, corte: 3100, lenta: 600, massa: 430, preco: 28000, ok: 1, c: 100, casa: ['ug227', 'ug340', 'g340', 'cl390'] },
@@ -135,6 +141,11 @@ export const PECAS = {
     { id: 're7r01', auto: 1, nome: 'Jatco JR710E, automático de 7', info: 'Frontier 2.3: marcha para tudo', m: [4.783, 3.102, 1.984, 1.371, 1, 0.87, 0.775], re: 3.858, seg: 56, massa: 94, preco: 17500, ok: 1, c: 72, casa: ['tx15c'] },
     { id: 'eaton4405', nome: 'Eaton FSO-4405, 5 marchas', info: 'Sobremarcha, para motor forte', m: [5.99, 3.34, 1.79, 1, 0.77], re: 5.7, seg: 62, massa: 112, preco: 11500, c: 62, casa: [] },
     { id: 'nv4500', nome: 'NV4500, 5 marchas', info: 'Caminhonete americana', m: [5.61, 3.04, 1.67, 1, 0.75], re: 5.61, seg: 70, massa: 95, preco: 16500, c: 60, casa: ['np205'] },
+    // caminhonete pesada
+    { id: 'fs4205', nome: 'Eaton FS-4205 A, 5 marchas', info: 'F-4000 e Marruá AM300: primeira de trator', m: [8.05, 4.35, 2.45, 1.48, 1], re: 8.05, seg: 58, massa: 126, preco: 13500, ok: 1, c: 66, casa: ['bw1356'] },
+    { id: 'zf420', nome: 'ZF S5-420, 5 marchas', info: 'F-250: primeira curta e quinta longa', m: [5.72, 2.94, 1.61, 1, 0.76], re: 5.24, seg: 66, massa: 98, preco: 14500, ok: 1, c: 62, casa: ['bw1356'] },
+    { id: 're48', auto: 1, nome: 'Chrysler 48RE, automático de 4', info: 'Ram 5.9: forte, mas de poucas marchas', m: [2.45, 1.45, 1, 0.69], re: 2.21, seg: 105, massa: 142, preco: 24000, ok: 1, c: 76, casa: ['nv271'] },
+    { id: 'rfe68', auto: 1, nome: 'Chrysler 68RFE, automático de 6', info: 'Ram 2500 6.7', m: [3.231, 1.837, 1.41, 1, 0.816, 0.625], re: 4.444, seg: 125, massa: 150, preco: 32000, ok: 1, c: 78, casa: ['nv271'] },
     // caminhão
     { id: 'ug227', cam: 1, nome: 'Mercedes UG 2/27, 6 marchas', info: 'Unimog 406', m: [6.29, 3.45, 2.21, 1.56, 1.24, 1], re: 6.0, seg: 62, massa: 150, preco: 22000, ok: 1, c: 58, casa: ['cxu406'] },
     { id: 'ug340', cam: 1, nome: 'Mercedes UG 3/40, 8 marchas', info: 'Unimog U1300L: quatro marchas em dois grupos, estrada e trabalho', m: [2.84, 1.97, 1.38, 1], re: 2.66, seg: 82, massa: 175, preco: 34000, ok: 1, c: 62, casa: ['cxu435', 'cxu435s'] },
@@ -164,6 +175,8 @@ export const PECAS = {
     { id: 'tx15c', nome: 'Nissan TX15B da D23', info: 'Frontier 2017 em diante, reduz um pouco mais', alta: 1, baixa: 2.717, seg: 2900, massa: 38, preco: 5400, ok: 1, c: 30 },
     { id: 'semcx', nome: 'Sem caixa: 4x2', info: 'Tração só atrás e sem reduzida', alta: 1, baixa: 1, seg: 9999, massa: 0, preco: 0, ok: 1, c: 0, tras: 1 },
     { id: 'atlas38', nome: 'Atlas 3.8', info: 'Alumínio, redução funda', alta: 1, baixa: 3.8, seg: 4200, massa: 45, preco: 21000, c: 24 },
+    { id: 'bw1356', nome: 'BorgWarner 1356', info: 'F-250, F-4000 e Marruá AM300: por alavanca', alta: 1, baixa: 2.69, porte: 1250, seg: 4700, massa: 42, preco: 8800, ok: 1, c: 30 },
+    { id: 'nv271', nome: 'New Venture NV271', info: 'Ram 2500: engate elétrico, corrente larga', alta: 1, baixa: 2.72, porte: 1700, seg: 6200, massa: 58, preco: 14500, ok: 1, c: 32 },
     { id: 'cxu406', cam: 1, nome: 'Unimog 406, grupo cascata', info: 'Dentro da carcaça do câmbio: anda no passo de gente a pé', alta: 1, baixa: 5.53, seg: 9000, massa: 60, preco: 16000, ok: 1, c: 8 },
     { id: 'cxu435', cam: 1, nome: 'Unimog 435, grupo de trabalho', info: 'Junto do câmbio: dobra as quatro marchas em oito', alta: 1, baixa: 3.37, seg: 9000, massa: 60, preco: 18000, ok: 1, c: 8 },
     { id: 'cxu435s', cam: 1, nome: 'Unimog 435, super-reduzida', info: 'Grupo cascata de fábrica, opcional: reduz ainda mais', alta: 1, baixa: 5.76, seg: 9000, massa: 72, preco: 39000, ok: 1, c: 8 },
@@ -202,6 +215,9 @@ export const PECAS = {
     { id: 'ef1000', nome: 'Caminhonete F1000/D20', info: 'Original de caminhonete, flutuante', cap: 15500, coroa: 9.75, bola: 0.158, massa: 125, preco: 5500, larg: 165, pn: 39, rel: [3.54, 5.13] },
     { id: 'dana60', nome: 'Dana 60', info: 'Coroa 9,75", 30 a 35 estrias', cap: 19500, coroa: 9.75, bola: 0.16, massa: 135, preco: 11500, larg: 160, pn: 40, hd: 42, rel: [3.54, 7.17] },
     { id: 'dana70', nome: 'Dana 70', info: 'Coroa 10,5", 35 estrias', cap: 26000, coroa: 10.5, bola: 0.175, massa: 165, preco: 15000, larg: 165, pn: 42, hd: 44, rel: [3.54, 7.17] },
+    { id: 'dana80', nome: 'Dana 80', info: 'Traseiro da F-4000 e da F-350: coroa 11,25", flutuante', so: 'traseiro', cap: 34000, porte: 1700, coroa: 11.25, bola: 0.188, massa: 215, preco: 19000, larg: 174, pn: 42, hd: 44, ok: 1, rel: [3.54, 5.38] },
+    { id: 'aam925', nome: 'AAM 9,25" rígido', info: 'Dianteiro da Ram 2500, cruzeta 1555', so: 'dianteiro', cap: 20500, porte: 1700, coroa: 9.25, bola: 0.155, massa: 142, preco: 12500, larg: 174, pn: 37, hd: 40, rel: [3.42, 4.56] },
+    { id: 'aam115', nome: 'AAM 11,5"', info: 'Traseiro da Ram 2500: coroa enorme, 30 estrias', so: 'traseiro', cap: 32000, porte: 1700, coroa: 11.5, bola: 0.184, massa: 178, preco: 15500, larg: 174, pn: 40, rel: [3.42, 4.56] },
     { id: 'portal', nome: 'Pórtico (Unimog 404)', info: 'Eixo acima da roda: 13 cm a mais de vão', cap: 17500, coroa: 9.0, bola: 0.14, sobe: 0.13, massa: 180, preco: 32000, larg: 163, corte: 0, pn: 40, rel: [7.17, 7.17] },
     // caminhão
     { id: 'portal406', cam: 1, nome: 'Pórtico do Unimog 406', info: 'Redução no cubo da roda, com cardã dentro do tubo', cap: 30000, coroa: 9.5, bola: 0.155, sobe: 0.105, massa: 230, preco: 42000, larg: 156, corte: 0, pn: 44, rel: [6.53, 6.53] },

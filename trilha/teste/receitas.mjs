@@ -13,9 +13,15 @@ const PESADO = {
   2: [['motor', ['om366a']], ['embreagem', ['emb3']], ['snorkel', ['sn1']], ['assoalho', ['as3']], ['rodas', ['ro3']], ['compressor', ['co1']], ['guincho', ['gu7']], ['bloqT', ['bl7', 'bl2']], ['bloqD', ['bl7', 'bl2']], ['radiador', ['ra2']], ['pneu', ['xzl-43', 'xzl-411']]],
   3: [['altura', ['al4']], ['dianteiro', ['portal435']], ['traseiro', ['portal435']], ['motor', ['om366a']], ['embreagem', ['emb3']], ['bomba', ['bo1']], ['bicos', ['bc2']], ['intercooler', ['ic1']], ['escape', ['es1']], ['miolo', ['mi2']], ['snorkel', ['sn1']], ['assoalho', ['as3']], ['rodas', ['ro3']], ['compressor', ['co1']], ['guincho', ['gu9']], ['bloqT', ['bl7', 'bl2']], ['bloqD', ['bl7', 'bl2']], ['radiador', ['ra2']], ['pneu', ['ogro-44', 'xzl-464', 'xzl-43', 'xzl-411']]],
 };
+// caminhonete pesada: já vem com eixo e motor de sobra
+const GRANDE = {
+  1: [['altura', ['al4', 'al2']], ...BASE, ['guincho', ['gu7', 'gu2']], ['pneu', DE_LAMA(35)], ['relacao', [4.56]]],
+  2: [['altura', ['al4']], ...BASE, ['guincho', ['gu7', 'gu2']], ['embreagem', ['emb3']], ['bomba', ['bo2', 'bo1']], ['bicos', ['bc1']], ['miolo', ['mi1']], ['pneu', DE_LAMA(38.5)], ['relacao', [4.88, 4.56]]],
+  3: [['altura', ['al6']], ...BASE, ['dianteiro', ['dana60', 'dana70']], ['traseiro', ['dana80', 'dana70']], ['caixa', ['atlas5', 'atlas38']], ['guincho', ['gu7', 'gu2']], ['embreagem', ['emb3']], ['escape', ['es1']], ['bomba', ['bo3', 'bo1']], ['bicos', ['bc3']], ['miolo', ['mi2']], ['pneu', DE_LAMA(42)], ['relacao', [5.38, 5.13, 4.88, 4.56]]],
+};
 export function receita(j, nivel) {
   let m = montagemOriginal(j); const o = m; if (!nivel) return m;
-  for (let volta = 0; volta < 2; volta++) for (const [c, ids] of (j.cam ? PESADO : NIVEL)[nivel]) for (const id of ids) { if (m[c] === id) break; if (c !== 'relacao' && !listaDe(c)?.some(p => p.id === id)) continue; if ((c === 'dianteiro' || c === 'traseiro') && peca(c, id).cap <= peca(c, m[c]).cap) continue; if (c === 'pneu' && peca(c, id).d < peca(c, o.pneu).d) break; const q = encaixa(j, m, c, id); if (q.n < 2) { m = q.m; break; } }
+  for (let volta = 0; volta < 2; volta++) for (const [c, ids] of (j.cam ? PESADO : j.gr ? GRANDE : NIVEL)[nivel]) for (const id of ids) { if (m[c] === id) break; if (c !== 'relacao' && !listaDe(c)?.some(p => p.id === id)) continue; if ((c === 'dianteiro' || c === 'traseiro') && peca(c, id).cap <= peca(c, m[c]).cap) continue; if (c === 'pneu' && peca(c, id).d < peca(c, o.pneu).d) break; const q = encaixa(j, m, c, id); if (q.n < 2) { m = q.m; break; } }
   return m;
 }
 export const custo = (j, m) => { const o = montagemOriginal(j); return Object.keys(o).reduce((s, c) => s + (listaDe(c) && m[c] !== o[c] ? preco(c, m[c]) || 0 : 0), 0); };

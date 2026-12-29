@@ -13,6 +13,7 @@ import { FURGOES } from './furgoes.js';
 const LATARIA = { ...CARROCERIAS, ...PICAPES, ...CAMINHOES, ...PESADAS, ...FURGOES };
 import { peca } from './pecas.js';
 import { CargaVista } from './cargas.js';
+import { guincho, CABO, APOIO } from './guinchos.js';
 
 const V3 = p => new THREE.Vector3(...p);
 const COMUV = new Set(['decal', 'lente']);
@@ -98,8 +99,11 @@ export class ModeloJipe {
     else if (A.paraC === 'preto') { cx(A.matP || 'preto', A.lp, 0.115, 0.05, 0, yb, F + 0.01, 0.008); for (const y of [0.052, -0.052]) cx(A.matP || 'preto', A.lp, 0.012, 0.09, 0, yb + y, F - 0.03, 0.004); this.par(() => { for (const x of [0.33, 0.4]) tb('ferro', [x, yb, F + 0.03], [x, yb, F + 0.045], 0.014, 6); }); }
     if (mt0.luz === 'lu1') this.par(() => { cx('preto', 0.03, 0.1, 0.03, 0.4, yb + 0.12, F, 0.005); this.farolR(0.4, yb + 0.24, F + 0.02, 0.085, 'preto'); this.domo('preto', 0.4, yb + 0.24, F + 0.01, 0.085, -0.07, 1); });
     if (mt0.assoalho !== 'as0') { const g = new RoundedBoxGeometry(0.82, 0.014, 0.52, 1, 0.005); g.rotateX(-0.5); g.translate(0, y0 - 0.05, F - 0.28); this.bota('ferro', g); if (mt0.assoalho !== 'as1') this.par(() => { tb('preto', [hx - 0.02, A.piso - 0.06, ez - 0.52], [hx - 0.02, A.piso - 0.06, -ez + 0.52], 0.032, 10); for (const z of [0.35, -0.35]) tb('preto', [0.38, y0, z], [hx - 0.02, A.piso - 0.06, z], 0.02, 8); }); if (mt0.assoalho === 'as2') cx('ferro', 0.8, 0.014, F - zt - 0.9, 0, y0 - 0.09, -0.1, 0.004); }
-    if (e.guincho.forca) { const oc = mt0.parachoque === 'pc0' && mt0.guincho === 'gu1', y = yb + (oc ? 0.0 : mt0.parachoque === 'pc1' ? 0.2 : 0.14), z = F - (oc ? 0.17 : 0.05); cx('ferro', 0.6, 0.012, 0.18, 0, y - 0.065, z, 0.004); tb('ferro', [-0.15, y, z], [0.15, y, z], 0.045, 14); for (let i = 0; i < 13; i++) { const g = new THREE.TorusGeometry(0.05, 0.0075, 5, 16); g.rotateY(Math.PI / 2); g.translate(-0.13 + i * 0.0216, y, z); this.bota('cromo', g); } this.par(() => { tb('ferro', [0.15, y, z], [0.165, y, z], 0.072, 18); tb('preto', [0.165, y, z], [0.3, y, z], 0.062, 18); }); if (!oc) cx('preto', 0.2, 0.07, 0.09, 0.02, y + 0.085, z, 0.015); if (oc) { cx('preto', 0.22, 0.05, 0.02, 0, yb - 0.085, F + 0.02, 0.008); cx('xadrez', 0.03, 0.05, 0.03, 0, yb - 0.09, F + 0.045, 0.01); } else cx('ferro', 0.24, 0.055, 0.02, 0, y - 0.0, z + 0.105, 0.008); }
     this.ganchoZ = F + 0.12; this.ganchoY = yb + 0.12 - cgm;
+    if (e.guincho.forca) { // parafusado em cima do para-choque; o básico cabe escondido atrás do original
+      const pc = mt0.parachoque, oc = pc === 'pc0' && mt0.guincho === 'gu1' && !A.cam, G = guincho(mt0.guincho, oc), [sb, av] = !oc && pc === 'pc0' && APOIO[e.carroceria] || [0, 0], y = oc ? yb - 0.09 : yb + (pc === 'pc1' ? 0.137 : pc === 'pc2' ? 0.18 : 0.08 + sb) + G.base, z = F + (oc ? 0.03 : pc === 'pc2' ? -0.04 : av - 0.05);
+      if (!oc) cx('ferro', 0.6, 0.012, 0.2, 0, y - G.base, z, 0.004); if (av) this.par(() => cx('ferro', 0.02, 0.07, 0.16, 0.2, y - G.base - 0.035, z - 0.02, 0.004)); this.gancha = [G.corpo, G.ponta].map(g => { g.translate(0, y - cgm, z); this.lixo.push(g); const m = new THREE.Mesh(g, this.mKit); m.castShadow = m.receiveShadow = m.userData.ao = true; this.corpo.add(m); return m; }); this.ganchoY = y - cgm; this.ganchoZ = z + G.boca;
+    }
 
     // ---- teto
     if (mt0.luz === 'lu2') { cx('preto', lb * 0.84, 0.085, 0.07, 0, yt + 0.1, zs + 0.08, 0.015); for (let i = 0; i < 18; i++) this.placa('farol', lb * 0.84 / 20, 0.05, 0.006, 0.006, (i - 8.5) * lb * 0.82 / 18, yt + 0.1, zs + 0.117); this.par(() => tb('preto', [lb * 0.4, yt - 0.03, zs + 0.04], [lb * 0.4, yt + 0.1, zs + 0.07], 0.012)); }
@@ -135,7 +139,7 @@ export class ModeloJipe {
     // farol de verdade para a noite
     this.farol = new THREE.SpotLight('#fff0cf', 0, 75, 0.62, 0.7, 1.1); this.farol.position.set(0, 0.35, F + 0.1); this.farol.target.position.set(0, -0.6, F + 12); this.corpo.add(this.farol, this.farol.target);
     // cabo do guincho
-    this.cabo = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 1, 6), new THREE.MeshStandardMaterial({ color: '#d8d4c8', roughness: 0.35, metalness: 0.7 })); this.cabo.visible = false; this.cabo.frustumCulled = false;
+    const cb = CABO(mt0.guincho); this.cabo = new THREE.Mesh(new THREE.CylinderGeometry(cb.r, cb.r, 1, 8), new THREE.MeshStandardMaterial({ color: cb.cor, roughness: cb.asp, metalness: cb.metal })); this.cabo.visible = false; this.cabo.frustumCulled = false;
     this.cinta = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.1, 12, 1, true), new THREE.MeshStandardMaterial({ color: '#ffb020', roughness: 0.8, side: THREE.DoubleSide })); this.cinta.visible = false;
     // sombra dos cantos: maquete da carroceria e do chassi
     { const L = this.corpo.children.filter(m => m.isMesh && m.userData.ao).map(m => ({ g: m.geometry })); L.push({ g: this.baixo.fixoGeo }); const cx3 = new THREE.Box3(); for (const l of L) { l.g.computeBoundingBox(); cx3.union(l.g.boundingBox); } cx3.expandByScalar(0.05); const Q = maquete(L, cx3); this.lixo.push(Q.T); this.u.tAO.value = Q.T; this.u.uA0.value.copy(Q.o); this.u.uA1.value.copy(Q.t); this.u.uAc.value = Q.c; }
@@ -274,7 +278,7 @@ torno3(m, L, N = 40, ang = 0.7) { const p = []; for (let i = 0; i < L.length - 1
     this.baixo.mostra(); this.grupo.updateMatrixWorld(); this.u.uInv.value.copy(this.corpo.matrixWorld).invert();
     this.carga?.anda(j, dt);
     const rol = -j.X[1]; this.zeca.rotation.z += (rol * 0.8 - this.zeca.rotation.z) * Math.min(1, dt * 5); this.zeca.rotation.x += (-j.Z[1] * 0.35 - this.zeca.rotation.x) * Math.min(1, dt * 5);
-    const g = j.guincho; this.cabo.visible = this.cinta.visible = !!g;
+    const g = j.guincho; this.cabo.visible = this.cinta.visible = !!g; if (this.gancha) this.gancha[1].visible = !g;
     if (g) { const P = new THREE.Vector3(...j.mundo(0, this.ganchoY, this.ganchoZ)), A = new THREE.Vector3(...g.A), d = A.clone().sub(P), l = d.length(); this.cabo.position.copy(P).addScaledVector(d, 0.5); this.cabo.scale.y = l; this.cabo.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); this.cinta.position.copy(A); this.cinta.scale.set(g.raio || 0.33, 1, g.raio || 0.33); }
   }
 }

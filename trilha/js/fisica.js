@@ -182,15 +182,19 @@ export class Jipe {
       }
       for (let k = 0; k < NS; k++) { const g = Math.exp((tops[k] - max) / 0.012); sw += g; st += g * tops[k]; sd += g * DS[k]; }
       const topo = st / sw, dd = sd / sw;
-      const comp0 = r.comp; r.comp = Y[1] > 0.15 ? (topo - hy) / Math.max(0.4, Y[1]) : 0;
+      const comp0 = r.comp; r.comp = Y[1] > 0.15 ? (topo - hy) / Math.max(0.4, Y[1]) : 0; const cru0 = comp0 > 0 ? r.cru : 0; r.cru = r.comp; // cru = sem o limite do batente: é ele que diz se a mola ainda está fechando
       t.amostra(hx, hz, s, yr);
       const barro = s.m, mole = s.w, m0 = s.m0, tap = s.tap, naPedra = s.p > 0.5 || s.duro; r.pedra = s.p > 0.5;
       r.barro = barro; let Fx = 0, N = 0, vl = 0;
       if (r.comp > 0) {
-        const curso = r.frente ? e.cursoD ?? e.curso : e.curso, comp = Math.min(r.comp, curso + 0.12), dc = lim((r.comp - comp0 + r.cedeu) / dt, -3, 3);
-        const mola = e.mola * (this.cedeu[r.frente ? 0 : 1] > 1 ? 0.62 : 1); N = mola * comp + e.massa * 2.1 * e.amort * (this.cedeu[r.frente ? 0 : 1] ? 0.35 : 1) * dc + (comp > curso - 0.06 ? (comp - curso + 0.06) * e.mola * 5 : 0);
+        const curso = r.frente ? e.cursoD ?? e.curso : e.curso, comp = Math.min(r.comp, curso + 0.12), dc = lim((r.comp - cru0 + r.cedeu) / dt, -3, 3);
+        const mola = e.mola * (this.cedeu[r.frente ? 0 : 1] > 1 ? 0.62 : 1); N = mola * comp + lim(e.massa * 2.1 * e.amort * (this.cedeu[r.frente ? 0 : 1] ? 0.35 : 1) * dc, -this.peso * 2.2, this.peso * 2.2) + (comp > curso - 0.06 ? (comp - curso + 0.06) * e.mola * 5 * lim(1 + dc * 1.6, 0.1, 1) : 0); // a borracha do batente come a pancada, não devolve
         if (r.frente && e.barra) N += e.barra * lim(comp - this.rodas[this.rodas.indexOf(r) ^ 1].comp, -0.2, 0.2); // barra estabilizadora
-        N = lim(N, 0, this.peso * 5); r.comp = comp; if (N > this.peso * 3 && vf > 5) this.#surra(r, (N / this.peso - 3) * dt * (vf - 5) * (this.t.areia ? 0.35 : 1)); // areia amortece
+        N = lim(N, 0, this.peso * 5); r.comp = comp;
+        const enterra = s.h - (hy + comp - R * 0.35); if (enterra > 0 && !tap) { // terra acima do meio da roda: é parede. O lado do pneu esbarra e escora, em vez de a suspensão erguer o jipe
+          const a = 0.18, h = (x, z) => t.amostra(x, z, s2, yr).h, gx = lim((h(hx + a, hz) - h(hx - a, hz)) / a / 2, -9, 9), gz = lim((h(hx, hz + a) - h(hx, hz - a)) / a / 2, -9, 9), gg = Math.hypot(gx, gz);
+          if (gg > 0.7) { const ex = -gx / gg, ez = -gz / gg, H = [hx, hy + comp, hz], V = this.velEm(H), vn = V[0] * ex + V[2] * ez, f = lim(70000 * Math.min(enterra / gg, 0.25) * lim(1.4 - vn, 0, 1) - 2600 * vn, 0, this.peso * 4), k = lim(enterra / (R * 0.5), 0, 1) * lim((gg - 0.7) / 0.8, 0, 1); N *= 1 - 0.85 * k; this.forca(H, ex * f, 0, ez * f); } }
+         if (N > this.peso * 3 && vf > 5) this.#surra(r, (N / this.peso - 3) * dt * (vf - 5) * (this.t.areia ? 0.35 : 1)); // areia amortece
         const S = this.sons; if (comp > curso - 0.05 && comp0 <= curso - 0.05 && dc > 0.3) S.batente = Math.max(S.batente, lim((dc - 0.2) / 1.8, 0.15, 1)); // fim de curso fechando: a borracha do batente
         else if (dc > 1.1 && r.firme > 0.05) S.mola = Math.max(S.mola, lim((dc - 1) / 1.9, 0.08, 1)); r.firme = (r.firme || 0) + dt; r.ar = 0;
       } else { r.ar = (r.ar || 0) + dt; if (r.ar > 0.07 && r.firme > 0.25) { this.sons.estica = Math.max(this.sons.estica, lim(0.2 + Math.abs(vf) * 0.07, 0, 1)); r.firme = 0; } r.comp = 0; } // roda despencou: amortecedor aberto até o fim
@@ -207,12 +211,15 @@ export class Jipe {
         // normal do contato
         t.amostra(hx - qz * -0.18, hz + qx * -0.18, s, yr); const ga = s.h + Math.max(s.m - r.afunda, 0);
         t.amostra(hx + qz * -0.18, hz - qx * -0.18, s2, yr); const gb = s2.h + Math.max(s2.m - r.afunda, 0);
-        const lat = tap ? 0 : lim((ga - gb) / 0.36, -0.9, 0.9), sen = lim(dd, -0.9, 0.9), cos = Math.sqrt(1 - sen * sen);
+        const lt = tap ? 0 : lim((s.h - s2.h) / 0.36, -6, 6), lat = (tap ? 0 : lim((ga - gb) / 0.36, -0.9, 0.9)) + (Math.abs(lt) > 0.9 ? // só terra firme conta como parede; beira de vala na lama ou na areia cede
+          (lt - Math.sign(lt) * 0.9) * lim(Math.abs(lt) - 0.9, 0, 1) : 0), sen = lim(dd, -0.9, 0.9), cos = Math.sqrt(1 - sen * sen);
         // (qz, -qx) aponta para a esquerda da roda
         const lx = qz, lz = -qx;
         let nx = -qx * sen + lx * lat, ny = cos, nz = -qz * sen + lz * lat; 
         const nn = Math.hypot(nx, ny, nz); nx /= nn; ny /= nn; nz /= nn;
+        if (Math.abs(lat) > 0.9) N *= lim(1.345 / Math.hypot(1, lat), 0.12, 1); // barranco em pé: a roda encosta de lado e escora, não é erguida por ele
         const P = [hx + Y[0] * r.comp - nx * R, hy + Y[1] * r.comp - ny * R, hz + Y[2] * r.comp - nz * R], V = this.velEm(P);
+        N *= lim((2.4 - V[0] * nx - V[1] * ny - V[2] * nz) / 1.2, 0, 1); // a mola não abre mais depressa que o amortecedor deixa: devolve a altura, não atira o jipe
         const fn = fx * nx + fy * ny + fz * nz; let ax = fx - nx * fn, ay = fy - ny * fn, az = fz - nz * fn; const an = Math.hypot(ax, ay, az) || 1; ax /= an; ay /= an; az /= an;
         const bx = ny * az - nz * ay, by = nz * ax - nx * az, bz = nx * ay - ny * ax;
         vl = V[0] * ax + V[1] * ay + V[2] * az; const vs = V[0] * bx + V[1] * by + V[2] * bz;
@@ -279,17 +286,19 @@ export class Jipe {
       const V = this.velEm(P), ph = s.h - P[1]; let fy = 0, at = 0; const era = toca[nb] || 0; toca[nb] = ph > 0 ? 2 : Math.max(1, era);
       if (ph > 0 && era < 2 && Math.hypot(V[0], V[2]) * 0.4 - V[1] > 0.3) S[b[3] ? 'chao' : 'casca'] = Math.max(S[b[3] ? 'chao' : 'casca'], lim((Math.hypot(V[0], V[2]) * 0.25 - V[1]) / 2.2, 0.12, 1)); else if (!era && V[1] < -0.6) S.lama = Math.max(S.lama, lim(-V[1] / 2.5, 0.15, 1));
       if (ph > 0 && s.a !== 1) rala += Math.min(1, Math.hypot(V[0], V[2]) / 1.5) * lim(ph * 30, 0, 1);
-      if (ph > 0) { fy += lim(52000 * ph - 1900 * V[1], 0, 60000); at = e.atrito; if (V[1] < -1.2) this.batida = Math.max(this.batida, -V[1]); if (b[3] && b[2] > 0 && s.a !== 1 && fy > e.massa * 4) { this.raspou += dt * (fy / (e.massa * G)) * Math.max(0, Math.hypot(V[0], V[2]) + Math.max(0, -V[1]) * 2 - 2.5) * CARTER * e.atrito; if (this.raspou > 1 && !this.furouOleo) { this.furouOleo = true; this.quebras.push('o cárter: furou na pedra e vazou óleo'); } } }
-      const lama = Math.min(pm, s.m); fy += Math.max(0, (s.a ? 24000 : 6500) * lama * (1.25 - s.w * 0.5) - 260 * V[1]); 
+      let nx = 0, ny = 1, nz = 0; if (ph > 0) { // empurra na direção do barranco: no chão é para cima, na parede é para longe dela
+        const a = 0.16, h = (x, z) => t.amostra(x, z, this.s2, P[1] + 0.25).h, gx = lim((h(P[0] + a, P[2]) - h(P[0] - a, P[2])) / a / 2, -9, 9), gz = lim((h(P[0], P[2] + a) - h(P[0], P[2] - a)) / a / 2, -9, 9); ny = 1 / Math.hypot(1, gx, gz); nx = -gx * ny; nz = -gz * ny; }
+      if (ph > 0) { const vn = V[0] * nx + V[1] * ny + V[2] * nz; fy += lim(52000 * Math.min(ph * ny, 0.3) * lim(1.6 - vn, 0, 1) - 1900 * vn, 0, 40000); at = e.atrito; if (V[1] < -1.2) this.batida = Math.max(this.batida, -V[1]); if (b[3] && b[2] > 0 && s.a !== 1 && fy > e.massa * 4) { this.raspou += dt * (fy / (e.massa * G)) * Math.max(0, Math.hypot(V[0], V[2]) + Math.max(0, -V[1]) * 2 - 2.5) * CARTER * e.atrito; if (this.raspou > 1 && !this.furouOleo) { this.furouOleo = true; this.quebras.push('o cárter: furou na pedra e vazou óleo'); } } }
+      const duro = fy, lama = Math.min(pm, s.m); fy += Math.max(0, (s.a ? 24000 : 6500) * lama * (1.25 - s.w * 0.5) - 260 * V[1]); 
       const vh = Math.hypot(V[0], V[2]), k = vh > 0.01 ? Math.min(1, vh / 0.25) / vh : 0;
       const arr = at * fy + lama * e.massa * (0.9 + e.atrito) * (1 + vh * 0.25);
-      this.forca(P, -V[0] * k * arr, fy, -V[2] * k * arr);
+      this.forca(P, duro * nx - V[0] * k * arr, fy - duro * (1 - ny), duro * nz - V[2] * k * arr);
       if (b[3] && fy > 0) pan += fy;
     }
     for (let k = 0; k < 2; k++) {
       const A = this.rodas[k * 2], B = this.rodas[k * 2 + 1], y = !k && e.ifs ? e.raio + e.alto - this.cg - e.bolaD : -(this.solta - (A.comp + B.comp) / 2) - (k ? e.bolaT : e.bolaD), P = this.mundo(0.14, y, A.z); t.amostra(P[0], P[2], s, P[1] + 0.3);
       const ph = s.h - P[1], pm = s.h + s.m - P[1], era = toca[90 + k]; toca[90 + k] = ph > 0; if (pm <= 0) continue; const V = this.velEm(P), vh = Math.hypot(V[0], V[2]), q = vh > 0.01 ? Math.min(1, vh / 0.25) / vh : 0;
-      const fy = ph > 0 ? lim(38000 * ph - 1500 * V[1], 0, 26000) : 0; if (ph > 0) { if (!era) S.diff = Math.max(S.diff, lim((Math.max(0, -V[1]) + vh * 0.35) / 2, 0.15, 1)); rala += Math.min(1, vh / 1.5) * 0.6; } const arr = fy * 0.55 + Math.min(pm, s.m) * e.massa * 0.9; this.forca(P, -V[0] * q * arr, fy, -V[2] * q * arr); pan += fy * 0.6;
+      const fy = ph > 0 ? lim(38000 * Math.min(ph, 0.3) * lim(1.6 - V[1], 0, 1) - 1500 * V[1], 0, 26000) : 0; if (ph > 0) { if (!era) S.diff = Math.max(S.diff, lim((Math.max(0, -V[1]) + vh * 0.35) / 2, 0.15, 1)); rala += Math.min(1, vh / 1.5) * 0.6; } const arr = fy * 0.55 + Math.min(pm, s.m) * e.massa * 0.9; this.forca(P, -V[0] * q * arr, fy, -V[2] * q * arr); pan += fy * 0.6;
     }
     S.raspa = Math.max(S.raspa, lim(rala, 0, 1));
     this.pancou += (lim(pan / (e.massa * G) * 1.6, 0, 1) - this.pancou) * Math.min(1, dt * 6);

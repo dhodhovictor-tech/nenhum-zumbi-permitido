@@ -5,14 +5,16 @@ import { GRUPOS, listaDe, nomeLista, camposDe, peca, acerta, montagemOriginal } 
 import { JIPES } from './jipes.js';
 import { PNEU_ANTIGO } from './pneus.js';
 import { encaixa } from './encaixe.js';
-import { INICIO, LEI } from './carreira.js';
+import { AJUDA, INICIO, LEI } from './carreira.js';
 const CAMPOS = GRUPOS.flatMap(g => g.campos.map(c => c[0])), cem = v => Math.round(v / 10) * 10;
 
 export class Garagem {
   constructor(guarda) {
     this.g = guarda; const s = guarda.le('oficina', null), d = s || {};
-    this.d = { livre: !!s && d.livre !== false, din: Number.isFinite(d.din) ? d.din : INICIO, meus: d.meus, galpao: d.galpao, est: d.est || {}, n: d.n || 0, feitas: d.feitas || {}, m: { livre: d.m?.livre || {}, carreira: d.m?.carreira || {} }, tem: d.tem || {} };
+    this.d = { livre: !!s && d.livre !== false, din: Number.isFinite(d.din) ? d.din : INICIO, meus: d.meus, galpao: d.galpao, est: d.est || {}, n: d.n || 0, feitas: d.feitas || {}, m: { livre: d.m?.livre || {}, carreira: d.m?.carreira || {} }, tem: d.tem || {}, ajuda: d.ajuda || 0 };
     this.confereSalvos(); this.migra(!!s);
+    // reforço de caixa, uma vez só, para quem já vinha jogando (garagem nova começa com o INICIO de sempre)
+    if (this.d.ajuda < 1) { if (s && (this.d.meus.length || this.d.n)) { this.d.din += AJUDA; this.ganhou = AJUDA; } this.d.ajuda = 1; if (s) this.salva(); }
   }
   salva() { this.g.poe('oficina', this.d); }
   // Montagem salva antes das regras de encaixe: tira o que não cabe na vida real e, na carreira, devolve o dinheiro

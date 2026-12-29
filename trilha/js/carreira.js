@@ -1,4 +1,5 @@
 // Regras do dinheiro na carreira. Sem tela: só contas, para dar para testar fora do navegador.
+export const AJUDA = 100000; // reforço de caixa que as garagens já começadas receberam uma vez
 export const INICIO = 25000; // com quanto se começa, para comprar o primeiro jipe
 export const LEI = { litro: 6.2, furo: 180, trator: 220, kit: 3500, guincho: 1900, revendeJipe: 0.7, revendePeca: 0.6 };
 const CONSERTO = [[/amortecedor/, 380], [/molas?/, 520], [/direção/, 450], [/ponta de eixo/, 950], [/radiador/, 600], [/cárter/, 700], [/homocin/, 650], [/semieixo/, 550], [/biela|pist/, 1800], [/junta/, 900], [/marcha/, 700]];

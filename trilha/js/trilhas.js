@@ -48,6 +48,7 @@
 // rosa: quartzito rosado da Chapada Diamantina. cha: rio de água escura, cor de chá.
 // branca: areia branca dos Lençóis. orgaos: agulhas de granito da Serra dos Órgãos no horizonte (0 a 1, tamanho).
 // blocos: pedras gigantes do Cariri a cada 100 m. saca: [[ponto de 0 a 1, lado]], pilha da Saca de Lã. salina: as fontes viram salinas do Pantanal.
+// lavoura: 'cana' ou 'cafe' plantada em linha (só com campo). pontoes: morros de granito do Espírito Santo no horizonte. tepui: Monte Roraima (com chapada; 0 a 1, tamanho).
 // granito: true espalha lajedo e pedra grande pela beira. salinas, farol, dromedarios e pico são enfeites.
 export const TRILHAS = [
   {
@@ -866,6 +867,87 @@ export const TRILHAS = [
     secoes: [
       { t: 'livre', len: 36, sobe: 1 }, { t: 'areiao', len: 56, w: 1, fundo: 0.35, sobe: 2 }, { t: 'livre', len: 22, sobe: 0 }, { t: 'pedras', len: 32, alt: 0.42, sobe: 6 }, { t: 'livre', len: 22, sobe: 0 }, { t: 'degraus', len: 28, alt: 0.56, sobe: 2, corte: 1 }, { t: 'livre', len: 30, sobe: 0, corte: 1 },
       { t: 'areiao', len: 50, w: 1, fundo: 0.36, sobe: 1, corte: 0.9 }, { t: 'livre', len: 24, sobe: -3 }, { t: 'vocoroca', len: 36, fundo: 0.5, larg: 0.82, volta: 9, sobe: 2 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'degraus', len: 30, alt: 0.72, sobe: 3, clareira: true }, { t: 'livre', len: 20, sobe: 0 }, { t: 'areiao', len: 54, w: 1, fundo: 0.36, sobe: 3 }, { t: 'livre', len: 46, sobe: 1 },
+    ],
+  },
+  {
+    uf: 'PE', id: 'catimbau', nome: 'Vale do Catimbau', nivel: 'Leve', semente: 601, premio: 2300, km: 36, estrelas: 3, fim: 'Vila',
+    desc: 'De Buíque para dentro do vale: areia solta, buraco e serrote de arenito colorido. As trilhas do parque se fazem a pé; a estrada até lá é nossa.',
+    arenal: true, arenito: true, campo: true, palha: true, solo: 'areia', chapada: true, troca: { araucaria: 'mandacaru', folhosa: 'juazeiro', xaxim: 'mandacaru' }, mata: { araucaria: 0.35, folhosa: 0.65, xaxim: 0 }, capao: 0.36, ralo: 0.24, fauna: ['boi'], clima: 'sertao', raizes: 0, pocas: 0, molhado: 0.03, regos: 1.1, fundoRego: 0.21, curva: 0.55, pedra: 0.5, capim: 0.1, lados: [0.16, -0.05], medalhas: [140, 185, 255],
+    secoes: [
+      { t: 'livre', len: 40, sobe: 1 }, { t: 'areiao', len: 44, w: 0.8, fundo: 0.23, sobe: 1 }, { t: 'livre', len: 30, sobe: 2 }, { t: 'ovos', len: 18, fundo: 0.2, sobe: 0 }, { t: 'livre', len: 30, sobe: -2 }, { t: 'pedras', len: 22, alt: 0.2, sobe: 2 }, { t: 'livre', len: 40, sobe: 0, corte: 0.6 }, { t: 'livre', len: 26, sobe: -1 },
+      { t: 'costela', len: 30, alt: 0.15 }, { t: 'livre', len: 26, sobe: 1 }, { t: 'areiao', len: 40, w: 0.86, fundo: 0.25, sobe: 1 }, { t: 'livre', len: 50, sobe: 0 },
+    ],
+  },
+  {
+    uf: 'PE', id: 'cocos', nome: 'Ladeira dos Cocos', nivel: 'Média', semente: 607, premio: 4200, km: 30, estrelas: 6, fim: 'Mirante',
+    desc: 'O jeito mais técnico de subir a Serra Negra de Bezerros: ladeira de pedra solta, lombo de granito e erosão no meio do caminho.',
+    seco: true, granito: true, blocos: 6, densa: 0.55, molhado: 0.04, mata: { araucaria: 0.06, folhosa: 0.74, xaxim: 0.2 }, clima: 'tarde', regos: 1, fundoRego: 0.21, curva: 0.65, pocas: 0, raizes: 0, pedra: 1.4, capim: 0.2, lados: [0.4, -0.2], medalhas: [165, 215, 300],
+    secoes: [
+      { t: 'livre', len: 36, sobe: 3 }, { t: 'pedras', len: 28, alt: 0.3, sobe: 5 }, { t: 'livre', len: 22, sobe: 0 }, { t: 'vocoroca', len: 32, fundo: 0.36, larg: 0.75, volta: 9, sobe: 4 }, { t: 'livre', len: 22, sobe: -1 }, { t: 'cascalho', len: 52, alt: 0.12, solto: 0.75, curvas: 3, sobe: 8 }, { t: 'livre', len: 20, sobe: 0 },
+      { t: 'lajedo', len: 34, alt: 3.2, torta: 0.35, casca: 0.16 }, { t: 'livre', len: 22, sobe: 0 }, { t: 'matacoes', len: 24, alt: 0.42, sobe: 2 }, { t: 'livre', len: 22, sobe: 1 }, { t: 'pedras', len: 28, alt: 0.34, sobe: 6 }, { t: 'livre', len: 46, sobe: 1 },
+    ],
+  },
+  {
+    uf: 'PE', id: 'engenho', nome: 'Massapê do Engenho', preparo: 2, nivel: 'Barro puro', semente: 613, premio: 7000, km: 58, estrelas: 12, fim: 'Engenho',
+    desc: 'Zona da Mata no inverno: estrada de usina no meio do canavial, moída por treminhão. Massapê preto que gruda, enche o pneu e não solta.',
+    campo: true, lavoura: 'cana', solo: 'preta', capao: 0.7, troca: { araucaria: 'coqueiro', folhosa: 'folhosa', xaxim: 'moita' }, mata: { araucaria: 0.4, folhosa: 0.6, xaxim: 0 }, clima: 'chuva', molhado: 0.5, regos: 1, fundoRego: 0.21, curva: 0.55, pocas: 1.7, fundoPoca: 0.17, raizes: 0, pedra: 0, capim: 0.2, lados: [0.2, -0.12], medalhas: [310, 405, 560],
+    secoes: [
+      { t: 'livre', len: 34, sobe: 1 }, { t: 'ovos', len: 28, fundo: 0.84, sobe: 0 }, { t: 'livre', len: 22, sobe: 2 }, { t: 'melado', len: 44, fundo: 0.26, w: 0.94, larg: 5.5, sabao: 0.42, sobe: 6 }, { t: 'livre', len: 20, sobe: -3 }, { t: 'atoleiro', len: 34, fundo: 0.84, w: 0.92, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 22, sobe: 1 },
+      { t: 'cava', len: 38, parede: 1.8, fundo: 0.52, w: 0.93, sobe: 3 }, { t: 'livre', len: 20, sobe: -2 }, { t: 'rio', len: 24, fundo: 0.7 }, { t: 'livre', len: 22, sobe: 2 }, { t: 'atoleiro', len: 30, fundo: 0.86, w: 0.93, larg: 18.5, clareira: true }, { t: 'livre', len: 20, sobe: 0 }, { t: 'melado', len: 34, fundo: 0.3, w: 0.95, larg: 5, sabao: 0.44, sobe: 6 }, { t: 'livre', len: 46, sobe: 1 },
+    ],
+  },
+  {
+    uf: 'ES', id: 'pedraazul', nome: 'Volta da Pedra Azul', nivel: 'Leve', semente: 617, premio: 2200, km: 28, estrelas: 2, fim: 'Sítio',
+    desc: 'Domingos Martins por trás do cartão-postal: carreador de café, ladeira de terra e riacho frio de serra.',
+    pontoes: 0.7, granito: true, campo: true, lavoura: 'cafe', capao: 0.44, solo: 'amarela', mata: { araucaria: 0.3, folhosa: 0.7, xaxim: 0 }, ipe: 0.18, ipeCor: 'roxo', fauna: ['boi'], clima: 'serra', molhado: 0.12, regos: 1.2, fundoRego: 0.2, curva: 0.65, pocas: 0.6, fundoPoca: 0.08, raizes: 0, pedra: 0.5, capim: 0.7, lados: [0.4, -0.22], medalhas: [150, 195, 270],
+    secoes: [
+      { t: 'livre', len: 40, sobe: 5 }, { t: 'valeta', len: 24, fundo: 0.25, sobe: 4 }, { t: 'livre', len: 32, sobe: -4 }, { t: 'rio', len: 18, fundo: 0.3 }, { t: 'livre', len: 30, sobe: 4 }, { t: 'livre', len: 48, curvas: 2, sobe: 6 }, { t: 'livre', len: 26, sobe: -3 }, { t: 'atoleiro', len: 18, fundo: 0.3, w: 0.76, larg: 4.8, lado: 0.9 },
+      { t: 'livre', len: 30, sobe: 3 }, { t: 'pedras', len: 22, alt: 0.2, sobe: 3 }, { t: 'livre', len: 46, sobe: -2 },
+    ],
+  },
+  {
+    uf: 'ES', id: 'pontoes', nome: 'Pontões Capixabas', nivel: 'Média', semente: 619, premio: 4100, km: 46, estrelas: 6, fim: 'Rampa de voo',
+    desc: 'Pancas: morro de pedra lisa de todo lado, liso feito pão. A estrada sobe por dentro do cafezal e passa por cima da própria pedra.',
+    pontoes: 1, granito: true, campo: true, lavoura: 'cafe', capao: 0.5, solo: 'minerio', troca: { araucaria: 'embauba', folhosa: 'folhosa', xaxim: 'moita' }, mata: { araucaria: 0.08, folhosa: 0.92, xaxim: 0 }, ipe: 0.15, ipeCor: 'amarelo', clima: 'sol', molhado: 0.12, regos: 1.1, fundoRego: 0.21, curva: 0.65, pocas: 0.5, fundoPoca: 0.08, raizes: 0, pedra: 1, capim: 0.4, lados: [0.42, -0.26], medalhas: [170, 220, 305],
+    secoes: [
+      { t: 'livre', len: 38, sobe: 4 }, { t: 'melado', len: 26, fundo: 0.14, w: 0.82, larg: 5, sabao: 0.32, sobe: 4 }, { t: 'livre', len: 22, sobe: 0 }, { t: 'lajedo', len: 40, alt: 4, torta: 0.35, casca: 0.15 }, { t: 'livre', len: 24, sobe: -3 }, { t: 'leito', len: 28, fundo: 0.3, laje: true }, { t: 'livre', len: 22, sobe: 3 },
+      { t: 'livre', len: 54, curvas: 3, sobe: 9 }, { t: 'vocoroca', len: 28, fundo: 0.34, larg: 0.75, volta: 9, sobe: 3 }, { t: 'livre', len: 22, sobe: 0 }, { t: 'lateral', len: 26, tomba: 0.26 }, { t: 'livre', len: 22, sobe: 0 }, { t: 'lajedo', len: 34, alt: 3.4, torta: -0.3, casca: 0.15 }, { t: 'livre', len: 46, sobe: 1 },
+    ],
+  },
+  {
+    uf: 'ES', id: 'teresa', nome: 'Serra de Santa Teresa', preparo: 1, nivel: 'Pesada', semente: 631, premio: 5600, km: 54, estrelas: 9, fim: 'Vila',
+    desc: 'Da baixada até a terra dos colibris por dentro da mata, um dia depois da chuva: encosta em pé, barro amarelo e pedra lisa escondida nele.',
+    pontoes: 0.5, granito: true, solo: 'amarela', troca: { araucaria: 'embauba', folhosa: 'folhosa', xaxim: 'xaxim' }, mata: { araucaria: 0.16, folhosa: 0.58, xaxim: 0.26 }, ipe: 0.14, ipeCor: 'roxo', clima: 'neblina', molhado: 0.36, regos: 1.3, fundoRego: 0.23, curva: 0.8, pocas: 1.3, fundoPoca: 0.13, raizes: 1, pedra: 1, capim: 0.3, lados: [0.6, -0.4], medalhas: [230, 300, 415],
+    secoes: [
+      { t: 'livre', len: 34, sobe: 4 }, { t: 'melado', len: 34, fundo: 0.22, w: 0.9, larg: 5, sabao: 0.42, sobe: 6 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'pedras', len: 28, alt: 0.42, sobe: 5 }, { t: 'livre', len: 20, sobe: -3 }, { t: 'atoleiro', len: 28, fundo: 0.64, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 20, sobe: 2 },
+      { t: 'livre', len: 56, curvas: 3, sobe: 9 }, { t: 'valeta', len: 30, fundo: 0.44, sobe: 4 }, { t: 'livre', len: 18, sobe: 0 }, { t: 'ovos', len: 26, fundo: 0.7, sobe: 0 }, { t: 'livre', len: 18, sobe: 0 }, { t: 'melado', len: 32, fundo: 0.24, w: 0.92, larg: 5, sabao: 0.44, sobe: -5 }, { t: 'livre', len: 46, sobe: 2 },
+    ],
+  },
+  {
+    uf: 'RR', id: 'lavrado', nome: 'Lavrado de Normandia', nivel: 'Leve', semente: 641, premio: 2500, km: 80, estrelas: 3, fim: 'Fazenda',
+    desc: 'O campo sem fim de Roraima: capim até onde a vista alcança, buriti marcando onde tem igarapé e as serras lá na fronteira.',
+    campo: true, varzea: true, chapada: true, troca: { araucaria: 'buriti', folhosa: 'torta', xaxim: 'moita' }, raizes: 0, tepui: 0.45, palha: true, capao: 0.62, ralo: 0.05, mata: { araucaria: 0.4, folhosa: 0.6, xaxim: 0 }, fauna: ['ema', 'arara', 'boi'], cupim: 6, clima: 'cerrado', molhado: 0.08, regos: 1, fundoRego: 0.2, curva: 0.35, pocas: 0.5, fundoPoca: 0.08, pedra: 0.3, capim: 0.7, lados: [0.05, -0.03], medalhas: [140, 185, 255],
+    secoes: [
+      { t: 'livre', len: 44, sobe: 0 }, { t: 'cascalho', len: 28, alt: 0.09, solto: 0.6, sobe: 1 }, { t: 'livre', len: 36, sobe: -1 }, { t: 'ponte', len: 18, furo: 0.32 }, { t: 'livre', len: 34, sobe: 1 }, { t: 'banhado', len: 30, fundo: 0.24, w: 0.6 }, { t: 'livre', len: 34, sobe: 0 }, { t: 'ovos', len: 18, fundo: 0.2 },
+      { t: 'livre', len: 32, sobe: -1 }, { t: 'rio', len: 20, fundo: 0.36 }, { t: 'livre', len: 50, sobe: 1 },
+    ],
+  },
+  {
+    uf: 'RR', id: 'tepequem', nome: 'Garimpo do Tepequém', nivel: 'Média', semente: 643, premio: 4300, km: 90, estrelas: 7, fim: 'Vila',
+    desc: 'A serra que já foi de diamante. Asfalto nenhum: laje, cascalho de garimpo revirado e igarapé de fundura que muda com a chuva.',
+    campo: true, chapada: true, troca: { araucaria: 'buriti', folhosa: 'torta', xaxim: 'moita' }, raizes: 0, tepui: 0.6, quartzito: true, palha: true, solo: 'minerio', capao: 0.4, mata: { araucaria: 0.14, folhosa: 0.8, xaxim: 0.06 }, fauna: ['arara'], cupim: 2, clima: 'tarde', molhado: 0.12, regos: 1.1, fundoRego: 0.21, curva: 0.6, pocas: 0.5, fundoPoca: 0.08, pedra: 1.3, capim: 0.4, lados: [0.3, -0.14], medalhas: [175, 230, 315],
+    secoes: [
+      { t: 'livre', len: 38, sobe: 3 }, { t: 'cascalho', len: 50, alt: 0.13, solto: 0.75, curvas: 2, sobe: 6 }, { t: 'livre', len: 22, sobe: -2 }, { t: 'rio', len: 24, fundo: 0.5, varia: [0.4, 0.62] }, { t: 'livre', len: 24, sobe: 2 }, { t: 'laje', len: 30, alt: 0.28, limo: 0.1, torta: 0.4, sobe: 4 }, { t: 'livre', len: 22, sobe: 0 },
+      { t: 'ovos', len: 20, fundo: 0.3, sobe: 0 }, { t: 'livre', len: 22, sobe: 0 }, { t: 'vocoroca', len: 32, fundo: 0.36, larg: 0.75, volta: 9, sobe: 3 }, { t: 'livre', len: 22, sobe: -2 }, { t: 'pedras', len: 28, alt: 0.34, sobe: 5 }, { t: 'livre', len: 46, sobe: 1 },
+    ],
+  },
+  {
+    uf: 'RR', id: 'uiramuta', nome: 'RR-171 até Uiramutã', preparo: 2, nivel: 'Expedição', semente: 647, premio: 8600, km: 160, estrelas: 16, fim: 'Uiramutã',
+    desc: 'O município mais ao norte do Brasil, no inverno de lá: serra de pedra, ponte de madeira caída, igarapé cheio e o Monte Roraima no fundo.',
+    campo: true, chapada: true, troca: { araucaria: 'buriti', folhosa: 'torta', xaxim: 'moita' }, raizes: 0, tepui: 1, quartzito: true, solo: 'minerio', rodovia: ['RR-171', 'km 86'], capao: 0.46, mata: { araucaria: 0.12, folhosa: 0.82, xaxim: 0.06 }, clima: 'chuva', molhado: 0.46, regos: 1.1, fundoRego: 0.23, curva: 0.55, pocas: 1.4, fundoPoca: 0.16, pedra: 1.1, capim: 0.4, lados: [0.26, -0.14], medalhas: [360, 475, 650],
+    secoes: [
+      { t: 'livre', len: 34, sobe: 1 }, { t: 'atoleiro', len: 34, fundo: 0.84, w: 0.92, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 22, sobe: 2 }, { t: 'pedras', len: 34, alt: 0.46, sobe: 7 }, { t: 'livre', len: 26, sobe: -3 }, { t: 'ponte', len: 22, furo: 0.7, desvio: 1, vau: 0.55, lama: 0.22 }, { t: 'livre', len: 30, sobe: 1 },
+      { t: 'ovos', len: 28, fundo: 0.86, sobe: 0 }, { t: 'livre', len: 22, sobe: -1 }, { t: 'rio', len: 32, fundo: 0.85, varia: [0.7, 1.05] }, { t: 'livre', len: 24, sobe: 3 }, { t: 'degraus', len: 30, alt: 0.86, sobe: 3, clareira: true }, { t: 'livre', len: 22, sobe: 0 }, { t: 'melado', len: 36, fundo: 0.3, w: 0.95, larg: 5, sabao: 0.44, sobe: 6 }, { t: 'livre', len: 46, sobe: 1 },
     ],
   },
 ];

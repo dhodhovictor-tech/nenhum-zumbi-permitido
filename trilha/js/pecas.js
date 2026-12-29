@@ -50,6 +50,8 @@ export const PECAS = {
     { id: 'mwm412', elet: 1, nome: 'MWM Acteon 4.12 TCE 4.8', info: '4 cilindros, turbodiesel (Marruá AM300)', comb: 'd', cil: 4, cv: 150, rCv: 2200, kgfm: 56.1, rT: 1300, pl: 1700, corte: 2700, lenta: 700, massa: 430, preco: 52000, fab: { bar: 1.5, a: 600, b: 1200, ic: 1 }, ok: 1, c: 88, casa: ['fs4205'] },
     { id: 'isb59', elet: 1, nome: 'Cummins ISB 5.9 24V', info: '6 cilindros, turbodiesel (Ram 2500 até 2009)', comb: 'd', cil: 6, cv: 330, rCv: 2900, kgfm: 83, rT: 1600, pl: 2500, corte: 3300, lenta: 750, massa: 490, preco: 98000, fab: { bar: 2, a: 750, b: 1500, ic: 1 }, ok: 1, c: 108, casa: ['re48', 'rfe68'] },
     { id: 'isb67', elet: 1, nome: 'Cummins ISB 6.7 24V', info: '6 cilindros, turbodiesel de geometria variável (Ram 2500)', comb: 'd', cil: 6, cv: 330, rCv: 2800, kgfm: 104, rT: 1600, pl: 2100, corte: 3200, lenta: 700, massa: 500, preco: 135000, fab: { bar: 2.1, a: 650, b: 1400, ic: 1 }, ok: 1, c: 110, casa: ['rfe68', 're48'] },
+    { id: 'f1c', elet: 1, nome: 'FPT F1C 3.0 16V', info: '4 cilindros, turbodiesel de geometria variável (Iveco Daily)', comb: 'd', cil: 4, cv: 170, rCv: 3500, kgfm: 40.8, rT: 1250, pl: 2800, corte: 4300, lenta: 750, massa: 255, preco: 34000, fab: { bar: 1.6, a: 600, b: 1250, ic: 1 }, ok: 1, c: 72, casa: ['zf6s400'] },
+    { id: 'b30', nome: 'Volvo B30A 3.0', info: '6 cilindros, gasolina, dois carburadores (C303)', comb: 'g', cil: 6, cv: 117, rCv: 4250, kgfm: 21, rT: 2500, corte: 5200, lenta: 750, massa: 190, preco: 12500, ok: 1, c: 82, carb: 1, casa: ['zfs418'] },
     // caminhão
     { id: 'om352u', cam: 1, nome: 'Mercedes OM-352 5.7 do Unimog', info: '6 cilindros, diesel aspirado (Unimog 406)', comb: 'd', cil: 6, cv: 110, rCv: 2550, kgfm: 36, rT: 1600, corte: 2850, lenta: 600, massa: 430, preco: 24000, ok: 1, c: 100, casa: ['ug227', 'ug340', 'g340', 'cl390'] },
     { id: 'om352', cam: 1, nome: 'Mercedes OM-352 5.7', info: '6 cilindros, diesel aspirado (LA-1113, EE-15)', comb: 'd', cil: 6, cv: 130, rCv: 2800, kgfm: 37, rT: 1700, corte: 3100, lenta: 600, massa: 430, preco: 28000, ok: 1, c: 100, casa: ['ug227', 'ug340', 'g340', 'cl390'] },
@@ -146,6 +148,8 @@ export const PECAS = {
     { id: 'zf420', nome: 'ZF S5-420, 5 marchas', info: 'F-250: primeira curta e quinta longa', m: [5.72, 2.94, 1.61, 1, 0.76], re: 5.24, seg: 66, massa: 98, preco: 14500, ok: 1, c: 62, casa: ['bw1356'] },
     { id: 're48', auto: 1, nome: 'Chrysler 48RE, automático de 4', info: 'Ram 5.9: forte, mas de poucas marchas', m: [2.45, 1.45, 1, 0.69], re: 2.21, seg: 105, massa: 142, preco: 24000, ok: 1, c: 76, casa: ['nv271'] },
     { id: 'rfe68', auto: 1, nome: 'Chrysler 68RFE, automático de 6', info: 'Ram 2500 6.7', m: [3.231, 1.837, 1.41, 1, 0.816, 0.625], re: 4.444, seg: 125, massa: 150, preco: 32000, ok: 1, c: 78, casa: ['nv271'] },
+    { id: 'zf6s400', nome: 'ZF 6S400, 6 marchas', info: 'Iveco Daily: sexta longa para a estrada', m: [5.373, 3.154, 2.041, 1.365, 1, 0.791], re: 4.838, seg: 49, massa: 62, preco: 13000, ok: 1, c: 56, casa: ['bremach'] },
+    { id: 'zfs418', nome: 'ZF S4-18/3, 4 marchas', info: 'Volvo C303', m: [3.83, 2.17, 1.4, 1], re: 4.14, seg: 33, massa: 48, preco: 6200, ok: 1, c: 42, casa: ['fd51'] },
     // caminhão
     { id: 'ug227', cam: 1, nome: 'Mercedes UG 2/27, 6 marchas', info: 'Unimog 406', m: [6.29, 3.45, 2.21, 1.56, 1.24, 1], re: 6.0, seg: 62, massa: 150, preco: 22000, ok: 1, c: 58, casa: ['cxu406'] },
     { id: 'ug340', cam: 1, nome: 'Mercedes UG 3/40, 8 marchas', info: 'Unimog U1300L: quatro marchas em dois grupos, estrada e trabalho', m: [2.84, 1.97, 1.38, 1], re: 2.66, seg: 82, massa: 175, preco: 34000, ok: 1, c: 62, casa: ['cxu435', 'cxu435s'] },
@@ -177,6 +181,8 @@ export const PECAS = {
     { id: 'atlas38', nome: 'Atlas 3.8', info: 'Alumínio, redução funda', alta: 1, baixa: 3.8, seg: 4200, massa: 45, preco: 21000, c: 24 },
     { id: 'bw1356', nome: 'BorgWarner 1356', info: 'F-250, F-4000 e Marruá AM300: por alavanca', alta: 1, baixa: 2.69, porte: 1250, seg: 4700, massa: 42, preco: 8800, ok: 1, c: 30 },
     { id: 'nv271', nome: 'New Venture NV271', info: 'Ram 2500: engate elétrico, corrente larga', alta: 1, baixa: 2.72, porte: 1700, seg: 6200, massa: 58, preco: 14500, ok: 1, c: 32 },
+    { id: 'bremach', nome: 'Iveco Daily 4x4, três velocidades', info: 'Super-reduzida de 3,86 e tração nas quatro o tempo todo', alta: 1, baixa: 3.86, porte: 1700, seg: 5600, massa: 74, preco: 21000, ok: 1, c: 34 },
+    { id: 'fd51', nome: 'Volvo FD51', info: 'C303: engata a dianteira a vácuo, com o carro andando', alta: 1, baixa: 2.39, seg: 3600, massa: 46, preco: 7500, ok: 1, c: 28 },
     { id: 'cxu406', cam: 1, nome: 'Unimog 406, grupo cascata', info: 'Dentro da carcaça do câmbio: anda no passo de gente a pé', alta: 1, baixa: 5.53, seg: 9000, massa: 60, preco: 16000, ok: 1, c: 8 },
     { id: 'cxu435', cam: 1, nome: 'Unimog 435, grupo de trabalho', info: 'Junto do câmbio: dobra as quatro marchas em oito', alta: 1, baixa: 3.37, seg: 9000, massa: 60, preco: 18000, ok: 1, c: 8 },
     { id: 'cxu435s', cam: 1, nome: 'Unimog 435, super-reduzida', info: 'Grupo cascata de fábrica, opcional: reduz ainda mais', alta: 1, baixa: 5.76, seg: 9000, massa: 72, preco: 39000, ok: 1, c: 8 },
@@ -218,7 +224,9 @@ export const PECAS = {
     { id: 'dana80', nome: 'Dana 80', info: 'Traseiro da F-4000 e da F-350: coroa 11,25", flutuante', so: 'traseiro', cap: 34000, porte: 1700, coroa: 11.25, bola: 0.188, massa: 215, preco: 19000, larg: 174, pn: 42, hd: 44, ok: 1, rel: [3.54, 5.38] },
     { id: 'aam925', nome: 'AAM 9,25" rígido', info: 'Dianteiro da Ram 2500, cruzeta 1555', so: 'dianteiro', cap: 20500, porte: 1700, coroa: 9.25, bola: 0.155, massa: 142, preco: 12500, larg: 174, pn: 37, hd: 40, rel: [3.42, 4.56] },
     { id: 'aam115', nome: 'AAM 11,5"', info: 'Traseiro da Ram 2500: coroa enorme, 30 estrias', so: 'traseiro', cap: 32000, porte: 1700, coroa: 11.5, bola: 0.184, massa: 178, preco: 15500, larg: 174, pn: 40, rel: [3.42, 4.56] },
+    { id: 'carraro', nome: 'Carraro da Daily 4x4', info: 'Flutuante, feito para sete toneladas', cap: 27000, porte: 1700, coroa: 10.6, bola: 0.172, massa: 168, preco: 24000, larg: 172, pn: 38.5, hd: 40, rel: [4.88, 4.88] },
     { id: 'portal', nome: 'Pórtico (Unimog 404)', info: 'Eixo acima da roda: 13 cm a mais de vão', cap: 17500, coroa: 9.0, bola: 0.14, sobe: 0.13, massa: 180, preco: 32000, larg: 163, corte: 0, pn: 40, rel: [7.17, 7.17] },
+    { id: 'portalv', nome: 'Pórtico do Volvo C303', info: 'Eixo acima da roda e leve: o preferido de quem monta protótipo', cap: 15500, coroa: 8.2, bola: 0.142, sobe: 0.085, massa: 142, preco: 38000, larg: 154, corte: 0, pn: 40, hd: 42, rel: [5.99, 7.1] },
     // caminhão
     { id: 'portal406', cam: 1, nome: 'Pórtico do Unimog 406', info: 'Redução no cubo da roda, com cardã dentro do tubo', cap: 30000, coroa: 9.5, bola: 0.155, sobe: 0.105, massa: 230, preco: 42000, larg: 156, corte: 0, pn: 44, rel: [6.53, 6.53] },
     { id: 'portal435', cam: 1, nome: 'Pórtico do Unimog 435', info: 'U1300L: cubo redutor largo, o eixo que manda nas expedições', cap: 42000, coroa: 11, bola: 0.16, sobe: 0.11, massa: 305, preco: 64000, larg: 186, corte: 0, pn: 48, rel: [6.06, 6.53] },
@@ -226,7 +234,7 @@ export const PECAS = {
     { id: 'ehl4', cam: 1, nome: 'Mercedes HL4', info: 'Traseiro do LA-1113: coroa de caminhão, bola grande que raspa', so: 'traseiro', cap: 40000, coroa: 14, bola: 0.2, massa: 390, preco: 21000, larg: 178, corte: 0, pn: 46, rel: [4.88, 5.71] },
     { id: 'ee15', cam: 1, nome: 'Engesa pesado', info: 'EE-15: carcaça de blindado, feita no Brasil', cap: 40000, coroa: 12.5, bola: 0.174, massa: 330, preco: 28000, larg: 176, corte: 0, pn: 46, rel: [5.57, 6.14] },
   ],
-  relacao: [3.08, 3.42, 3.54, 3.69, 3.7, 3.73, 3.92, 4.09, 4.11, 4.27, 4.56, 4.64, 4.78, 4.88, 5.13, 5.29, 5.38, 5.57, 5.71, 5.86, 6.06, 6.14, 6.17, 6.53, 7.17].map(r => ({ id: r, cam: [5.57, 6.06, 6.14, 6.53].includes(r) ? 1 : 0, nome: r.toFixed(2).replace('.', ',') + ':1', info: r < 4 ? 'Longa: mais final, menos força' : r < 4.95 ? 'Média' : 'Curta: mais força, menos final', preco: 1600 })),
+  relacao: [3.08, 3.42, 3.54, 3.69, 3.7, 3.73, 3.92, 4.09, 4.11, 4.27, 4.56, 4.64, 4.78, 4.88, 5.13, 5.29, 5.38, 5.57, 5.71, 5.86, 5.99, 6.06, 6.14, 6.17, 6.53, 7.1, 7.17].map(r => ({ id: r, cam: [5.57, 6.06, 6.14, 6.53].includes(r) ? 1 : 0, nome: r.toFixed(2).replace('.', ',') + ':1', info: r < 4 ? 'Longa: mais final, menos força' : r < 4.95 ? 'Média' : 'Curta: mais força, menos final', preco: 1600 })),
   semieixo: [
     { id: 'se0', nome: 'Original', info: 'Aço comum, de fábrica', preco: 0 },
     { id: 'se1', nome: 'Cromo-moly 4340', info: 'Forjado, com cruzeta reforçada: aguenta pneu maior', preco: 6800 },
@@ -239,6 +247,7 @@ export const PECAS = {
     { id: 'bl3', nome: 'Locker mecânico', info: 'Trava sozinho; puxa na curva', trava: 0.85, preco: 4200 },
     { id: 'bl6', nome: 'Selectraction', info: 'Só no Gurgel: uma alavanca freia a roda que patina e a força vai para a outra', trava: 0.72, liga: 1, tras: 1, preco: 900 },
     { id: 'bl7', cam: 1, nome: 'Bloqueio do Unimog', info: 'De fábrica nos pórticos: liga no botão e trava 100%', trava: 1, liga: 1, massa: 6, preco: 9500 },
+    { id: 'bl8', nome: 'Bloqueio a vácuo do C303', info: 'De fábrica no pórtico do Volvo: liga no botão e trava 100%', trava: 1, liga: 1, massa: 3, preco: 5400 },
     { id: 'bl4', nome: 'Soldado', info: 'Barato e bruto: 100% travado, sempre', trava: 1, preco: 350 },
   ],
   pneu: PNEUS,

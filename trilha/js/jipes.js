@@ -201,6 +201,20 @@ export const JIPES = [
     orig: { motor: 'isb67', cambio: 'rfe68', caixa: 'nv271', dianteiro: 'aam925', traseiro: 'aam115', relacao: 3.73, pneu: 'at33r', bloqT: 'bl1', embreagem: 'emb0' },
     vao: { c: 112, max: 118, kg: 540, larg: 84, cambio: 190 }, semRel: 37, pneuMax: 37, pneuCorte: 40, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['isb59'], cambio: ['re48'] },
   },
+  {
+    id: 'daily', nome: 'Iveco Daily 4x4', base: 'Iveco Daily 55S17W 4x4, cabine simples e carroceria de alumínio, 2016', tipo: 'longo', carroceria: 'daily', aro: 16, roda: { des: 'daily', furos: 6, janelas: 10, tam: [0.05, 0.075] }, corRoda: '#b4b8ba', cor: '#dfe2e2', preco: 260000, gr: 2,
+    desc: 'Pneu 36, super-reduzida e bloqueio nas duas pontas, tudo de fábrica. Quem atravessa o mundo monta a casa em cima dela; na trilha apertada, cuidado com a altura.',
+    massa: 3380, entre: 3.05, bitola: 1.74, larg: 2.05, comp: 5.55, livre: 0.62, raio0: 0.4585, mola: 74000, boca: 1.05, alto: 0.19, esterco: 1.13, teto: 0.68, olho: [1.12, 0.62], folgaR: 0.014,
+    orig: { motor: 'f1c', cambio: 'zf6s400', caixa: 'bremach', dianteiro: 'carraro', traseiro: 'carraro', relacao: 4.88, pneu: 'xzl-361', bloqD: 'bl5', bloqT: 'bl5', embreagem: 'emb0', snorkel: 'sn1' },
+    vao: { c: 84, max: 94, kg: 420, larg: 78, cambio: 150 }, semRel: 38.5, pneuMax: 38.5, pneuCorte: 40, capota: 'te3', tetos: ['te0', 'te3'], direto: {},
+  },
+  {
+    id: 'c303', nome: 'Volvo C303', base: 'Volvo C303 (TGB 11) do exército sueco, 1977', tipo: 'longo', carroceria: 'c303', aro: 16, roda: { des: 'c303', furos: 8, janelas: 8, tam: [0.05, 0.075] }, corRoda: '#4a5340', cor: '#56614a', preco: 145000,
+    desc: 'O furgão que ganhou fama nos protótipos: eixo pórtico, bloqueio a vácuo nas duas pontas e só 2.250 kg. O motor a gasolina é fraco; o resto é covardia.',
+    massa: 2250, entre: 2.3, bitola: 1.56, larg: 1.93, comp: 4.35, livre: 0.66, raio0: 0.4407, mola: 49500, boca: 0.98, alto: 0.12, esterco: 1.02, teto: 0.54, olho: [0.93, 1.08], folgaR: 0.052,
+    orig: { motor: 'b30', cambio: 'zfs418', caixa: 'fd51', dianteiro: 'portalv', traseiro: 'portalv', relacao: 5.99, pneu: 'ps22-347', bloqD: 'bl8', bloqT: 'bl8', embreagem: 'emb0' },
+    vao: { c: 84, max: 94, kg: 340, larg: 78, cambio: 105 }, semRel: 40, pneuMax: 40, pneuCorte: 42, capota: 'te3', tetos: ['te0', 'te3'], direto: {},
+  },
   // ---- caminhões 4x4. cam: peça de caminhão, aro 20. unimog: câmbio, caixa e eixos são um conjunto só.
   // alto: quanto o centro de massa sobe além do de um jipe; teto: quanto a cabine passa; folgaR: folga a mais na caixa de roda (m)
   {

@@ -39,6 +39,8 @@ export function confere(j, m) {
   if (j.cam && !dir('motor', M.id) && M.kgfm < 32) nao(['motor'], `${Math.round(M.kgfm)} kgfm não tira ${j.massa.toLocaleString('pt-BR')} kg do lugar.`);
   if (j.cam && !dir('cambio', C.id) && (C.seg < 60 || C.auto)) nao(['cambio'], 'Câmbio de jipe: o primeiro atoleiro com esse peso arranca os dentes.');
   if (j.cam && !j.unimog) { for (const c of ['cambio', 'caixa']) if (/^(ug|cxu)/.test(m[c])) nao([c], 'Peça do Unimog: o cardã sai dela dentro de um tubo, não serve em chassi comum.'); for (const c of ['dianteiro', 'traseiro']) if (!dir(c, m[c]) && peca(c, m[c]).cap < j.massa * 8) nao([c], `Eixo de Unimog pequeno: ${j.massa.toLocaleString('pt-BR')} kg é demais para ele.`); }
+  // o C303: bloqueio e relação só servem no pórtico dele, e o tambor de 355 mm pede roda 16
+  for (const [b, c] of [['bloqD', 'dianteiro'], ['bloqT', 'traseiro']]) { if (m[b] === 'bl8' && m[c] !== 'portalv') nao([b, c], 'Só existe para o eixo de pórtico do Volvo C303.'); if ([5.99, 7.1].includes(+m.relacao) !== (m[c] === 'portalv')) nao(['relacao', c], m[c] === 'portalv' ? 'O pórtico do Volvo só tem 5,99 e 7,10.' : 'Relação do pórtico do Volvo C303.'); if (m[c] === 'portalv' && pn.aro < 16) nao(['pneu', c], 'O tambor do pórtico Volvo tem 355 mm: roda menor que aro 16 não entra.'); }
   for (const [b, c] of [['bloqD', 'dianteiro'], ['bloqT', 'traseiro']]) if (m[b] === 'bl7' && !peca(c, m[c]).sobe) nao([b, c], 'Só existe para o eixo de pórtico do Unimog.');
   // motor no cofre
   if (!dir('motor', M.id)) {
@@ -116,8 +118,9 @@ export function ajusta(j, m, campo) {
   if (campo === 'cambio' && peca('cambio', m.cambio).auto) { if (m.embreagem !== 'emb0') { m.embreagem = 'emb0'; foi.push('conversor de torque'); } if (m.guincho === 'gu6') { m.guincho = 'gu2'; foi.push('guincho elétrico'); } }
   if (campo === 'dianteiro' || campo === 'traseiro') {
     const outro = campo === 'dianteiro' ? 'traseiro' : 'dianteiro', a = peca(campo, m[campo]), b = peca(outro, m[outro]);
-    if (!!a.sobe !== !!b.sobe) { m[outro] = a.sobe ? a.id : o[outro]; foi.push(outro); }
-    const [x, y] = relacoes(m), r = +m.relacao; if (x <= y && (r < x || r > y)) { m.relacao = PECAS.relacao.map(q => q.id).filter(q => q >= x && q <= y).sort((p, q) => Math.abs(p - r) - Math.abs(q - r))[0]; foi.push('relacao'); }
+    if (!!a.sobe !== !!b.sobe || (a.sobe && a.id !== b.id && [a.id, b.id].includes('portalv'))) { m[outro] = a.sobe ? a.id : peca(outro, o[outro]).sobe ? (a.so ? 'dana60' : a.id) : o[outro]; foi.push(outro); }
+    for (const [q, c] of [['bloqD', 'dianteiro'], ['bloqT', 'traseiro']]) if (m[q] === 'bl8' && m[c] !== 'portalv') { m[q] = 'bl0'; foi.push(q); }
+    const [x, y] = relacoes(m), r = +m.relacao, vo = m.dianteiro === 'portalv', serve = q => q >= x && q <= y && [5.99, 7.1].includes(q) === vo; if (x <= y && !serve(r)) { m.relacao = PECAS.relacao.filter(q => j.cam || !q.cam).map(q => q.id).filter(serve).sort((p, q) => Math.abs(p - r) - Math.abs(q - r))[0]; foi.push('relacao'); }
     if (m.semieixo === 'se1' && ![m.dianteiro, m.traseiro].some(id => peca('dianteiro', id).hd)) { m.semieixo = 'se0'; foi.push('semieixo'); }
   }
   if ((campo === 'turbo' || campo === 'motor') && m.turbo === 'tb0' && m.intercooler === 'ic1' && !peca('motor', m.motor).fab) { m.intercooler = 'ic0'; foi.push('intercooler'); }

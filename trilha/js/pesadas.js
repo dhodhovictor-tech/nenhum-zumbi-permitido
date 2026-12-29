@@ -4,11 +4,11 @@ import { picape, meio, mole, molda, fachada, topoDe, fundo, aro, barras, tampa, 
 import { CARROCERIAS, poli } from './carrocerias.js';
 import { carroceria, berco, cauda } from './caminhoes.js';
 
-const PI = Math.PI, lado = (k, n, w, h, x, y, z) => { for (const s of [1, -1]) k.decal(n, w, h, s * x, y, z, s * PI / 2); };
+const PI = Math.PI; export const lado = (k, n, w, h, x, y, z) => { for (const s of [1, -1]) k.decal(n, w, h, s * x, y, z, s * PI / 2); };
 // luzinhas de teto de caminhonete larga
-const lampadas = (k, y, z, w, m = 'cinza') => { for (const [a, d] of [[-1, 0.03], [-0.3, 0], [0, 0], [0.3, 0], [1, 0.03]]) k.caixa(m, 0.068, 0.045, 0.13, a * w, y - d, z - d, 0.02); };
+export const lampadas = (k, y, z, w, m = 'cinza') => { for (const [a, d] of [[-1, 0.03], [-0.3, 0], [0, 0], [0.3, 0], [1, 0.03]]) k.caixa(m, 0.068, 0.045, 0.13, a * w, y - d, z - d, 0.02); };
 // para-choque de chapa grossa, visto de cima, com a ponta recuada; arco e manilhas
-const aco = (k, { X, F, y0, y1, reto = 0.5, recuo = 0.26, fundo: f = 0.34, arco: h = 0.2, arcoX = 0.42, guincho = 1, luz = 'q' }) => {
+export const aco = (k, { X, F, y0, y1, reto = 0.5, recuo = 0.26, fundo: f = 0.34, arco: h = 0.2, arcoX = 0.42, guincho = 1, luz = 'q' }) => {
   const P = (X, r, zf) => poli([[-X, F - f], [-X, F - recuo], [-r, zf], [r, zf], [X, F - recuo], [X, F - f]]), chapa = (S, a, b) => { const g = new THREE.ExtrudeGeometry(S, { depth: b - a - 0.016, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.008, bevelSegments: 2 }); g.rotateX(PI / 2); g.translate(0, b - 0.008, 0); k.bota('preto', g); }, ym = y0 + (y1 - y0) * 0.42;
   chapa(P(X, reto, F), ym, y1); chapa(P(X * 0.93, reto - 0.05, F - 0.025), y0, ym + 0.01);
   if (guincho) { k.placa('radiador', 0.5, 0.1, 0.02, 0.008, 0, (ym + y1) / 2 + 0.01, F + 0.002); } for (const x of [-0.24, -0.12, 0, 0.12, 0.24]) k.placa('radiador', 0.085, 0.03, 0.012, 0.006, x, (y0 + ym) / 2 - 0.004, F - 0.023);
@@ -22,7 +22,7 @@ const aco = (k, { X, F, y0, y1, reto = 0.5, recuo = 0.26, fundo: f = 0.34, arco:
 const espelhao = (k, x, y, z, { w = 0.19, h = 0.27, pisca = 1, braco = 0.14 } = {}) => k.par(() => { k.caixa('plastico', braco + 0.08, 0.05, 0.06, x + braco / 2, y - 0.05, z, 0.02); k.caixa('plastico', braco + 0.06, 0.035, 0.045, x + braco / 2, y + 0.03, z, 0.014); const c = x + braco + w / 2; k.caixa('plastico', w, h, 0.11, c, y, z, 0.035); k.placa('cromo', w - 0.03, h * 0.62, 0.03, 0.006, c, y + h * 0.13, z - 0.058); k.placa('cromo', w - 0.03, h * 0.22, 0.02, 0.006, c, y - h * 0.33, z - 0.058); if (pisca) k.caixa('ambar', 0.05, 0.075, 0.03, c + w / 2 - 0.02, y - h * 0.12, z + 0.045, 0.012); });
 // estribo de tubo com degrau rebaixado
 const tubos = (k, x, y, z0, z1, d) => k.par(() => { k.tubo('preto', [x, y, z0], [x, y, z1], 0.034, 14); for (const z of d) k.fio('preto', [[x, y, z - 0.24], [x + 0.03, y - 0.085, z - 0.16], [x + 0.03, y - 0.085, z + 0.16], [x, y, z + 0.24]], 0.02, 8); for (const z of [z0 + 0.15, (z0 + z1) / 2, z1 - 0.15]) k.tubo('preto', [x - 0.34, y + 0.06, z], [x, y, z], 0.018, 8); });
-const antena = (k, x, y, z, h = 0.75) => { k.domo('plastico', x, y, z, 0.022, 0.03); k.tubo('preto', [x, y, z], [x, y + h, z - 0.02], 0.0035, 5); };
+export const antena = (k, x, y, z, h = 0.75) => { k.domo('plastico', x, y, z, 0.022, 0.03); k.tubo('preto', [x, y, z], [x, y + h, z - 0.02], 0.0035, 5); };
 
 // assoalho de caçamba alto, com nervuras: cobre as torres dos amortecedores
 const leito = (k, w, z0, z1, y = 0.84) => { k.caixa('ferro', w * 2, 0.03, z0 - z1, 0, y, (z0 + z1) / 2, 0.006); for (let i = 0; i < 11; i++) k.caixa('ferro', 0.05, 0.014, z0 - z1 - 0.04, (i - 5) * w * 0.17, y + 0.02, (z0 + z1) / 2, 0.004); };

@@ -78,7 +78,7 @@ function posiciona() {
   jipe.poe(terreno.largada - 1); for (let k = 0; k < 90; k++) jipe.anda(1 / 60, { gas: 0, re: 0, vira: 0, mao: true });
   modelo.mostra(jipe, 0); cola();
 }
-const recua = () => { const e = jipe.e; return e.cam || e.gr ? [e.comp / 3.9 * (e.cam ? 0.95 : 0.92), 0.1 + (e.teto || 0) * 2.1] : [1, 0]; }; // caminhão: câmera mais longe e mais alta
+const recua = () => { const e = jipe.e; return e.cam || e.olho ? [e.comp / 3.9 * (e.cam ? 0.95 : 0.92), 0.1 + (e.teto || 0) * 2.1] : [1, 0]; }; // caminhão: câmera mais longe e mais alta
 function cola() { const { p, Z } = jipe, n = Math.hypot(Z[0], Z[2]) || 1, c = CAMS[camModo], [k, h] = recua(); camPos.set(p[0] - Z[0] / n * c.d * k, p[1] + c.h + h, p[2] - Z[2] / n * c.d * k); camAlvo.set(p[0], p[1] + 0.6, p[2]); }
 
 // ---- menu ------------------------------------------------------------------

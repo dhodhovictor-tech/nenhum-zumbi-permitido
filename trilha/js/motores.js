@@ -18,6 +18,7 @@ export const RONCO = {
   gm41: { tubo: 58, abafa: 780, rouco: 0.4, manco: 0.11, valv: 0.14, helice: [4, 0.13], adm: [170, 0.5], vol: 0.95 },
   gm151: { tubo: 66, abafa: 640, rouco: 0.32, manco: 0.24, valv: 0.22, helice: [4, 0.13], adm: [180, 0.4], vol: 0.9 }, // quatro grandão: áspero, treme na lenta
   gm250s: { tubo: 64, abafa: 1150, rouco: 0.5, manco: 0.16, valv: 0.27, helice: [4, 0.12], adm: [200, 0.65], vol: 1.05 }, // tucho mecânico e comando bravo
+  b30: { tubo: 72, abafa: 760, rouco: 0.24, manco: 0.09, valv: 0.24, helice: [5, 0.13], adm: [230, 0.6], vol: 0.9 }, // Volvo seis em linha: liso, com o ronco dos dois carburadores
   v8302: { tubo: 44, abafa: 950, rouco: 0.36, manco: 0.1, valv: 0.14, helice: [5, 0.1], adm: [150, 0.6], vol: 1.1, bancos: [0, 1, 0, 0, 1, 0, 1, 1] }, // cada lado explode fora de compasso: é o borbulho do V8
   // diesel aspirado
   om324: { inj: 'indireta', bate: 0.92, bloco: 950, tubo: 48, abafa: 560, rouco: 0.2, manco: 0.24, valv: 0.24, engr: [23, 0.05], helice: [6, 0.2], adm: [130, 0.35], vol: 0.95 },
@@ -55,6 +56,7 @@ export const RONCO = {
   mwm412: { inj: 'rail', bate: 1.18, bloco: 670, tubo: 45, abafa: 520, rouco: 0.2, manco: 0.2, valv: 0.36, engr: [31, 0.14], helice: [8, 0.2], adm: [118, 0.35], turbo: [1550, 1.3], vol: 1.08 }, // três válvulas por panela, engrenagem de trator
   isb59: { inj: 'rail', bate: 1.1, bloco: 880, tubo: 44, abafa: 900, rouco: 0.3, manco: 0.05, valv: 0.3, engr: [35, 0.1], helice: [8, 0.16], adm: [125, 0.35], turbo: [1800, 1.9], vol: 1.1 },
   isb67: { inj: 'rail', bate: 0.82, bloco: 780, tubo: 38, abafa: 640, rouco: 0.18, manco: 0.04, valv: 0.2, engr: [35, 0.07], helice: [9, 0.13], adm: [112, 0.35], turbo: [2050, 2.1], vol: 1.05 }, // Ram: seis em linha grave e o assobio longo da geometria variável
+  f1c: { inj: 'rail', bate: 0.72, bloco: 1000, tubo: 60, abafa: 700, rouco: 0.12, manco: 0.07, valv: 0.24, engr: [33, 0.06], helice: [7, 0.12], adm: [170, 0.32], turbo: [2350, 1.6], vol: 0.92 }, // Daily: van de entrega, redondo e com assobio
   cum4bt: { inj: 'direta', bate: 1.5, bloco: 590, tubo: 42, abafa: 760, rouco: 0.34, manco: 0.28, valv: 0.3, engr: [25, 0.13], helice: [6, 0.18], adm: [120, 0.3], turbo: [1500, 1.8], vol: 1.12 }, // marreta grave e turbina gritando
 };
 

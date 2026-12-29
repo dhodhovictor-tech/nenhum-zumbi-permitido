@@ -228,6 +228,7 @@ export class Jipe {
         // aderência
         const liso = lim(mole * 1.1, 0, 1), atola = lim(fundo / 0.3, 0, 1) * mole;
         const pedra = s.p > 0.5 || s.duro; let mu = (0.95 - 0.36 * liso) * (pedra ? 0.88 * e.pn.pedra : e.pn.chao * (1 - liso + liso * e.pn.barro)); mu = mu * (1 - atola) + (0.47 + 0.19 * mur) * e.pn.barro * atola;
+        if (s.p < 0 && !tap) mu *= 1 + s.p * (1 - 0.35 * mur); // argila escorrida na ladeira: P negativo diz quanto é sabão
         mu += 0.11 * mur; if (barro < 0.06 && fundo > 0.2) mu += 0.08; // achou o chão firme
         if (s.a) { const f = lim(mole * 1.6, 0, 1); mu = 0.86 * e.pn.chao * (1 - f) + 0.62 * e.pn.areia * f + 0.15 * mur; }
         if (tap) mu = Math.max(mu, 1.05); if (r.fora) mu *= 0.62;

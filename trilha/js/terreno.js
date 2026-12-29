@@ -72,7 +72,7 @@ export class Terreno {
       c += g * DZ; const co = this.cos[i] = 1 / Math.sqrt(1 + g * g);
       this.E[i] = E0[i] + ruido(z / 23, 11, S) * 0.5 + ruido(z / 9, 1, S) * 0.2 + ruido(z / 4.2, 2, S) * 0.06; if (def.aterro) this.E[i] = E0[i] + ruido(z / 23, 11, S) * 0.14 + ruido(z / 4.2, 2, S) * 0.05;
       let hw = 1.72 + 0.36 * ruido(z / 13, 5, S) + 0.25 * ruido(z / 5, 15, S);
-      for (const s of T) if (s.t === 'atoleiro') hw = lerp(hw, s.larg / 2 + 0.5 + Math.abs(s.lado || 0) + 0.4 * ruido(z / 6, 16, S), passo(s.z0 - 9, s.z0 + 3, z) * (1 - passo(s.z1 - 3, s.z1 + 9, z)));
+      for (const s of T) if (s.t === 'atoleiro' || s.t === 'melado') hw = lerp(hw, s.larg / 2 + 0.5 + Math.abs(s.lado || 0) + 0.4 * ruido(z / 6, 16, S), passo(s.z0 - 9, s.z0 + 3, z) * (1 - passo(s.z1 - 3, s.z1 + 9, z)));
       for (const s of T) if (s.t === 'banhado' || s.t === 'leito') hw = lerp(hw, 3 + 0.5 * ruido(z / 7, 16, S), passo(s.z0 - 9, s.z0 + 3, z) * (1 - passo(s.z1 - 3, s.z1 + 9, z)));
       if (def.areia) { hw = (def.largura || 5) + 0.8 * ruido(z / 21, 5, S); this.E[i] = E0[i] + ruido(z / 40, 11, S) * (def.praia ? 0.1 : 0.6); }
       this.larg[i] = hw / co;
@@ -214,13 +214,19 @@ export class Terreno {
             // beira torta, e o poço pode ficar mais para um lado: sobra um desvio pelo outro
             const un = u - (s.lado || 0) - 0.5 * ruido(z / 6, 22, S), lg = s.larg / 2 * (0.86 + 0.24 * ruido(z / 4.5, 23, S)), zt = z + 1.6 * ruido(u / 1.9, 24, S + s.z0 | 0), au = Math.abs(un);
             const k = passo(s.z0 - 1, s.z0 + 3.5, zt) * (1 - passo(s.z1 - 3.5, s.z1 + 1, zt)) * (1 - passo(lg - 1, lg + 0.4, au));
+            if (s.agua && z > s.z0 - 4 && z < s.z1 + 4) h = Math.max(h, s.e0 + 0.06 - 5 * passo(lg + 2.5, lg + 7, au) - 5 * passo(1, 4, Math.max(s.z0 - z, z - s.z1)));
             if (k > 0.001) {
               const fundura = s.fundo * (0.82 + 0.3 * ruido(u / 1.7 + 40, z / 6, S + 6)) + (s.caldeirao || 0) * (0.5 + 0.5 * Math.sin((z - s.z0) / 2.1 + 0.5 * u)); // caldeirão: buraco escondido no fundo do barro
-              h = h - k * fundura;
-              const tona = s.e0 - 0.03 + 0.05 * ruido(x / 0.8, z / 0.9, S + 7) + 0.05 * ruido(x / 2.2, z / 2.2, S + 8);
+              // alagado: a água cobre o barro, e uma beirada segura ela dos dois lados
+              const ag = s.agua || 0, fg = ag ? passo(s.z0 - 1, s.z0 + 6, zt) * (1 - passo(s.z1 - 6, s.z1 + 1, zt)) : 0;
+              h = h - k * fundura - k * fg * ag;
+              const tona = s.e0 - 0.03 - k * fg * ag + 0.05 * ruido(x / 0.8, z / 0.9, S + 7) + 0.05 * ruido(x / 2.2, z / 2.2, S + 8);
               mud = Math.max(mud, Math.min(tona - h, 1.2) * passo(0, 0.12, k));
               w = lerp(w, s.w, passo(0, 0.35, k));
             }
+          } else if (s.t === 'melado') { // ladeira de barro: não junta fundo como na baixada, mas a argila molhada é um sabão, com duas rodeiras escorridas
+            const lg = s.larg / 2 * (0.9 + 0.2 * ruido(z / 4.5, 23, S)), au = Math.abs(u - 0.4 * ruido(z / 6, 22, S)), k = passo(s.z0 - 1, s.z0 + 4, z + ruido(u / 1.9, 24, S)) * (1 - passo(s.z1 - 4, s.z1 + 1, z + ruido(u / 1.9, 24, S))) * (1 - passo(lg - 1, lg + 0.4, au));
+            if (k > 0.001) { const f = Math.exp(-(((au - 0.74) / 0.34) ** 2)), fd = s.fundo * (0.62 + 0.3 * ruido(u / 1.7 + 40, z / 5, S + 6) + 0.38 * f); h -= k * fd * 1.12; mud = Math.max(mud, k * fd * (1 - 0.25 * f)); w = lerp(w, s.w, passo(0, 0.35, k)); if (k > 0.5) P[v] = -(s.sabao ?? 0.5); }
           } else if (s.t === 'rio') {
             const zc = (s.z0 + s.z1) / 2 + ruido(x / 14, 1, S) * 2.5 - ruido(c / 14, 1, S) * 2.5;
             const meia = s.len / 2, d = Math.abs(z - zc);
@@ -295,7 +301,8 @@ export class Terreno {
       }
       if (s.t === 'rio' || s.t === 'leito') this.aguas.push({ z0: s.z0 - 6, z1: s.z1 + 6, y: s.e0 - 0.45, larg: s.t === 'leito' ? 15 : 0 });
       if (s.t === 'banhado') this.aguas.push({ z0: s.z0 - 7, z1: s.z1 + 7, y: s.e0 - 0.16, brejo: true, larg: 64 });
-      if (s.t === 'atoleiro') this.pocas.push({ z0: s.z0, z1: s.z1, y: s.e0 - 0.055, larg: s.larg + 2, lado: s.lado || 0 });
+      if (s.t === 'atoleiro' && s.agua) this.aguas.push({ z0: s.z0 - 3, z1: s.z1 + 3, y: s.e0 - 0.05, larg: s.larg / 2 + 2, lado: s.lado || 0, barrenta: true });
+      else if (s.t === 'atoleiro') this.pocas.push({ z0: s.z0, z1: s.z1, y: s.e0 - 0.055, larg: s.larg + 2, lado: s.lado || 0 });
     }
   }
 

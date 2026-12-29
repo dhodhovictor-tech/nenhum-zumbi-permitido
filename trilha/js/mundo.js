@@ -157,7 +157,7 @@ export class Mundo {
   // recalcula altura, normal e cor das linhas i0..i1 de um pedaço
   #pinta(q, a, b) {
     const { t } = this, { n, m, U, C, H, M, M0, W, P, larg } = t, A = q.g.attributes, p = A.position.array, nn = A.normal.array, co = A.tom.array, ti = A.tipo.array;
-    const h = v => H[v] + M[v];
+    const h = v => H[v] + M[v], PP = v => Math.max(0, P[v]);
     for (let r = a; r <= b; r++) {
       const i = q.i0 + r, hw = larg[i], ia = Math.max(0, i - 1), ib = Math.min(n - 1, i + 1);
       for (let j = 0; j < m; j++) {
@@ -168,19 +168,19 @@ export class Mundo {
         const nx = -z1 * y2, ny = z1 * x2, nz = x1 * y2 - y1 * x2, l = 1 / Math.hypot(nx, ny, nz); nn[k3] = nx * l; nn[k3 + 1] = ny * l; nn[k3 + 2] = nz * l;
         const au = Math.abs(U[j]), x = C[i] + U[j], z = i * DZ, w = W[v], out = au - hw;
         const seco = t.def.seco, mancha = ruido(x / 1.9, z / 1.9, 71) * 0.5 + 0.5, fora = passo(-0.35 + mancha * 0.5, 0.5 + mancha * 0.9, out);
-        const un = U[j] * t.cos[i], meio = P[v] || M0[v] > 0.07 ? 0 : (t.def.capim || 0) * Math.exp(-((un / 0.36) ** 2)) * passo(-0.6, 0.1, ruido(z / 8, 61, 5)) * 0.95, folha = passo(0.25, 0.8, ruido(x / 1.1, z / 1.4, 72)) * 0.45 * passo(0.7, 1.6, Math.abs(un)), verde = passo(-0.3, 0.5, ruido(x / 8, z / 8, 73)) * Math.max(fora, meio);
+        const un = U[j] * t.cos[i], meio = PP(v) || M0[v] > 0.07 ? 0 : (t.def.capim || 0) * Math.exp(-((un / 0.36) ** 2)) * passo(-0.6, 0.1, ruido(z / 8, 61, 5)) * 0.95, folha = passo(0.25, 0.8, ruido(x / 1.1, z / 1.4, 72)) * 0.45 * passo(0.7, 1.6, Math.abs(un)), verde = passo(-0.3, 0.5, ruido(x / 8, z / 8, 73)) * Math.max(fora, meio);
         const cavou = Math.max(0, M0[v] - M[v]), poco = passo(0.06, 0.2, M0[v]);
         const ing = passo(0.14, 0.4, 1 - ny * l) * (out < 6 ? 1 : 0.2), k4 = k * 4, c = 0.86 + mancha * 0.28;
         if (t.areia) { // umidade, falésia, queda da duna e marca de pneu
-          const nv = t.nivelAgua(x, z), um = nv > -1e6 ? 1 - passo(0.04, 0.5, h(v) - nv) : 0; co[k3] = co[k3 + 1] = co[k3 + 2] = 0.93 + mancha * 0.14 - passo(0.05, 0.3, cavou) * 0.1; ti[k4] = um; ti[k4 + 1] = P[v]; ti[k4 + 2] = passo(0.32, 0.55, 1 - Math.max(0, ny * l) + 0.2 * (ny * l < 0.9 && !P[v] ? 1 : 0)); ti[k4 + 3] = Math.min(1, passo(0.008, 0.05, cavou)); continue;
+          const nv = t.nivelAgua(x, z), um = nv > -1e6 ? 1 - passo(0.04, 0.5, h(v) - nv) : 0; co[k3] = co[k3 + 1] = co[k3 + 2] = 0.93 + mancha * 0.14 - passo(0.05, 0.3, cavou) * 0.1; ti[k4] = um; ti[k4 + 1] = PP(v); ti[k4 + 2] = passo(0.32, 0.55, 1 - Math.max(0, ny * l) + 0.2 * (ny * l < 0.9 && !PP(v) ? 1 : 0)); ti[k4 + 3] = Math.min(1, passo(0.008, 0.05, cavou)); continue;
         }
         co[k3] = c * (1 - 0.42 * verde); co[k3 + 1] = c * (1 - 0.05 * mancha + 0.12 * verde); co[k3 + 2] = c * (1 - 0.08 * mancha - 0.2 * verde); if (seco) { const q = c * (1 - 0.12 * verde); co[k3] = q * 1.06; co[k3 + 1] = q; co[k3 + 2] = q * 0.9; }
         if (t.def.campo) { const q = c * (1 - 0.1 * verde); co[k3] = q * 1.02; co[k3 + 1] = q; co[k3 + 2] = q * 0.92; }
         if (t.def.granito || t.def.basalto || t.def.quartzito) { // pé de pedra escuro e barriga clara: dá volume ao bloco mesmo com o sol a pino
           let q = 0; for (const e of [2, 4]) { const a = Math.max(0, i - e) * m, b = Math.min(n - 1, i + e) * m, f = Math.max(0, j - e), g = Math.min(m - 1, j + e); q += (h(a + j) + h(b + j) + h(i * m + f) + h(i * m + g)) / 4 - h(v); } q = out < 6 ? Math.max(-0.16, Math.min(0.5, q * 2.6)) : 0; for (let e = 0; e < 3; e++) co[k3 + e] *= 1 - q; }
         if (t.V[v]) { const q = 1 + (t.V[v] < 0 ? 0.6 : 0.45) * Math.max(-1, t.V[v]); for (let e = 0; e < 3; e++) co[k3 + e] *= q; } // a vala tem de se ver de longe: fundo úmido escuro e lombo de terra clara
-        ti[k4] = Math.min(1, (poco * 0.95 + passo(0.32, 0.9, w) * 0.55 * (P[v] ? 0.4 : 1) + passo(0.02, 0.2, cavou) * 0.4) * (1 - fora * 0.85));
-        ti[k4 + 1] = P[v] * (1 - poco); ti[k4 + 2] = Math.max(fora * (1 - ing * 0.6), meio, folha * (1 - P[v])) * (1 - poco); ti[k4 + 3] = Math.min(1, passo(0.008, 0.05, cavou));
+        ti[k4] = Math.min(1, (poco * 0.95 + passo(0.32, 0.9, w) * 0.55 * (PP(v) ? 0.4 : 1) + passo(0.02, 0.2, cavou) * 0.4) * (1 - fora * 0.85));
+        ti[k4 + 1] = PP(v) * (1 - poco); ti[k4 + 2] = Math.max(fora * (1 - ing * 0.6), meio, folha * (1 - PP(v))) * (1 - poco); ti[k4 + 3] = Math.min(1, passo(0.008, 0.05, cavou));
       }
     }
   }
@@ -236,6 +236,7 @@ export class Mundo {
       mat.customProgramCacheKey = () => 'agua' + vel + esc; return mat;
     };
     const rio = faz('#4d5a48', 0.78, '.11', '1.', 0.16), poca = faz({ minerio: '#7a3420', roxa: '#6d3a24', preta: '#4a4236' }[t.def.solo] || '#7a4c2c', 0.82, '.006', '1.6', 0.03);
+    const barrenta = t.trechos.some(s => s.agua) && faz({ minerio: '#6b2f1d', roxa: '#5c3220', preta: '#3d3830' }[t.def.solo] || '#6a4529', 0.94, '.012', '1.1', 0.05);
     const tira = (z0, z1, y, l0, l1, mat) => {
       const dz = l1 - l0 > 60 ? 1.2 : 0.6, N = Math.max(2, Math.ceil((z1 - z0) / dz)), us = []; for (let u = l0; u < l1; u += Math.max(0.5, (Math.abs(u) - 8) * 0.45)) us.push(u); us.push(l1);
       const p = [], uv = [], no = [], ix = [], f = [], K = us.length;
@@ -244,7 +245,7 @@ export class Mundo {
       const me = new THREE.Mesh(g, mat); me.receiveShadow = true; me.renderOrder = 2; this.cena.add(me);
     };
     const corrente = faz('#4a6258', 0.42, '.13', '.9', 0.13), brejo = (t.def.varzea || t.trechos.some(s => s.t === 'ponte')) && faz(t.def.solo === 'preta' ? '#4c5340' : '#3f4430', 0.62, '.008', '1.4', 0.035), lagoa = t.areia && faz('#4aa79c', 0.7, '.02', '1.', 0.07); if (t.def.praia) this.#mar();
-    for (const a of t.aguas) if (a.lagoa) tira(a.z0, a.z1, a.y, -44, 44, lagoa); else if (a.larg) tira(a.z0, a.z1, a.y, -a.larg, a.larg, a.brejo ? brejo : corrente); else if (!a.mar) tira(a.z0, a.z1, a.y, a.vala ? -9 : t.def.canion ? -9 : -148, a.vala ? 9 : 148, a.vala ? poca : rio);
+    for (const a of t.aguas) if (a.lagoa) tira(a.z0, a.z1, a.y, -44, 44, lagoa); else if (a.barrenta) tira(a.z0, a.z1, a.y, a.lado - a.larg, a.lado + a.larg, barrenta); else if (a.larg) tira(a.z0, a.z1, a.y, -a.larg, a.larg, a.brejo ? brejo : corrente); else if (!a.mar) tira(a.z0, a.z1, a.y, a.vala ? -9 : t.def.canion ? -9 : -148, a.vala ? 9 : 148, a.vala ? poca : rio);
     for (const a of t.pocas) tira(a.z0 - 3, a.z1 + 3, a.y, a.lado - a.larg / 2, a.lado + a.larg / 2, poca);
   }
 

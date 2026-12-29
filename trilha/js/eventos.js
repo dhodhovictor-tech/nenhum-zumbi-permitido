@@ -1,5 +1,5 @@
 // Eventos de trilha: o que pode acontecer em cada lugar, sorteado a cada largada. Sem tela: só regras, para dar para testar fora do navegador.
-//   árvore caída, barreira (deslizamento), porteira fechada, bicho na pista, alguém atolado pedindo ajuda, chuvarada, cerração e vento de lado
+//   árvore caída (ou gigante, na Amazônia), barreira (deslizamento), porteira fechada, bicho na pista, alguém atolado pedindo ajuda, chuvarada, cerração e vento de lado
 export const LUGAR = {
   rancho: 'porteira boi atolado chuvarada', nono: 'porteira boi arvore atolado chuvarada', cascata: 'arvore barreira atolado chuvarada', rio: 'arvore barreira atolado chuvarada', pedreira: 'arvore barreira atolado cerracao', serra: 'arvore barreira atolado cerracao', banhado: 'arvore atolado cerracao',
   canoa: 'vento atolado', jeri: 'vento atolado', funil: 'vento atolado', galinhos: 'vento atolado', genipabu: 'vento atolado', sertao: 'porteira boi atolado', serido: 'porteira boi atolado', cabugi: 'boi atolado',
@@ -7,10 +7,12 @@ export const LUGAR = {
   realzinha: 'porteira boi atolado chuvarada', canastra: 'porteira boi atolado chuvarada', cipo: 'porteira boi atolado chuvarada', vocoroca: 'barreira atolado chuvarada',
   pinus: 'arvore atolado chuvarada cerracao', puruna: 'porteira ovelha atolado cerracao', itupava: 'arvore barreira atolado cerracao', corte: 'arvore atolado cerracao',
   transp: 'porteira jacare boi atolado chuvarada', corixo: 'porteira jacare boi atolado chuvarada', jofre: 'jacare atolado chuvarada', cheia: 'jacare atolado',
+  careiro: 'gigante capivara onca atolado chuvarada', tupana: 'gigante onca jacare atolado chuvarada', igapo: 'gigante jacare capivara atolado cerracao', meio: 'gigante onca atolado',
+  altamira: 'porteira boi atolado chuvarada', medici: 'arvore gigante boi atolado chuvarada', travessao: 'gigante onca atolado chuvarada', inverno: 'gigante onca atolado',
 };
-const BICHO = ['boi', 'jacare', 'ovelha', 'capivara'], CEU = ['chuvarada', 'cerracao', 'vento'];
+const BICHO = ['boi', 'jacare', 'ovelha', 'capivara', 'onca'], CEU = ['chuvarada', 'cerracao', 'vento'];
 // quanto o evento atrasa quem resolve sem enrolar: esse tempo entra na meta das medalhas
-export const FOLGA = { arvore: 22, barreira: 8, porteira: 10, bicho: 9, atolado: 0, chuvarada: 20, cerracao: 10, vento: 4 };
+export const FOLGA = { arvore: 22, gigante: 34, barreira: 8, porteira: 10, bicho: 9, atolado: 0, chuvarada: 20, cerracao: 10, vento: 4 };
 export const AJUDA = 45; // só para quem para e puxa o outro
 
 // devolve [{ t, z, l, bicho? }], cada um num trecho livre diferente, em ordem
@@ -29,5 +31,7 @@ export function sorteia(def, { sorte = Math.random, calouro = false, forca = nul
   return sai.sort((a, b) => a.z - b.z);
 }
 // a trilha do dia: mesma trilha, com os eventos dentro e a meta ajustada
-export const doDia = (def, op) => { const eventos = sorteia(def, op), f = eventos.reduce((s, e) => s + FOLGA[e.t], 0); return { ...def, eventos, medalhas: def.medalhas.map(m => m + f) }; };
+// Igarapé (rio com varia: [de, até]) amanhece com outra fundura e outro lado raso; ponte com desvio pode ter caído na cheia.
+export const doRio = (def, { sorte = Math.random, forca = null } = {}) => def.secoes.map(s => s.varia ? { ...s, fundo: +(s.varia[0] + sorte() * (s.varia[1] - s.varia[0])).toFixed(2), raso: sorte() < 0.5 ? -1 : 1 } : s.desvio ? { ...s, caida: forca ? forca.includes('caida') : sorte() < 0.4 } : s);
+export const doDia = (def, op = {}) => { const eventos = sorteia(def, { ...op, forca: op.forca && op.forca.filter(t => t !== 'caida') }), secoes = doRio(def, op), f = eventos.reduce((s, e) => s + FOLGA[e.t], 0) + secoes.reduce((s, q) => s + (q.caida ? 8 : q.varia ? 5 : 0), 0); return { ...def, secoes, eventos, medalhas: def.medalhas.map(m => m + f) }; };
 export const recompensa = def => Math.max(150, Math.round(def.premio * 0.2 / 50) * 50);

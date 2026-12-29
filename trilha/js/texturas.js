@@ -73,6 +73,9 @@ export function atlas() {
     const galho = (x, y, a, l, w) => { if (w < .8) return; const x1 = x + Math.cos(a) * l, y1 = y + Math.sin(a) * l; g.strokeStyle = tom(26, 14, 40 + r() * 16); g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.lineTo(x1, y1); g.stroke(); if (w < 3) for (let q = 0; q < 5; q++) folha(x1 + (r() - .5) * 14, y1 + (r() - .5) * 14, r() * 6.28, 13 + r() * 8, 5, tom(64 + r() * 34, 34, 30 + r() * 20)); for (const s of [-1, 0, 1]) if (r() < .86) galho(x1, y1, a + s * (.45 + r() * .4), l * .74, w * .62); };
     for (const a of [-2.3, -1.57, -.85]) galho(128, 236, a, 62, 7);
   });
+  em(12, () => { // folha de embaúba: mão aberta de nove dedos, verso claro
+    for (let k = 0; k < 9; k++) { const a = -1.57 + (k - 4) * .62, L = 118 - Math.abs(k - 4) * 9; g.save(); g.translate(128, 140); g.rotate(a); g.fillStyle = tom(88 + r() * 12, 34, 32 + r() * 12); g.beginPath(); g.moveTo(0, -5); g.quadraticCurveTo(L * .62, -27, L, -4); g.quadraticCurveTo(L * 1.03, 0, L, 4); g.quadraticCurveTo(L * .62, 27, 0, 5); g.fill(); g.strokeStyle = tom(62, 40, 60); g.lineWidth = 3; g.beginPath(); g.moveTo(0, 0); g.lineTo(L * .93, 0); g.stroke(); g.lineWidth = 1; for (let q = 1; q < 7; q++) for (const s of [-1, 1]) { g.beginPath(); g.moveTo(L * q / 8, 0); g.lineTo(L * q / 8 + 14, s * 15); g.stroke(); } g.restore(); }
+  });
   // cor nos pixels transparentes, para a borda da folha não ficar escura
   const d = g.getImageData(0, 0, T * 4, T * 4), p = d.data;
   for (let i = 0; i < p.length; i += 4) if (p[i + 3] < 8) { p[i] = 48; p[i + 1] = 66; p[i + 2] = 30; p[i + 3] = 0; }

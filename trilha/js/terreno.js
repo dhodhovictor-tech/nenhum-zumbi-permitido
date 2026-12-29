@@ -52,7 +52,7 @@ export class Terreno {
     this.#eixo(S); if (ar) this.#dunas(S); else this.#relevo(S); this.#coisas(S);
     // toras guardadas por faixa de 4 m: a física consulta o chão centenas de vezes por quadro
     this.porZ = new Map(); for (const t of this.troncos) { const e = Math.abs(t.cz) * t.len / 2 + t.r; for (let k = Math.floor(t.z - e) >> 2; k <= Math.floor(t.z + e) >> 2; k++) { if (!this.porZ.has(k)) this.porZ.set(k, []); this.porZ.get(k).push(t); } }
-    this.#arvores(S); this.#eventos(S);
+    this.#arvores(S); this.#eventos(S); this.#fecha();
   }
 
   trecho(z) { const PRE = this.pre, POS = this.fim - this.chegada - 8; return this.trechos.find(t => z >= t.z0 && z < t.z1) || (z < PRE ? { t: 'livre', z0: 0, z1: PRE, e0: 0, sobe: 0, len: PRE } : { t: 'livre', z0: this.chegada + 8, z1: this.fim, e0: this.trechos.at(-1).e0 + this.trechos.at(-1).sobe, sobe: 0, len: POS }); }
@@ -73,6 +73,7 @@ export class Terreno {
       this.E[i] = E0[i] + ruido(z / 23, 11, S) * 0.5 + ruido(z / 9, 1, S) * 0.2 + ruido(z / 4.2, 2, S) * 0.06; if (def.aterro) this.E[i] = E0[i] + ruido(z / 23, 11, S) * 0.14 + ruido(z / 4.2, 2, S) * 0.05;
       let hw = 1.72 + 0.36 * ruido(z / 13, 5, S) + 0.25 * ruido(z / 5, 15, S);
       for (const s of T) if (s.t === 'atoleiro' || s.t === 'melado') hw = lerp(hw, s.larg / 2 + 0.5 + Math.abs(s.lado || 0) + 0.4 * ruido(z / 6, 16, S), passo(s.z0 - 9, s.z0 + 3, z) * (1 - passo(s.z1 - 3, s.z1 + 9, z)));
+      for (const s of T) if (s.t === 'asfalto') hw = lerp(hw, 2.9 + 0.2 * ruido(z / 7, 16, S), passo(s.z0 - 9, s.z0 + 2, z) * (1 - passo(s.z1 - 2, s.z1 + 9, z)));
       for (const s of T) if (s.t === 'banhado' || s.t === 'leito') hw = lerp(hw, 3 + 0.5 * ruido(z / 7, 16, S), passo(s.z0 - 9, s.z0 + 3, z) * (1 - passo(s.z1 - 3, s.z1 + 9, z)));
       if (def.areia) { hw = (def.largura || 5) + 0.8 * ruido(z / 21, 5, S); this.E[i] = E0[i] + ruido(z / 40, 11, S) * (def.praia ? 0.1 : 0.6); }
       this.larg[i] = hw / co;
@@ -155,7 +156,7 @@ export class Terreno {
       const z = i * DZ, t = this.trecho(z), co = this.cos[i], hw = this.larg[i] * co, E = this.E[i], c = this.C[i], rampa = Math.abs(this.E[Math.min(n - 1, i + 6)] - this.E[Math.max(0, i - 6)]) / (12 * DZ), ps = pedras.filter(p => Math.abs(p.z - z) < p.r), pc = pocas.filter(p => Math.abs(p.z - z) < p.r * p.c), bl = blocos.filter(p => Math.abs(p.z - z) < p.r), rg = regos.filter(g => Math.abs(g.z - z) < 4.5);
       // cada lado do caminho muda ao longo da trilha: barranco cortado, beira que cai, trecho aberto
       const ld = [0, 1].map(k => def.lados[k] * (1 + 0.8 * ruido(z / 41, 30 + k, S)) + 0.3 * (def.plano ? 0.08 : 1) * ruido(z / 57, 40 + k, S)), bar = ld.map((v, k) => Math.max(0.2, 0.3 + 0.75 * passo(-0.05, 0.45, v) + 0.4 * ruido(z / 9, 20 + k, S)));
-      const perto = this.trechos.filter(s => z > s.z0 - 30 && z < s.z1 + 30), manso = def.varzea ? 0.12 : def.campo ? 0.6 : 1, abre = this.abre0(z), borda = def.canion ? this.borda(z) : 0, tp = def.taipa ? [this.taipa(z, 1), this.taipa(z, -1)] : 0; if (def.campo || def.varzea) { bar[0] *= 0.25; bar[1] *= 0.25; }
+      const perto = this.trechos.filter(s => z > s.z0 - 30 && z < s.z1 + 30), manso = def.varzea || def.amazonia && def.aterro ? 0.12 : def.amazonia && def.plano ? 0.4 : def.campo ? 0.6 : 1, abre = this.abre0(z), borda = def.canion ? this.borda(z) : 0, tp = def.taipa ? [this.taipa(z, 1), this.taipa(z, -1)] : 0; if (def.campo || def.varzea) { bar[0] *= 0.25; bar[1] *= 0.25; }
       for (let j = 0; j < m; j++) {
         const v = i * m + j, u = U[j] * co, a = Math.abs(u), x = c + U[j];
         const out = a - hw;
@@ -233,7 +234,7 @@ export class Terreno {
             const meia = s.len / 2, d = Math.abs(z - zc);
             const k = 1 - passo(meia * 0.38, meia, d);
             const nivel = s.e0 - 0.45;
-            const leito = nivel - s.fundo * (1 + 0.45 * passo(2.4, 5, a) + 0.14 * ruido(x / 1.6, z / 1.6, S + 9));
+            const leito = nivel - s.fundo * (1 - 0.38 * (s.raso || 0) * Math.max(-1, Math.min(1, u / 1.9))) * (1 + 0.45 * passo(2.4, 5, a) + 0.14 * ruido(x / 1.6, z / 1.6, S + 9));
             // margem nunca abaixo da linha d'água, senão a água aparece flutuando
             if (d < meia + 14) h = Math.max(h, nivel + 0.4 - 8 * passo(meia + 8, meia + 14, d));
             h = lerp(h, leito, k); // o rio corta também os barrancos
@@ -263,12 +264,20 @@ export class Terreno {
             const k = passo(s.z0 - 1, s.z0 + 1, z) * (1 - passo(s.z1 - 1, s.z1 + 1, z)) * (1 - passo(2.6, 3, a)); if (k > 0) { const q = this.pedraDeCalcada(s, u, z); h = lerp(h, E + (q.falta ? -s.alt * 1.5 : s.alt * (q.h - 0.35)) + 0.05 * (1 - (a / 2.7) ** 2), k); if (k > 0.4) { P[v] = q.falta ? 0 : 1; mud = q.falta ? 0.06 : 0; w = q.falta ? 0.7 : 0.08 + (s.limo || 0) * passo(-0.2, 0.3, ruido(x / 2.6, z / 3.4, S + 11)); } }
           } else if (s.t === 'cava') { // estrada velha afundada entre dois barrancos, com rodeira funda cheia de barro
             const k = passo(s.z0 - 4, s.z0 + 7, z) * (1 - passo(s.z1 - 7, s.z1 + 4, z)); if (k > 0) { h += k * s.parede * (0.85 + 0.2 * ruido(z / 7, u > 0 ? 38 : 39, S)) * passo(1.75, 2.75, a + 0.25 * ruido(z / 1.7, u > 0 ? 40 : 41, S)); const f = Math.exp(-(((a - 0.74) / 0.3) ** 2)) * (0.75 + 0.35 * ruido(z / 3.4, u > 0 ? 42 : 43, S)); if (a < 1.8) { h -= k * s.fundo * f; mud = Math.max(mud, k * s.fundo * 0.75 * f); w = lerp(w, s.w, k * passo(0.1, 0.5, f)); } }
+          } else if (s.t === 'asfalto') { // asfalto de quarenta anos: ilhas de capa preta, panela de quina viva e pedaço que já virou barro
+            const k = passo(s.z0 - 1, s.z0 + 1.5, z + ruido(u / 1.2, 33, S)) * (1 - passo(s.z1 - 1.5, s.z1 + 1, z + ruido(u / 1.2, 34, S))) * (1 - passo(2.75, 2.95, a + 0.5 * ruido(z / 2.3, u > 0 ? 35 : 36, S)));
+            if (k > 0) { const g = ruido(x / 1.5, z / 2, S + 9) + 0.35 * ruido(x / 0.6, z / 0.7, S + 10), f = passo(0.62 - 0.7 * s.falta, 0.78 - 0.7 * s.falta, g), y = E + 0.07 + 0.025 * ruido(x / 1.9, z / 2.6, S + 11) - f * s.buraco * (0.75 + 0.5 * ruido(x / 2, z / 2, S + 12)); h = lerp(h, y, k); if (k > 0.5) { if (f < 0.35) { P[v] = 1; mud = 0; w = 0.1; } else { P[v] = 0; w = 0.8; mud = Math.max(mud, s.buraco * 0.4 * f); } } }
           } else if (s.t === 'ponte') {
+            if (def.amazonia && z > s.z0 - 14 && z < s.z1 + 14) h = Math.max(h, this.nivelPonte(s) + 0.4 - 8 * passo(s.z1 + 7, s.z1 + 14, z) - 8 * (1 - passo(s.z0 - 14, s.z0 - 7, z)) - (def.aterro ? 3 * passo(4, 8, a) : 0));
             const k = passo(s.z0 + 2, s.z0 + 5, z) * (1 - passo(s.z1 - 5, s.z1 - 2, z)); if (k > 0) { h = Math.min(h, lerp(h, s.e0 - 1.75 + 0.12 * ruido(x, z, S), k)); w = lerp(w, 0.6, k); }
           } else if (s.t === 'pinguela') {
             const k = passo(s.z0 + 2.5, s.z0 + 6, z) * (1 - passo(s.z1 - 6, s.z1 - 2.5, z));
             if (k > 0) { h = lerp(h, s.e0 - 1.25 + 0.1 * ruido(x, z, S), k); w = lerp(w, 0.6, k); }
           }
+        }
+        for (const s of perto) if (s.desvio) { // desvio que os carros abriram do lado da ponte: desce o barranco, cruza o igarapé e volta
+          const d = Math.abs(u - this.desvio(s, z) + 0.25 * ruido(z / 3, 44, S)), k = (1 - passo(1.7, 3.3, d)) * passo(s.z0 - 15, s.z0 - 11, z) * (1 - passo(s.z1 + 11, s.z1 + 15, z)); if (k <= 0 || a < 2 && z > s.z0 && z < s.z1) continue;
+          const f = passo(s.z0 - 5, s.z0 + 5, z) * (1 - passo(s.z1 - 5, s.z1 + 5, z)), rd = Math.exp(-(((d - 0.74) / 0.3) ** 2)), ml = (s.lama ?? 0.16) * (0.4 + 0.6 * Math.sin(Math.PI * Math.min(1, f * 1.4))); h = lerp(h, lerp(E, this.nivelPonte(s) - (s.vau ?? 0.4), f) - 0.1 * rd + 0.05 * ruido(x / 1.3, z / 1.7, S + 1) - ml * 0.8, k); mud = lerp(mud, ml * (1 - 0.3 * rd), k); w = lerp(w, 0.55 + 0.3 * f, k); if (k > 0.3) P[v] = 0;
         }
         for (const b of barreiras) { const k = this.#monte(b, z, u); if (k > 0) { h += 2.2 * k; mud = Math.max(mud, 0.2 * passo(0, 0.25, k)); w = lerp(w, 0.42 + 0.15 * def.molhado, passo(0, 0.2, k)); if (P[v] > 0 && k > 0.1) P[v] = 0; } }
         w = Math.max(0, Math.min(1, w));
@@ -295,11 +304,12 @@ export class Terreno {
         this.aguas.push({ z0: s.z0 + 2, z1: s.z1 - 2, y: s.e0 - 1.0, vala: true });
       }
       if (s.t === 'ponte') { // tabuado atravessado sobre duas vigas; onde falta tábua a roda cai na viga ou na água
-        const x = this.centro((s.z0 + s.z1) / 2), a = s.z0 + 1, b = s.z1 - 1, y = s.e0 + 0.1, L = 1.75; s.x = x; s.tabuas = [];
-        for (const l of [-1, 1]) this.pranchas.push({ x: x + l * 0.78, z0: a, z1: b, meia: 0.3, y: y - 0.2, ponte: 1 });
+        const x = this.centro((s.z0 + s.z1) / 2), a = s.z0 + 1, b = s.z1 - 1, y = s.e0 + 0.1, L = 1.75, zc = (a + b) / 2, some = s.caida ? [zc - 2.6 - r() * 0.8, zc + 2.6 + r() * 0.8] : null, tem = (q, v) => !some || v <= some[0] || q >= some[1]; s.x = x; s.tabuas = []; s.some = some;
+        for (const l of [-1, 1]) for (const [q, v] of some ? [[a, some[0]], [some[1], b]] : [[a, b]]) this.pranchas.push({ x: x + l * 0.78, z0: q, z1: v, meia: 0.3, y: y - 0.2, ponte: 1 });
         for (let z = a; z < b;) { const q = Math.min(b, z + 1.4 + r() * 2.6); this.pranchas.push({ x, z0: z, z1: q, meia: L, y, ponte: 1 }); s.tabuas.push([x, z, q, L, y]); if (q >= b - 1.2) { if (q < b) { this.pranchas.push({ x, z0: q, z1: b, meia: L, y, ponte: 1 }); s.tabuas.push([x, q, b, L, y]); } break; }
           const v = q + (s.furo || 0.45) * (0.6 + 0.7 * r()), m = r() * 3 | 0; if (m) { const X = x + (m === 1 ? -1 : 1) * L / 2; this.pranchas.push({ x: X, z0: q, z1: v, meia: L / 2, y, ponte: 1 }); s.tabuas.push([X, q, v, L / 2, y]); } z = v; }
-        if (!this.def.aterro) this.aguas.push({ z0: s.z0 + 1, z1: s.z1 - 1, y: s.e0 - 1.05, larg: 60, brejo: true });
+        if (some) { this.pranchas = this.pranchas.filter(p => !p.ponte || p.x === undefined || p.z0 < a || p.z1 > b || tem(p.z0, p.z1) || p.meia === 0.3); s.tabuas = s.tabuas.filter(p => tem(p[1], p[2])); }
+        if (!this.def.aterro) this.aguas.push({ z0: s.z0 + 1, z1: s.z1 - 1, y: this.nivelPonte(s), larg: 60, brejo: true });
       }
       if (s.t === 'rio' || s.t === 'leito') this.aguas.push({ z0: s.z0 - 6, z1: s.z1 + 6, y: s.e0 - 0.45, larg: s.t === 'leito' ? 15 : 0 });
       if (s.t === 'banhado') this.aguas.push({ z0: s.z0 - 7, z1: s.z1 + 7, y: s.e0 - 0.16, brejo: true, larg: 64 });
@@ -312,7 +322,12 @@ export class Terreno {
   // cânion à direita: abre0 = quanto está aberto (0 a 1), borda = distância do centro até a beira
   abre0(z) { return this.def.canion ? passo(this.largada + 22, this.largada + 40, z) * (1 - passo(this.chegada - 42, this.chegada - 24, z)) : 0; }
   borda(z) { const S = this.def.semente; return 6.2 + 2.6 * ruido(z / 24, 60, S) + 0.7 * ruido(z / 4.5, 63, S); }
-  vazio(z, u, folga = 0.8) { return u < 0 && this.abre0(z) > 0 && -u > this.borda(z) - folga && -u < 75 || this.eventos.some(e => e.t === 'barreira' && u * e.l > -0.3 && u * e.l < 9 && Math.abs(z - e.z) < 5); }
+  // igarapé debaixo da ponte, e o desvio que passa por dentro dele
+  nivelPonte(s) { return this.def.aterro ? this.E[Math.round(this.pre / DZ)] - this.def.aterro * 0.62 : s.e0 - 1.05; }
+  desvio(s, z) { return s.desvio * 5.4 * passo(s.z0 - 15, s.z0 - 3, z) * (1 - passo(s.z1 + 3, s.z1 + 15, z)); }
+  // por onde se passa hoje: o meio da estrada, ou o desvio quando a ponte caiu
+  linha(z) { let c = this.centro(z); for (const s of this.trechos) if (s.desvio && (s.caida || s.vai) && z > s.z0 - 15 && z < s.z1 + 15) c += this.desvio(s, z); return c; }
+  vazio(z, u, folga = 0.8) { return this.trechos.some(s => s.desvio && z > s.z0 - 16 && z < s.z1 + 16 && Math.abs(u - this.desvio(s, z)) < 2 + folga) || u < 0 && this.abre0(z) > 0 && -u > this.borda(z) - folga && -u < 75 || this.eventos.some(e => e.t === 'barreira' && u * e.l > -0.3 && u * e.l < 9 && Math.abs(z - e.z) < 5); }
   taipa(z, l) { if (!this.def.taipa || z < this.largada + 22 || z > this.chegada - 8) return 0; const T = this.trechos; if (T.some(s => s.t !== 'livre' && z > s.z0 - 6 && z < s.z1 + 6)) return 0; return passo(-0.25, -0.1, ruido(z / 34, 50 + l, this.def.semente)) * (0.8 + 0.2 * ruido(z / 2.3, 52, this.def.semente)) * (ruido(z / 11, 54 + l, this.def.semente) > 0.66 ? 0 : 1); }
   #rumo(z) { return (this.centro(z + 0.5) - this.centro(z - 0.5)); }
   // tora ou raiz deitada: g = giro em relação à trilha, acompanha a queda do chão
@@ -321,13 +336,14 @@ export class Terreno {
     this.troncos.push({ x, z, y: (a + b) / 2 + r * sobra, r, len, cx, cz, inc: Math.max(-0.35, Math.min(0.35, (b - a) / (len * 0.6))), raiz });
   }
   #arvores(S) {
-    const r = sorteio(S * 31), mt = this.def.mata, seco = this.def.seco || this.def.troca, NOVO = this.def.troca || { araucaria: 'carnauba', folhosa: 'juazeiro', xaxim: 'mandacaru' }, RAIO = { xaxim: 0.17, araucaria: 0.3, carnauba: 0.19, mandacaru: 0.2, coqueiro: 0.17, preguica: 0.3, matacao: 0.95, pinus: 0.17 }; this.arvores = [];
+    const r = sorteio(S * 31), mt = this.def.mata, seco = this.def.seco || this.def.troca, NOVO = this.def.troca || { araucaria: 'carnauba', folhosa: 'juazeiro', xaxim: 'mandacaru' }, RAIO = { xaxim: 0.17, araucaria: 0.3, carnauba: 0.19, mandacaru: 0.2, coqueiro: 0.17, preguica: 0.3, matacao: 0.95, pinus: 0.17, sumauma: 0.95, castanheira: 0.45, alta: 0.27, acai: 0.16, babacu: 0.24, embauba: 0.13 }, AM = this.def.amazonia; this.arvores = [];
     { const z = this.chegada + 17, l = this.def.lados[0] < Math.max(0.2, this.def.lados[1]) ? 1 : -1; this.rancho = { z, u: l * (this.meia(z) + 5.5) }; } // casinha no fim da picada
     const poe = (z, u, tipo, esc) => {
       const x = this.centro(z) + u; if (seco) tipo = NOVO[tipo] || tipo; if (this.def.ipe && tipo === 'folhosa' && r() < this.def.ipe) tipo = this.def.ipeCor === 'rosa' ? 'piuva' : 'ipe';
+      if (AM && tipo === 'alta') { const k = r(), a = Math.abs(u) - this.meia(z); tipo = k < 0.06 && a > 6 ? 'sumauma' : k < 0.16 ? 'embauba' : k < 0.27 ? 'babacu' : k < 0.42 ? 'acai' : k < 0.55 ? 'folhosa' : 'alta'; if (tipo === 'sumauma') esc = 0.85 + esc * 0.2; } if (tipo === 'castanheira' && Math.abs(u) < this.meia(z) + 2.4) tipo = 'embauba';
       if (u > 0 && u < 9 && Math.abs(z - this.largada - 3) < 10) return; // clareira da largada
-      if (this.vazio(z, u, 1.2) || this.def.taipa && Math.abs(Math.abs(u) * this.cos[Math.round(z / DZ)] - TAIPA) < 1 || this.noRio(x, z, 0.3) || Math.abs(z - this.rancho.z) < 6 && Math.abs(u - this.rancho.u) < 7) return;
-      if (this.arvores.some(a => { const f = a.tipo === 'matacao' ? 1 + a.esc : 2.2; return Math.abs(a.z - z) < f && Math.abs(a.x - x) < f; })) return;
+      if (this.vazio(z, u, 1.2) || this.def.taipa && Math.abs(Math.abs(u) * this.cos[Math.round(z / DZ)] - TAIPA) < 1 || !(this.def.aterro && AM) && this.noRio(x, z, 0.3) || Math.abs(z - this.rancho.z) < 6 && Math.abs(u - this.rancho.u) < 7) return;
+      if (this.arvores.some(a => { const f = a.tipo === 'matacao' ? 1 + a.esc : a.tipo === 'sumauma' || tipo === 'sumauma' ? 4.5 : 2.2; return Math.abs(a.z - z) < f && Math.abs(a.x - x) < f; })) return;
       this.arvores.push({ x, z, u, y: this.altura(x, z) - 0.1, tipo, esc, giro: r() * 6.28, r: (RAIO[tipo] || 0.23) * esc });
     };
     const tipo = () => { const k = r(); return k < mt.araucaria ? 'araucaria' : k < mt.araucaria + mt.folhosa ? 'folhosa' : 'xaxim'; };
@@ -361,8 +377,8 @@ export class Terreno {
       poe(z + r() * 0.4, l * (this.meia(z) + 1.2 + Math.pow(r(), 1.8) * 40), tipo(), 0.6 + r() * r() * 0.9);
     }
     // araucárias novas na beira e o morro coberto até o alto
-    for (let z = 6; z < this.fim - 2; z += seco ? 14 : 6) poe(z + r() * 3, (r() < 0.5 ? -1 : 1) * (this.meia(z) + 2.5 + r() * 9), 'araucaria', 0.28 + r() * 0.3);
-    for (let z = 4; z < this.fim - 2; z += seco ? 1.5 : 0.8) poe(z, (r() < 0.5 ? -1 : 1) * (22 + Math.pow(r(), 1.4) * 80), r() < mt.araucaria * 0.8 ? 'araucaria' : 'folhosa', 0.85 + r() * 0.75);
+    for (let z = 6; z < this.fim - 2; z += AM ? 9 : seco ? 14 : 6) poe(z + r() * 3, (r() < 0.5 ? -1 : 1) * (this.meia(z) + 2.5 + r() * 9), AM ? 'embauba' : 'araucaria', AM ? 0.6 + r() * 0.3 : 0.28 + r() * 0.3);
+    for (let z = 4; z < this.fim - 2; z += seco && !AM ? 1.5 : 0.8) poe(z, (r() < 0.5 ? -1 : 1) * (22 + Math.pow(r(), 1.4) * 80), r() < mt.araucaria * 0.8 ? 'araucaria' : 'folhosa', 0.85 + r() * 0.75);
     this.arvores.sort((a, b) => a.z - b.z);
   }
 
@@ -379,14 +395,20 @@ export class Terreno {
         e.tipo = this.def.pinus ? 'pinus' : this.def.mata.araucaria > 0.5 && r() < 0.4 ? 'araucaria' : 'folhosa'; e.u0 = e.l * (hw + 1.1); e.copa = e.tipo === 'folhosa'; e.u1 = e.copa ? -e.l * 0.15 : -e.l * (hw + 1.8); e.r = e.tipo === 'pinus' ? 0.17 : 0.27; e.giro = (r() - 0.5) * 0.3;
         limpa(e.z, 1.6, -hw - 4, hw + 4); const n = Math.ceil(Math.abs(e.u1 - e.u0) / 0.4); for (let k = 0; k <= n; k++) { const u = lerp(e.u0, e.u1, k / n); poe(e, e.z + (u - e.u0) * -e.l * e.giro, u, e.r); }
       }
+      if (e.t === 'gigante') { // tronco de um metro que tomba da mata dos dois lados: não tem copa para forçar, só abrindo um vão na motosserra
+        e.r = 0.52; e.u0 = e.l * (hw + 4.6); e.u1 = -e.l * (hw + 7.5); e.vao = hw + 0.7; e.giro = (r() - 0.5) * 0.24; limpa(e.z, 2.4, -hw - 9, hw + 9);
+        for (let u = -hw - 6; u <= hw + 6; u += 0.42) poe(Math.abs(u) < e.vao ? e : null, e.z + u * e.giro, u, Math.abs(u) < e.vao || Math.abs(u) > e.vao + 0.5 ? e.r : 0.3);
+      }
       if (e.t === 'barreira') { limpa(e.z, 7, e.l > 0 ? -hw - 0.9 : -9, e.l > 0 ? 9 : hw + 0.9); for (let k = 0; k < 4; k++) { const z = e.z + (k - 1.5) * 1.7 + (r() - 0.5), u = e.l * (2.1 + r() * 1.9), esc = 0.42 + r() * 0.45, x = this.centro(z) + u; this.arvores.push({ x, z, u, y: this.altura(x, z) - 0.1 - 0.32 * esc, tipo: 'matacao', esc, giro: r() * 6.28, r: 0.92 * esc }); } this.arvores.sort((a, b) => a.z - b.z); }
       if (e.t === 'porteira') { limpa(e.z, 0.9, -hw - 12, hw + 12); e.vao = hw + 0.35; for (let u = -e.vao; u <= e.vao + 0.01; u += e.vao / 5) poe(e, e.z, u, 0.1); for (const l of [-1, 1]) for (let u = e.vao + 0.5; u < e.vao + 12; u += 0.6) if (!this.vazio(e.z, l * u, 0)) poe(null, e.z, l * u, 0.08); }
-      if (e.t === 'bicho') { const n = { boi: 2, jacare: 1, ovelha: 5, capivara: 4 }[e.bicho]; e.bichos = Array.from({ length: n }, (_, k) => Object.assign(poe(e, e.z + (n > 1 ? (r() - 0.5) * 3.4 : 0), n > 1 ? lerp(-hw, hw, (k + 0.5) / n) + (r() - 0.5) * 0.4 : 0, { boi: 0.55, jacare: 0.6, ovelha: 0.4, capivara: 0.38 }[e.bicho]), { k, giro: e.bicho === 'jacare' ? e.l * 1.4 : r() * 6.28 })); }
+      if (e.t === 'bicho') { const n = { boi: 2, jacare: 1, ovelha: 5, capivara: 4, onca: 1 }[e.bicho]; e.bichos = Array.from({ length: n }, (_, k) => Object.assign(poe(e, e.z + (n > 1 ? (r() - 0.5) * 3.4 : 0), n > 1 ? lerp(-hw, hw, (k + 0.5) / n) + (r() - 0.5) * 0.4 : 0, { boi: 0.55, jacare: 0.6, ovelha: 0.4, capivara: 0.38, onca: 0.45 }[e.bicho]), { k, giro: e.bicho === 'jacare' || e.bicho === 'onca' ? e.l * 1.4 : r() * 6.28 })); }
       if (e.t === 'atolado') { // escorregou para fora: fica do lado mais baixo
         const alto = l => { const x = this.centro(e.z) + l * (hw + 1), v = this.vazio(e.z, l * (hw + 1), 1.8) || this.noRio(x, e.z, 0.2); return v ? 99 : Math.abs(this.altura(x, e.z) - this.altura(this.centro(e.z), e.z)); };
         e.l = alto(1) < alto(-1) ? 1 : -1; e.u = e.l * (hw + (this.areia ? -1 : 1.05)); limpa(e.z + 3, 7, e.l > 0 ? 0 : -hw - 3.4, e.l > 0 ? hw + 3.4 : 0); e.corpo = [-1.35, 0, 1.35].map(d => Object.assign(poe(e, e.z + d, e.u, 0.78), { d })); }
     }
   }
+  // galho e tábua atravessados na cabeceira da ponte que caiu
+  #fecha() { for (const s of this.trechos) if (s.caida) for (const z of [s.z0 - 0.6, s.z1 + 0.6]) for (let u = -1.6; u <= 1.61; u += 0.4) this.obst.push({ x: this.centro(z) + u, z, r: 0.14, e: null }); }
   resolve(e) { e.feito = true; this.obst = this.obst.filter(o => o.e !== e); }
 
   noRio(x, z, folga) { return this.aguas.some(a => z > a.z0 && z < a.z1 && this.altura(x, z) < a.y + folga); }

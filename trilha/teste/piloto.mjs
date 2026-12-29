@@ -10,11 +10,11 @@ export function pilota(def, esp, { marcha = 'baixa', murcho = true, guincho = tr
   const t = new Terreno(def), j = new Jipe(esp, t); j.poe(t.largada - 6);
   for (let k = 0; k < 200; k++) j.anda(1 / 60, { gas: 0, re: 0, vira: 0 });
   j.marcha = marcha; j.libras = !murcho ? 32 : esp.bead ? 10 : 18;
-  let T = 0, preso = 0, usos = 0, resets = 0, nq = 0, solto = 0, zmax = 0, parou = 0; const onde = [];
+  let T = 0, preso = 0, usos = 0, resets = 0, nq = 0, solto = 0, zmax = 0, parou = 0, livre = 0; const onde = [];
   while (T < 900 && j.p[2] < t.chegada) {
-    const alvo = j.p[2] + 4 + Math.abs(j.frente) * 0.5, dx = t.centro(alvo) - j.p[0], dz = alvo - j.p[2];
+    const alvo = j.p[2] + 4 + Math.abs(j.frente) * 0.5, dx = t.linha(alvo) - j.p[0], dz = alvo - j.p[2];
     const l = dx * j.X[0] + dz * j.X[2], f = dx * j.Z[0] + dz * j.Z[2];
-    const tr = [3, t.areia ? 3 + j.frente * 1.6 : 3].map(d => t.trecho(j.p[2] + d).t).reduce((a, b) => b === 'rio' || b === 'lagoa' ? b : a), sg = t.trecho(j.p[2] + 3), vq = tr === 'melado' ? (sg.sobe > 0 ? 7.5 : 2.6) * embalo : t.areia && (tr === 'livre' || tr === 'lateral') ? 12 :  { livre: 6.5, atoleiro: 7.5, rio: 3.2, pedras: 2.2, valeta: 3.4, lateral: 4, troncos: 3, pinguela: 3, ovos: 2, degraus: 2.2, duna: 13, areiao: 11, lagoa: 5, lajedo: 3.4, matacoes: 1.7, laje: 2.6, leito: 2.6, banhado: 7.5, cascalho: 4.2, vocoroca: 2.6, calcada: 3.2, tocos: 2.4, cava: 5, ponte: 2.6 }[tr] * embalo;
+    const tr = [3, t.areia ? 3 + j.frente * 1.6 : 3].map(d => t.trecho(j.p[2] + d).t).reduce((a, b) => b === 'rio' || b === 'lagoa' ? b : a), sg = t.trecho(j.p[2] + 3), vq = tr === 'melado' ? (sg.sobe > 0 ? 7.5 : 2.6) * embalo : t.areia && (tr === 'livre' || tr === 'lateral') ? 12 :  { livre: 6.5, atoleiro: 7.5, rio: 3.2, pedras: 2.2, valeta: 3.4, lateral: 4, troncos: 3, pinguela: 3, ovos: 2, degraus: 2.2, duna: 13, areiao: 11, lagoa: 5, lajedo: 3.4, matacoes: 1.7, laje: 2.6, leito: 2.6, banhado: 7.5, cascalho: 4.2, vocoroca: 2.6, calcada: 3.2, tocos: 2.4, cava: 5, ponte: 2.6, asfalto: 4.5 }[tr] * embalo;
     const gas = Math.max(0, Math.min(1, (vq - j.frente) * 0.7));
     j.anda(1 / 60, { gas, re: j.frente > vq + 1.2 && (!t.areia || tr === 'rio' || tr === 'lagoa') ? 0.6 : 0, vira: Math.max(-1, Math.min(1, Math.atan2(l, f) * 2.2)) }); T += 1 / 60;
     if (!j.p.every(Number.isFinite)) throw Error('NaN em ' + T);
@@ -22,6 +22,7 @@ export function pilota(def, esp, { marcha = 'baixa', murcho = true, guincho = tr
     if (j.pneuFora) { onde.push('P' + j.pneus.at(-1)[0]); j.arrumaPneu(); T += 8; } if (!j.motor) parou = (parou || 0) + 1 / 60;
     if (preso > 1.5) { j.trava = true; solto = 0; } else if ((solto += 1 / 60) > 5) j.trava = false; if (f < 0) preso += 1 / 20; // de costas para a trilha
     if (j.quebras.length > nq) { nq = j.quebras.length; onde.push('!' + j.quebras.at(-1)); if (nq > 1) preso = 13; }
+    if (j.guincho && j.frente > 1.8 && t.trecho(j.p[2] - 2).t === 'livre') { if ((livre += 1 / 60) > 1) { j.guincho = null; livre = 0; } } else livre = 0; // saiu do barro: solta o cabo
     if (preso > 3 && guincho && !j.guincho && usos < 60) { if (j.engata()) { usos++; onde.push(tr[0] + Math.round(j.p[2])); preso = 0; } }
     if (preso > 12) { resets++; onde.push('R' + tr[0] + Math.round(j.p[2])); j.poe(j.p[2] + (resets > 2 ? 6 : 3)); preso = 0; j.conserta(); if (resets > 14) break; }
     if (log && Math.round(T * 60) % 60 === 0) console.log(T.toFixed(0), tr, 'z', j.p[2].toFixed(1), 'v', j.frente.toFixed(1), 'fundo', j.rodas.map(r => r.fundo.toFixed(2)).join(' '), 'pan', j.pancou.toFixed(2), 'g', j.g, 'rpm', j.giro.toFixed(0), 'T', j.temp.toFixed(0), 'x', (j.p[0]-t.centro(j.p[2])).toFixed(1), 'pat', j.patina.toFixed(1), 'up', j.Y[1].toFixed(2), 'y', (j.p[1] - t.altura(j.p[0], j.p[2])).toFixed(2));

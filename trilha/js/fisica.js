@@ -7,6 +7,8 @@ export const PRESSOES = [32, 18, 10]; // libras: asfalto, trilha, barro extremo 
 const LIMPA = 9; // m/s de banda de rodagem para o pneu jogar o barro fora
 const CUBO = 3; // barro acima do cubo da roda: o eixo vira arado. É o que faz o pneu grande valer no atoleiro fundo
 const CARTER = 1; // idem para o assoalho batendo na pedra
+const BATE = 1.8; // bater a roda de frente em pedra ou degrau acima de 3 m/s: o que entorta suspensão, direção e manga de eixo
+const BOIA = 0.35; // m/s: quanto a roda consegue subir de volta para cima da lama funda enquanto anda
 const SURRA = 0.2; // quanto cada pancada em velocidade cansa a suspensão
 const G = 9.81, NS = 7, RAD = 60 / (2 * Math.PI);
 const DS = [], RS = []; for (let k = 0; k < NS; k++) { const d = (k / (NS - 1) * 2 - 1) * 0.92; DS.push(d); RS.push(Math.sqrt(1 - d * d)); }
@@ -108,8 +110,8 @@ export class Jipe {
   }
 
   // Pancada com o carro andando cansa amortecedor, mola e direção, nessa ordem; devagar a mesma pedra não faz mal
-  #surra(r, k) {
-    const ei = r.frente ? 0 : 1, D = this.dano; if ((D[ei] += k * SURRA / (this.e.aguenta || 1)) < this.cedeu[ei] + 1) return; const n = ++this.cedeu[ei], lado = ei ? 'traseir' : 'dianteir';
+  #surra(r, k, seco) { // seco = batida de frente: o amortecedor ajuda menos, e a trilha de entrada perdoa mais
+    const ei = r.frente ? 0 : 1, D = this.dano; if ((D[ei] += seco ? k * BATE * (this.t.def.preparo || this.t.def.monstro ? 1 : 0.6) / Math.sqrt(this.e.aguenta || 1) : k * SURRA / (this.e.aguenta || 1)) < this.cedeu[ei] + 1) return; const n = ++this.cedeu[ei], lado = ei ? 'traseir' : 'dianteir';
     if (n === 1) this.quebras.push(`o amortecedor ${lado}o`); else if (n === 2) this.quebras.push(this.e.ifs && !ei ? 'a mola dianteira' : `o feixe de molas ${lado}o`); else if (n === 3 && !ei) { this.torta = r.x > 0 ? 0.3 : -0.3; this.quebras.push('a barra de direção: entortou e o jipe puxa de lado'); }
     else if (n === 4 && !this.caiu) { this.caiu = r; this.quebras.push(`a ponta de eixo: a roda ${lado}a arrancou e o jipe não anda mais`); }
   }
@@ -220,6 +222,7 @@ export class Jipe {
         if (Math.abs(lat) > 0.9) N *= lim(1.345 / Math.hypot(1, lat), 0.12, 1); // barranco em pé: a roda encosta de lado e escora, não é erguida por ele
         const P = [hx + Y[0] * r.comp - nx * R, hy + Y[1] * r.comp - ny * R, hz + Y[2] * r.comp - nz * R], V = this.velEm(P);
         N *= lim((2.4 - V[0] * nx - V[1] * ny - V[2] * nz) / 1.2, 0, 1); // a mola não abre mais depressa que o amortecedor deixa: devolve a altura, não atira o jipe
+        if (barro < 0.12 && !s.a && !tap) { const b = -(V[0] * nx + V[2] * nz) - 3; if (b > 0) this.#surra(r, b * b * dt * Math.sqrt(Math.max(1, e.pn.massa / 30)), true); } // roda pesada bate com mais força
         const fn = fx * nx + fy * ny + fz * nz; let ax = fx - nx * fn, ay = fy - ny * fn, az = fz - nz * fn; const an = Math.hypot(ax, ay, az) || 1; ax /= an; ay /= an; az /= an;
         const bx = ny * az - nz * ay, by = nz * ax - nx * az, bz = nx * ay - ny * ax;
         vl = V[0] * ax + V[1] * ay + V[2] * az; const vs = V[0] * bx + V[1] * by + V[2] * bz;
@@ -231,9 +234,11 @@ export class Jipe {
         // areia não tem fundo: afunda pelo peso em cada palmo de borracha, e roda que patina cava (pneu cravudo cava mais)
         const cavado = Math.max(0, m0 - barro), quer = s.a ? lim(mole * (0.17 * carga * (0.35 + 0.65 * flut) + lim(Math.abs(desl) - 0.8, 0, 5) * 0.085 * (1.75 - e.pn.areia)) - cavado, 0, barro)
           : barro * lim(mole * (0.75 * carga * flut + 0.25) * 1.15 + lim(Math.abs(desl) - 0.8, 0, 7) / 7 * 0.6, 0, 1) * (tap ? 0.12 : 1);
-        const af0 = r.afunda; r.afunda += lim(quer - r.afunda, -0.7 * dt, (0.7 + anda * 0.42) * dt); r.afunda = lim(r.afunda, 0, barro);
+        // sulco cavado fica para trás, mas a roda não: em poço fundo ela segue na mesma altura e empurra o barro novo, em vez de renascer em cima dele
+        const poco = s.a || tap ? 0 : lim((m0 - 0.6) / 0.35, 0, 1), piso = poco ? lim(Math.min(r.prof || 0, m0) * poco - BOIA * dt - cavado, 0, barro) : 0; r.afunda = Math.max(r.afunda, piso);
+        const af0 = r.afunda; r.afunda += lim(quer - r.afunda, -0.7 * dt, (0.7 + anda * 0.42) * dt); r.afunda = lim(r.afunda, piso, barro);
         r.cedeu = r.afunda - af0; // o chão cedeu: não conta como amortecedor abrindo
-        const mexe = Math.abs(r.w * R) + anda;
+        const mexe = Math.abs(r.w * R) + anda; r.prof = m0 - (barro - r.afunda); // altura da roda antes de o barro cavado ir para o lado
         if (!tap && r.afunda > 0.008 && mexe > 0.15) { const dm = r.afunda * Math.min(0.5, dt * (0.8 + mexe * 0.9)); t.cava(P[0], P[2], dm); r.afunda = Math.max(0, r.afunda - dm); }
         const fundo = r.fundo = lim(m0 - (barro - r.afunda), 0, 1.8);
 
@@ -268,7 +273,9 @@ export class Jipe {
         const arr = s.a ? N * (lim(fundo * 2.3, 0, 0.62) * (0.35 + 0.65 * mole) + 0.035 + 0.02 * mur + (r.fora ? 0.14 : 0)) * Math.min(1, anda / 0.35) : (tap ? 0.2 : 1) * fundo * mole * (e.massa * ARR * (0.8 + e.pn.larg * 0.9) + anda * 210 + Math.max(0, anda - 4) ** 2 * ARA) * (1 + CUBO * Math.max(0, fundo / R - 1.15)) * Math.min(1, anda / 0.35) + (0.042 + 0.031 * mur + (r.fora ? 0.14 : 0)) * N * Math.min(1, anda), ia = anda > 0.01 ? 1 / anda : 0;
         this.forca(P, nx * N + ax * Fx + bx * Fs - V[0] * ia * arr, ny * N + ay * Fx + by * Fs, nz * N + az * Fx + bz * Fs - V[2] * ia * arr);
         r.px = P[0]; r.py = P[1]; r.pz = P[2];
-      } else { r.desliza = 0; r.agarra = 0; r.carga *= 1 - 5 * dt; r.cedeu = 0; r.afunda = Math.max(0, r.afunda - dt); r.fundo = 0; r.w *= 1 - 0.6 * dt; }
+      } else { r.desliza = 0; r.agarra = 0; r.carga *= 1 - 5 * dt; r.cedeu = 0;
+        // descarregou dentro do poço: a roda continua lá embaixo até onde o curso deixa. Lama não é trampolim
+        const poco = s.a || tap ? 0 : lim((m0 - 0.6) / 0.35, 0, 1); r.afunda = Math.max(0, r.afunda - dt, poco * lim(Math.min((r.prof || 0) - Math.max(0, m0 - barro), s.h + s.m - (hy - R)), 0, barro)); r.fundo = poco ? lim(m0 - (barro - r.afunda), 0, 1.8) * poco : 0; r.prof = r.fundo; r.w *= 1 - 0.6 * dt; }
       r.N = N; r.giro += r.w * dt;
     }
     // bloqueios de cada eixo e, no 4x4, cardã dianteiro preso ao traseiro
@@ -291,7 +298,7 @@ export class Jipe {
       if (ph > 0) { const vn = V[0] * nx + V[1] * ny + V[2] * nz; fy += lim(52000 * Math.min(ph * ny, 0.3) * lim(1.6 - vn, 0, 1) - 1900 * vn, 0, 40000); at = e.atrito; if (V[1] < -1.2) this.batida = Math.max(this.batida, -V[1]); if (b[3] && b[2] > 0 && s.a !== 1 && fy > e.massa * 4) { this.raspou += dt * (fy / (e.massa * G)) * Math.max(0, Math.hypot(V[0], V[2]) + Math.max(0, -V[1]) * 2 - 2.5) * CARTER * e.atrito; if (this.raspou > 1 && !this.furouOleo) { this.furouOleo = true; this.quebras.push('o cárter: furou na pedra e vazou óleo'); } } }
       const duro = fy, lama = Math.min(pm, s.m); fy += Math.max(0, (s.a ? 24000 : 6500) * lama * (1.25 - s.w * 0.5) - 260 * V[1]); 
       const vh = Math.hypot(V[0], V[2]), k = vh > 0.01 ? Math.min(1, vh / 0.25) / vh : 0;
-      const arr = at * fy + lama * e.massa * (0.9 + e.atrito) * (1 + vh * 0.25);
+      const arr = at * fy + lama * e.massa * ((0.9 + e.atrito) * (1 + vh * 0.25) + (b[2] > 0 && s.a !== 1 ? 0.25 * Math.max(0, vh - 4) ** 2 : 0)); // entrou correndo: a frente vira lâmina de trator
       this.forca(P, duro * nx - V[0] * k * arr, fy - duro * (1 - ny), duro * nz - V[2] * k * arr);
       if (b[3] && fy > 0) pan += fy;
     }

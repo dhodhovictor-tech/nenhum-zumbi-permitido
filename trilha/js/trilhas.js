@@ -312,7 +312,7 @@ export const TRILHAS = [
     areia: true, fofo: 0.68, largura: 6, coqueiros: 0.05, clima: 'tarde', molhado: 0.02, curva: 0.45, lados: [0.05, -0.05], medalhas: [140, 180, 250],
     secoes: [
       { t: 'livre', len: 40 }, { t: 'duna', len: 56, alt: 11 }, { t: 'areiao', len: 36, w: 0.95 }, { t: 'duna', len: 60, alt: 13, torta: 0.35 }, { t: 'livre', len: 18 }, { t: 'lateral', len: 50, tomba: 0.33 }, { t: 'duna', len: 50, alt: 11.5, torta: -0.3 }, { t: 'livre', len: 18 },
-      { t: 'lagoa', len: 34, fundo: 0.58 }, { t: 'areiao', len: 40, w: 1 }, { t: 'duna', len: 74, alt: 16, queda: 0.4 }, { t: 'livre', len: 50 },
+      { t: 'lagoa', len: 34, fundo: 0.58 }, { t: 'areiao', len: 40, w: 1 }, { t: 'duna', len: 74, alt: 17, queda: 0.4 }, { t: 'livre', len: 50 },
     ],
   },
   {
@@ -622,13 +622,13 @@ export const TRILHAS = [
       { t: 'livre', len: 34, sobe: 0 },
       { t: 'ovos', len: 24, fundo: 0.92, sobe: 0 },
       { t: 'livre', len: 22, sobe: 0 },
-      { t: 'atoleiro', len: 30, fundo: 1.03, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true },
+      { t: 'atoleiro', len: 30, fundo: 1.06, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true },
       { t: 'livre', len: 24, sobe: 2 },
       { t: 'melado', len: 38, fundo: 0.45, w: 0.92, larg: 6, sabao: 0.42, sobe: 8 },
       { t: 'livre', len: 22, sobe: 0 },
       { t: 'cava', len: 34, fundo: 0.6, w: 0.85, parede: 2.2, sobe: -4 },
       { t: 'livre', len: 24, sobe: -3 },
-      { t: 'atoleiro', len: 34, fundo: 1, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true },
+      { t: 'atoleiro', len: 34, fundo: 1.05, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true },
       { t: 'livre', len: 26, sobe: 1 },
     ],
   },
@@ -637,7 +637,7 @@ export const TRILHAS = [
     desc: 'Degraus de pedra na altura do para-choque e, no pé da serra, a lama funda da lavra velha. Sem trator.',
     campo: true, capao: 0.3, palha: true, troca: { araucaria: 'folhosa', folhosa: 'folhosa', xaxim: 'moita' }, mata: { araucaria: 0, folhosa: 1, xaxim: 0 }, ipe: 0.16, ipeCor: 'amarelo', cupim: 5, raizes: 0, solo: 'minerio', clima: 'cerrado', molhado: 0.16, regos: 0.6, fundoRego: 0.18, curva: 0.4, pocas: 0.6, pedra: 1, capim: 0.3, lados: [0.2, -0.1], medalhas: [150, 195, 265],
     secoes: [
-      { t: 'livre', len: 34, sobe: 1 }, { t: 'degraus', len: 30, alt: 0.8, sobe: 2, clareira: true }, { t: 'livre', len: 24, sobe: -2 }, { t: 'atoleiro', len: 30, fundo: 1.2, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 24, sobe: 2 }, { t: 'matacoes', len: 26, alt: 1.15, sobe: 1 }, { t: 'livre', len: 22, sobe: -2 },
+      { t: 'livre', len: 34, sobe: 1 }, { t: 'degraus', len: 30, alt: 0.8, sobe: 2, clareira: true }, { t: 'livre', len: 24, sobe: -2 }, { t: 'atoleiro', len: 30, fundo: 1.04, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 24, sobe: 2 }, { t: 'matacoes', len: 26, alt: 1.15, sobe: 1 }, { t: 'livre', len: 22, sobe: -2 },
       { t: 'cava', len: 32, fundo: 0.6, w: 0.85, parede: 2.4, sobe: 3 }, { t: 'livre', len: 22, sobe: 1 }, { t: 'degraus', len: 30, alt: 1.05, sobe: 2, clareira: true }, { t: 'livre', len: 26, sobe: 0 },
     ],
   },
@@ -647,7 +647,7 @@ export const TRILHAS = [
     amazonia: true, troca: { araucaria: 'castanheira', folhosa: 'alta', xaxim: 'acai' }, mata: { araucaria: 0.05, folhosa: 0.75, xaxim: 0.2 }, plano: true, fauna: ['arara', 'preguica'], raizes: 0.8, pedra: 0, solo: 'amarela', clima: 'neblina', molhado: 0.5, regos: 0.7, fundoRego: 0.17, curva: 0.35, pocas: 1.6, fundoPoca: 0.18, capim: 0.4, lados: [0, 0], medalhas: [135, 175, 245],
     secoes: [
       { t: 'livre', len: 34, sobe: 0 }, { t: 'atoleiro', len: 28, fundo: 0.98, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 26, sobe: 0 }, { t: 'ovos', len: 26, fundo: 0.92, sobe: 0 }, { t: 'livre', len: 22, sobe: 0 }, { t: 'rio', len: 34, fundo: 1.05 }, { t: 'livre', len: 26, sobe: 0 }, { t: 'atoleiro', len: 32, fundo: 1.02, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true },
-      { t: 'livre', len: 24, sobe: 0 }, { t: 'melado', len: 34, fundo: 0.46, w: 0.94, larg: 6, sabao: 0.42, sobe: 7 }, { t: 'livre', len: 24, sobe: -5 }, { t: 'atoleiro', len: 36, fundo: 1.09, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 26, sobe: 0 },
+      { t: 'livre', len: 24, sobe: 0 }, { t: 'melado', len: 34, fundo: 0.4, w: 0.94, larg: 6, sabao: 0.42, sobe: 7 }, { t: 'livre', len: 24, sobe: -5 }, { t: 'atoleiro', len: 36, fundo: 1.05, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 26, sobe: 0 },
     ],
   },
   {

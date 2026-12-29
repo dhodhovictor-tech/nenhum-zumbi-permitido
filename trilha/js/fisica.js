@@ -28,7 +28,7 @@ export class Jipe {
     this.F = [0, 0, 0]; this.T = [0, 0, 0];
     const peso = m * G / 4; this.peso = peso;
     // em repouso a mola cede peso/mola; o cubo fica na altura do raio
-    this.solta = this.cg - esp.raio + peso / esp.mola; // comprimento com a roda pendurada
+    this.solta = this.cg - esp.raio + (esp.folga0 ?? peso / esp.mola); // comprimento com a roda pendurada. Carregado (folga0 = a folga vazio) o carro assenta
     this.rodas = [[1, 1], [-1, 1], [1, -1], [-1, -1]].map(([sx, sz]) => ({
       x: sx * esp.bitola / 2, z: sz * esp.entre / 2, frente: sz > 0, w: 0, giro: 0, comp: 0, afunda: 0, cedeu: 0, N: 0, desliza: 0, cansa: 0, quebrou: false, agarra: 0, carga: 0, chao: false, barro: 0, fora: '', talao: 0, corte: 0, calor: 0, d0: 0, px: 0, py: 0, pz: 0, fundo: 0,
     }));

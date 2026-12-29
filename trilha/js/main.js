@@ -5,7 +5,8 @@ import { monta } from './pecas.js';
 import { Oficina } from './oficina.js';
 import { Loja } from './loja.js';
 import { Mapa, estado as doEstado, pronto } from './mapa.js';
-import { aberta, total, encomendas, estrelasDe, recibo, medalhaDe, MED, LEI } from './carreira.js';
+import { fretesDe, deOutro, urgentes, carrega, Carga, acerto, exige, peso, TIPO, CLASSE, AVISO } from './fretes.js';
+import { aberta, total, estrelasDe, recibo, medalhaDe, MED, LEI } from './carreira.js';
 import { degrau, limite, falta, pede, contaReboque } from './preparo.js';
 import { Estudio } from './estudio.js';
 import { Terreno, lerp, DZ } from './terreno.js';
@@ -66,10 +67,10 @@ function abreTrilha() {
   pranchas.length = 0; mundo.cena.add(part.malha); part.limpa(mundo.clima.neblina, mundo.clima.perto, mundo.clima.longe); if (modelo) mundo.cena.add(modelo.grupo, modelo.cabo, modelo.cinta);
   montaRota();
 }
-function abreJipe() { base = JIPES.find(j => j.id === escolha.jipe); mostraJipe(base, oficina.montagem(base)); }
+function abreJipe(comFrete) { base = JIPES.find(j => j.id === escolha.jipe); mostraJipe(base, oficina.montagem(base), comFrete ? freteDe(def) : null); }
 // monta na cena um jipe qualquer, com qualquer montagem (a loja usa para provar peça)
-function mostraJipe(j, m) {
-  esp = monta(j, m);
+function mostraJipe(j, m, frete) {
+  esp = carrega(monta(j, m), frete);
   if (modelo) { modelo.descarta(); mundo.cena.remove(modelo.grupo, modelo.cabo, modelo.cinta); }
   jipe = new Jipe(esp, terreno); modelo = new ModeloJipe(esp, esp.m.cor, jipe.cg);
   jipe.manual = guarda.le('manual', false); modelo.farol.intensity = 2.2 * (def.clima === 'noite' ? 60 * esp.luz : claro() ? 0 : 9 * esp.luz); modelo.farol.angle = 0.5 + esp.luz * 0.08; modelo.M.farol.emissiveIntensity = claro() ? 0.5 : 2.5; modelo.M.lente.emissiveIntensity = claro() ? 0.12 : 1.6; mundo.cena.add(modelo.grupo, modelo.cabo, modelo.cinta);
@@ -82,18 +83,24 @@ const recua = () => { const e = jipe.e; return e.cam || e.olho ? [e.comp / 3.9 *
 function cola() { const { p, Z } = jipe, n = Math.hypot(Z[0], Z[2]) || 1, c = CAMS[camModo], [k, h] = recua(); camPos.set(p[0] - Z[0] / n * c.d * k, p[1] + c.h + h, p[2] - Z[2] / n * c.d * k); camAlvo.set(p[0], p[1] + 0.6, p[2]); }
 
 // ---- menu ------------------------------------------------------------------
-const real = v => 'R$ ' + v.toLocaleString('pt-BR'), acesso = t => oficina.d.livre || aberta(t, oficina.d.est), pedidos = () => oficina.d.livre ? {} : encomendas(TRILHAS, oficina.d.est, oficina.d.n, oficina.d.meus);
+const real = v => 'R$ ' + v.toLocaleString('pt-BR'), acesso = t => oficina.d.livre || aberta(t, oficina.d.est);
+// fretes de uma trilha para o jipe escolhido. A escolha fica guardada como 'rodada:trilha:frete' e vale até a rodada mudar
+const comPressa = t => urgentes(TRILHAS, oficina.d.est, oficina.d.n).includes(t.id), ofertas = t => fretesDe(t, oficina.d.n, base.id, comPressa(t)), freteDe = t => ofertas(t).find(f => f.chave === escolha.frete) || null;
+const cartaoFretes = t => {
+  if (!oficina.meu(base)) return ''; const l = ofertas(t), o = deOutro(t, oficina.d.n, base.id, comPressa(t)), sel = freteDe(t);
+  return `<div class="fretes" role="group" aria-label="Fretes para ${esp.nome}"><h3>Levar um frete?${comPressa(t) && !oficina.d.livre ? ' <em>Hoje paga 50% a mais</em>' : ''}</h3>${l.map(f => `<button data-f="${f.chave}" aria-pressed="${f.chave === sel?.chave}"><i>${TIPO[f.tipo]}</i><b>${f.nome[0].toUpperCase() + f.nome.slice(1)}</b><strong>${oficina.d.livre ? '' : real(f.valor)}</strong><span>${[f.tipo === 'pessoas' ? '' : peso(f.kg), ...exige(f)].filter(Boolean).join(', ')}</span></button>`).join('')}<p>${oficina.d.livre ? 'No modo livre o frete é só por diversão.' : `Só de ${CLASSE[o.classe]}: ${o.nome}, ${real(o.valor)}.`}</p></div>`;
+};
 const junta = l => l.join(', ').replace(/, ([^,]*)$/, ' e $1');
 const avisoPreparo = t => { const g = degrau(t); if (!g) return ''; const f = oficina.meu(base) ? falta(t, esp) : null; return `<span class="prep"><b>${g > 2 ? 'Sem trator: atolou, acabou.' : `O trator só volta ${limite(t)} vezes.`}</b> Pede ${pede(t)}.${!f ? '' : f.length ? ` No seu falta ${junta(f)}.` : ' O seu está pronto.'}</span>`; };
 const cartao = t => {
-  const d = oficina.d, r = recordes[t.id], ab = acesso(t), p = pedidos()[t.id], e = d.est[t.id] || 0;
+  const d = oficina.d, r = recordes[t.id], ab = acesso(t), sel = t.id === escolha.trilha, e = d.est[t.id] || 0;
   const canto = !ab ? `Abre com ★ ${t.estrelas}` : d.livre ? (r ? relogio(r.t) : t.nivel) : `${t.nivel} <em aria-label="${e} de 3 estrelas">${'★'.repeat(e)}${'☆'.repeat(3 - e)}</em>`;
-  return `<button role="radio" data-t="${t.id}" aria-checked="${t.id === escolha.trilha}" class="${ab ? '' : 'fechada'}${t.monstro ? ' monstro' : ''}"><b>${t.nome}</b><span class="n">${canto}</span><p>${t.desc}${r ? ` Seu melhor: ${relogio(r.t)}${r.m ? ', ' + r.m : ''}.` : ` Ouro em ${relogio(t.medalhas[0])}.`}${d.livre ? '' : ` Paga ${real(t.premio)}${d.feitas[t.id] ? '' : ', em dobro na primeira vez'}.`}${avisoPreparo(t)}</p>${p && ab ? `<span class="ped">Encomenda: ${p.t}. +${real(p.valor)}</span>` : ''}</button>`;
+  return `<button role="radio" data-t="${t.id}" aria-checked="${t.id === escolha.trilha}" class="${ab ? '' : 'fechada'}${t.monstro ? ' monstro' : ''}"><b>${t.nome}</b><span class="n">${canto}</span><p>${t.desc}${r ? ` Seu melhor: ${relogio(r.t)}${r.m ? ', ' + r.m : ''}.` : ` Ouro em ${relogio(t.medalhas[0])}.`}${d.livre ? '' : ` Paga ${real(t.premio)}${d.feitas[t.id] ? '' : ', em dobro na primeira vez'}.`}${avisoPreparo(t)}</p>${ab && !sel && !d.livre && comPressa(t) ? '<span class="ped">Frete com pressa: paga 50% a mais</span>' : ''}</button>${ab && sel ? cartaoFretes(t) : ''}`;
 };
 const mapa = new Mapa(TRILHAS.find(t => t.id === escolha.trilha).uf, cartao, () => { const l = TRILHAS.filter(t => t.uf === mapa.uf); if (l.length && !l.some(t => t.id === escolha.trilha)) escolha.trilha = l[0].id; desenhaMapa(); });
 function desenhaMapa() {
   mapa.desenha(); const g = $('largar'), t = TRILHAS.find(t => t.id === escolha.trilha), n = t.estrelas - total(oficina.d.est), tem = oficina.meu(base); g.hidden = !pronto(mapa.uf);
-  g.disabled = tem && !acesso(t); g.textContent = !tem ? 'Comprar um jipe na loja' : acesso(t) ? 'Entrar na trilha' : n === 1 ? 'Falta 1 estrela' : `Faltam ${n} estrelas`;
+  g.disabled = tem && !acesso(t); g.textContent = !tem ? 'Comprar um jipe na loja' : acesso(t) ? (freteDe(t) ? 'Carregar e entrar' : 'Entrar na trilha') : n === 1 ? 'Falta 1 estrela' : `Faltam ${n} estrelas`;
 }
 function desenhaMenu() {
   const d = oficina.d, meu = oficina.meu(base), js = oficina.jipes, n = oficina.soltas().reduce((s, q) => s + q.n, 0), S = (i, t, forte) => { $(i).querySelector('span').textContent = t; $(i).classList.toggle('forte', !!forte); };
@@ -117,6 +124,7 @@ $('menu').addEventListener('click', e => {
 $('mapa').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; som.liga(); if (b.id === 'mpSai') { vai('menu'); $('abreMapa').focus(); return; }
   if (b.dataset.t) { escolha.trilha = b.dataset.t; guarda.poe('escolha', escolha); desenhaMapa(); document.querySelector(`#trilhas [data-t="${b.dataset.t}"]`)?.focus({ preventScroll: true }); }
+  if (b.dataset.f) { escolha.frete = escolha.frete === b.dataset.f ? null : b.dataset.f; guarda.poe('escolha', escolha); desenhaMapa(); document.querySelector(`#trilhas [data-f="${b.dataset.f}"]`)?.focus({ preventScroll: true }); }
   if (b.id === 'largar' && !oficina.meu(base)) return vai('loja', 'jipes');
   if (b.id === 'largar') { if (ehToque && !semCheia) cheia(true); guarda.poe('escolha', escolha); if (def.id === escolha.trilha && !terreno.usado) comeca(); else espera(() => { abreTrilha(); comeca(); }); }
 });
@@ -131,12 +139,13 @@ function montaRota() {
 
 // ---- corrida ---------------------------------------------------------------
 function comeca() {
-  if (terreno.usado) abreTrilha(); abreJipe(); terreno.usado = true;
+  if (terreno.usado) abreTrilha(); abreJipe(true); terreno.usado = true;
   camModo = camModo === 2 ? 0 : camModo; posiciona(); modelo.suj.value = modelo.sujRoda.value = 0;
-  corrida = { t: 0, multa: 0, guinchos: 0, resgates: 0, quebras: 0, partes: [], extras: [], furos: 0, tombo: 0, pedido: pedidos()[def.id], nq: 0, np: 0, arvores: 0, volta: terreno.largada - 1, preso: 0, dito: {}, ocupado: 0, valendo: false };
+  corrida = { t: 0, multa: 0, guinchos: 0, resgates: 0, quebras: 0, partes: [], extras: [], furos: 0, tombo: 0, carga: esp.frete ? new Carga(esp.frete) : null, nq: 0, np: 0, arvores: 0, volta: terreno.largada - 1, preso: 0, dito: {}, ocupado: 0, valendo: false };
+  $('cargaP').hidden = !corrida.carga;
   cenas = new Cenas(mundo, terreno, { jipe: () => jipe, esp: () => esp, corrida: () => corrida, part: () => part, livre: () => oficina.d.livre, toque: () => ehToque, fala, ocupa, som }); $('bEvento').hidden = true;
   $('mapa').hidden = true; document.body.className = 'jogo' + (ehToque ? ' toque' : '') + (jipe.manual ? ' manual' : ''); $('bTrava').hidden = !(esp.blD.liga || esp.blT.liga); $('bPrancha').hidden = !esp.prancha; $('bHilift').hidden = !esp.hilift; tiraPranchas(); mais(false); estado = 'jogo'; solta(); atualizaFerr();
-  fala((ehToque ? 'Bora! Arraste o volante e pise no gás.' : 'Bora! W acelera, A e D viram.') + (corrida.pedido ? ` Encomenda: ${corrida.pedido.t}.` : '') + (def.monstro ? ' Aqui não tem trator: atolou, acabou.' : degrau(def) ? ` O trator só volta ${limite(def)} vezes.` : ''), corrida.pedido || degrau(def) ? 7 : 5);
+  fala((ehToque ? 'Bora! Arraste o volante e pise no gás.' : 'Bora! W acelera, A e D viram.') + (esp.frete ? ` Vai ${esp.frete.nome}${esp.frete.tipo === 'pessoas' ? '' : ': ' + peso(esp.frete.kg)}.` : '') + (def.monstro ? ' Aqui não tem trator: atolou, acabou.' : degrau(def) ? ` O trator só volta ${limite(def)} vezes.` : ''), esp.frete || degrau(def) ? 7 : 5);
 }
 function menu() { estado = 'menu'; jipe.guincho = null; $('pausa').close(); $('fim').close(); document.body.className = 'menu'; espera(() => { abreTrilha(); abreJipe(); posiciona(); desenhaMenu(); }); }
 function pausa() { if (estado !== 'jogo') return; estado = 'pausa'; solta(); $('somb').textContent = 'Som: ' + (som.mudo ? 'desligado' : 'ligado'); $('pausa').showModal(); }
@@ -144,25 +153,25 @@ $('pausa').addEventListener('close', () => { if (estado === 'pausa') estado = 'j
 $('cont').onclick = () => $('pausa').close(); $('sair').onclick = menu; $('bPausa').onclick = pausa;
 $('denovo').onclick = () => { estado = 'x'; $('pausa').close(); espera(comeca); };
 $('somb').onclick = () => { $('somb').textContent = 'Som: ' + (som.alterna() ? 'desligado' : 'ligado'); };
-$('fDe').onclick = () => { estado = 'x'; $('fim').close(); espera(comeca); }; $('fMenu').onclick = menu;
+$('fDe').onclick = () => { estado = 'x'; $('fim').close(); espera(comeca); }; $('fMenu').onclick = menu; $('fFrete').onclick = () => { menu(); setTimeout(() => { vai('mapa'); $('trilhas').querySelector('[aria-checked=true]')?.scrollIntoView({ block: 'start' }); }, 80); };
 const seguinte = () => { const t = TRILHAS[(TRILHAS.findIndex(t => t.id === def.id) + 1) % TRILHAS.length]; return acesso(t) ? t : null; };
 $('fProx').onclick = () => { escolha.trilha = seguinte().id; guarda.poe('escolha', escolha); estado = 'x'; $('fim').close(); espera(() => { abreTrilha(); abreJipe(); comeca(); }); };
 $('fim').addEventListener('cancel', e => e.preventDefault());
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pausa(); som.x?.suspend(); } else som.x?.resume(); });
 
 function termina() {
-  estado = 'fim'; const t = corrida.t + corrida.multa, m = medalhaDe(def, t, corrida.resgates, corrida.quebras), ant = recordes[def.id];
+  estado = 'fim'; const t = corrida.t + corrida.multa, m = medalhaDe(def, t, corrida.resgates, corrida.quebras), ant = recordes[def.id], fr = corrida.carga && acerto(esp.frete, corrida.carga.vida, t <= def.medalhas[1]);
   if (!ant || t < ant.t) { recordes[def.id] = { t, jipe: esp.id, m }; guarda.poe('recordes3', recordes); }
   const d = oficina.d; let abriu = [], conta = null;
   if (!d.livre) {
-    const antes = TRILHAS.filter(acesso); conta = recibo(def, { tempo: t, medalha: m, guinchos: corrida.guinchos, resgates: corrida.resgates, quebras: corrida.partes, furos: corrida.furos, tombo: corrida.tombo, extras: corrida.extras }, esp, !d.feitas[def.id], corrida.pedido);
+    const antes = TRILHAS.filter(acesso); conta = recibo(def, { tempo: t, medalha: m, guinchos: corrida.guinchos, resgates: corrida.resgates, quebras: corrida.partes, furos: corrida.furos, tombo: corrida.tombo, extras: corrida.extras }, esp, !d.feitas[def.id], fr);
     d.feitas[def.id] = (d.feitas[def.id] || 0) + 1; d.est[def.id] = Math.max(d.est[def.id] || 0, estrelasDe(m)); d.n++; oficina.recebe(conta.total); abriu = TRILHAS.filter(q => acesso(q) && !antes.includes(q));
   }
   $('fTit').textContent = m ? `Medalha de ${m}` : corrida.quebras || corrida.resgates ? 'Chegou, mas apanhou' : 'Chegou inteiro'; const prox = MED.indexOf(m) > 0 ? def.medalhas[MED.indexOf(m) - 1] : m ? null : def.medalhas[2];
-  $('fMed').textContent = `${def.nome} com o ${esp.nome}.` + (!ant ? '' : t < ant.t ? ` Recorde novo: ${relogio(ant.t - t)} a menos.` : ` Seu melhor é ${relogio(ant.t)}.`) + (m !== 'ouro' && t <= def.medalhas[corrida.resgates ? 1 : 0] ? ` Tempo de ${t <= def.medalhas[0] ? 'ouro' : 'prata'}, mas ${corrida.resgates ? 'com resgate não passa de bronze' : 'com quebra não passa de prata'}.` : prox ? ` Faça ${relogio(prox)} para ${MED[MED.indexOf(m) - 1] || 'bronze'}.` : '') + (corrida.pedido && conta && !conta.fez ? ' A encomenda não deu certo desta vez.' : '');
+  $('fMed').textContent = `${def.nome} com o ${esp.nome}.` + (!ant ? '' : t < ant.t ? ` Recorde novo: ${relogio(ant.t - t)} a menos.` : ` Seu melhor é ${relogio(ant.t)}.`) + (m !== 'ouro' && t <= def.medalhas[corrida.resgates ? 1 : 0] ? ` Tempo de ${t <= def.medalhas[0] ? 'ouro' : 'prata'}, mas ${corrida.resgates ? 'com resgate não passa de bronze' : 'com quebra não passa de prata'}.` : prox ? ` Faça ${relogio(prox)} para ${MED[MED.indexOf(m) - 1] || 'bronze'}.` : '') + (fr && !conta ? ` ${fr.texto}.` : '');
   $('fNum').innerHTML = [['Tempo', relogio(t)], ['Guinchadas', corrida.guinchos], ['Resgates', corrida.resgates], ['Quebras', corrida.quebras]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
-  const val = v => (v < 0 ? '− ' : '+ ') + real(Math.abs(v)); $('fConta').innerHTML = !conta ? '' : `<tbody>${conta.linhas.map(([a, v]) => `<tr${v < 0 ? ' class="gasto"' : ''}><th scope="row">${a}</th><td>${val(v)}</td></tr>`).join('')}</tbody><tfoot><tr><th scope="row">Sobrou para você</th><td>${val(conta.total)}</td></tr><tr class="cx"><th scope="row">Em caixa</th><td>${real(d.din)}</td></tr></tfoot>`;
-  $('fAbriu').textContent = abriu.length ? `Abriu trilha nova: ${abriu.map(q => q.nome).join(', ').replace(/, ([^,]*)$/, ' e $1')}!` : ''; $('fProx').hidden = !seguinte(); $('fMenu').textContent = 'Menu';
+  const val = v => (v < 0 ? '− ' : v ? '+ ' : '') + real(Math.abs(v)); $('fConta').innerHTML = !conta ? '' : `<tbody>${conta.linhas.map(([a, v]) => `<tr${v < 0 ? ' class="gasto"' : ''}><th scope="row">${a}</th><td>${val(v)}</td></tr>`).join('')}</tbody><tfoot><tr><th scope="row">Sobrou para você</th><td>${val(conta.total)}</td></tr><tr class="cx"><th scope="row">Em caixa</th><td>${real(d.din)}</td></tr></tfoot>`;
+  $('fAbriu').textContent = abriu.length ? `Abriu trilha nova: ${abriu.map(q => q.nome).join(', ').replace(/, ([^,]*)$/, ' e $1')}!` : ''; $('fFrete').hidden = d.livre; $('fProx').hidden = !seguinte(); $('fMenu').textContent = 'Menu';
   som.nota(m ? [523, 659, 784, 1047] : [392, 523]); setTimeout(() => { if (estado === 'fim') { solta(); $('fim').showModal(); $('fim').scrollTop = 0; } }, 1600);
 }
 
@@ -210,7 +219,7 @@ function resgate() {
   }
   corrida.multa += 60; corrida.resgates++; let z = corrida.volta, passou = false; const max = limite(def);
   corrida.vezes = corrida.ondeR === z ? corrida.vezes + 1 : 1; corrida.ondeR = z; if (max === Infinity && corrida.vezes > 2) { const t = terreno.trechos.find(t => t.t !== 'livre' && t.z1 + 4 > z); if (t && t.z1 + 6 < terreno.chegada) { z = corrida.volta = t.z1 + 4; passou = true; } } // terceira vez no mesmo lugar: o trator atravessa
-  cenas.resgate(jipe.p[2]); jipe.conserta(); corrida.nq = 0; jipe.poe(z); modelo.mostra(jipe, 0); cola(); corrida.preso = 0; atualizaFerr(); fala(passou ? 'Terceira vez no mesmo lugar: o trator te puxou até o outro lado. Mais 1 minuto.' : max === Infinity ? 'O trator te tirou de lá. Mais 1 minuto no relógio.' : corrida.resgates < max ? `O trator te devolveu para antes do obstáculo. Volta mais ${max - corrida.resgates} ${max - corrida.resgates > 1 ? 'vezes' : 'vez'}.` : 'Foi a última vez do trator. Atolou de novo, acabou a trilha.', passou || max < 9 ? 4 : 3);
+  cenas.resgate(jipe.p[2]); jipe.conserta(); corrida.carga?.resgate(); corrida.nq = 0; jipe.poe(z); modelo.mostra(jipe, 0); cola(); corrida.preso = 0; atualizaFerr(); fala(passou ? 'Terceira vez no mesmo lugar: o trator te puxou até o outro lado. Mais 1 minuto.' : max === Infinity ? 'O trator te tirou de lá. Mais 1 minuto no relógio.' : corrida.resgates < max ? `O trator te devolveu para antes do obstáculo. Volta mais ${max - corrida.resgates} ${max - corrida.resgates > 1 ? 'vezes' : 'vez'}.` : 'Foi a última vez do trator. Atolou de novo, acabou a trilha.', passou || max < 9 ? 4 : 3);
 }
 const buzina = () => { som.buzina(); cenas?.buzina(); };
 // botão grande que só aparece quando há o que fazer num evento
@@ -328,6 +337,12 @@ function moveCamera(dt) {
   const q = 1 - Math.exp(-dt * 12); camAlvo.x += (p[0] + fx * 1.4 - camAlvo.x) * q; camAlvo.y += (p[1] + 0.55 - camAlvo.y) * q; camAlvo.z += (p[2] + fz * 1.4 - camAlvo.z) * q;
   cam.position.copy(camPos); if (tremor) { cam.position.x += (Math.random() - .5) * tremor * .12; cam.position.y += (Math.random() - .5) * tremor * .12; } cam.lookAt(camAlvo);
 }
+// a carga sofre com pancada, tombo e água; quem reclama é o Zequinha
+function cuidaCarga(dt) {
+  const c = corrida.carga, r = c.passo(jipe, dt), v = Math.round(c.vida), g = c.f.tipo === 'pessoas'; $('cargaP').firstElementChild.textContent = v + '%'; $('cargaP').className = v < 60 ? 'ruim' : v < 88 ? 'meio' : ''; if (!r) return;
+  if (r === 'caiu' || r === 'capotou' && !g) { modelo.carga?.perdeu(c.caiu = Math.max(c.caiu, r === 'capotou' ? 2 : 1)); som.x && som.pancada(0.6); }
+  const t = performance.now(); if (r === 'caiu' || r === 'capotou' || t > (c.quieto || 0)) { c.quieto = t + 9000; fala(AVISO[r][g ? 0 : 1], 3.5); }
+}
 function painel() {
   const { X } = jipe; rolagem = Math.asin(lim(-X[1], -1, 1)) * 57.3; const g = Math.round(rolagem);
   $('kmh').textContent = Math.round(Math.abs(jipe.frente) * 3.6); $('horiz').setAttribute('transform', `rotate(${lim(g, -90, 90)} 40 44)`); $('graus').textContent = Math.abs(g) + '°'; $('inclina').classList.toggle('perigo', Math.abs(g) > 25);
@@ -382,7 +397,7 @@ function quadro(agora) {
     if (!!jipe.guincho !== tinhaGuincho) { tinhaGuincho = !!jipe.guincho; atualizaFerr(); }
     if (estado === 'jogo') {
       if (!corrida.valendo && jipe.p[2] > terreno.largada + 3) corrida.valendo = true; if (corrida.valendo) corrida.t += dt;
-      painel(); if (corrida.valendo && !jipe.capotado) corrida.tombo = Math.max(corrida.tombo, Math.abs(rolagem)); zequinha(dt); if (jipe.p[2] > terreno.chegada) termina();
+      painel(); if (corrida.carga && corrida.valendo) cuidaCarga(dt); if (corrida.valendo && !jipe.capotado) corrida.tombo = Math.max(corrida.tombo, Math.abs(rolagem)); zequinha(dt); if (jipe.p[2] > terreno.chegada) termina();
       if (def.canion && jipe.p[1] < terreno.E[Math.min(terreno.n - 1, Math.max(0, Math.round(jipe.p[2] / 0.34)))] - 14) { fala('Caiu no cânion! Puxamos de volta pelo cabo.', 4); perdido(); }
       if (Math.abs(jipe.p[0] - terreno.centro(jipe.p[2])) > terreno.folga || jipe.p[2] < 3) { fala('Perdeu a trilha!', 3); perdido(); }
     }

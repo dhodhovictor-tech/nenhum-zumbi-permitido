@@ -442,7 +442,7 @@ function f75(k, e) {
   k.placa('lata', 1.42, cint - piso, 0.01, 0.02, 0, (cint + piso) / 2, zc + 0.012); k.caixa('lata', bx * 2 - 0.02, 0.5, 0.025, 0, 0.87, z0 - 0.01, 0.006); k.caixa('ferro', bx * 2 - 0.04, 0.025, z0 - zt - 0.03, 0, 0.71, (z0 + zt) / 2, 0.004); for (let i = 0; i < 9; i++) k.caixa('ferro', 0.03, 0.012, z0 - zt - 0.06, -0.52 + i * 0.13, 0.728, (z0 + zt) / 2, 0.004);
   k.caixa('lata', bx * 2 - 0.03, 0.44, 0.03, 0, 0.9, zt + 0.01, 0.01); k.placa('lata', 1.1, 0.3, 0.02, 0.016, 0, 0.9, zt - 0.01); k.decal('ford', 0.62, 0.17, 0, 0.92, zt - 0.026, Math.PI); k.decal('placa', 0.4, 0.13, -0.38, 0.6, zt - 0.1, Math.PI);
   // carga: caixa térmica e lona enrolada
-  k.caixa('xadrez', 0.4, 0.28, 0.5, 0.3, 0.87, zt + 0.42, 0.03); k.caixa('creme', 0.42, 0.06, 0.52, 0.3, 1.03, zt + 0.42, 0.02); k.tubo('lona', [-0.5, 0.83, zt + 0.25], [-0.5, 0.83, z0 - 0.5], 0.1, 14); for (const z of [zt + 0.5, z0 - 0.8]) k.tubo('preto', [-0.5, 0.83, z], [-0.5, 0.83, z + 0.03], 0.104, 14);
+  if (!e.frete) { k.caixa('xadrez', 0.4, 0.28, 0.5, 0.3, 0.87, zt + 0.42, 0.03); k.caixa('creme', 0.42, 0.06, 0.52, 0.3, 1.03, zt + 0.42, 0.02); k.tubo('lona', [-0.5, 0.83, zt + 0.25], [-0.5, 0.83, z0 - 0.5], 0.1, 14); for (const z of [zt + 0.5, z0 - 0.8]) k.tubo('preto', [-0.5, 0.83, z], [-0.5, 0.83, z + 0.03], 0.104, 14); }
   k.vidraca({ w: 1.46, y0: 1.2, y1: 1.76, z0: 0.72, z1: 0.5, mat: 'lata', borda: 0.045, limpa: 'baixo', raio: 0.09 });
   k.painel({ x: 0, y: 1.1, z: 0.6, w: 1.42, h: 0.17, mat: 'lata', rel: 'relogioW', rw: 0.38, rh: 0.15, rx: 0.36 });
   return { hx, cint, piso, zp: 0.68, zt, zc, zg, F, yb: 0.6, lp: 1.6, yt: 1.79, zs: 0.5, lb: 1.46, tomba: 0.13, zb: -0.28, xs: 0.62, ys: 1.12, arco: 0.48, est: [-0.02, 1.08, zt], ze: z0 - 0.06, paraC: 'nenhum', banco: 0.0, teto: 'rigido', porta: 1, corTeto: 'lata', alarga: xo, cofre: 1.0, redondo: 1, janelaUma: 1 };
@@ -512,7 +512,7 @@ export function hilux(k, e, cabine) {
   // tampa com TOYOTA
   k.caixa('lata', hx * 2 - 0.2, 0.46, 0.035, 0, 0.885, zt + 0.012, 0.012); k.placa('lata', 1.16, 0.25, 0.03, 0.012, 0, 0.9, zt - 0.006); k.decal('toyotaB', 0.74, 0.165, 0, 0.9, zt - 0.015, Math.PI); k.placa('radiador', 0.17, 0.06, 0.012, 0.012, 0, 1.07, zt - 0.006); k.caixa('preto', 0.13, 0.02, 0.02, 0, 1.075, zt - 0.016, 0.006); k.decal('placa', 0.4, 0.13, 0, 0.58, zt - 0.165, Math.PI); k.decal('sr5', 0.13, 0.06, -0.5, 1.055, zt - 0.007, Math.PI);
   for (const s of [1, -1]) { k.decal('hilux', 0.17, 0.033, s * (hx + 0.006), 0.955, 0.985, s * Math.PI / 2); k.decal('sr5', 0.085, 0.036, s * (hx + 0.006), 0.915, 0.985, s * Math.PI / 2); }
-  k.caixa('xadrez', 0.44, 0.3, 0.6, 0.28, 0.83, -2.05, 0.03); k.caixa('creme', 0.46, 0.06, 0.62, 0.28, 1.0, -2.05, 0.02); k.tubo('lona', [-0.44, 0.78, -2.35], [-0.44, 0.78, -1.45], 0.1, 14);
+  if (!e.frete) { k.caixa('xadrez', 0.44, 0.3, 0.6, 0.28, 0.83, -2.05, 0.03); k.caixa('creme', 0.46, 0.06, 0.62, 0.28, 1.0, -2.05, 0.02); k.tubo('lona', [-0.44, 0.78, -2.35], [-0.44, 0.78, -1.45], 0.1, 14); }
   k.painel({ x: 0, y: 1.05, z: 0.76, w: 1.42, h: 0.2, mat: 'plastico', rel: 'relogioS', rw: 0.4, rh: 0.12, rx: 0.36 });
   return { hx, cint, piso, zp: 0.86, zt, zc, zg, F, yb: 0.66, lp: 1.5, yt: 1.735, zs: 0.4, lb: 1.44, tomba: 0.12, zb: -0.17, xs: 0.74, ys: 1.0, arco: 0.46, est: [0, 0.5, zt], estBaixo: -2.12, janelaT: 1.16, paraC: 'nenhum', banco: 0.02, teto: 'rigido', porta: 1, corTeto: 'lata', alarga: xo, cofre: 0.92, janelaUma: 1, redondo: 1, liso: 1, coluna: 0.13, cabine };
 }

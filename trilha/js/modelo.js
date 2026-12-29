@@ -12,6 +12,7 @@ import { PESADAS } from './pesadas.js';
 import { FURGOES } from './furgoes.js';
 const LATARIA = { ...CARROCERIAS, ...PICAPES, ...CAMINHOES, ...PESADAS, ...FURGOES };
 import { peca } from './pecas.js';
+import { CargaVista } from './cargas.js';
 
 const V3 = p => new THREE.Vector3(...p);
 const COMUV = new Set(['decal', 'lente']);
@@ -75,7 +76,8 @@ export class ModeloJipe {
     this.cg = cg; const cgm = cg - e.dy, mt0 = e.m, cx = this.caixa.bind(this), tb = this.tubo.bind(this);
     const y0 = e.livre - e.dy + 0.02, ez = e.entre / 2, R = e.r0, ya = R;
     const A = this.A = LATARIA[e.carroceria || 'willys'](this, e), { hx, cint, zt, F, yb, zp, yt, zs, lb, zg } = A, zc = A.zc ?? zt,  longo = A.teto === 'rigido';
-    const tetoT = mt0.teto === 'te0' ? A.teto : { te1: 'nada', te2: 'lona', te3: 'rigido' }[mt0.teto], rack = tetoT === 'rigido' && mt0.bagageiro === 'ba2';
+    let tetoT = mt0.teto === 'te0' ? A.teto : { te1: 'nada', te2: 'lona', te3: 'rigido' }[mt0.teto]; if (e.frete && tetoT === 'lona' && !A.cabine) tetoT = 'nada'; this.semTeto = tetoT === 'nada'; // com frete a lona do jipe vai recolhida
+    const rack = tetoT === 'rigido' && mt0.bagageiro === 'ba2';
 
     // cofre do motor e caixas de roda por dentro
     { const t = A.cofre || cint - 0.06; cx('radiador', 0.84, t - A.piso, zg - zp - 0.14, 0, (t + A.piso) / 2, (zg + zp) / 2 - 0.02, 0.02); } cx('lata', hx * 2 - 0.08, cint - A.piso - 0.08, 0.02, 0, (cint + A.piso) / 2, zp + 0.06, 0);
@@ -112,6 +114,7 @@ export class ModeloJipe {
     this.zeca = new THREE.Group(); this.zeca.position.set(-xb, ys + 0.34 - cgm, zp - 0.66); this.corpo.add(this.zeca); this.#gente(0, 0, 0, 'verde', 'palha', false); this.#fecha(this.zeca);
     this.piloto = new THREE.Group(); this.piloto.position.set(xb, ys + 0.34 - cgm, zp - 0.66); this.corpo.add(this.piloto); this.#gente(0, 0, 0, 'xadrez', 'verde', true); this.#fecha(this.piloto);
 
+    this.carga = e.frete ? new CargaVista(this, e.frete, { A, ys, cgm, rack }) : null;
     // ---- rodas
     const rd = pneu(e.pn, e.raio, e.pn.larg), ar = aro(e, e.pn.larg), S = { roda: 1 }, b = (o, x) => mt(o, x, THREE.MeshStandardMaterial, S); this.lixo.push(rd.pneu, rd.lado, ar); this.rodas = [];
     const jogo = x => [[rd.pneu, b({ vertexColors: true, roughness: 0.82, ...rd.pele.b }, x)], [rd.lado, b({ roughness: 0.74, ...rd.pele.l }, x)], [ar, mt({ vertexColors: true, roughness: 0.5, metalness: 0.5 }, x, THREE.MeshStandardMaterial, { roda: 1, kit: 1 })]], poe = (g, l) => { for (const [k, m] of l) { const h = new THREE.Mesh(k, m); h.userData.fina = k === ar; h.receiveShadow = true; g.add(h); } const s = new THREE.Mesh(vulto, fantasma); s.castShadow = true; g.add(s); };
@@ -139,7 +142,7 @@ export class ModeloJipe {
     const inclina = f => { const g = this.bota; this.bota = (m, q) => { const p = q.attributes.position; for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) - Math.max(0, inc(p.getY(i)))); g.call(this, m, q); }; f(); delete this.bota; };
     if (tipo === 'nada' || tipo === 'lona') {
       const x = hx - 0.1, z = zb - 0.12; this.fio('preto', [[x, A.piso + 0.02, z], [x, topo - 0.2, z], [x - 0.04, topo - 0.09, z], [x - 0.13, topo - 0.05, z], [-x + 0.13, topo - 0.05, z], [-x + 0.04, topo - 0.09, z], [-x, topo - 0.2, z], [-x, A.piso + 0.02, z]], 0.026, 12); this.par(() => { this.fio('preto', [[x - 0.05, topo - 0.1, z], [x - 0.03, cint + 0.2, zt + 0.35], [x - 0.02, cint - 0.1, zt + 0.12]], 0.022, 10); this.tubo('plastico', [0.1, topo - 0.05, z], [0.42, topo - 0.05, z], 0.042, 12); this.caixa('preto', 0.012, 0.42, 0.05, 0.2, cint + 0.02, zb - 0.06, 0); });
-      if (tipo === 'nada') { this.caixa('verde', 0.17, 0.42, 0.3, -hx + 0.42, A.piso + 0.25, zt + 0.22, 0.03); this.caixa('lona', 0.62, 0.26, 0.4, 0.16, A.piso + 0.17, zt + 0.3, 0.09); return; }
+      if (tipo === 'nada') { if (this.e.frete) return; this.caixa('verde', 0.17, 0.42, 0.3, -hx + 0.42, A.piso + 0.25, zt + 0.22, 0.03); this.caixa('lona', 0.62, 0.26, 0.4, 0.16, A.piso + 0.17, zt + 0.3, 0.09); return; }
     }
     const m = tipo === 'lona' ? 'lona' : A.corTeto || 'lata', q = tipo === 'lona' ? 'lona' : A.teto === 'rigido' ? 'lata' : m, qL = duro && A.corLado || q, wt = hx - inc(topo) + 0.008;
     // vidro lateral atrás da porta e janela da porta
@@ -260,6 +263,7 @@ torno3(m, L, N = 40, ang = 0.7) { const p = []; for (let i = 0; i < L.length - 1
     this.grupo.position.set(...j.p); this.grupo.quaternion.set(...j.q);
     j.rodas.forEach((r, i) => { const g = this.rodas[i], y = -(j.solta - r.comp); g.position.y += (y - g.position.y) * Math.min(1, dt * 45); if (dt === 0) g.position.y = y; g.position.x = r.x; g.position.z = r.z; g.rotation.y = r.frente ? j.vira : 0; g.roda.rotation.x = i % 2 ? -r.giro : r.giro; g.roda.scale.set(r.fora ? 1.22 : 1 + 0.12 * Math.min(1, Math.max(0, (32 - j.libras) / 22)), 1, 1); });
     this.baixo.mostra(); this.grupo.updateMatrixWorld(); this.u.uInv.value.copy(this.corpo.matrixWorld).invert();
+    this.carga?.anda(j, dt);
     const rol = -j.X[1]; this.zeca.rotation.z += (rol * 0.8 - this.zeca.rotation.z) * Math.min(1, dt * 5); this.zeca.rotation.x += (-j.Z[1] * 0.35 - this.zeca.rotation.x) * Math.min(1, dt * 5);
     const g = j.guincho; this.cabo.visible = this.cinta.visible = !!g;
     if (g) { const P = new THREE.Vector3(...j.mundo(0, this.ganchoY, this.ganchoZ)), A = new THREE.Vector3(...g.A), d = A.clone().sub(P), l = d.length(); this.cabo.position.copy(P).addScaledVector(d, 0.5); this.cabo.scale.y = l; this.cabo.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); this.cinta.position.copy(A); this.cinta.scale.set(g.raio || 0.33, 1, g.raio || 0.33); }

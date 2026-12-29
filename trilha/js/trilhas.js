@@ -33,6 +33,10 @@
 //   tocos     pinus cortado                { len, alt, sobe }
 //   cava      estrada afundada no barranco { len, parede (m), fundo (m da rodeira), w, sobe }
 //   ponte     tabuado com buraco           { len, furo (m) }
+//   concreto  placa de concreto da serra, com mureta à direita { len, sobe }: só com concreto: true na trilha
+//   gelo      água congelada na pista      { len, liso (0 a 0,8), falha (-1 a 1: quanto maior, menos placa), sobe }: só com geada: true na trilha
+// Em qualquer trecho: curvas: n faz n cotovelos fechados, e corte: 0 a 1 abre a estrada no meio da rocha, com paredão dos dois lados.
+// paredao: m da rocha do lado esquerdo da serra (com canion: true do outro). arenito: pedra cor de telha em faixas. geada: pasto branco.
 //   asfalto   capa velha esburacada        { len, buraco (m), falta (0 a 1, quanto a capa já sumiu) }: só com asfalto: true na trilha
 // rio com varia: [de, até] é igarapé de fundura incerta: muda a cada largada, com um lado mais raso. ponte com desvio: 1 ou -1 tem passagem do lado por dentro da água (vau = m de água, lama = m de barro) e pode amanhecer caída.
 // amazonia: mata alta, água preta. aterro na amazonia = igapó. rodovia: placa verde [texto, km]. torre: torre de telefonia. regia: vitória-régia.
@@ -217,6 +221,33 @@ export const TRILHAS = [
       { t: 'livre', len: 18, sobe: 1.5 },
       { t: 'melado', len: 34, fundo: 0.26, w: 0.95, larg: 5, sabao: 0.45, sobe: 6 },
       { t: 'livre', len: 24, sobe: 1.5 },
+    ],
+  },
+  {
+    uf: 'SC', id: 'corvo', nome: 'Fenda do Corvo Branco', nivel: 'Média', semente: 311, premio: 4800, km: 64, estrelas: 7, fim: 'Fenda',
+    desc: 'Urubici, no tempo do chão batido: cotovelo atrás de cotovelo, cascalho solto na beira do abismo e a estrada que passa espremida no meio da rocha.',
+    canion: true, paredao: 15, arenito: true, clima: 'serra', molhado: 0.12, regos: 1, fundoRego: 0.2, curva: 0.45, mata: { araucaria: 0.4, folhosa: 0.4, xaxim: 0.2 }, pocas: 0.4, fundoPoca: 0.06, raizes: 0.1, pedra: 0.7, capim: 0.5, lados: [0.4, 0.02], medalhas: [170, 225, 310],
+    secoes: [
+      { t: 'livre', len: 40, sobe: 3 }, { t: 'cascalho', len: 54, alt: 0.12, solto: 0.7, curvas: 3, sobe: 7 }, { t: 'livre', len: 20, sobe: 1 }, { t: 'valeta', len: 26, fundo: 0.32, sobe: 3 }, { t: 'livre', len: 48, curvas: 2, sobe: 6 }, { t: 'pedras', len: 24, alt: 0.3, sobe: 4 },
+      { t: 'livre', len: 24, sobe: 1 }, { t: 'melado', len: 26, fundo: 0.16, w: 0.84, larg: 5, sabao: 0.32, sobe: 2.5 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'cascalho', len: 72, alt: 0.14, solto: 0.7, curvas: 3, sobe: 8 }, { t: 'livre', len: 26, sobe: 2 }, { t: 'livre', len: 44, corte: 1, sobe: 3 }, { t: 'livre', len: 46, sobe: -2 },
+    ],
+  },
+  {
+    uf: 'SC', id: 'rastro', nome: 'Geada no Rio do Rastro', preparo: 1, nivel: 'Gelo', semente: 337, premio: 6200, km: 78, estrelas: 11, fim: 'Mirante',
+    desc: 'Bom Jardim da Serra, seis da manhã, três graus abaixo de zero. A água que escorre do paredão virou vidro na pista: devagar, pneu murcho e nada de freada.',
+    canion: true, paredao: 17, basalto: true, geada: true, concreto: true, clima: 'geada', molhado: 0.1, regos: 0.5, fundoRego: 0.18, curva: 0.45, mata: { araucaria: 0.7, folhosa: 0.25, xaxim: 0.05 }, pocas: 0.2, raizes: 0, pedra: 0.8, capim: 0.7, lados: [0.4, 0.02], medalhas: [190, 250, 345],
+    secoes: [
+      { t: 'livre', len: 38, sobe: 3 }, { t: 'concreto', len: 72, curvas: 4, sobe: 10 }, { t: 'livre', len: 20, sobe: 1 }, { t: 'gelo', len: 30, liso: 0.55, sobe: 2 }, { t: 'livre', len: 20, sobe: 1 }, { t: 'degraus', len: 30, alt: 0.76, sobe: 3, clareira: true }, { t: 'livre', len: 22, sobe: 0 }, { t: 'gelo', len: 44, liso: 0.68, curvas: 2, sobe: 5 },
+      { t: 'livre', len: 22, sobe: 1 }, { t: 'laje', len: 34, alt: 0.5, limo: 0.5, torta: 0.5, sobe: 5 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'pedras', len: 30, alt: 0.42, sobe: 6 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'gelo', len: 34, liso: 0.65, falha: -0.6, sobe: -3 }, { t: 'concreto', len: 56, curvas: 3, sobe: 7 }, { t: 'livre', len: 46, sobe: 1 },
+    ],
+  },
+  {
+    uf: 'SC', id: 'rocinha', nome: 'Desmoronou na Rocinha', preparo: 2, nivel: 'Barro na serra', semente: 353, premio: 8200, km: 92, estrelas: 14, fim: 'Alto da Serra',
+    desc: 'Timbé do Sul, depois de uma semana de chuva: o barranco desceu, a estrada velha virou sabão em cotovelo e a neblina esconde a beira.',
+    canion: true, paredao: 13, basalto: true, clima: 'fria', molhado: 0.42, regos: 1.6, fundoRego: 0.24, curva: 0.5, mata: { araucaria: 0.15, folhosa: 0.55, xaxim: 0.3 }, pocas: 1.4, fundoPoca: 0.13, raizes: 0.4, pedra: 0.6, capim: 0.5, lados: [0.4, 0.02], medalhas: [300, 395, 545],
+    secoes: [
+      { t: 'livre', len: 34, sobe: 2 }, { t: 'melado', len: 50, fundo: 0.2, w: 0.9, larg: 6, sabao: 0.26, curvas: 2, sobe: 5 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'valeta', len: 32, fundo: 0.42, sobe: 4 }, { t: 'livre', len: 22, sobe: -2 }, { t: 'atoleiro', len: 28, fundo: 0.76, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 22, sobe: 2 },
+      { t: 'cascalho', len: 54, alt: 0.13, solto: 0.75, curvas: 3, sobe: 5 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'ovos', len: 26, fundo: 0.8, sobe: 1 }, { t: 'livre', len: 22, sobe: 0 }, { t: 'melado', len: 32, fundo: 0.2, w: 0.95, larg: 5, sabao: 0.46, sobe: -5 }, { t: 'livre', len: 16, sobe: 0 }, { t: 'melado', len: 34, fundo: 0.3, w: 0.95, larg: 5, sabao: 0.44, sobe: 6 }, { t: 'livre', len: 46, sobe: 2 },
     ],
   },
   {

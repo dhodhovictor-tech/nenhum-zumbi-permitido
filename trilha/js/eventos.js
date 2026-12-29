@@ -2,6 +2,7 @@
 //   árvore caída (ou gigante, na Amazônia), barreira (deslizamento), porteira fechada, bicho na pista, areia nova na estrada, queimada, alguém atolado pedindo ajuda, chuvarada, cerração e vento de lado
 export const LUGAR = {
   rancho: 'porteira boi atolado chuvarada', nono: 'porteira boi arvore atolado chuvarada', cascata: 'arvore barreira atolado chuvarada', rio: 'arvore barreira atolado chuvarada', pedreira: 'arvore barreira atolado cerracao', serra: 'arvore barreira atolado cerracao', banhado: 'arvore atolado cerracao',
+  corvo: 'boi barreira atolado cerracao', rastro: 'arvore atolado vento', rocinha: 'arvore barreira atolado',
   canoa: 'vento atolado', jeri: 'vento atolado', funil: 'vento atolado', galinhos: 'vento atolado', genipabu: 'vento atolado', sertao: 'porteira boi atolado', serido: 'porteira boi atolado', cabugi: 'boi atolado',
   campos: 'porteira ovelha atolado cerracao vento', mirim: 'capivara atolado chuvarada vento', tainhas: 'porteira arvore barreira atolado cerracao', canion: 'barreira atolado cerracao vento',
   realzinha: 'porteira boi atolado chuvarada', canastra: 'porteira boi atolado chuvarada', cipo: 'porteira boi atolado chuvarada', vocoroca: 'barreira atolado chuvarada',
@@ -20,7 +21,7 @@ export const AJUDA = 45; // só para quem para e puxa o outro
 // devolve [{ t, z, l, bicho? }], cada um num trecho livre diferente, em ordem
 export function sorteia(def, { sorte = Math.random, calouro = false, forca = null } = {}) {
   const pode = (LUGAR[def.id] || '').split(' ').filter(Boolean), PRE = def.areia ? 130 : 24; let z = PRE; const vagas = [];
-  for (const s of def.secoes) { if (s.t === 'livre' && s.len >= 18 && z > PRE + 10) vagas.push([z, s.len]); z += s.len; } vagas.pop(); // a última é a chegada
+  for (const s of def.secoes) { if (s.t === 'livre' && s.len >= 18 && !s.curvas && !s.corte && z > PRE + 10) vagas.push([z, s.len]); z += s.len; } vagas.pop(); // a última é a chegada
   let quais = forca || (calouro ? pode.filter(t => t === 'porteira') : null);
   if (!quais) {
     const n = (def.estrelas || 0) < 5 ? 1 + (sorte() < 0.55) : 2 + (sorte() < 0.45), mistura = pode.map(t => [sorte() + (t === 'atolado' ? 0.3 : 0), t]).sort((a, b) => a[0] - b[0]).map(q => q[1]); quais = [];

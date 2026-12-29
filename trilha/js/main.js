@@ -58,7 +58,7 @@ function areaLivre() { const W = innerWidth, H = innerHeight, p = $($('loja').hi
 let forca = null, cenas = null, base, def, esp, terreno, mundo, jipe, modelo, estado = 'menu', corrida, camModo = 0, orb = { a: 0, b: 0, t: 0 }, camPos = new THREE.Vector3(), camAlvo = new THREE.Vector3();
 const CAMS = [{ nome: 'perto', d: 5.4, h: 2.1 }, { nome: 'longe', d: 8.6, h: 3.6 }, { nome: 'capô', d: 0, h: 0 }];
 
-const claro = () => ['sol', 'praia', 'tarde', 'sertao', 'serra', 'cerrado', 'pantanal', 'amazonia', 'jalapao'].includes(def.clima);
+const claro = () => ['sol', 'praia', 'tarde', 'sertao', 'serra', 'cerrado', 'pantanal', 'amazonia', 'jalapao', 'geada'].includes(def.clima);
 function abreTrilha() {
   // cada largada sorteia o que aconteceu na trilha; a primeira de todas traz só uma porteira
   def = doDia(TRILHAS.find(t => t.id === escolha.trilha), { calouro: !Object.keys(oficina.d.feitas).length && !oficina.d.livre && escolha.trilha === 'rancho', forca }); cenas?.descarta(); cenas = null; mundo?.descarta(); som.vento = 0;
@@ -231,6 +231,10 @@ $('bMais').onclick = e => { mais(!$('ferr').classList.contains('aberto')); e.cur
 let falaFim = 0; function fala(t, s = 4) { $('fala').textContent = t; $('fala').classList.add('on'); falaFim = performance.now() + s * 1000; }
 const uma = (k, t, s) => { if (corrida.dito[k]) return false; corrida.dito[k] = 1; fala(t, s); return true; };
 const AVISOS = {
+  gelo: ['Pista congelada! Murcha o pneu, marcha baixa e esquece o freio.', 'Olha o vidro no chão! Entra devagar e não vira de supetão.'],
+  concreto: ['Agora é placa de concreto, cotovelo atrás de cotovelo. Olha a mureta!'],
+  cotovelo: ['Cotovelo fechado! Tira o pé antes, abre na entrada e olha para onde a estrada vai.', 'Curva de cento e oitenta! De um lado é rocha, do outro é o vazio.'],
+  corte: ['Olha o tamanho do paredão! Cortaram a serra no meio para a estrada passar.'],
   atoleiro: ['Atoleiro na frente! Reduzida, embalo e não para no meio.', 'Barro! Olha se tem um lado mais seco para passar.', 'Barro na baixada. Pneu murcho ajuda.'], alagado: ['Atoleiro alagado! Ninguém vê o buraco daqui. Reduzida e embalo leve, sem fazer onda.', 'Água em cima do barro. Passa por onde a beira parece mais firme, e não para.'], subida: ['Subida de barro! Pega embalo agora e não tira o pé no meio.', 'Ladeira melada. Pneu murcho, embalo de longe, e segue reto.'], descida: ['Descida melada! Marcha curta na reduzida. Se frear, ela escorrega.', 'Sabão morro abaixo. Deixa o motor segurar e vira pouco.'],
   fundo: ['Esse rio passa de 1 metro, e você está sem snorkel. Se a água chegar na admissão, o motor quebra!'], rio: ['Rio! Entra devagar e mantém o ritmo.', 'Água! Não acelera demais.'],
   pedras: ['Pedra solta. Reduzida e pé leve.'], valeta: ['Valeta! Bota a roda no alto, não no buraco.'], ovos: ['Caixa de ovos: uma roda vai para o ar. Devagar, e trava o diferencial se tiver.'], degraus: ['Degrau de pedra. Encosta a roda e sobe no torque, sem pancada.'],
@@ -243,7 +247,7 @@ const AVISOS = {
 };
 function zequinha(dt) {
   const z = jipe.p[2], c = corrida; let n = {};
-  for (const t of terreno.trechos) { if (t.t === 'livre') continue; const q = t.t === 'melado' ? t.sobe > 0 ? 'subida' : 'descida' : t.agua ? 'alagado' : t.varia ? 'igarape' : def.arenal && t.t === 'rio' ? 'cristal' : def.arenal && t.t === 'banhado' ? 'vereda' : t.desvio ? t.caida ? 'caida' : 'desvio' : t.t === 'rio' && t.fundo > 0.9 && esp.boca < 1.4 ? 'fundo' : t.t, i = n[q] = (n[q] ?? -1) + 1; if (!i && performance.now() > falaFim - 300 && z > t.z0 - (q === 'subida' || t.desvio ? 24 : q === 'igarape' ? 20 : 15) && z < t.z0) uma('a' + q, AVISOS[q][Math.random() * AVISOS[q].length | 0], 4.5); if (z > t.z1 + 4 && t.z1 + 4 > c.volta && !jipe.capotado) c.volta = t.z1 + 4; }
+  for (const t of terreno.trechos) { if (t.t === 'livre' && !t.curvas && !t.corte) continue; const q = t.corte ? 'corte' : t.curvas && t.t !== 'concreto' && t.t !== 'gelo' ? 'cotovelo' : t.t === 'melado' ? t.sobe > 0 ? 'subida' : 'descida' : t.agua ? 'alagado' : t.varia ? 'igarape' : def.arenal && t.t === 'rio' ? 'cristal' : def.arenal && t.t === 'banhado' ? 'vereda' : t.desvio ? t.caida ? 'caida' : 'desvio' : t.t === 'rio' && t.fundo > 0.9 && esp.boca < 1.4 ? 'fundo' : t.t, i = n[q] = (n[q] ?? -1) + 1; if (!i && performance.now() > falaFim - 300 && z > t.z0 - (q === 'subida' || t.desvio ? 24 : q === 'igarape' ? 20 : 15) && z < t.z0) uma('a' + q, AVISOS[q][Math.random() * AVISOS[q].length | 0], 4.5); if (z > t.z1 + 4 && t.z1 + 4 > c.volta && !jipe.capotado) c.volta = t.z1 + 4; }
   if (!c.dito.rego && performance.now() > falaFim && terreno.regos?.some(g => g.z > z + 4 && g.z < z + 16)) uma('rego', 'Vala de enxurrada atravessando a estrada! Tira o pé antes de cada uma.', 4.5);
   if (terreno.fofa && c.t > 2 && jipe.libras > 30 && !c.dito.areia && performance.now() > falaFim) uma('areia', `Areia! Murcha o pneu${ehToque ? ' no botão Pneu' : ' (E)'} antes d${terreno.areia ? 'a duna' : 'o areião'}.`, 4.5);
   if (Math.abs(jipe.frente) < 0.35 && (ctrl.gas > 0.3 || ctrl.re > 0.3)) c.preso += dt; else c.preso = Math.max(0, c.preso - dt * 2);

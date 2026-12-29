@@ -11,6 +11,7 @@ export const LUGAR = {
   careiro: 'gigante capivara onca atolado chuvarada', tupana: 'gigante onca jacare atolado chuvarada', igapo: 'gigante jacare capivara atolado cerracao', meio: 'gigante onca atolado',
   altamira: 'porteira boi atolado chuvarada', medici: 'arvore gigante boi atolado chuvarada', travessao: 'gigante onca atolado chuvarada', inverno: 'gigante onca atolado',
   lameirao: 'boi atolado cerracao', escadaria: 'boi atolado', perdida: 'onca capivara atolado',
+  mangue: 'vento atolado', igatu: 'boi arvore atolado chuvarada', guine: 'barreira atolado vento', cafe: 'porteira boi atolado chuvarada', castelhanos: 'arvore barreira atolado chuvarada', volta: 'arvore barreira atolado',
   mateiros: 'ema boi areial atolado', ferve: 'ema lobo areial queimada atolado', espirito: 'vento atolado', velha: 'ema lobo areial queimada atolado',
 };
 const BICHO = ['boi', 'jacare', 'ovelha', 'capivara', 'onca', 'ema', 'lobo'], CEU = ['chuvarada', 'cerracao', 'vento', 'queimada'];

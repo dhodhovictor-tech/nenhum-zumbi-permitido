@@ -45,6 +45,7 @@
 // cristal: água transparente. chapada: serra de topo reto no horizonte. laranja: duna do Jalapão. ralo: árvore solta no campo (0 a 1). fervedouros: [[ponto da trilha de 0 a 1, lado]].
 // palha: capim dourado do cerrado. solo: 'minerio' (vermelho escuro), 'roxa', 'amarela', 'preta' ou 'areia'. quartzito: pedra clara. pinus: plantado em linha. aterro: m da estrada acima da planície alagada. plano: horizonte baixo.
 // troca: troca o tipo de árvore. ipe: parte das folhosas em flor (ipeCor). cupim: cupinzeiros a cada 40 m. fauna: ['boi', 'jacare', 'tuiuiu', 'arara'].
+// rosa: quartzito rosado da Chapada Diamantina. cha: rio de água escura, cor de chá.
 // granito: true espalha lajedo e pedra grande pela beira. salinas, farol, dromedarios e pico são enfeites.
 export const TRILHAS = [
   {
@@ -647,6 +648,60 @@ export const TRILHAS = [
     secoes: [
       { t: 'livre', len: 34, sobe: 0 }, { t: 'atoleiro', len: 28, fundo: 0.98, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 26, sobe: 0 }, { t: 'ovos', len: 26, fundo: 0.92, sobe: 0 }, { t: 'livre', len: 22, sobe: 0 }, { t: 'rio', len: 34, fundo: 1.05 }, { t: 'livre', len: 26, sobe: 0 }, { t: 'atoleiro', len: 32, fundo: 1.02, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true },
       { t: 'livre', len: 24, sobe: 0 }, { t: 'melado', len: 34, fundo: 0.46, w: 0.94, larg: 6, sabao: 0.42, sobe: 7 }, { t: 'livre', len: 24, sobe: -5 }, { t: 'atoleiro', len: 36, fundo: 1.09, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 26, sobe: 0 },
+    ],
+  },
+  {
+    uf: 'BA', id: 'mangue', nome: 'Areia de Mangue Seco', nivel: 'Leve', semente: 367, premio: 2200, km: 32, estrelas: 2, fim: 'Barraca',
+    desc: 'Da Costa Azul até a vila pela praia, com o mar de um lado e o coqueiral do outro. No fim, as dunas que ficaram famosas na novela.',
+    areia: true, praia: true, fofo: 0.46, largura: 6.5, coqueiros: 0.85, verde: true, clima: 'praia', molhado: 0.05, curva: 0.32, lados: [0, 0], medalhas: [95, 125, 170],
+    secoes: [
+      { t: 'livre', len: 60, sobe: 0 }, { t: 'areiao', len: 36, w: 0.8 }, { t: 'livre', len: 50, sobe: 0 }, { t: 'lagoa', len: 26, fundo: 0.36 }, { t: 'livre', len: 40, sobe: 0 }, { t: 'duna', len: 54, alt: 5.5 }, { t: 'livre', len: 34, sobe: 0 },
+      { t: 'areiao', len: 44, w: 0.86 }, { t: 'duna', len: 58, alt: 7, torta: 0.25 }, { t: 'livre', len: 56, sobe: 0 },
+    ],
+  },
+  {
+    uf: 'BA', id: 'igatu', nome: 'Garimpo de Igatu', nivel: 'Média', semente: 379, premio: 3700, km: 48, estrelas: 5, fim: 'Vila de pedra',
+    desc: 'Chapada Diamantina: a ladeira de pedra que os garimpeiros assentaram na mão, no meio das ruínas, e o rio cor de chá no pé do morro.',
+    campo: true, capao: 0.35, palha: true, chapada: true, quartzito: true, rosa: true, cha: true, troca: { araucaria: 'torta', folhosa: 'folhosa', xaxim: 'mandacaru' }, mata: { araucaria: 0.35, folhosa: 0.5, xaxim: 0.15 }, ipe: 0.2, ipeCor: 'rosa', raizes: 0, fauna: ['arara'], clima: 'cerrado', molhado: 0.05, regos: 0.9, fundoRego: 0.2, curva: 0.55, pocas: 0.1, pedra: 1.3, capim: 0.5, lados: [0.22, -0.1], medalhas: [165, 215, 295],
+    secoes: [
+      { t: 'livre', len: 38, sobe: 2 }, { t: 'cascalho', len: 30, alt: 0.12, solto: 0.7, sobe: 4 }, { t: 'livre', len: 22, sobe: -3 }, { t: 'leito', len: 34, fundo: 0.34, laje: true }, { t: 'livre', len: 22, sobe: 3 }, { t: 'calcada', len: 58, alt: 0.15, falta: 0.12, limo: 0.1, curvas: 3, sobe: 9 }, { t: 'livre', len: 22, sobe: -1 },
+      { t: 'laje', len: 30, alt: 0.3, limo: 0.1, torta: 0.4, sobe: 3 }, { t: 'livre', len: 24, sobe: -2 }, { t: 'pedras', len: 26, alt: 0.32, sobe: 4 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'calcada', len: 40, alt: 0.18, falta: 0.2, limo: 0.1, sobe: 6 }, { t: 'livre', len: 46, sobe: 1 },
+    ],
+  },
+  {
+    uf: 'BA', id: 'guine', nome: 'Rampa do Guiné', preparo: 1, nivel: 'Pesada', semente: 389, premio: 5300, km: 70, estrelas: 9, fim: 'Gerais',
+    desc: 'A subida para os gerais: rampa em cotovelo, terra solta, escadão de pedra rosada e o vale lá embaixo. Diferencial aberto fica no caminho.',
+    canion: true, paredao: 13, campo: true, capao: 0.3, palha: true, chapada: true, quartzito: true, rosa: true, cha: true, troca: { araucaria: 'torta', folhosa: 'folhosa', xaxim: 'mandacaru' }, mata: { araucaria: 0.45, folhosa: 0.35, xaxim: 0.2 }, ipe: 0.1, ipeCor: 'amarelo', raizes: 0, clima: 'cerrado', molhado: 0.04, regos: 1, fundoRego: 0.22, curva: 0.45, pocas: 0, pedra: 1.5, capim: 0.4, lados: [0.3, 0.02], medalhas: [195, 255, 350],
+    secoes: [
+      { t: 'livre', len: 38, sobe: 3 }, { t: 'cascalho', len: 54, alt: 0.15, solto: 0.8, curvas: 3, sobe: 7 }, { t: 'livre', len: 20, sobe: 1 }, { t: 'degraus', len: 30, alt: 0.72, sobe: 3, clareira: true }, { t: 'livre', len: 22, sobe: -2 }, { t: 'laje', len: 34, alt: 0.46, limo: 0.1, torta: 0.55, sobe: 6 }, { t: 'livre', len: 20, sobe: 0 },
+      { t: 'vocoroca', len: 34, fundo: 0.5, larg: 0.85, volta: 9, sobe: 3 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'cascalho', len: 54, alt: 0.15, solto: 0.8, curvas: 2, sobe: 8 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'matacoes', len: 28, alt: 0.85, sobe: 3 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'pedras', len: 30, alt: 0.44, sobe: 5 }, { t: 'livre', len: 46, sobe: 1 },
+    ],
+  },
+  {
+    uf: 'SP', id: 'cafe', nome: 'Café da Mantiqueira', nivel: 'Leve', semente: 401, premio: 2000, km: 24, estrelas: 1, fim: 'Fazenda',
+    desc: 'São Bento do Sapucaí, manhã fria: estradinha de sítio, araucária, uma baixada de barro e o fio de água do morro cruzando o caminho.',
+    solo: 'amarela', clima: 'neblina', molhado: 0.14, regos: 1.1, fundoRego: 0.19, curva: 0.65, mata: { araucaria: 0.5, folhosa: 0.4, xaxim: 0.1 }, fauna: ['boi'], pocas: 0.7, fundoPoca: 0.07, raizes: 0.2, pedra: 0.5, capim: 0.9, lados: [0.34, -0.16], medalhas: [145, 190, 260],
+    secoes: [
+      { t: 'livre', len: 46, sobe: 4 }, { t: 'valeta', len: 26, fundo: 0.24, sobe: 4 }, { t: 'livre', len: 40, sobe: -5 }, { t: 'atoleiro', len: 18, fundo: 0.26, w: 0.78, larg: 4.8, lado: 0.9 }, { t: 'livre', len: 36, sobe: 4 }, { t: 'livre', len: 44, curvas: 2, sobe: 6 }, { t: 'livre', len: 30, sobe: -5 },
+      { t: 'rio', len: 22, fundo: 0.36 }, { t: 'livre', len: 36, sobe: 4 }, { t: 'lateral', len: 24, tomba: 0.17, sobe: 0 }, { t: 'livre', len: 46, sobe: -1 },
+    ],
+  },
+  {
+    uf: 'SP', id: 'castelhanos', nome: 'Descida a Castelhanos', nivel: 'Média', semente: 419, premio: 4000, km: 58, estrelas: 6, fim: 'Praia',
+    desc: 'Ilhabela de ponta a ponta por dentro da Mata Atlântica: facão, pedra molhada, cotovelo e riacho até a praia do outro lado da ilha.',
+    solo: 'amarela', troca: { araucaria: 'acai', folhosa: 'folhosa', xaxim: 'xaxim' }, mata: { araucaria: 0.22, folhosa: 0.55, xaxim: 0.23 }, clima: 'sol', molhado: 0.24, regos: 1.2, fundoRego: 0.21, curva: 0.75, pocas: 1, fundoPoca: 0.1, raizes: 0.9, pedra: 0.9, capim: 0.4, lados: [0.6, -0.4], medalhas: [195, 255, 350],
+    secoes: [
+      { t: 'livre', len: 40, sobe: 5 }, { t: 'valeta', len: 28, fundo: 0.32, sobe: 5 }, { t: 'livre', len: 22, sobe: 0 }, { t: 'pedras', len: 24, alt: 0.3, sobe: 3 }, { t: 'livre', len: 24, sobe: -3 }, { t: 'rio', len: 22, fundo: 0.48 }, { t: 'livre', len: 24, sobe: 2 }, { t: 'atoleiro', len: 22, fundo: 0.32, w: 0.82, larg: 5, lado: 0.9 }, { t: 'livre', len: 22, sobe: 1 },
+      { t: 'livre', len: 54, curvas: 3, sobe: -9 }, { t: 'melado', len: 28, fundo: 0.14, w: 0.84, larg: 5, sabao: 0.36, sobe: -5 }, { t: 'livre', len: 18, sobe: -1 }, { t: 'leito', len: 30, fundo: 0.32, alt: 0.34 }, { t: 'livre', len: 24, sobe: 2 }, { t: 'ovos', len: 22, fundo: 0.3, sobe: 0 }, { t: 'livre', len: 46, sobe: -3 },
+    ],
+  },
+  {
+    uf: 'SP', id: 'volta', nome: 'A Volta de Castelhanos', preparo: 2, nivel: 'Barro na serra', semente: 431, premio: 7200, km: 58, estrelas: 13, fim: 'Guarita do parque',
+    desc: 'Choveu enquanto a turma almoçava na praia. Agora é tudo morro acima: sabão em cotovelo, facão até o chassi e o riacho que virou rio.',
+    solo: 'amarela', troca: { araucaria: 'acai', folhosa: 'folhosa', xaxim: 'xaxim' }, mata: { araucaria: 0.22, folhosa: 0.55, xaxim: 0.23 }, clima: 'chuva', molhado: 0.5, regos: 1.1, fundoRego: 0.22, curva: 0.7, pocas: 1.6, fundoPoca: 0.16, raizes: 1.1, pedra: 0.7, capim: 0.2, lados: [0.6, -0.4], medalhas: [300, 395, 545],
+    secoes: [
+      { t: 'livre', len: 34, sobe: 1 }, { t: 'rio', len: 30, fundo: 0.92, varia: [0.75, 1.1] }, { t: 'livre', len: 24, sobe: 3 }, { t: 'melado', len: 48, fundo: 0.2, w: 0.94, larg: 6, sabao: 0.3, curvas: 2, sobe: 5 }, { t: 'livre', len: 18, sobe: 0 }, { t: 'cava', len: 38, parede: 1.8, fundo: 0.5, w: 0.93, sobe: 5 }, { t: 'livre', len: 22, sobe: -2 },
+      { t: 'atoleiro', len: 28, fundo: 0.8, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 22, sobe: 1 }, { t: 'ovos', len: 26, fundo: 0.85, sobe: 1 }, { t: 'livre', len: 20, sobe: -1 }, { t: 'atoleiro', len: 34, fundo: 0.56, w: 0.96, larg: 6.4, agua: 0.3, caldeirao: 0.18 }, { t: 'livre', len: 16, sobe: 1 }, { t: 'melado', len: 34, fundo: 0.32, w: 0.95, larg: 5, sabao: 0.44, sobe: 7 }, { t: 'livre', len: 46, sobe: 1 },
     ],
   },
 ];

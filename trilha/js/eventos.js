@@ -1,5 +1,5 @@
 // Eventos de trilha: o que pode acontecer em cada lugar, sorteado a cada largada. Sem tela: só regras, para dar para testar fora do navegador.
-//   árvore caída (ou gigante, na Amazônia), barreira (deslizamento), porteira fechada, bicho na pista, alguém atolado pedindo ajuda, chuvarada, cerração e vento de lado
+//   árvore caída (ou gigante, na Amazônia), barreira (deslizamento), porteira fechada, bicho na pista, areia nova na estrada, queimada, alguém atolado pedindo ajuda, chuvarada, cerração e vento de lado
 export const LUGAR = {
   rancho: 'porteira boi atolado chuvarada', nono: 'porteira boi arvore atolado chuvarada', cascata: 'arvore barreira atolado chuvarada', rio: 'arvore barreira atolado chuvarada', pedreira: 'arvore barreira atolado cerracao', serra: 'arvore barreira atolado cerracao', banhado: 'arvore atolado cerracao',
   canoa: 'vento atolado', jeri: 'vento atolado', funil: 'vento atolado', galinhos: 'vento atolado', genipabu: 'vento atolado', sertao: 'porteira boi atolado', serido: 'porteira boi atolado', cabugi: 'boi atolado',
@@ -9,10 +9,11 @@ export const LUGAR = {
   transp: 'porteira jacare boi atolado chuvarada', corixo: 'porteira jacare boi atolado chuvarada', jofre: 'jacare atolado chuvarada', cheia: 'jacare atolado',
   careiro: 'gigante capivara onca atolado chuvarada', tupana: 'gigante onca jacare atolado chuvarada', igapo: 'gigante jacare capivara atolado cerracao', meio: 'gigante onca atolado',
   altamira: 'porteira boi atolado chuvarada', medici: 'arvore gigante boi atolado chuvarada', travessao: 'gigante onca atolado chuvarada', inverno: 'gigante onca atolado',
+  mateiros: 'ema boi areial atolado', ferve: 'ema lobo areial queimada atolado', espirito: 'vento atolado', velha: 'ema lobo areial queimada atolado',
 };
-const BICHO = ['boi', 'jacare', 'ovelha', 'capivara', 'onca'], CEU = ['chuvarada', 'cerracao', 'vento'];
+const BICHO = ['boi', 'jacare', 'ovelha', 'capivara', 'onca', 'ema', 'lobo'], CEU = ['chuvarada', 'cerracao', 'vento', 'queimada'];
 // quanto o evento atrasa quem resolve sem enrolar: esse tempo entra na meta das medalhas
-export const FOLGA = { arvore: 22, gigante: 34, barreira: 8, porteira: 10, bicho: 9, atolado: 0, chuvarada: 20, cerracao: 10, vento: 4 };
+export const FOLGA = { arvore: 22, gigante: 34, barreira: 8, porteira: 10, bicho: 9, atolado: 0, chuvarada: 20, cerracao: 10, vento: 4, areial: 9, queimada: 6 };
 export const AJUDA = 45; // só para quem para e puxa o outro
 
 // devolve [{ t, z, l, bicho? }], cada um num trecho livre diferente, em ordem

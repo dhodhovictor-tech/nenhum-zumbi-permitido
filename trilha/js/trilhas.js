@@ -34,7 +34,10 @@
 //   asfalto   capa velha esburacada        { len, buraco (m), falta (0 a 1, quanto a capa já sumiu) }: só com asfalto: true na trilha
 // rio com varia: [de, até] é igarapé de fundura incerta: muda a cada largada, com um lado mais raso. ponte com desvio: 1 ou -1 tem passagem do lado por dentro da água (vau = m de água, lama = m de barro) e pode amanhecer caída.
 // amazonia: mata alta, água preta. aterro na amazonia = igapó. rodovia: placa verde [texto, km]. torre: torre de telefonia. regia: vitória-régia.
-// palha: capim dourado do cerrado. solo: 'minerio' (vermelho escuro), 'roxa', 'amarela' ou 'preta'. quartzito: pedra clara. pinus: plantado em linha. aterro: m da estrada acima da planície alagada. plano: horizonte baixo.
+//   Com arenal: true (estrada de areia no cerrado) o areiao também vale, com fundo (m da rodeira) e sobe, e entra a
+//   costela   chão ondulado                { len, alt (m da ondulação) }
+// cristal: água transparente. chapada: serra de topo reto no horizonte. laranja: duna do Jalapão. ralo: árvore solta no campo (0 a 1). fervedouros: [[ponto da trilha de 0 a 1, lado]].
+// palha: capim dourado do cerrado. solo: 'minerio' (vermelho escuro), 'roxa', 'amarela', 'preta' ou 'areia'. quartzito: pedra clara. pinus: plantado em linha. aterro: m da estrada acima da planície alagada. plano: horizonte baixo.
 // troca: troca o tipo de árvore. ipe: parte das folhosas em flor (ipeCor). cupim: cupinzeiros a cada 40 m. fauna: ['boi', 'jacare', 'tuiuiu', 'arara'].
 // granito: true espalha lajedo e pedra grande pela beira. salinas, farol, dromedarios e pico são enfeites.
 export const TRILHAS = [
@@ -543,10 +546,42 @@ export const TRILHAS = [
       { t: 'livre', len: 32, sobe: 0 }, { t: 'atoleiro', len: 50, fundo: 0.7, w: 1, larg: 6.8 }, { t: 'livre', len: 22, sobe: 3 }, { t: 'melado', len: 36, fundo: 0.32, w: 0.97, larg: 5, sabao: 0.5, sobe: 7 }, { t: 'livre', len: 14, sobe: 0 }, { t: 'melado', len: 34, fundo: 0.24, w: 0.97, larg: 5, sabao: 0.52, sobe: -7 }, { t: 'livre', len: 20, sobe: -1 }, { t: 'atoleiro', len: 50, fundo: 0.64, w: 1, larg: 7, agua: 0.42, caldeirao: 0.26 }, { t: 'livre', len: 24, sobe: 2 }, { t: 'ponte', len: 28, furo: 0.9, desvio: 1, vau: 0.75, lama: 0.32 }, { t: 'livre', len: 30, sobe: 2 }, { t: 'cava', len: 46, parede: 2.2, fundo: 0.54, w: 0.96, sobe: 6 }, { t: 'livre', len: 22, sobe: -4 }, { t: 'rio', len: 34, fundo: 1.07, varia: [0.85, 1.3] }, { t: 'livre', len: 28, sobe: 5 }, { t: 'ovos', len: 28, fundo: 0.46, sobe: 0 }, { t: 'livre', len: 20, sobe: -2 }, { t: 'atoleiro', len: 56, fundo: 0.7, w: 1, larg: 7.2, agua: 0.44, caldeirao: 0.28 }, { t: 'livre', len: 22, sobe: 3 }, { t: 'melado', len: 36, fundo: 0.32, w: 0.97, larg: 5, sabao: 0.5, sobe: 7 }, { t: 'livre', len: 14, sobe: 0 }, { t: 'atoleiro', len: 40, fundo: 0.7, w: 0.98, larg: 6.6 }, { t: 'livre', len: 44, sobe: 1 },
     ],
   },
+  {
+    uf: 'TO', id: 'mateiros', nome: 'Areião de Mateiros', nivel: 'Leve', semente: 223, premio: 2600, km: 80, estrelas: 3, fim: 'Pousada',
+    desc: 'Estrada de areia no cerrado, com duas rodeiras fundas e a chapada no horizonte. Murche o pneu e não pare.',
+    arenal: true, cristal: true, campo: true, palha: true, solo: 'areia', chapada: true, capao: 0.46, ralo: 0.16, troca: { araucaria: 'torta', folhosa: 'torta', xaxim: 'moita' }, mata: { araucaria: 0.5, folhosa: 0.5, xaxim: 0 }, clima: 'jalapao', raizes: 0, pocas: 0, molhado: 0.1, fauna: ['ema', 'arara'], cupim: 4, regos: 1, fundoRego: 0.24, curva: 0.4, pedra: 0, capim: 0, lados: [0.06, -0.04], medalhas: [125, 165, 230],
+    secoes: [
+      { t: 'livre', len: 40, sobe: 1 }, { t: 'areiao', len: 40, w: 0.8, fundo: 0.24, sobe: 0 }, { t: 'livre', len: 34, sobe: 1 }, { t: 'costela', len: 36, alt: 0.15 }, { t: 'livre', len: 30, sobe: -3 }, { t: 'rio', len: 18, fundo: 0.4 }, { t: 'livre', len: 30, sobe: 3 }, { t: 'areiao', len: 54, w: 0.88, fundo: 0.28, sobe: 1 }, { t: 'livre', len: 36, sobe: -1 }, { t: 'costela', len: 30, alt: 0.16 }, { t: 'livre', len: 30, sobe: 0 }, { t: 'areiao', len: 46, w: 0.94, fundo: 0.3, sobe: 2 }, { t: 'livre', len: 56, sobe: 1 },
+    ],
+  },
+  {
+    uf: 'TO', id: 'ferve', nome: 'Caminho dos Fervedouros', nivel: 'Média', semente: 227, premio: 4000, km: 110, estrelas: 6, fim: 'Pousada',
+    desc: 'Vereda de buriti, rio de ver o fundo e poço azul onde ninguém afunda. Só o jipe, na areia.',
+    arenal: true, cristal: true, campo: true, palha: true, solo: 'areia', chapada: true, capao: 0.46, ralo: 0.16, troca: { araucaria: 'torta', folhosa: 'torta', xaxim: 'moita' }, mata: { araucaria: 0.5, folhosa: 0.5, xaxim: 0 }, clima: 'jalapao', raizes: 0, pocas: 0, molhado: 0.1, fauna: ['ema', 'arara'], fervedouros: [[0.3, 1], [0.8, -1]], cupim: 2, regos: 0.8, fundoRego: 0.24, curva: 0.5, pedra: 0, capim: 0, lados: [0.05, -0.05], medalhas: [165, 215, 295],
+    secoes: [
+      { t: 'livre', len: 38, sobe: 0 }, { t: 'areiao', len: 44, w: 0.78, fundo: 0.22, sobe: 0 }, { t: 'livre', len: 30, sobe: -2 }, { t: 'banhado', len: 36, fundo: 0.3, w: 0.66 }, { t: 'livre', len: 44, sobe: 1 }, { t: 'costela', len: 30, alt: 0.16 }, { t: 'livre', len: 24, sobe: -3 }, { t: 'rio', len: 26, fundo: 0.68 }, { t: 'livre', len: 30, sobe: 3 }, { t: 'areiao', len: 60, w: 0.86, fundo: 0.26, sobe: 2 }, { t: 'livre', len: 26, sobe: -1 }, { t: 'ponte', len: 18, furo: 0.45 }, { t: 'livre', len: 26, sobe: 0 }, { t: 'banhado', len: 40, fundo: 0.34, w: 0.7 }, { t: 'livre', len: 50, sobe: 1 }, { t: 'areiao', len: 40, w: 0.88, fundo: 0.26, sobe: 1 }, { t: 'livre', len: 28, sobe: -3 }, { t: 'rio', len: 30, fundo: 0.62 }, { t: 'livre', len: 52, sobe: 3 },
+    ],
+  },
+  {
+    uf: 'TO', id: 'espirito', nome: 'Dunas do Jalapão', nivel: 'Pesada', semente: 229, premio: 5200, km: 125, estrelas: 9, fim: 'Barraca',
+    desc: 'Duna cor de laranja no pé da Serra do Espírito Santo, com riacho cortando a areia. Embalo, pneu murcho e fé.',
+    areia: true, laranja: true, chapada: true, cristal: true, verde: true, fofo: 0.55, largura: 5.5, clima: 'jalapao', molhado: 0.03, curva: 0.42, lados: [0.03, -0.03], medalhas: [155, 205, 280],
+    secoes: [
+      { t: 'livre', len: 40, sobe: 1 }, { t: 'areiao', len: 40, w: 0.85, fundo: 0, sobe: 0 }, { t: 'duna', len: 58, alt: 8.5, torta: 0.3 }, { t: 'livre', len: 16, sobe: 0 }, { t: 'lagoa', len: 28, fundo: 0.45 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'duna', len: 62, alt: 10.5, queda: 0.36, torta: -0.3 }, { t: 'livre', len: 14, sobe: 0 }, { t: 'lateral', len: 46, tomba: 0.27 }, { t: 'livre', len: 14, sobe: 0 }, { t: 'areiao', len: 46, w: 0.95, fundo: 0, sobe: 0 }, { t: 'lagoa', len: 32, fundo: 0.55 }, { t: 'livre', len: 20, sobe: 1 }, { t: 'duna', len: 68, alt: 13, queda: 0.36, torta: 0.25 }, { t: 'livre', len: 48, sobe: 0 },
+    ],
+  },
+  {
+    uf: 'TO', id: 'velha', nome: 'Rumo à Cachoeira da Velha', nivel: 'Bruta', semente: 233, premio: 6600, km: 160, estrelas: 13, fim: 'Rancho',
+    desc: 'O areião mais fundo do Jalapão, ladeira de areia, voçoroca e o Rio Novo batendo no capô. Leve guincho e snorkel.',
+    arenal: true, cristal: true, campo: true, palha: true, solo: 'areia', chapada: true, capao: 0.46, ralo: 0.16, troca: { araucaria: 'torta', folhosa: 'torta', xaxim: 'moita' }, mata: { araucaria: 0.5, folhosa: 0.5, xaxim: 0 }, clima: 'jalapao', raizes: 0, pocas: 0, molhado: 0.1, fauna: ['ema', 'arara'], fervedouros: [[0.62, 1]], cupim: 4, regos: 0.4, fundoRego: 0.18, curva: 0.55, pedra: 0.5, capim: 0, lados: [0.2, -0.12], medalhas: [270, 355, 480],
+    secoes: [
+      { t: 'livre', len: 36, sobe: 1 }, { t: 'areiao', len: 64, w: 0.94, fundo: 0.32, sobe: 1 }, { t: 'livre', len: 26, sobe: 2 }, { t: 'vocoroca', len: 40, fundo: 0.55, larg: 0.9, volta: 9, sobe: 4 }, { t: 'livre', len: 22, sobe: -2 }, { t: 'areiao', len: 40, w: 0.9, fundo: 0.26, sobe: 6 }, { t: 'livre', len: 20, sobe: 1 }, { t: 'degraus', len: 30, alt: 0.3, sobe: 2 }, { t: 'livre', len: 26, sobe: -7 }, { t: 'banhado', len: 46, fundo: 0.42, w: 0.8 }, { t: 'livre', len: 24, sobe: -1 }, { t: 'rio', len: 34, fundo: 1 }, { t: 'livre', len: 30, sobe: 4 }, { t: 'costela', len: 36, alt: 0.18 }, { t: 'livre', len: 22, sobe: 1 }, { t: 'areiao', len: 80, w: 0.98, fundo: 0.34, sobe: 3 }, { t: 'livre', len: 24, sobe: -4 }, { t: 'rio', len: 28, fundo: 0.8 }, { t: 'livre', len: 26, sobe: 3 }, { t: 'areiao', len: 44, w: 0.96, fundo: 0.3, sobe: 6 }, { t: 'livre', len: 50, sobe: 1 },
+    ],
+  },
 ];
 
 export const NOMES = {
   atoleiro: 'Atoleiro', melado: 'Ladeira de barro', rio: 'Rio', pedras: 'Pedras', valeta: 'Valeta',
-  duna: 'Duna', areiao: 'Areião', lagoa: 'Lagoa', lateral: 'Inclinação', troncos: 'Troncos', degraus: 'Degraus', ovos: 'Caixa de ovos', pinguela: 'Pinguela', lajedo: 'Lajedo', matacoes: 'Matacões', laje: 'Laje de pedra', cascalho: 'Cascalho', vocoroca: 'Voçoroca', calcada: 'Calçamento', tocos: 'Tocos', cava: 'Cava', ponte: 'Ponte', leito: 'Leito do rio', banhado: 'Banhado', asfalto: 'Asfalto velho',
+  duna: 'Duna', areiao: 'Areião', lagoa: 'Lagoa', lateral: 'Inclinação', troncos: 'Troncos', degraus: 'Degraus', ovos: 'Caixa de ovos', pinguela: 'Pinguela', lajedo: 'Lajedo', matacoes: 'Matacões', laje: 'Laje de pedra', cascalho: 'Cascalho', vocoroca: 'Voçoroca', calcada: 'Calçamento', tocos: 'Tocos', cava: 'Cava', ponte: 'Ponte', leito: 'Leito do rio', banhado: 'Banhado', asfalto: 'Asfalto velho', costela: 'Costela de vaca',
 };
 

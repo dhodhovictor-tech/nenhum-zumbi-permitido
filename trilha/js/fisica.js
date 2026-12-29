@@ -138,7 +138,7 @@ export class Jipe {
       const forca = this.g < n && this.acel > 0.5 && (this.patina > 1.8 || this.rodas.some(r => r.fundo > 0.12)); // no barro não se troca marcha à toa
       // na ladeira só sobe marcha se a próxima ainda vencer o morro; senão fica trocando e desce de ré (na areia marcha curta só cava: lá vale o embalo)
       const cai = queda * (1 - G * Z[1] * 0.7 / Math.max(vf, 0.1)); // giro depois da troca, já com a velocidade que o morro come
-      const segura = Z[1] < 0.08 || t.areia || (cai > Math.max(cv.acorda, cv.lenta * 1.5) && cv.T(cai) * this.acel * this.reducao(this.g) * 0.76 / e.raio > e.massa * (Z[1] + 0.06) * 1.1);
+      const segura = Z[1] < 0.08 || t.fofa || (cai > Math.max(cv.acorda, cv.lenta * 1.5) && cv.T(cai) * this.acel * this.reducao(this.g) * 0.76 / e.raio > e.massa * (Z[1] + 0.06) * 1.1);
       if (this.g < n && segura && preso > (forca ? cv.corte * 0.97 : sobeEm) && queda > cv.lenta * 1.35) this.engrena(this.g + 1);
       else if (this.g > 1 && preso < Math.max(cv.lenta * 1.25, cv.rkg * (0.42 + 0.22 * this.acel), cv.acorda * (0.55 + 0.35 * this.acel)) && !(this.g === 2 && this.reducao(0) > 48 && preso > cv.lenta * 0.9)) { let k = this.g - 1; if (Z[1] > 0.3 && this.rodas.filter(r => r.pedra).length > 2) while (k > 1 && preso * e.marchas[k - 1] / e.marchas[this.g - 1] < cv.rkg * 0.9) k--; this.engrena(k); } // rampa de pedra em pé: vai direto para a marcha que puxa, senão volta de ré
     }

@@ -9,7 +9,7 @@ import { AJUDA, recompensa } from './eventos.js';
 import { texturas } from './mundo.js';
 
 const lim = (v, a, b) => Math.max(a, Math.min(b, v)), CIMA = new THREE.Vector3(0, 1, 0);
-const NOME = { boi: 'Gado', jacare: 'Jacaré', ovelha: 'Ovelha', capivara: 'Capivara', onca: 'Onça-pintada' };
+const NOME = { boi: 'Gado', jacare: 'Jacaré', ovelha: 'Ovelha', capivara: 'Capivara', onca: 'Onça-pintada', ema: 'Ema', lobo: 'Lobo-guará' };
 
 export class Cenas {
   // g: { jipe(), esp(), corrida(), fala, ocupa, som, toque() }
@@ -77,9 +77,18 @@ export class Cenas {
     const nome = { ovelha: 'bicho', capivara: 'bicho' }[e.bicho] || e.bicho, faz = this.m.molde?.[nome]; if (!faz) { this.t.resolve(e); return; }
     for (const b of e.bichos) { const G = b.G = faz(b.k); G.scale.setScalar(e.bicho === 'jacare' ? 1.35 : 1.05 - (b.k % 3) * 0.07); b.pernas = G.children.filter(c => { if (c.scale.x !== 1) return false; c.geometry.boundingBox || c.geometry.computeBoundingBox(); const q = c.geometry.boundingBox; return q.min.y < 0.05 && q.max.y > 0.25 && q.max.z - q.min.z < 0.6; }).map(c => ({ c, y: c.geometry.boundingBox.max.y, z: (c.geometry.boundingBox.max.z + c.geometry.boundingBox.min.z) / 2 })); b.f = b.k * 2; this.poeBicho(b); this.m.cena.add(G); }
   }
+  m_queimada(e) { // fogo rasteiro no capim da beira, do lado de onde vem o vento
+    const r = sorteio(e.z * 31 | 0); e.fogos = Array.from({ length: 16 }, (_, k) => { const p = this.chao(e.z + (r() - 0.5) * 15, e.l * (e.hw0 = this.t.meia(e.z) + 1.4 + r() * (k % 3 ? 2 : 9))); p.push(0.6 + r() * 0.7); return p; });
+    for (const [k, p] of e.fogos.entries()) if (k % 4 === 0) this.bota(this.m.cena, this.cil, this.fuligem ||= this.cor('#15110e', 1), [p[0], p[1] + 0.35, p[2]], [0.05, 0.9, 0.05], [r() * 0.5, 0, r() * 0.5]);
+  }
+  queima(e, dt, j, d) {
+    const P = this.g.part(), lado = -e.l; P.solta(dt * 46, () => { const p = e.fogos[Math.random() * e.fogos.length | 0], q = Math.random(); return { x: p[0] + (Math.random() - 0.5) * 0.9, y: p[1] + 0.1, z: p[2] + (Math.random() - 0.5) * 0.9, vx: lado * (0.4 + q * 0.6), vy: 1.2 + q * 1.3, vz: 0, tam: p[3] * (0.35 + q * 0.4), cor: q < 0.35 ? [1.6, 0.95, 0.25] : [1.4, 0.42, 0.06], a: 0.75, vida: 0.55, g: -1, cresce: -0.5 }; });
+    P.solta(dt * 20, () => { const p = e.fogos[Math.random() * e.fogos.length | 0], c = 0.3 + Math.random() * 0.2; return { x: p[0], y: p[1] + 0.9, z: p[2] + (Math.random() - 0.5) * 2, vx: lado * (2.2 + Math.random() * 1.6), vy: 0.7 + Math.random() * 0.8, vz: (Math.random() - 0.5) * 0.5, tam: 1 + Math.random(), cor: [c, c * 0.92, c * 0.82], a: 0.3, vida: 3, g: -0.05, cresce: 1.3 }; });
+    if (Math.abs(d) < 9) { j.temp += dt * 2.2; if ((e.parou = (e.parou || 0) + (Math.abs(j.frente) < 1 ? dt : 0)) > 4 && !e.avisou) { e.avisou = 1; this.g.fala('Não para aqui! O calor está cozinhando o motor.', 4); } }
+  }
   poeBicho(b) { const x = b.x, z = b.z, { t } = this; b.G.position.set(x, Math.max(t.altura(x, z) - 0.02, t.nivelAgua(x, z) - 0.25), z); b.G.rotation.y = b.giro; }
   espanta(e, susto) { if (e.sai) return; e.sai = 1; e.susto = susto; const { hw } = e; for (const b of e.bichos) { const u = b.x - this.t.centro(b.z), l = e.bicho === 'jacare' ? e.l : Math.abs(u) < 0.4 ? e.l : Math.sign(u); b.alvo = l * (hw + (this.t.def.taipa ? 1.3 : 3.2 + b.k * 0.8)); if (this.t.vazio(b.z, b.alvo, 1.5)) b.alvo = Math.abs(b.alvo); b.v = (susto ? 3.4 : e.bicho === 'jacare' ? 0.8 : 1.3) * (0.85 + b.k * 0.08); } }
-  buzina() { const j = this.g.jipe(); for (const e of this.t.eventos) if (e.t === 'bicho' && !e.feito && !e.sai && e.z > j.p[2] - 4 && e.z < j.p[2] + 26) { e.buz = (e.buz || 0) + 1; if (e.buz >= (e.bicho === 'jacare' ? 3 : 1)) { this.espanta(e); this.g.fala(e.bicho === 'jacare' ? 'Ele se convenceu. Espera sair todo.' : e.bicho === 'onca' ? 'Olhou para você sem pressa nenhuma. Está saindo.' : 'Estão saindo. Espera o último passar.', 3); } else this.g.fala(e.buz === 1 ? 'Jacaré não liga para buzina. Insiste, ou espera ele ir para a água.' : 'Levantou a cabeça. Mais uma!', 3); } }
+  buzina() { const j = this.g.jipe(); for (const e of this.t.eventos) if (e.t === 'bicho' && !e.feito && !e.sai && e.z > j.p[2] - 4 && e.z < j.p[2] + 26) { e.buz = (e.buz || 0) + 1; if (e.buz >= (e.bicho === 'jacare' ? 3 : 1)) { this.espanta(e); this.g.fala(e.bicho === 'jacare' ? 'Ele se convenceu. Espera sair todo.' : e.bicho === 'onca' || e.bicho === 'lobo' ? 'Olhou para você sem pressa nenhuma. Está saindo.' : 'Estão saindo. Espera o último passar.', 3); } else this.g.fala(e.buz === 1 ? 'Jacaré não liga para buzina. Insiste, ou espera ele ir para a água.' : 'Levantou a cabeça. Mais uma!', 3); } }
 
   // ---- outro jipe fora da estrada: é um jipe de verdade, com física própria, para dar para puxar
   m_atolado(e) {
@@ -133,7 +142,7 @@ export class Cenas {
       if (e.t === 'porteira') { if (d < 26 && d > 0) diz(e, `Porteira fechada. Para perto e abre${tecla}.`, 4); if (e.fazendo) { e.fazendo = Math.max(0, e.fazendo - dt); e.F.rotation.y = e.l * -1.75 * passo(0, 1, 1 - e.fazendo / e.dura); } }
       if (e.t === 'barreira' && d < 34 && d > 0) diz(e, 'Caiu barreira! A terra tapou um lado. Passa devagar pelo que sobrou, uma roda no pé do monte.', 5.5);
       if (e.t === 'bicho' && e.bichos[0].G) {
-        if (d < 34 && d > 0) diz(e, e.bicho === 'onca' ? 'Onça-pintada na estrada! Fica no jipe e deixa ela passar.' : `${NOME[e.bicho]} na estrada! Tira o pé. Espera ou buzina${T ? '' : ' (H)'}.`, 5); if (d < -45) { for (const b of e.bichos) b.G.visible = false; continue; }
+        if (d < 34 && d > 0) diz(e, e.bicho === 'lobo' ? 'Lobo-guará na estrada! Bicho raro. Para e deixa ele passar.' : e.bicho === 'onca' ? 'Onça-pintada na estrada! Fica no jipe e deixa ela passar.' : `${NOME[e.bicho]} na estrada! Tira o pé. Espera ou buzina${T ? '' : ' (H)'}.`, 5); if (d < -45) { for (const b of e.bichos) b.G.visible = false; continue; }
         const longe = Math.min(...e.bichos.map(b => Math.hypot(b.x - j.p[0], b.z - j.p[2]))) - j.e.comp / 2, v = Math.abs(j.frente);
         if (!e.sai) { if (longe < 13 && v < 1) { if ((e.espera = (e.espera || 0) + dt) > (e.bicho === 'jacare' ? 9 : 6)) this.espanta(e); } if (longe < 1.1 + v * 0.55 && v > 2.4) { this.espanta(e, 1); C.multa += 10; this.g.fala('Quase! Assustou a bicharada: mais 10 segundos.', 4); } else if (longe < 0.7) this.espanta(e); }
         if (e.sai && !e.feito) { let falta = 0; for (const b of e.bichos) { const c = this.t.centro(b.z), u = b.x - c, r = b.alvo - u; if (Math.abs(r) < 0.15) { b.v = 0; continue; } const s = Math.sign(r), alvo = s > 0 ? Math.PI / 2 : -Math.PI / 2; let g = alvo - b.giro; g = Math.atan2(Math.sin(g), Math.cos(g)); b.giro += lim(g, -dt * 4, dt * 4); if (Math.abs(g) < 0.8) b.x += s * b.v * dt; if (Math.abs(u) > e.hw + 0.9) b.r = 0; else falta++; b.f += dt * b.v * 5; b.pernas.forEach((p, i) => { const a = Math.sin(b.f + (i === 0 || i === 3 ? 0 : Math.PI)) * 0.45; p.c.rotation.x = a; p.c.position.set(0, p.y - (p.y * Math.cos(a) - p.z * Math.sin(a)), p.z - (p.y * Math.sin(a) + p.z * Math.cos(a))); }); this.poeBicho(b); if (e.bicho === 'jacare') b.G.rotation.y += Math.sin(b.f * 1.6) * 0.12; }
@@ -141,6 +150,8 @@ export class Cenas {
       }
       if (e.t === 'atolado') { const q = e.j.p[2] - z; e.modelo.grupo.visible = Math.abs(q) < 95; if (d < 28 && d > 0) diz(e, `Tem um ${e.nome} fora da estrada pedindo ajuda. Passa, para na frente dele e amarra a cinta${tecla}.`, 6); if (e.presa && !e.feito) this.puxa(e, dt); else if (e.livre > 0) { e.livre -= dt; e.j.anda(dt, { gas: 0, re: 0, vira: 0, mao: true }); this.acerta(e); e.modelo.mostra(e.j, dt); } }
       if (e.t === 'chuvarada') { if (d < 4 && d > -30) { if (!e.dito) { this.m.vira('chuva'); C.clima = 'chuva'; } diz(e, 'Fechou o tempo! Vem chuvarada: o chão vai virar sabão. Alivia o pé.', 5.5); } if (e.dito) { this.t.encharca = Math.min(1, this.t.encharca + dt / 28); if ((e.raio = (e.raio ?? 7) - dt) < 0) { e.raio = 9 + Math.random() * 14; this.m.raio(); this.g.som.trovao(0.4 + Math.random() * 1.6); } } }
+      if (e.t === 'areial' && d < 30 && d > 0) diz(e, 'O vento juntou areia nova na estrada! Pneu murcho, embalo e não para no meio.', 5);
+      if (e.t === 'queimada') { if (d < 36 && d > -4) { if (!e.dito) this.m.vira('fumaca'); diz(e, 'Queimada na beira da estrada! A fumaça tapa a vista. Passa pelo lado de lá, devagar e sem parar.', 5.5); } if (Math.abs(d) < 70) this.queima(e, dt, j, d); if (e.dito && !e.feito && d < -26) { this.t.resolve(e); this.m.vira('limpa'); } }
       if (e.t === 'cerracao' && d < 4 && d > -30) { if (!e.dito) this.m.vira('cerracao'); diz(e, 'Baixou a cerração! Quase não se vê a estrada. Vai no passo.', 5); }
       if (e.t === 'vento') { if (d < 4 && d > -30) diz(e, `${this.t.areia ? 'Ventania! A areia corre de lado' : 'Minuano! O vento corta de lado'} e empurra o jipe. Segura a direção.`, 5); if (e.dito) this.venta(e, dt, j); }
     }

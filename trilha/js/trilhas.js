@@ -47,6 +47,7 @@
 // troca: troca o tipo de árvore. ipe: parte das folhosas em flor (ipeCor). cupim: cupinzeiros a cada 40 m. fauna: ['boi', 'jacare', 'tuiuiu', 'arara'].
 // rosa: quartzito rosado da Chapada Diamantina. cha: rio de água escura, cor de chá.
 // branca: areia branca dos Lençóis. orgaos: agulhas de granito da Serra dos Órgãos no horizonte (0 a 1, tamanho).
+// blocos: pedras gigantes do Cariri a cada 100 m. saca: [[ponto de 0 a 1, lado]], pilha da Saca de Lã. salina: as fontes viram salinas do Pantanal.
 // granito: true espalha lajedo e pedra grande pela beira. salinas, farol, dromedarios e pico são enfeites.
 export const TRILHAS = [
   {
@@ -784,6 +785,87 @@ export const TRILHAS = [
     secoes: [
       { t: 'livre', len: 34, sobe: 2 }, { t: 'leito', len: 32, fundo: 0.45, alt: 0.46 }, { t: 'livre', len: 22, sobe: 3 }, { t: 'melado', len: 46, fundo: 0.2, w: 0.94, larg: 6, sabao: 0.3, curvas: 2, sobe: 5 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'atoleiro', len: 34, fundo: 0.84, w: 0.92, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 22, sobe: 1 },
       { t: 'pedras', len: 28, alt: 0.46, sobe: 5 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'ovos', len: 26, fundo: 0.84, sobe: 0 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'cava', len: 36, parede: 2, fundo: 0.52, w: 0.93, sobe: 4 }, { t: 'livre', len: 18, sobe: 0 }, { t: 'melado', len: 38, fundo: 0.32, w: 0.95, larg: 5, sabao: 0.45, sobe: 8 }, { t: 'livre', len: 46, sobe: 1 },
+    ],
+  },
+  {
+    uf: 'MS', id: 'leque', nome: 'Curva do Leque', nivel: 'Leve', semente: 547, premio: 2400, km: 58, estrelas: 3, fim: 'Pousada',
+    desc: 'Estrada Parque do Pantanal: aterro baixo, água dos dois lados e ponte de madeira a perder a conta. Passe no trilho da tábua boa.',
+    campo: true, varzea: true, plano: true, troca: { araucaria: 'carnauba', folhosa: 'folhosa', xaxim: 'moita' }, mata: { araucaria: 0.4, folhosa: 0.6, xaxim: 0 }, ipe: 0.22, ipeCor: 'rosa', capao: 0.34, raizes: 0, pedra: 0, lados: [0, 0], solo: 'preta', aterro: 1.1, cupim: 3, fauna: ['jacare', 'tuiuiu', 'arara'], clima: 'pantanal', molhado: 0.12, regos: 1.2, fundoRego: 0.21, curva: 0.4, pocas: 0.9, fundoPoca: 0.08, capim: 0.4, medalhas: [130, 170, 235],
+    secoes: [
+      { t: 'livre', len: 42, sobe: 0 }, { t: 'ponte', len: 16, furo: 0.26 }, { t: 'livre', len: 32 }, { t: 'ponte', len: 20, furo: 0.34 }, { t: 'livre', len: 34 }, { t: 'atoleiro', len: 18, fundo: 0.3, w: 0.74, larg: 4.6, lado: 0.9 }, { t: 'livre', len: 32 }, { t: 'ponte', len: 24, furo: 0.38 },
+      { t: 'livre', len: 30 }, { t: 'ovos', len: 18, fundo: 0.2 }, { t: 'livre', len: 32 }, { t: 'ponte', len: 18, furo: 0.42 }, { t: 'livre', len: 26 }, { t: 'ponte', len: 22, furo: 0.42 }, { t: 'livre', len: 50 },
+    ],
+  },
+  {
+    uf: 'MS', id: 'nheco', nome: 'Salinas da Nhecolândia', nivel: 'Média', semente: 557, premio: 4000, km: 96, estrelas: 6, fim: 'Retiro',
+    desc: 'O Pantanal de areia: rodeira funda no cerrado, vazante para cruzar e as salinas, lagoas redondas que nunca se misturam com a cheia.',
+    arenal: true, salina: true, fervedouros: [[0.14, 1], [0.43, -1], [0.83, 1]], campo: true, varzea: true, plano: true, troca: { araucaria: 'buriti', folhosa: 'folhosa', xaxim: 'moita' }, mata: { araucaria: 0.1, folhosa: 0.9, xaxim: 0 }, ipe: 0.22, ipeCor: 'rosa', capao: 0.34, raizes: 0, pedra: 0, lados: [0, 0], solo: 'areia', ralo: 0.14, cupim: 3, fauna: ['boi', 'ema', 'tuiuiu', 'arara'], clima: 'pantanal', molhado: 0.1, regos: 0.8, fundoRego: 0.22, curva: 0.5, pocas: 0, capim: 0.2, medalhas: [140, 185, 255],
+    secoes: [
+      { t: 'livre', len: 38, sobe: 0 }, { t: 'areiao', len: 46, w: 0.88, fundo: 0.28, sobe: 0.5 }, { t: 'livre', len: 26 }, { t: 'banhado', len: 44, fundo: 0.34, w: 0.7 }, { t: 'livre', len: 26 }, { t: 'costela', len: 30, alt: 0.15 }, { t: 'livre', len: 22 },
+      { t: 'areiao', len: 56, w: 0.95, fundo: 0.31, sobe: 0.5 }, { t: 'livre', len: 24 }, { t: 'rio', len: 26, fundo: 0.58 }, { t: 'livre', len: 26 }, { t: 'areiao', len: 50, w: 1, fundo: 0.33, sobe: 1 }, { t: 'livre', len: 48 },
+    ],
+  },
+  {
+    uf: 'MS', id: 'manga', nome: 'Porto da Manga na Cheia', preparo: 2, nivel: 'Barro puro', semente: 563, premio: 7300, km: 112, estrelas: 13, fim: 'Balsa',
+    desc: 'A água do rio Paraguai passou por cima da estrada e levou ponte. Lama preta sem fundo, vau do lado da ponte caída e a balsa lá longe.',
+    campo: true, varzea: true, plano: true, troca: { araucaria: 'carnauba', folhosa: 'folhosa', xaxim: 'moita' }, mata: { araucaria: 0.4, folhosa: 0.6, xaxim: 0 }, ipe: 0.22, ipeCor: 'rosa', capao: 0.34, raizes: 0, pedra: 0, lados: [0, 0], solo: 'preta', aterro: 0.8, bichos: 'capivara', fauna: ['jacare', 'tuiuiu'], clima: 'chuva', molhado: 0.5, regos: 0.7, fundoRego: 0.18, curva: 0.4, pocas: 1.8, fundoPoca: 0.18, capim: 0.4, medalhas: [400, 525, 720],
+    secoes: [
+      { t: 'livre', len: 34, sobe: 0 }, { t: 'banhado', len: 48, fundo: 0.48, w: 0.84 }, { t: 'livre', len: 22 }, { t: 'ponte', len: 22, furo: 0.6 }, { t: 'livre', len: 24 }, { t: 'atoleiro', len: 34, fundo: 0.84, w: 0.92, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 24 }, { t: 'rio', len: 36, fundo: 0.95 }, { t: 'livre', len: 24 },
+      { t: 'ovos', len: 28, fundo: 0.84 }, { t: 'livre', len: 22 }, { t: 'ponte', len: 20, furo: 0.7 }, { t: 'livre', len: 22 }, { t: 'atoleiro', len: 30, fundo: 0.86, w: 0.92, larg: 18.5, clareira: true }, { t: 'livre', len: 46 },
+    ],
+  },
+  {
+    uf: 'PB', id: 'cariri', nome: 'Estrada de Cabaceiras', nivel: 'Leve', semente: 569, premio: 2200, km: 32, estrelas: 3, fim: 'Vila',
+    desc: 'O Cariri é um dos lugares onde menos chove no Brasil: chão claro, mandacaru e pedra redonda do tamanho de casa na beira da estrada.',
+    seco: true, granito: true, molhado: 0.02, mata: { araucaria: 0, folhosa: 0.5, xaxim: 0.5 }, pocas: 0, raizes: 0, blocos: 7, densa: 0.3, fauna: ['boi'], clima: 'sertao', regos: 1, fundoRego: 0.2, curva: 0.5, pedra: 0.8, capim: 0.2, lados: [0.12, -0.04], medalhas: [140, 185, 250],
+    secoes: [
+      { t: 'livre', len: 42, sobe: 2 }, { t: 'cascalho', len: 30, alt: 0.09, solto: 0.6, sobe: 2 }, { t: 'livre', len: 34, sobe: -3 }, { t: 'rio', len: 18, fundo: 0.2 }, { t: 'livre', len: 32, sobe: 2 }, { t: 'pedras', len: 22, alt: 0.2, sobe: 2 }, { t: 'livre', len: 32, sobe: 0 }, { t: 'lajedo', len: 30, alt: 1.8 },
+      { t: 'livre', len: 32, sobe: -3 }, { t: 'valeta', len: 24, fundo: 0.25, sobe: 2 }, { t: 'livre', len: 48, sobe: 1 },
+    ],
+  },
+  {
+    uf: 'PB', id: 'mateus', nome: 'Rumo ao Pai Mateus', nivel: 'Média', semente: 571, premio: 4300, km: 44, estrelas: 7, fim: 'Lajedo',
+    desc: 'Pela fazenda até o pé do lajedo mais famoso do sertão, com a Saca de Lã empilhada na beira. No lajedo do parque se anda a pé; aqui a pedra é da estrada.',
+    seco: true, granito: true, molhado: 0.02, mata: { araucaria: 0, folhosa: 0.5, xaxim: 0.5 }, pocas: 0, raizes: 0, blocos: 15, saca: [[0.5, 1]], densa: 0.22, clima: 'tarde', regos: 0.8, fundoRego: 0.2, curva: 0.55, pedra: 1.2, capim: 0.15, lados: [0.14, -0.05], medalhas: [155, 205, 285],
+    secoes: [
+      { t: 'livre', len: 38, sobe: 2 }, { t: 'lajedo', len: 34, alt: 2.8, torta: 0.35, casca: 0.15 }, { t: 'livre', len: 22, sobe: 1 }, { t: 'matacoes', len: 24, alt: 0.42, sobe: 1 }, { t: 'livre', len: 24, sobe: -3 }, { t: 'vocoroca', len: 30, fundo: 0.34, larg: 0.75, volta: 9, sobe: 1 }, { t: 'livre', len: 24, sobe: 0 },
+      { t: 'lajedo', len: 40, alt: 4.2, torta: -0.32, casca: 0.15 }, { t: 'livre', len: 22, sobe: 0 }, { t: 'lateral', len: 28, tomba: 0.27 }, { t: 'livre', len: 22, sobe: 0 }, { t: 'matacoes', len: 26, alt: 0.48, sobe: 2 }, { t: 'livre', len: 48, sobe: 1 },
+    ],
+  },
+  {
+    uf: 'PB', id: 'bravo', nome: 'Lajedo do Bravo', preparo: 2, nivel: 'Pedra bruta', semente: 577, premio: 7500, km: 62, estrelas: 13, fim: 'Mirante',
+    desc: 'Bloco de granito da altura do para-choque, um encostado no outro. Sem bloqueio nos dois eixos e pneu de 37, a barriga fica na pedra.',
+    seco: true, granito: true, molhado: 0.02, mata: { araucaria: 0, folhosa: 0.5, xaxim: 0.5 }, pocas: 0, raizes: 0, blocos: 20, saca: [[0.3, -1], [0.78, 1]], densa: 0.18, clima: 'sertao', regos: 0.6, fundoRego: 0.2, curva: 0.5, pedra: 1.8, capim: 0.1, lados: [0.22, -0.06], medalhas: [300, 395, 545],
+    secoes: [
+      { t: 'livre', len: 34, sobe: 2 }, { t: 'matacoes', len: 30, alt: 0.62, sobe: 3 }, { t: 'livre', len: 18, sobe: 0 }, { t: 'lajedo', len: 38, alt: 6, torta: 0.45, casca: 0.28 }, { t: 'livre', len: 18, sobe: -2 }, { t: 'degraus', len: 32, alt: 0.9, sobe: 2, clareira: true }, { t: 'livre', len: 18, sobe: -1 },
+      { t: 'lateral', len: 28, tomba: 0.31 }, { t: 'matacoes', len: 40, alt: 0.98, sobe: 5 }, { t: 'livre', len: 20, sobe: -3 }, { t: 'pedras', len: 34, alt: 0.48, sobe: 6 }, { t: 'livre', len: 18, sobe: 0 }, { t: 'lajedo', len: 40, alt: 6.6, torta: -0.5, casca: 0.3 }, { t: 'livre', len: 46, sobe: 1 },
+    ],
+  },
+  {
+    uf: 'PI', id: 'capivara', nome: 'Serra da Capivara', nivel: 'Leve', semente: 587, premio: 2300, km: 40, estrelas: 3, fim: 'Guarita',
+    desc: 'Beirando o paredão que guarda pintura de milhares de anos. Estrada de areia e cascalho, com um boqueirão estreito no meio.',
+    arenal: true, arenito: true, campo: true, palha: true, solo: 'areia', chapada: true, troca: { araucaria: 'carnauba', folhosa: 'torta', xaxim: 'mandacaru' }, mata: { araucaria: 0.12, folhosa: 0.68, xaxim: 0.2 }, raizes: 0, pocas: 0, capao: 0.4, ralo: 0.2, ipe: 0.1, ipeCor: 'amarelo', fauna: ['arara'], clima: 'sertao', molhado: 0.04, regos: 1, fundoRego: 0.21, curva: 0.5, pedra: 0.5, capim: 0.1, lados: [0.1, -0.05], medalhas: [140, 185, 255],
+    secoes: [
+      { t: 'livre', len: 40, sobe: 1 }, { t: 'areiao', len: 38, w: 0.78, fundo: 0.22, sobe: 1 }, { t: 'livre', len: 30, sobe: 2 }, { t: 'cascalho', len: 28, alt: 0.09, solto: 0.6, sobe: 2 }, { t: 'livre', len: 60, corte: 0.8, sobe: 0 }, { t: 'livre', len: 26, sobe: -2 },
+      { t: 'costela', len: 30, alt: 0.15 }, { t: 'livre', len: 28, sobe: -1 }, { t: 'pedras', len: 22, alt: 0.2, sobe: 2 }, { t: 'livre', len: 26, sobe: 0 }, { t: 'areiao', len: 36, w: 0.84, fundo: 0.24, sobe: 0 }, { t: 'livre', len: 50, sobe: 1 },
+    ],
+  },
+  {
+    uf: 'PI', id: 'viana', nome: 'Cânions do Viana', nivel: 'Média', semente: 593, premio: 4200, km: 88, estrelas: 7, fim: 'Fazenda',
+    desc: 'O jipe entra no cânion e vai por dentro, na areia, com paredão cor de telha dos dois lados. Lá em cima é o parque da Serra das Confusões; aqui embaixo, fazenda.',
+    arenal: true, arenito: true, campo: true, palha: true, solo: 'areia', chapada: true, troca: { araucaria: 'carnauba', folhosa: 'torta', xaxim: 'mandacaru' }, mata: { araucaria: 0.12, folhosa: 0.68, xaxim: 0.2 }, raizes: 0, pocas: 0, capao: 0.4, ralo: 0.2, clima: 'tarde', molhado: 0.04, regos: 0.6, fundoRego: 0.2, curva: 0.7, pedra: 0.7, capim: 0.1, lados: [0.12, 0.04], medalhas: [150, 200, 275],
+    secoes: [
+      { t: 'livre', len: 38, sobe: 1 }, { t: 'pedras', len: 24, alt: 0.28, sobe: 3 }, { t: 'livre', len: 24, sobe: -2 }, { t: 'areiao', len: 60, w: 0.92, fundo: 0.29, sobe: 0, corte: 0.9 }, { t: 'livre', len: 40, sobe: 1, curvas: 2, corte: 1 }, { t: 'pedras', len: 26, alt: 0.34, sobe: 2, corte: 1 }, { t: 'areiao', len: 50, w: 0.97, fundo: 0.31, sobe: 0, corte: 1 },
+      { t: 'livre', len: 30, sobe: 0 }, { t: 'vocoroca', len: 30, fundo: 0.36, larg: 0.75, volta: 9, sobe: 2 }, { t: 'livre', len: 26, sobe: 0 }, { t: 'areiao', len: 44, w: 1, fundo: 0.32, sobe: 1.5 }, { t: 'livre', len: 48, sobe: 1 },
+    ],
+  },
+  {
+    uf: 'PI', id: 'confusoes', nome: 'Travessia das Confusões', preparo: 1, nivel: 'Pesada', semente: 599, premio: 6000, km: 130, estrelas: 11, fim: 'Caracol',
+    desc: 'De Bom Jesus a Caracol por estrada que o mapa esqueceu: subida de areia que cava, degrau de arenito dentro da fenda e nenhum posto no caminho.',
+    arenal: true, arenito: true, campo: true, palha: true, solo: 'areia', chapada: true, troca: { araucaria: 'carnauba', folhosa: 'torta', xaxim: 'mandacaru' }, mata: { araucaria: 0.12, folhosa: 0.68, xaxim: 0.2 }, raizes: 0, pocas: 0, capao: 0.44, ralo: 0.2, clima: 'sertao', molhado: 0.03, regos: 0.8, fundoRego: 0.23, curva: 0.6, pedra: 1.1, capim: 0.1, lados: [0.16, -0.05], medalhas: [235, 310, 425],
+    secoes: [
+      { t: 'livre', len: 36, sobe: 1 }, { t: 'areiao', len: 56, w: 1, fundo: 0.35, sobe: 2 }, { t: 'livre', len: 22, sobe: 0 }, { t: 'pedras', len: 32, alt: 0.42, sobe: 6 }, { t: 'livre', len: 22, sobe: 0 }, { t: 'degraus', len: 28, alt: 0.56, sobe: 2, corte: 1 }, { t: 'livre', len: 30, sobe: 0, corte: 1 },
+      { t: 'areiao', len: 50, w: 1, fundo: 0.36, sobe: 1, corte: 0.9 }, { t: 'livre', len: 24, sobe: -3 }, { t: 'vocoroca', len: 36, fundo: 0.5, larg: 0.82, volta: 9, sobe: 2 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'degraus', len: 30, alt: 0.72, sobe: 3, clareira: true }, { t: 'livre', len: 20, sobe: 0 }, { t: 'areiao', len: 54, w: 1, fundo: 0.36, sobe: 3 }, { t: 'livre', len: 46, sobe: 1 },
     ],
   },
 ];

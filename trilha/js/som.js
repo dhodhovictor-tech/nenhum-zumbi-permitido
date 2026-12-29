@@ -43,8 +43,8 @@ export class Som {
     const lenta = Math.max(0, 1 - (giro / M.lenta - 1) * 2); this.bamba = (this.bamba || 0) * 0.93 + (Math.random() - 0.5) * 0.012; giro *= 1 + this.bamba * lenta * (0.4 + (R ? R.p.manco : 0) * 4); // a lenta respira
     if (R) { // todas as voltas tocam juntas e no mesmo ângulo do virabrequim; só muda o volume de cada uma
       const n = R.L.length / 2, a = R.L[0].giro, z = Math.min(n - 1, Math.max(0, Math.log(giro / a) / Math.log(R.L.at(-1).giro / a) * (n - 1))), pe = Math.min(1, Math.max(0, acel * 1.15));
-      for (const q of R.L) { const w = Math.max(0, 1 - Math.abs(z - q.i)); S(q.s.playbackRate, giro / q.giro, 0.04); S(q.g.gain, w * (q.c ? pe : 1 - pe), 0.05); }
-      S(this.gm.gain, vivo ? R.p.vol * (0.42 + 0.34 * giro / e.curva.corte + 0.4 * acel) : 0, vivo ? 0.06 : 0.12);
+      for (const q of R.L) { const w = Math.max(0, 1 - Math.abs(z - q.i)) ** 0.7; S(q.s.playbackRate, giro / q.giro, 0.04); S(q.g.gain, w * (q.c ? pe : 1 - pe), 0.05); }
+      S(this.gm.gain, vivo ? R.p.vol * (R.p.inj ? 0.3 + 0.32 * giro / e.curva.corte + 0.52 * acel : 0.42 + 0.34 * giro / e.curva.corte + 0.4 * acel) : 0, vivo ? 0.06 : 0.12);
     }
     // turbina: assobio que sobe com a pressão e o sopro do ar junto
     const [fT, vT] = R?.p.turbo || [2000, 0], pr = vivo ? Math.min(1.6, turbo) : 0; S(this.gt.gain, Math.min(0.011, pr * 0.007) * vT * (0.3 + 0.7 * acel)); S(this.ot.frequency, fT * (1 + pr * 1.7) + giro * 0.12, 0.09); S(this.sopro.v, Math.min(0.05, pr * 0.028) * vT * (0.35 + 0.65 * acel)); S(this.sopro.f, fT * (0.9 + pr * 0.9), 0.09);

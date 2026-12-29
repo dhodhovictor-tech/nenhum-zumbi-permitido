@@ -198,7 +198,7 @@ export const TRILHAS = [
       { t: 'valeta', len: 40, fundo: 0.38, sobe: 11 },
       { t: 'livre', len: 20, sobe: 1 },
       { t: 'lateral', len: 30, tomba: 0.3, sobe: 0 },
-      { t: 'ovos', len: 24, fundo: 0.4, sobe: -3 },
+      { t: 'ovos', len: 24, fundo: 0.68, sobe: -3 },
       { t: 'livre', len: 16, sobe: -4 },
       { t: 'atoleiro', len: 34, fundo: 0.8, w: 1, larg: 6.8 },
       { t: 'livre', len: 16, sobe: 0.5 },
@@ -213,7 +213,7 @@ export const TRILHAS = [
       { t: 'pinguela', len: 22 },
       { t: 'livre', len: 24, sobe: 4 },
       { t: 'livre', len: 26, sobe: -7 },
-      { t: 'atoleiro', len: 26, fundo: 0.61, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true },
+      { t: 'atoleiro', len: 26, fundo: 0.53, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true },
       { t: 'livre', len: 18, sobe: 1.5 },
       { t: 'melado', len: 34, fundo: 0.26, w: 0.95, larg: 5, sabao: 0.45, sobe: 6 },
       { t: 'livre', len: 24, sobe: 1.5 },
@@ -228,7 +228,7 @@ export const TRILHAS = [
       { t: 'livre', len: 32, sobe: -2 },
       { t: 'atoleiro', len: 32, fundo: 0.6, w: 0.95, larg: 6.6, lado: 0.7 },
       { t: 'livre', len: 22, sobe: 3 },
-      { t: 'ovos', len: 22, fundo: 0.38, sobe: 0 },
+      { t: 'ovos', len: 22, fundo: 0.9, sobe: 0 },
       { t: 'livre', len: 18, sobe: -3 },
       { t: 'atoleiro', len: 44, fundo: 0.58, w: 1, larg: 7, agua: 0.34, caldeirao: 0.2 },
       { t: 'livre', len: 18, sobe: 1 },
@@ -318,7 +318,7 @@ export const TRILHAS = [
     secoes: [
       { t: 'livre', len: 34, sobe: 3 }, { t: 'matacoes', len: 28, alt: 0.55, sobe: 4 }, { t: 'livre', len: 16, sobe: 1 }, { t: 'lajedo', len: 34, alt: 4.6, casca: 0.24 }, { t: 'livre', len: 16, sobe: 0 }, { t: 'degraus', len: 30, alt: 0.68, sobe: 3, clareira: true },
       { t: 'livre', len: 16, sobe: -2 }, { t: 'matacoes', len: 34, alt: 0.68, sobe: 5 }, { t: 'livre', len: 18, sobe: -2 }, { t: 'lateral', len: 26, tomba: 0.3, sobe: 0 }, { t: 'pedras', len: 34, alt: 0.44, sobe: 8 }, { t: 'livre', len: 16, sobe: -1 },
-      { t: 'lajedo', len: 36, alt: 6, torta: 0.45, casca: 0.28 }, { t: 'livre', len: 20, sobe: -4 }, { t: 'matacoes', len: 38, alt: 0.76, sobe: 6 }, { t: 'livre', len: 42, sobe: 1 },
+      { t: 'lajedo', len: 36, alt: 6, torta: 0.45, casca: 0.28 }, { t: 'livre', len: 20, sobe: -4 }, { t: 'matacoes', len: 38, alt: 0.95, sobe: 6 }, { t: 'livre', len: 42, sobe: 1 },
     ],
   },
   {
@@ -350,7 +350,7 @@ export const TRILHAS = [
     basalto: true, clima: 'sol', molhado: 0.24, regos: 0.7, fundoRego: 0.18, curva: 0.6, mata: { araucaria: 0.5, folhosa: 0.32, xaxim: 0.18 }, pocas: 0.6, raizes: 0.3, pedra: 1.1, capim: 0.4, lados: [0.42, 0.2], medalhas: [175, 230, 310],
     secoes: [
       { t: 'livre', len: 32, sobe: -4 }, { t: 'leito', len: 40, fundo: 0.34, alt: 0.42 }, { t: 'livre', len: 22, sobe: 4 }, { t: 'laje', len: 26, alt: 0.34, limo: 0.5, sobe: 4 }, { t: 'livre', len: 26, sobe: -6 }, { t: 'leito', len: 44, fundo: 0.42, laje: true },
-      { t: 'livre', len: 24, sobe: 6 }, { t: 'pedras', len: 26, alt: 0.36, sobe: 5 }, { t: 'livre', len: 26, sobe: -7 }, { t: 'leito', len: 52, fundo: 0.46, alt: 0.62 }, { t: 'livre', len: 16, sobe: 0.5 }, { t: 'melado', len: 26, fundo: 0.24, w: 0.88, larg: 5, sabao: 0.4, sobe: 4.5 }, { t: 'livre', len: 16, sobe: -1.5 }, { t: 'atoleiro', len: 28, fundo: 0.7, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 40, sobe: 4 },
+      { t: 'livre', len: 24, sobe: 6 }, { t: 'pedras', len: 26, alt: 0.36, sobe: 5 }, { t: 'livre', len: 26, sobe: -7 }, { t: 'leito', len: 52, fundo: 0.46, alt: 0.62 }, { t: 'livre', len: 16, sobe: 0.5 }, { t: 'melado', len: 26, fundo: 0.24, w: 0.88, larg: 5, sabao: 0.4, sobe: 4.5 }, { t: 'livre', len: 16, sobe: -1.5 }, { t: 'atoleiro', len: 28, fundo: 0.65, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 40, sobe: 4 },
     ],
   },
   {
@@ -405,7 +405,7 @@ export const TRILHAS = [
     desc: 'A chuva comeu a estrada da mina. Buraco de mais de meio metro trocando de lado, morro acima.',
     campo: true, capao: 0.3, palha: true, troca: { araucaria: 'folhosa', folhosa: 'folhosa', xaxim: 'moita' }, mata: { araucaria: 0, folhosa: 1, xaxim: 0 }, ipe: 0.16, ipeCor: 'amarelo', cupim: 5, raizes: 0, solo: 'minerio', clima: 'cerrado', molhado: 0.16, regos: 0.7, fundoRego: 0.18, curva: 0.5, pocas: 0.6, pedra: 0.9, capim: 0.3, lados: [0.4, -0.2], medalhas: [200, 265, 365],
     secoes: [
-      { t: 'livre', len: 34, sobe: 4 }, { t: 'vocoroca', len: 40, fundo: 0.52, larg: 0.85, volta: 10, sobe: 6 }, { t: 'livre', len: 22, sobe: -4 }, { t: 'atoleiro', len: 28, fundo: 0.72, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 16, sobe: 1 }, { t: 'melado', len: 28, fundo: 0.26, w: 0.9, larg: 5, sabao: 0.42, sobe: 5 }, { t: 'livre', len: 12, sobe: 0 }, { t: 'ovos', len: 28, fundo: 0.42, sobe: 3 }, { t: 'livre', len: 20, sobe: 2 }, { t: 'vocoroca', len: 44, fundo: 0.66, larg: 0.95, volta: 8, sobe: 7 }, { t: 'melado', len: 30, fundo: 0.18, w: 0.92, larg: 5, sabao: 0.5, sobe: -6 }, { t: 'livre', len: 12, sobe: 0 }, { t: 'valeta', len: 30, fundo: 0.6, sobe: 5 }, { t: 'livre', len: 20, sobe: -3 }, { t: 'atoleiro', len: 28, fundo: 0.5, w: 0.92, larg: 6, lado: -0.4, agua: 0.3, caldeirao: 0.2 }, { t: 'livre', len: 24, sobe: 5 }, { t: 'cascalho', len: 30, alt: 0.16, solto: 0.85, sobe: 9 }, { t: 'livre', len: 46, sobe: 1 },
+      { t: 'livre', len: 34, sobe: 4 }, { t: 'vocoroca', len: 40, fundo: 0.52, larg: 0.85, volta: 10, sobe: 6 }, { t: 'livre', len: 22, sobe: -4 }, { t: 'atoleiro', len: 28, fundo: 0.67, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 16, sobe: 1 }, { t: 'melado', len: 28, fundo: 0.26, w: 0.9, larg: 5, sabao: 0.42, sobe: 5 }, { t: 'livre', len: 12, sobe: 0 }, { t: 'ovos', len: 28, fundo: 0.42, sobe: 3 }, { t: 'livre', len: 20, sobe: 2 }, { t: 'vocoroca', len: 44, fundo: 0.66, larg: 0.95, volta: 8, sobe: 7 }, { t: 'melado', len: 30, fundo: 0.18, w: 0.92, larg: 5, sabao: 0.5, sobe: -6 }, { t: 'livre', len: 12, sobe: 0 }, { t: 'valeta', len: 30, fundo: 0.6, sobe: 5 }, { t: 'livre', len: 20, sobe: -3 }, { t: 'atoleiro', len: 28, fundo: 0.5, w: 0.92, larg: 6, lado: -0.4, agua: 0.3, caldeirao: 0.2 }, { t: 'livre', len: 24, sobe: 5 }, { t: 'cascalho', len: 30, alt: 0.16, solto: 0.85, sobe: 9 }, { t: 'livre', len: 46, sobe: 1 },
     ],
   },
   {
@@ -436,7 +436,7 @@ export const TRILHAS = [
     desc: 'Serra do Mar na chuva: calçamento colonial com limo, faltando pedra, e arroio atrás de arroio.',
     basalto: true, solo: 'roxa', clima: 'chuva', molhado: 0.34, regos: 0.7, fundoRego: 0.18, curva: 0.7, mata: { araucaria: 0.04, folhosa: 0.62, xaxim: 0.34 }, pocas: 0.8, fundoPoca: 0.12, raizes: 1, pedra: 1, capim: 0.3, lados: [0.55, -0.32], medalhas: [180, 240, 325],
     secoes: [
-      { t: 'livre', len: 30, sobe: -3 }, { t: 'calcada', len: 36, alt: 0.16, falta: 0.16, limo: 0.55, sobe: -6 }, { t: 'livre', len: 22, sobe: -3 }, { t: 'leito', len: 30, fundo: 0.4, alt: 0.4 }, { t: 'livre', len: 22, sobe: 5 }, { t: 'calcada', len: 40, alt: 0.19, falta: 0.2, limo: 0.6, sobe: 8 }, { t: 'melado', len: 28, fundo: 0.16, w: 0.9, larg: 5, sabao: 0.45, sobe: -4 }, { t: 'livre', len: 12, sobe: -1 }, { t: 'atoleiro', len: 28, fundo: 0.7, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 16, sobe: 1 }, { t: 'melado', len: 28, fundo: 0.24, w: 0.9, larg: 5, sabao: 0.42, sobe: 4.5 }, { t: 'livre', len: 12, sobe: 0 }, { t: 'lateral', len: 26, tomba: 0.22, sobe: 1 }, { t: 'livre', len: 22, sobe: -6 }, { t: 'rio', len: 26, fundo: 0.8 }, { t: 'livre', len: 24, sobe: 7 }, { t: 'degraus', len: 30, alt: 0.32, sobe: 3 }, { t: 'livre', len: 46, sobe: -2 },
+      { t: 'livre', len: 30, sobe: -3 }, { t: 'calcada', len: 36, alt: 0.16, falta: 0.16, limo: 0.55, sobe: -6 }, { t: 'livre', len: 22, sobe: -3 }, { t: 'leito', len: 30, fundo: 0.4, alt: 0.4 }, { t: 'livre', len: 22, sobe: 5 }, { t: 'calcada', len: 40, alt: 0.19, falta: 0.2, limo: 0.6, sobe: 8 }, { t: 'melado', len: 28, fundo: 0.16, w: 0.9, larg: 5, sabao: 0.45, sobe: -4 }, { t: 'livre', len: 12, sobe: -1 }, { t: 'atoleiro', len: 28, fundo: 0.62, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 16, sobe: 1 }, { t: 'melado', len: 28, fundo: 0.24, w: 0.9, larg: 5, sabao: 0.42, sobe: 4.5 }, { t: 'livre', len: 12, sobe: 0 }, { t: 'lateral', len: 26, tomba: 0.22, sobe: 1 }, { t: 'livre', len: 22, sobe: -6 }, { t: 'rio', len: 26, fundo: 0.8 }, { t: 'livre', len: 24, sobe: 7 }, { t: 'degraus', len: 30, alt: 0.32, sobe: 3 }, { t: 'livre', len: 46, sobe: -2 },
     ],
   },
   {
@@ -444,7 +444,7 @@ export const TRILHAS = [
     desc: 'Caminhão de tora passou a semana inteira na chuva. Cava funda, toco escondido e barro sem fundo.',
     pinus: true, troca: { araucaria: 'pinus', folhosa: 'pinus', xaxim: 'xaxim' }, mata: { araucaria: 0.9, folhosa: 0.1, xaxim: 0 }, raizes: 0.35, solo: 'roxa', clima: 'chuva', molhado: 0.5, regos: 0.6, fundoRego: 0.17, curva: 0.45, pocas: 1.6, fundoPoca: 0.18, pedra: 0.2, capim: 0.2, lados: [0.16, -0.08], medalhas: [305, 410, 550],
     secoes: [
-      { t: 'livre', len: 32, sobe: -2 }, { t: 'cava', len: 42, parede: 1.8, fundo: 0.42, w: 0.9, sobe: 4 }, { t: 'livre', len: 20, sobe: -3 }, { t: 'atoleiro', len: 28, fundo: 0.78, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 22, sobe: 3 }, { t: 'tocos', len: 34, alt: 0.4, sobe: 1 }, { t: 'melado', len: 28, fundo: 0.28, w: 0.95, larg: 5, sabao: 0.45, sobe: 4 }, { t: 'livre', len: 14, sobe: 0 }, { t: 'cava', len: 46, parede: 2.4, fundo: 0.5, w: 0.94, sobe: 7 }, { t: 'melado', len: 32, fundo: 0.2, w: 0.95, larg: 5, sabao: 0.5, sobe: -6 }, { t: 'livre', len: 12, sobe: -1 }, { t: 'atoleiro', len: 42, fundo: 0.6, w: 0.98, larg: 6.8, agua: 0.34, caldeirao: 0.22 }, { t: 'livre', len: 16, sobe: 1 }, { t: 'melado', len: 30, fundo: 0.28, w: 0.95, larg: 5, sabao: 0.45, sobe: 5 }, { t: 'livre', len: 12, sobe: 0 }, { t: 'ovos', len: 24, fundo: 0.38, sobe: 1 }, { t: 'livre', len: 44, sobe: 1 },
+      { t: 'livre', len: 32, sobe: -2 }, { t: 'cava', len: 42, parede: 1.8, fundo: 0.42, w: 0.9, sobe: 4 }, { t: 'livre', len: 20, sobe: -3 }, { t: 'atoleiro', len: 28, fundo: 0.78, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 22, sobe: 3 }, { t: 'tocos', len: 34, alt: 0.4, sobe: 1 }, { t: 'melado', len: 28, fundo: 0.28, w: 0.95, larg: 5, sabao: 0.45, sobe: 4 }, { t: 'livre', len: 14, sobe: 0 }, { t: 'cava', len: 46, parede: 2.4, fundo: 0.5, w: 0.94, sobe: 7 }, { t: 'melado', len: 32, fundo: 0.2, w: 0.95, larg: 5, sabao: 0.5, sobe: -6 }, { t: 'livre', len: 12, sobe: -1 }, { t: 'atoleiro', len: 42, fundo: 0.6, w: 0.98, larg: 6.8, agua: 0.34, caldeirao: 0.22 }, { t: 'livre', len: 16, sobe: 1 }, { t: 'melado', len: 30, fundo: 0.28, w: 0.95, larg: 5, sabao: 0.45, sobe: 5 }, { t: 'livre', len: 12, sobe: 0 }, { t: 'ovos', len: 24, fundo: 0.9, sobe: 1 }, { t: 'livre', len: 44, sobe: 1 },
     ],
   },
   {
@@ -473,7 +473,7 @@ export const TRILHAS = [
     desc: 'Fim da estrada. Ponte com buraco de meio metro, atoleiro comprido e caixa de ovos de caminhão boiadeiro.',
     campo: true, varzea: true, plano: true, solo: 'preta', troca: { araucaria: 'carnauba', folhosa: 'folhosa', xaxim: 'moita' }, mata: { araucaria: 0.45, folhosa: 0.55, xaxim: 0 }, ipe: 0.22, ipeCor: 'rosa', capao: 0.34, cupim: 3, raizes: 0, pedra: 0, aterro: 1.1, fauna: ['jacare', 'tuiuiu'], clima: 'tarde', molhado: 0.36, regos: 0.7, fundoRego: 0.17, curva: 0.35, pocas: 1.8, fundoPoca: 0.16, capim: 0.3, lados: [0, 0], medalhas: [200, 260, 350],
     secoes: [
-      { t: 'livre', len: 34, sobe: 0 }, { t: 'atoleiro', len: 28, fundo: 0.52, w: 0.9, larg: 5 }, { t: 'livre', len: 22, sobe: 0 }, { t: 'ponte', len: 24, furo: 0.6 }, { t: 'livre', len: 24, sobe: 0 }, { t: 'ovos', len: 26, fundo: 0.36, sobe: 0 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'atoleiro', len: 28, fundo: 0.71, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 22, sobe: 0 }, { t: 'ponte', len: 28, furo: 0.7 }, { t: 'livre', len: 24, sobe: 0 }, { t: 'atoleiro', len: 38, fundo: 0.54, w: 0.95, larg: 5.4, agua: 0.32, caldeirao: 0.18 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'ponte', len: 20, furo: 0.75 }, { t: 'livre', len: 46, sobe: 0 },
+      { t: 'livre', len: 34, sobe: 0 }, { t: 'atoleiro', len: 28, fundo: 0.52, w: 0.9, larg: 5 }, { t: 'livre', len: 22, sobe: 0 }, { t: 'ponte', len: 24, furo: 0.6 }, { t: 'livre', len: 24, sobe: 0 }, { t: 'ovos', len: 26, fundo: 0.68, sobe: 0 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'atoleiro', len: 28, fundo: 0.66, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 22, sobe: 0 }, { t: 'ponte', len: 28, furo: 0.7 }, { t: 'livre', len: 24, sobe: 0 }, { t: 'atoleiro', len: 38, fundo: 0.54, w: 0.95, larg: 5.4, agua: 0.32, caldeirao: 0.18 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'ponte', len: 20, furo: 0.75 }, { t: 'livre', len: 46, sobe: 0 },
     ],
   },
   {
@@ -481,7 +481,7 @@ export const TRILHAS = [
     desc: 'Chuva em cima da cheia: lama preta debaixo da água e corixo de mais de 1 metro. Leve guincho e snorkel.',
     campo: true, varzea: true, plano: true, solo: 'preta', troca: { araucaria: 'carnauba', folhosa: 'folhosa', xaxim: 'moita' }, mata: { araucaria: 0.45, folhosa: 0.55, xaxim: 0 }, ipe: 0.22, ipeCor: 'rosa', capao: 0.34, cupim: 3, raizes: 0, pedra: 0, fauna: ['tuiuiu', 'jacare'], clima: 'chuva', molhado: 0.55, regos: 0.6, fundoRego: 0.16, curva: 0.4, pocas: 1.8, fundoPoca: 0.2, capim: 0.4, lados: [0, 0], medalhas: [465, 610, 835],
     secoes: [
-      { t: 'livre', len: 32, sobe: 0 }, { t: 'atoleiro', len: 40, fundo: 0.68, w: 0.97, larg: 6.4 }, { t: 'livre', len: 20, sobe: 0.4 }, { t: 'banhado', len: 54, fundo: 0.52, w: 0.86 }, { t: 'livre', len: 22, sobe: -0.4 }, { t: 'atoleiro', len: 46, fundo: 0.6, w: 1, larg: 7, agua: 0.36, caldeirao: 0.24 }, { t: 'livre', len: 20, sobe: 0.4 }, { t: 'ponte', len: 22, furo: 0.7 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'ovos', len: 26, fundo: 0.42, sobe: 0 }, { t: 'livre', len: 26, sobe: 0 }, { t: 'rio', len: 34, fundo: 1.05 }, { t: 'livre', len: 28, sobe: 0 }, { t: 'banhado', len: 62, fundo: 0.56, w: 0.9 }, { t: 'livre', len: 20, sobe: 0.4 }, { t: 'atoleiro', len: 28, fundo: 0.78, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 42, sobe: 0.4 },
+      { t: 'livre', len: 32, sobe: 0 }, { t: 'atoleiro', len: 40, fundo: 0.68, w: 0.97, larg: 6.4 }, { t: 'livre', len: 20, sobe: 0.4 }, { t: 'banhado', len: 54, fundo: 0.52, w: 0.86 }, { t: 'livre', len: 22, sobe: -0.4 }, { t: 'atoleiro', len: 46, fundo: 0.6, w: 1, larg: 7, agua: 0.36, caldeirao: 0.24 }, { t: 'livre', len: 20, sobe: 0.4 }, { t: 'ponte', len: 22, furo: 0.7 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'ovos', len: 26, fundo: 0.9, sobe: 0 }, { t: 'livre', len: 26, sobe: 0 }, { t: 'rio', len: 34, fundo: 1.05 }, { t: 'livre', len: 28, sobe: 0 }, { t: 'banhado', len: 62, fundo: 0.56, w: 0.9 }, { t: 'livre', len: 20, sobe: 0.4 }, { t: 'atoleiro', len: 28, fundo: 0.78, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 42, sobe: 0.4 },
     ],
   },
   {
@@ -489,7 +489,7 @@ export const TRILHAS = [
     desc: 'Começo da BR-319: asfalto velho comido pela mata, ponte de tábua e o primeiro igarapé de água preta.',
     amazonia: true, troca: { araucaria: 'castanheira', folhosa: 'alta', xaxim: 'acai' }, mata: { araucaria: 0.03, folhosa: 0.8, xaxim: 0.17 }, asfalto: true, plano: true, rodovia: ['BR-319', 'km 100'], fauna: ['arara'], raizes: 0.2, pedra: 0, clima: 'amazonia', molhado: 0.24, regos: 0.8, fundoRego: 0.18, curva: 0.3, pocas: 1.4, fundoPoca: 0.12, capim: 0.5, lados: [0.05, -0.03], medalhas: [150, 200, 270],
     secoes: [
-      { t: 'livre', len: 34, sobe: 0 }, { t: 'asfalto', len: 40, buraco: 0.24, falta: 0.2 }, { t: 'livre', len: 26, sobe: -1 }, { t: 'atoleiro', len: 24, fundo: 0.44, w: 0.84, larg: 5.4, lado: 0.9 }, { t: 'livre', len: 26, sobe: 0.5 }, { t: 'ponte', len: 20, furo: 0.5, desvio: 1, vau: 0.35, lama: 0.12 }, { t: 'livre', len: 30, sobe: 0.5 }, { t: 'asfalto', len: 34, buraco: 0.3, falta: 0.36 }, { t: 'livre', len: 24, sobe: -1.5 }, { t: 'rio', len: 22, fundo: 0.6, varia: [0.35, 0.85] }, { t: 'livre', len: 30, sobe: 1.5 }, { t: 'atoleiro', len: 28, fundo: 0.66, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 24, sobe: 0.5 }, { t: 'ponte', len: 22, furo: 0.6, desvio: -1, vau: 0.4, lama: 0.16 }, { t: 'livre', len: 48, sobe: 0 },
+      { t: 'livre', len: 34, sobe: 0 }, { t: 'asfalto', len: 40, buraco: 0.24, falta: 0.2 }, { t: 'livre', len: 26, sobe: -1 }, { t: 'atoleiro', len: 24, fundo: 0.44, w: 0.84, larg: 5.4, lado: 0.9 }, { t: 'livre', len: 26, sobe: 0.5 }, { t: 'ponte', len: 20, furo: 0.5, desvio: 1, vau: 0.35, lama: 0.12 }, { t: 'livre', len: 30, sobe: 0.5 }, { t: 'asfalto', len: 34, buraco: 0.3, falta: 0.36 }, { t: 'livre', len: 24, sobe: -1.5 }, { t: 'ovos', len: 26, fundo: 0.68, sobe: 0 }, { t: 'livre', len: 18, sobe: 0 }, { t: 'rio', len: 22, fundo: 0.6, varia: [0.35, 0.85] }, { t: 'livre', len: 30, sobe: 1.5 }, { t: 'atoleiro', len: 28, fundo: 0.61, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 24, sobe: 0.5 }, { t: 'ponte', len: 22, furo: 0.6, desvio: -1, vau: 0.4, lama: 0.16 }, { t: 'livre', len: 48, sobe: 0 },
     ],
   },
   {
@@ -497,7 +497,7 @@ export const TRILHAS = [
     desc: 'Duas pontes que a cheia não perdoa. Se caiu, o desvio é por dentro do igarapé. Tronco no chão e barro amarelo.',
     amazonia: true, troca: { araucaria: 'castanheira', folhosa: 'alta', xaxim: 'acai' }, mata: { araucaria: 0.03, folhosa: 0.8, xaxim: 0.17 }, asfalto: true, plano: true, rodovia: ['BR-319', 'km 170'], torre: true, fauna: ['arara', 'jacare'], raizes: 0.7, pedra: 0, clima: 'amazonia', molhado: 0.34, regos: 0.8, fundoRego: 0.18, curva: 0.4, pocas: 1.8, fundoPoca: 0.16, capim: 0.4, lados: [0.06, -0.04], medalhas: [230, 305, 415],
     secoes: [
-      { t: 'livre', len: 34, sobe: 0 }, { t: 'ponte', len: 24, furo: 0.7, desvio: -1, vau: 0.5, lama: 0.2 }, { t: 'livre', len: 30, sobe: 0.5 }, { t: 'atoleiro', len: 32, fundo: 0.56, w: 0.92, larg: 5.8, lado: 0.5 }, { t: 'livre', len: 24, sobe: 0.5 }, { t: 'asfalto', len: 30, buraco: 0.38, falta: 0.5 }, { t: 'livre', len: 22, sobe: -1.5 }, { t: 'rio', len: 26, fundo: 0.78, varia: [0.5, 1.05] }, { t: 'livre', len: 30, sobe: 2 }, { t: 'troncos', len: 14, raio: 0.13 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'atoleiro', len: 28, fundo: 0.74, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 24, sobe: 0.5 }, { t: 'ponte', len: 26, furo: 0.8, desvio: 1, vau: 0.55, lama: 0.24 }, { t: 'livre', len: 30, sobe: 0.5 }, { t: 'ovos', len: 26, fundo: 0.38, sobe: 0 }, { t: 'livre', len: 44, sobe: 0 },
+      { t: 'livre', len: 34, sobe: 0 }, { t: 'ponte', len: 24, furo: 0.7, desvio: -1, vau: 0.5, lama: 0.2 }, { t: 'livre', len: 30, sobe: 0.5 }, { t: 'atoleiro', len: 32, fundo: 0.56, w: 0.92, larg: 5.8, lado: 0.5 }, { t: 'livre', len: 24, sobe: 0.5 }, { t: 'asfalto', len: 30, buraco: 0.38, falta: 0.5 }, { t: 'livre', len: 22, sobe: -1.5 }, { t: 'rio', len: 26, fundo: 0.78, varia: [0.5, 1.05] }, { t: 'livre', len: 30, sobe: 2 }, { t: 'troncos', len: 14, raio: 0.13 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'atoleiro', len: 28, fundo: 0.74, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 24, sobe: 0.5 }, { t: 'ponte', len: 26, furo: 0.8, desvio: 1, vau: 0.55, lama: 0.24 }, { t: 'livre', len: 30, sobe: 0.5 }, { t: 'ovos', len: 26, fundo: 0.9, sobe: 0 }, { t: 'livre', len: 44, sobe: 0 },
     ],
   },
   {
@@ -505,7 +505,7 @@ export const TRILHAS = [
     desc: 'Aterro estreito no meio da mata alagada. Água preta feito espelho dos dois lados e ponte de tora no caminho.',
     amazonia: true, troca: { araucaria: 'castanheira', folhosa: 'alta', xaxim: 'acai' }, mata: { araucaria: 0.03, folhosa: 0.8, xaxim: 0.17 }, plano: true, aterro: 1.15, regia: true, fauna: ['arara', 'jacare'], raizes: 0.6, pedra: 0, solo: 'amarela', clima: 'neblina', molhado: 0.42, regos: 0.7, fundoRego: 0.17, curva: 0.4, pocas: 1.8, fundoPoca: 0.18, capim: 0.4, lados: [0, 0], medalhas: [275, 365, 495],
     secoes: [
-      { t: 'livre', len: 34, sobe: 0 }, { t: 'atoleiro', len: 34, fundo: 0.58, w: 0.94, larg: 5.2 }, { t: 'livre', len: 24, sobe: 0 }, { t: 'ponte', len: 26, furo: 0.75, desvio: 1, vau: 0.55, lama: 0.24 }, { t: 'livre', len: 34, sobe: 0 }, { t: 'ovos', len: 26, fundo: 0.4, sobe: 0 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'atoleiro', len: 40, fundo: 0.56, w: 0.96, larg: 5.4, agua: 0.32, caldeirao: 0.2 }, { t: 'livre', len: 22, sobe: 0 }, { t: 'troncos', len: 16, raio: 0.14 }, { t: 'livre', len: 24, sobe: 0 }, { t: 'ponte', len: 24, furo: 0.85, desvio: -1, vau: 0.6, lama: 0.26 }, { t: 'livre', len: 34, sobe: 0 }, { t: 'atoleiro', len: 30, fundo: 0.85, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 22, sobe: 0 }, { t: 'ponte', len: 22, furo: 0.8 }, { t: 'livre', len: 44, sobe: 0 },
+      { t: 'livre', len: 34, sobe: 0 }, { t: 'atoleiro', len: 34, fundo: 0.58, w: 0.94, larg: 5.2 }, { t: 'livre', len: 24, sobe: 0 }, { t: 'ponte', len: 26, furo: 0.75, desvio: 1, vau: 0.55, lama: 0.24 }, { t: 'livre', len: 34, sobe: 0 }, { t: 'ovos', len: 26, fundo: 0.9, sobe: 0 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'atoleiro', len: 40, fundo: 0.56, w: 0.96, larg: 5.4, agua: 0.32, caldeirao: 0.2 }, { t: 'livre', len: 22, sobe: 0 }, { t: 'troncos', len: 16, raio: 0.14 }, { t: 'livre', len: 24, sobe: 0 }, { t: 'ponte', len: 24, furo: 0.85, desvio: -1, vau: 0.6, lama: 0.26 }, { t: 'livre', len: 34, sobe: 0 }, { t: 'atoleiro', len: 30, fundo: 0.85, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 22, sobe: 0 }, { t: 'ponte', len: 22, furo: 0.8 }, { t: 'livre', len: 44, sobe: 0 },
     ],
   },
   {
@@ -513,7 +513,7 @@ export const TRILHAS = [
     desc: 'Quatrocentos quilômetros sem posto e sem sinal. No inverno o meio da BR-319 é um atoleiro só. Leve guincho e snorkel.',
     amazonia: true, troca: { araucaria: 'castanheira', folhosa: 'alta', xaxim: 'acai' }, mata: { araucaria: 0.03, folhosa: 0.8, xaxim: 0.17 }, asfalto: true, plano: true, rodovia: ['BR-319', 'km 400'], torre: true, solo: 'amarela', fauna: ['arara'], raizes: 0.8, pedra: 0, clima: 'chuva', molhado: 0.55, regos: 0.6, fundoRego: 0.17, curva: 0.4, pocas: 2, fundoPoca: 0.2, capim: 0.2, lados: [0.06, -0.04], medalhas: [450, 595, 810],
     secoes: [
-      { t: 'livre', len: 32, sobe: 0 }, { t: 'atoleiro', len: 46, fundo: 0.68, w: 0.98, larg: 6.4, lado: 0.3 }, { t: 'livre', len: 20, sobe: 0.5 }, { t: 'asfalto', len: 26, buraco: 0.44, falta: 0.62 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'atoleiro', len: 48, fundo: 0.62, w: 1, larg: 6.8, agua: 0.38, caldeirao: 0.24 }, { t: 'livre', len: 24, sobe: 0.5 }, { t: 'ponte', len: 26, furo: 0.85, desvio: 1, vau: 0.7, lama: 0.3 }, { t: 'livre', len: 30, sobe: 0.5 }, { t: 'ovos', len: 28, fundo: 0.44, sobe: 0 }, { t: 'livre', len: 22, sobe: -2 }, { t: 'rio', len: 32, fundo: 1.0, varia: [0.75, 1.25] }, { t: 'livre', len: 28, sobe: 2.5 }, { t: 'cava', len: 44, parede: 1.4, fundo: 0.52, w: 0.95, sobe: 1 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'atoleiro', len: 54, fundo: 0.68, w: 1, larg: 7, agua: 0.42, caldeirao: 0.26 }, { t: 'livre', len: 22, sobe: 0.5 }, { t: 'troncos', len: 18, raio: 0.15 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'atoleiro', len: 30, fundo: 0.88, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 44, sobe: 0 },
+      { t: 'livre', len: 32, sobe: 0 }, { t: 'atoleiro', len: 46, fundo: 0.68, w: 0.98, larg: 6.4, lado: 0.3 }, { t: 'livre', len: 20, sobe: 0.5 }, { t: 'asfalto', len: 26, buraco: 0.44, falta: 0.62 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'atoleiro', len: 48, fundo: 0.62, w: 1, larg: 6.8, agua: 0.38, caldeirao: 0.24 }, { t: 'livre', len: 24, sobe: 0.5 }, { t: 'ponte', len: 26, furo: 0.85, desvio: 1, vau: 0.7, lama: 0.3 }, { t: 'livre', len: 30, sobe: 0.5 }, { t: 'ovos', len: 28, fundo: 0.9, sobe: 0 }, { t: 'livre', len: 22, sobe: -2 }, { t: 'rio', len: 32, fundo: 1.0, varia: [0.75, 1.25] }, { t: 'livre', len: 28, sobe: 2.5 }, { t: 'cava', len: 44, parede: 1.4, fundo: 0.52, w: 0.95, sobe: 1 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'atoleiro', len: 54, fundo: 0.68, w: 1, larg: 7, agua: 0.42, caldeirao: 0.26 }, { t: 'livre', len: 22, sobe: 0.5 }, { t: 'troncos', len: 18, raio: 0.15 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'atoleiro', len: 30, fundo: 0.88, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 44, sobe: 0 },
     ],
   },
   {
@@ -521,7 +521,7 @@ export const TRILHAS = [
     desc: 'Transamazônica no pasto: ladeira de barro vermelho, castanheira sozinha no meio do nada e boi na estrada.',
     amazonia: true, troca: { araucaria: 'castanheira', folhosa: 'alta', xaxim: 'acai' }, solo: 'minerio', campo: true, capao: 0.34, mata: { araucaria: 0.3, folhosa: 0.7, xaxim: 0 }, rodovia: ['BR-230', 'km 630'], fauna: ['boi', 'arara'], raizes: 0, pedra: 0.2, clima: 'amazonia', molhado: 0.24, regos: 1.1, fundoRego: 0.2, curva: 0.4, pocas: 1, fundoPoca: 0.1, capim: 0.4, lados: [0.12, -0.08], medalhas: [155, 205, 280],
     secoes: [
-      { t: 'livre', len: 34, sobe: 3 }, { t: 'melado', len: 30, fundo: 0.24, w: 0.86, larg: 5, sabao: 0.4, sobe: 5 }, { t: 'livre', len: 26, sobe: -4 }, { t: 'atoleiro', len: 26, fundo: 0.46, w: 0.88, larg: 5.8, lado: 0.9 }, { t: 'livre', len: 26, sobe: 3 }, { t: 'valeta', len: 26, fundo: 0.42, sobe: 4 }, { t: 'livre', len: 24, sobe: -3 }, { t: 'melado', len: 28, fundo: 0.18, w: 0.86, larg: 5, sabao: 0.42, sobe: -5 }, { t: 'livre', len: 22, sobe: -1 }, { t: 'ponte', len: 20, furo: 0.55, desvio: -1, vau: 0.4, lama: 0.16 }, { t: 'livre', len: 32, sobe: 3 }, { t: 'cava', len: 34, parede: 1.5, fundo: 0.36, w: 0.86, sobe: 5 }, { t: 'livre', len: 24, sobe: -3 }, { t: 'atoleiro', len: 28, fundo: 0.63, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 48, sobe: 2 },
+      { t: 'livre', len: 34, sobe: 3 }, { t: 'melado', len: 30, fundo: 0.24, w: 0.86, larg: 5, sabao: 0.4, sobe: 5 }, { t: 'livre', len: 26, sobe: -4 }, { t: 'atoleiro', len: 26, fundo: 0.46, w: 0.88, larg: 5.8, lado: 0.9 }, { t: 'livre', len: 26, sobe: 3 }, { t: 'valeta', len: 26, fundo: 0.42, sobe: 4 }, { t: 'livre', len: 24, sobe: -3 }, { t: 'ovos', len: 26, fundo: 0.68, sobe: 0 }, { t: 'livre', len: 18, sobe: 0 }, { t: 'melado', len: 28, fundo: 0.18, w: 0.86, larg: 5, sabao: 0.42, sobe: -5 }, { t: 'livre', len: 22, sobe: -1 }, { t: 'ponte', len: 20, furo: 0.55, desvio: -1, vau: 0.4, lama: 0.16 }, { t: 'livre', len: 32, sobe: 3 }, { t: 'cava', len: 34, parede: 1.5, fundo: 0.36, w: 0.86, sobe: 5 }, { t: 'livre', len: 24, sobe: -3 }, { t: 'atoleiro', len: 28, fundo: 0.53, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 48, sobe: 2 },
     ],
   },
   {
@@ -529,7 +529,7 @@ export const TRILHAS = [
     desc: 'Morro atrás de morro de barro vermelho molhado. Quem sobe torto desce de lado.',
     amazonia: true, troca: { araucaria: 'castanheira', folhosa: 'alta', xaxim: 'acai' }, solo: 'minerio', mata: { araucaria: 0.03, folhosa: 0.8, xaxim: 0.17 }, rodovia: ['BR-230', 'km 720'], fauna: ['arara'], raizes: 0.5, pedra: 0.2, clima: 'amazonia', molhado: 0.36, regos: 0.9, fundoRego: 0.19, curva: 0.6, pocas: 1.2, fundoPoca: 0.14, capim: 0.2, lados: [0.3, -0.2], medalhas: [255, 335, 455],
     secoes: [
-      { t: 'livre', len: 32, sobe: 1 }, { t: 'melado', len: 36, fundo: 0.3, w: 0.92, larg: 5, sabao: 0.46, sobe: 7 }, { t: 'livre', len: 14, sobe: 0 }, { t: 'melado', len: 34, fundo: 0.2, w: 0.92, larg: 5, sabao: 0.48, sobe: -7 }, { t: 'livre', len: 20, sobe: -1 }, { t: 'atoleiro', len: 32, fundo: 0.56, w: 0.93, larg: 6 }, { t: 'livre', len: 26, sobe: 3 }, { t: 'valeta', len: 32, fundo: 0.58, sobe: 6 }, { t: 'livre', len: 22, sobe: -4 }, { t: 'rio', len: 24, fundo: 0.72, varia: [0.45, 1] }, { t: 'livre', len: 28, sobe: 5 }, { t: 'cava', len: 42, parede: 2, fundo: 0.46, w: 0.92, sobe: 8 }, { t: 'livre', len: 14, sobe: 0 }, { t: 'melado', len: 34, fundo: 0.22, w: 0.94, larg: 5, sabao: 0.5, sobe: -7 }, { t: 'livre', len: 18, sobe: -1 }, { t: 'atoleiro', len: 28, fundo: 0.76, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 24, sobe: 3 }, { t: 'melado', len: 32, fundo: 0.3, w: 0.94, larg: 5, sabao: 0.46, sobe: 6 }, { t: 'livre', len: 44, sobe: 1 },
+      { t: 'livre', len: 32, sobe: 1 }, { t: 'melado', len: 36, fundo: 0.3, w: 0.92, larg: 5, sabao: 0.46, sobe: 7 }, { t: 'livre', len: 14, sobe: 0 }, { t: 'melado', len: 34, fundo: 0.2, w: 0.92, larg: 5, sabao: 0.48, sobe: -7 }, { t: 'livre', len: 20, sobe: -1 }, { t: 'atoleiro', len: 32, fundo: 0.56, w: 0.93, larg: 6 }, { t: 'livre', len: 26, sobe: 3 }, { t: 'valeta', len: 32, fundo: 0.58, sobe: 6 }, { t: 'livre', len: 22, sobe: -4 }, { t: 'ovos', len: 26, fundo: 0.68, sobe: 0 }, { t: 'livre', len: 18, sobe: 0 }, { t: 'rio', len: 24, fundo: 0.72, varia: [0.45, 1] }, { t: 'livre', len: 28, sobe: 5 }, { t: 'cava', len: 42, parede: 2, fundo: 0.46, w: 0.92, sobe: 8 }, { t: 'livre', len: 14, sobe: 0 }, { t: 'melado', len: 34, fundo: 0.22, w: 0.94, larg: 5, sabao: 0.5, sobe: -7 }, { t: 'livre', len: 18, sobe: -1 }, { t: 'atoleiro', len: 28, fundo: 0.62, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 24, sobe: 3 }, { t: 'melado', len: 32, fundo: 0.3, w: 0.94, larg: 5, sabao: 0.46, sobe: 6 }, { t: 'livre', len: 44, sobe: 1 },
     ],
   },
   {
@@ -537,7 +537,7 @@ export const TRILHAS = [
     desc: 'Vicinal que entra na mata fechada: ponte de tora caindo, estiva, igarapé sem fundo certo e barro até o chassi.',
     amazonia: true, troca: { araucaria: 'castanheira', folhosa: 'alta', xaxim: 'acai' }, solo: 'minerio', mata: { araucaria: 0.03, folhosa: 0.8, xaxim: 0.17 }, fauna: ['arara'], raizes: 1.2, pedra: 0, clima: 'neblina', molhado: 0.44, regos: 0.7, fundoRego: 0.18, curva: 0.7, pocas: 1.8, fundoPoca: 0.18, capim: 0.3, lados: [0.16, -0.1], medalhas: [325, 430, 585],
     secoes: [
-      { t: 'livre', len: 32, sobe: 0 }, { t: 'atoleiro', len: 38, fundo: 0.62, w: 0.95, larg: 6.2, lado: 0.4 }, { t: 'livre', len: 22, sobe: 2 }, { t: 'troncos', len: 18, raio: 0.15 }, { t: 'livre', len: 20, sobe: -2 }, { t: 'rio', len: 28, fundo: 0.88, varia: [0.6, 1.15] }, { t: 'livre', len: 28, sobe: 4 }, { t: 'melado', len: 32, fundo: 0.3, w: 0.95, larg: 5, sabao: 0.46, sobe: 6 }, { t: 'livre', len: 14, sobe: 0 }, { t: 'cava', len: 44, parede: 1.9, fundo: 0.5, w: 0.94, sobe: -4 }, { t: 'livre', len: 22, sobe: -1 }, { t: 'ponte', len: 26, furo: 0.85, desvio: -1, vau: 0.6, lama: 0.28 }, { t: 'livre', len: 32, sobe: 2 }, { t: 'atoleiro', len: 30, fundo: 0.86, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 22, sobe: 2 }, { t: 'ovos', len: 26, fundo: 0.42, sobe: 0 }, { t: 'livre', len: 20, sobe: -2 }, { t: 'ponte', len: 24, furo: 0.9, desvio: 1, vau: 0.65, lama: 0.28 }, { t: 'livre', len: 46, sobe: 2 },
+      { t: 'livre', len: 32, sobe: 0 }, { t: 'atoleiro', len: 38, fundo: 0.62, w: 0.95, larg: 6.2, lado: 0.4 }, { t: 'livre', len: 22, sobe: 2 }, { t: 'troncos', len: 18, raio: 0.15 }, { t: 'livre', len: 20, sobe: -2 }, { t: 'rio', len: 28, fundo: 0.88, varia: [0.6, 1.15] }, { t: 'livre', len: 28, sobe: 4 }, { t: 'melado', len: 32, fundo: 0.3, w: 0.95, larg: 5, sabao: 0.46, sobe: 6 }, { t: 'livre', len: 14, sobe: 0 }, { t: 'cava', len: 44, parede: 1.9, fundo: 0.5, w: 0.94, sobe: -4 }, { t: 'livre', len: 22, sobe: -1 }, { t: 'ponte', len: 26, furo: 0.85, desvio: -1, vau: 0.6, lama: 0.28 }, { t: 'livre', len: 32, sobe: 2 }, { t: 'atoleiro', len: 30, fundo: 0.86, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 22, sobe: 2 }, { t: 'ovos', len: 26, fundo: 0.9, sobe: 0 }, { t: 'livre', len: 20, sobe: -2 }, { t: 'ponte', len: 24, furo: 0.9, desvio: 1, vau: 0.65, lama: 0.28 }, { t: 'livre', len: 46, sobe: 2 },
     ],
   },
   {
@@ -545,7 +545,7 @@ export const TRILHAS = [
     desc: 'A trilha mais dura do jogo: Transamazônica em fevereiro. Fila de atoleiro, ladeira de sabão e rio subindo.',
     amazonia: true, troca: { araucaria: 'castanheira', folhosa: 'alta', xaxim: 'acai' }, solo: 'minerio', mata: { araucaria: 0.03, folhosa: 0.8, xaxim: 0.17 }, rodovia: ['BR-230', 'km 1000'], fauna: ['arara'], raizes: 0.8, pedra: 0, clima: 'chuva', molhado: 0.58, regos: 0.6, fundoRego: 0.17, curva: 0.5, pocas: 2, fundoPoca: 0.2, capim: 0.1, lados: [0.2, -0.14], medalhas: [600, 800, 1080],
     secoes: [
-      { t: 'livre', len: 32, sobe: 0 }, { t: 'atoleiro', len: 50, fundo: 0.7, w: 1, larg: 6.8 }, { t: 'livre', len: 22, sobe: 3 }, { t: 'melado', len: 36, fundo: 0.32, w: 0.97, larg: 5, sabao: 0.5, sobe: 7 }, { t: 'livre', len: 14, sobe: 0 }, { t: 'melado', len: 34, fundo: 0.24, w: 0.97, larg: 5, sabao: 0.52, sobe: -7 }, { t: 'livre', len: 20, sobe: -1 }, { t: 'atoleiro', len: 50, fundo: 0.64, w: 1, larg: 7, agua: 0.42, caldeirao: 0.26 }, { t: 'livre', len: 24, sobe: 2 }, { t: 'ponte', len: 28, furo: 0.9, desvio: 1, vau: 0.75, lama: 0.32 }, { t: 'livre', len: 30, sobe: 2 }, { t: 'cava', len: 46, parede: 2.2, fundo: 0.54, w: 0.96, sobe: 6 }, { t: 'livre', len: 22, sobe: -4 }, { t: 'rio', len: 34, fundo: 1.07, varia: [0.85, 1.3] }, { t: 'livre', len: 28, sobe: 5 }, { t: 'ovos', len: 28, fundo: 0.46, sobe: 0 }, { t: 'livre', len: 20, sobe: -2 }, { t: 'atoleiro', len: 56, fundo: 0.7, w: 1, larg: 7.2, agua: 0.44, caldeirao: 0.28 }, { t: 'livre', len: 22, sobe: 3 }, { t: 'melado', len: 36, fundo: 0.32, w: 0.97, larg: 5, sabao: 0.5, sobe: 7 }, { t: 'livre', len: 14, sobe: 0 }, { t: 'atoleiro', len: 32, fundo: 0.85, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 44, sobe: 1 },
+      { t: 'livre', len: 32, sobe: 0 }, { t: 'atoleiro', len: 50, fundo: 0.7, w: 1, larg: 6.8 }, { t: 'livre', len: 22, sobe: 3 }, { t: 'melado', len: 36, fundo: 0.32, w: 0.97, larg: 5, sabao: 0.5, sobe: 7 }, { t: 'livre', len: 14, sobe: 0 }, { t: 'melado', len: 34, fundo: 0.24, w: 0.97, larg: 5, sabao: 0.52, sobe: -7 }, { t: 'livre', len: 20, sobe: -1 }, { t: 'atoleiro', len: 50, fundo: 0.64, w: 1, larg: 7, agua: 0.42, caldeirao: 0.26 }, { t: 'livre', len: 24, sobe: 2 }, { t: 'ponte', len: 28, furo: 0.9, desvio: 1, vau: 0.75, lama: 0.32 }, { t: 'livre', len: 30, sobe: 2 }, { t: 'cava', len: 46, parede: 2.2, fundo: 0.54, w: 0.96, sobe: 6 }, { t: 'livre', len: 22, sobe: -4 }, { t: 'rio', len: 34, fundo: 1.07, varia: [0.85, 1.3] }, { t: 'livre', len: 28, sobe: 5 }, { t: 'ovos', len: 28, fundo: 0.9, sobe: 0 }, { t: 'livre', len: 20, sobe: -2 }, { t: 'atoleiro', len: 56, fundo: 0.7, w: 1, larg: 7.2, agua: 0.44, caldeirao: 0.28 }, { t: 'livre', len: 22, sobe: 3 }, { t: 'melado', len: 36, fundo: 0.32, w: 0.97, larg: 5, sabao: 0.5, sobe: 7 }, { t: 'livre', len: 14, sobe: 0 }, { t: 'atoleiro', len: 32, fundo: 0.85, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 44, sobe: 1 },
     ],
   },
   {
@@ -588,15 +588,15 @@ export const TRILHAS = [
     lados: [0.1, 0], medalhas: [115, 150, 205],
     secoes: [
       { t: 'livre', len: 34, sobe: 0 },
-      { t: 'ovos', len: 24, fundo: 0.45, sobe: 0 },
+      { t: 'ovos', len: 24, fundo: 0.92, sobe: 0 },
       { t: 'livre', len: 22, sobe: 0 },
-      { t: 'atoleiro', len: 30, fundo: 1.1, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true },
+      { t: 'atoleiro', len: 30, fundo: 1.03, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true },
       { t: 'livre', len: 24, sobe: 2 },
-      { t: 'melado', len: 38, fundo: 0.4, w: 0.92, larg: 6, sabao: 0.42, sobe: 8 },
+      { t: 'melado', len: 38, fundo: 0.45, w: 0.92, larg: 6, sabao: 0.42, sobe: 8 },
       { t: 'livre', len: 22, sobe: 0 },
       { t: 'cava', len: 34, fundo: 0.6, w: 0.85, parede: 2.2, sobe: -4 },
       { t: 'livre', len: 24, sobe: -3 },
-      { t: 'atoleiro', len: 34, fundo: 1.2, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true },
+      { t: 'atoleiro', len: 34, fundo: 1, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true },
       { t: 'livre', len: 26, sobe: 1 },
     ],
   },
@@ -605,8 +605,8 @@ export const TRILHAS = [
     desc: 'Degraus de pedra na altura do para-choque e, no pé da serra, a lama funda da lavra velha. Sem trator.',
     campo: true, capao: 0.3, palha: true, troca: { araucaria: 'folhosa', folhosa: 'folhosa', xaxim: 'moita' }, mata: { araucaria: 0, folhosa: 1, xaxim: 0 }, ipe: 0.16, ipeCor: 'amarelo', cupim: 5, raizes: 0, solo: 'minerio', clima: 'cerrado', molhado: 0.16, regos: 0.6, fundoRego: 0.18, curva: 0.4, pocas: 0.6, pedra: 1, capim: 0.3, lados: [0.2, -0.1], medalhas: [150, 195, 265],
     secoes: [
-      { t: 'livre', len: 34, sobe: 1 }, { t: 'degraus', len: 30, alt: 0.8, sobe: 2, clareira: true }, { t: 'livre', len: 24, sobe: -2 }, { t: 'atoleiro', len: 30, fundo: 1.1, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 24, sobe: 2 }, { t: 'matacoes', len: 26, alt: 0.9, sobe: 1 }, { t: 'livre', len: 22, sobe: -2 },
-      { t: 'cava', len: 32, fundo: 0.6, w: 0.85, parede: 2.4, sobe: 3 }, { t: 'livre', len: 22, sobe: 1 }, { t: 'degraus', len: 30, alt: 0.95, sobe: 2, clareira: true }, { t: 'livre', len: 26, sobe: 0 },
+      { t: 'livre', len: 34, sobe: 1 }, { t: 'degraus', len: 30, alt: 0.8, sobe: 2, clareira: true }, { t: 'livre', len: 24, sobe: -2 }, { t: 'atoleiro', len: 30, fundo: 1.2, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 24, sobe: 2 }, { t: 'matacoes', len: 26, alt: 1.15, sobe: 1 }, { t: 'livre', len: 22, sobe: -2 },
+      { t: 'cava', len: 32, fundo: 0.6, w: 0.85, parede: 2.4, sobe: 3 }, { t: 'livre', len: 22, sobe: 1 }, { t: 'degraus', len: 30, alt: 1.05, sobe: 2, clareira: true }, { t: 'livre', len: 26, sobe: 0 },
     ],
   },
   {
@@ -614,8 +614,8 @@ export const TRILHAS = [
     desc: 'O pedaço da BR que a floresta engoliu. Três poços de mais de um metro, igarapé fundo e ninguém para resgatar.',
     amazonia: true, troca: { araucaria: 'castanheira', folhosa: 'alta', xaxim: 'acai' }, mata: { araucaria: 0.05, folhosa: 0.75, xaxim: 0.2 }, plano: true, fauna: ['arara', 'preguica'], raizes: 0.8, pedra: 0, solo: 'amarela', clima: 'neblina', molhado: 0.5, regos: 0.7, fundoRego: 0.17, curva: 0.35, pocas: 1.6, fundoPoca: 0.18, capim: 0.4, lados: [0, 0], medalhas: [135, 175, 245],
     secoes: [
-      { t: 'livre', len: 34, sobe: 0 }, { t: 'atoleiro', len: 28, fundo: 1.05, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 26, sobe: 0 }, { t: 'ovos', len: 26, fundo: 0.48, sobe: 0 }, { t: 'livre', len: 22, sobe: 0 }, { t: 'rio', len: 34, fundo: 1.05 }, { t: 'livre', len: 26, sobe: 0 }, { t: 'atoleiro', len: 32, fundo: 1.15, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true },
-      { t: 'livre', len: 24, sobe: 0 }, { t: 'melado', len: 34, fundo: 0.4, w: 0.94, larg: 6, sabao: 0.42, sobe: 7 }, { t: 'livre', len: 24, sobe: -5 }, { t: 'atoleiro', len: 36, fundo: 1.25, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 26, sobe: 0 },
+      { t: 'livre', len: 34, sobe: 0 }, { t: 'atoleiro', len: 28, fundo: 0.98, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 26, sobe: 0 }, { t: 'ovos', len: 26, fundo: 0.92, sobe: 0 }, { t: 'livre', len: 22, sobe: 0 }, { t: 'rio', len: 34, fundo: 1.05 }, { t: 'livre', len: 26, sobe: 0 }, { t: 'atoleiro', len: 32, fundo: 1.02, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true },
+      { t: 'livre', len: 24, sobe: 0 }, { t: 'melado', len: 34, fundo: 0.46, w: 0.94, larg: 6, sabao: 0.42, sobe: 7 }, { t: 'livre', len: 24, sobe: -5 }, { t: 'atoleiro', len: 36, fundo: 1.09, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 26, sobe: 0 },
     ],
   },
 ];

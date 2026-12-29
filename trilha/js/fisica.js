@@ -4,6 +4,7 @@ const lim = (v, a, b) => v < a ? a : v > b ? b : v;
 const ARR = 5.2; // quanto o barro segura a roda: é o botão geral de dificuldade
 const ARA = 230; // barro empurrado pela frente da roda: cresce com o quadrado da velocidade, então entrar voando não atravessa
 export const PRESSOES = [32, 18, 10]; // libras: asfalto, trilha, barro extremo (10 só é seguro com beadlock)
+const LIMPA = 9; // m/s de banda de rodagem para o pneu jogar o barro fora
 const CUBO = 3; // barro acima do cubo da roda: o eixo vira arado. É o que faz o pneu grande valer no atoleiro fundo
 const CARTER = 1; // idem para o assoalho batendo na pedra
 const SURRA = 0.2; // quanto cada pancada em velocidade cansa a suspensão
@@ -231,7 +232,8 @@ export class Jipe {
 
         // aderência
         const liso = lim(mole * 1.1, 0, 1), atola = lim(fundo / 0.3, 0, 1) * mole;
-        const pedra = s.p > 0.5 || s.duro; let mu = (0.95 - 0.36 * liso) * (pedra ? 0.88 * e.pn.pedra : e.pn.chao * (1 - liso + liso * e.pn.barro)); mu = mu * (1 - atola) + (0.47 + 0.19 * mur) * e.pn.barro * atola;
+        const pedra = s.p > 0.5 || s.duro; let mu = (0.95 - 0.36 * liso) * (pedra ? 0.88 * e.pn.pedra : e.pn.chao * (1 - liso + liso * e.pn.barro)); mu = mu * (1 - atola) + (0.47 + 0.19 * mur) * e.pn.barro * atola; mu *= 1 - 0.65 * lim((fundo / R - 2.05) / 0.5, 0, 1); // pneu enterrado até o topo não limpa a garra: gira em falso
+        { const k = lim((fundo / R - 0.95) / 0.35, 0, 1); if (k) mu *= 1 - k + k * (0.62 + 0.5 * lim(Math.abs(r.w * R) / LIMPA, 0, 1)); } // no barro fundo quem limpa a garra é o giro: motor fraco não segura a roda rodando
         if (s.p < 0 && !tap) mu *= 1 + s.p * (1 - 0.35 * mur); // argila escorrida na ladeira: P negativo diz quanto é sabão
         mu += 0.11 * mur; if (barro < 0.06 && fundo > 0.2) mu += 0.08; // achou o chão firme
         if (s.a) { const f = lim(mole * 1.6, 0, 1); mu = 0.86 * e.pn.chao * (1 - f) + 0.62 * e.pn.areia * f + 0.15 * mur; }

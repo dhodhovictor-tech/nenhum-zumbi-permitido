@@ -4,6 +4,7 @@ const lim = (v, a, b) => v < a ? a : v > b ? b : v;
 const ARR = 5.2; // quanto o barro segura a roda: é o botão geral de dificuldade
 const ARA = 230; // barro empurrado pela frente da roda: cresce com o quadrado da velocidade, então entrar voando não atravessa
 export const PRESSOES = [32, 18, 10]; // libras: asfalto, trilha, barro extremo (10 só é seguro com beadlock)
+const CUBO = 3; // barro acima do cubo da roda: o eixo vira arado. É o que faz o pneu grande valer no atoleiro fundo
 const CARTER = 1; // idem para o assoalho batendo na pedra
 const SURRA = 0.2; // quanto cada pancada em velocidade cansa a suspensão
 const G = 9.81, NS = 7, RAD = 60 / (2 * Math.PI);
@@ -223,7 +224,7 @@ export class Jipe {
         r.cedeu = r.afunda - af0; // o chão cedeu: não conta como amortecedor abrindo
         const mexe = Math.abs(r.w * R) + anda;
         if (!tap && r.afunda > 0.008 && mexe > 0.15) { const dm = r.afunda * Math.min(0.5, dt * (0.8 + mexe * 0.9)); t.cava(P[0], P[2], dm); r.afunda = Math.max(0, r.afunda - dm); }
-        const fundo = r.fundo = lim(m0 - (barro - r.afunda), 0, 1.2);
+        const fundo = r.fundo = lim(m0 - (barro - r.afunda), 0, 1.8);
 
         // aderência
         const liso = lim(mole * 1.1, 0, 1), atola = lim(fundo / 0.3, 0, 1) * mole;
@@ -252,7 +253,7 @@ export class Jipe {
         r.carga += ((Math.abs(Fx) * R + tranco) * torto / ((r.frente ? e.capD : e.capT) * 0.34) - r.carga) * Math.min(1, dt * 25);
         if (r.carga > 1 && !r.quebrou && this.acel > 0.2) { r.cansa += (r.carga - 1) * dt * 2.6; if (r.cansa > 1) { r.quebrou = true; this.quebras.push(!r.frente ? 'o semieixo traseiro' : e.ifs ? 'a homocinética dianteira' : 'o semieixo dianteiro'); } }
         // o barro segura a roda
-        const arr = s.a ? N * (lim(fundo * 2.3, 0, 0.62) * (0.35 + 0.65 * mole) + 0.035 + 0.02 * mur + (r.fora ? 0.14 : 0)) * Math.min(1, anda / 0.35) : (tap ? 0.2 : 1) * fundo * mole * (e.massa * ARR * (0.8 + e.pn.larg * 0.9) + anda * 210 + Math.max(0, anda - 4) ** 2 * ARA) * Math.min(1, anda / 0.35) + (0.042 + 0.031 * mur + (r.fora ? 0.14 : 0)) * N * Math.min(1, anda), ia = anda > 0.01 ? 1 / anda : 0;
+        const arr = s.a ? N * (lim(fundo * 2.3, 0, 0.62) * (0.35 + 0.65 * mole) + 0.035 + 0.02 * mur + (r.fora ? 0.14 : 0)) * Math.min(1, anda / 0.35) : (tap ? 0.2 : 1) * fundo * mole * (e.massa * ARR * (0.8 + e.pn.larg * 0.9) + anda * 210 + Math.max(0, anda - 4) ** 2 * ARA) * (1 + CUBO * Math.max(0, fundo / R - 1.15)) * Math.min(1, anda / 0.35) + (0.042 + 0.031 * mur + (r.fora ? 0.14 : 0)) * N * Math.min(1, anda), ia = anda > 0.01 ? 1 / anda : 0;
         this.forca(P, nx * N + ax * Fx + bx * Fs - V[0] * ia * arr, ny * N + ay * Fx + by * Fs, nz * N + az * Fx + bz * Fs - V[2] * ia * arr);
         r.px = P[0]; r.py = P[1]; r.pz = P[2];
       } else { r.desliza = 0; r.agarra = 0; r.carga *= 1 - 5 * dt; r.cedeu = 0; r.afunda = Math.max(0, r.afunda - dt); r.fundo = 0; r.w *= 1 - 0.6 * dt; }

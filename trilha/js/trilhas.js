@@ -3,6 +3,8 @@
 // sobe = metros que sobe (ou desce) no trecho: 6 em 24 já é uma ladeira de 25%.
 // Soltos pela trilha toda: pocas (a cada 10 m), fundoPoca (m), raizes (grupos a cada 10 m), regos (valas de enxurrada a cada 10 m, fundoRego em m: devagar passa, correndo quebra), pedra (pedras enterradas por metro), capim (mato no meio, 0 a 1).
 // uf = estado onde a trilha aparece no mapa. estrelas = quantas precisa na carreira para abrir. km = distância da cidade até a trilha.
+// preparo = 1 (pneu 33 e bloqueio) ou 2 (pneu 35 a 37 e motor mexido): o trator só volta três vezes e nunca atravessa o obstáculo. monstro: true = trator nenhum. As regras estão em preparo.js.
+// clareira: true (em atoleiro e degraus): poço de lado a lado, sem desvio e sem árvore ao alcance do guincho. É o trecho que separa quem está preparado; fundo perto de 0,7 pede pneu 33 a 35 e perto de 1,1 pede 38 ou mais.
 //   livre     caminho de terra             { len, sobe }
 //   atoleiro  poço de barro                { len, fundo (m), w (0 a 1, quão mole), larg (m), lado (m, desloca o poço e deixa um desvio), caldeirao (m, buraco escondido no fundo) }
 //             agua (m, água por cima: esconde o fundo e o caldeirão)
@@ -185,7 +187,7 @@ export const TRILHAS = [
     ],
   },
   {
-    uf: 'SC', id: 'serra', nome: 'Serra do Barro Preto', nivel: 'Bruta', semente: 47, premio: 5400, km: 60, estrelas: 9,
+    uf: 'SC', id: 'serra', nome: 'Serra do Barro Preto', preparo: 1, nivel: 'Bruta', semente: 47, premio: 5400, km: 60, estrelas: 9,
     desc: 'Chuva, ladeira de sabão e atoleiro alagado. Leve guincho, e snorkel para o rio, que passa de 1 metro.',
     clima: 'chuva', molhado: 0.55, regos: 0.7, fundoRego: 0.18, curva: 0.6, mata: { araucaria: 0.42, folhosa: 0.4, xaxim: 0.18 }, pocas: 1.1, fundoPoca: 0.16, raizes: 0.7, pedra: 0.8, capim: 0.2,
     lados: [0.52, -0.22], medalhas: [350, 465, 630],
@@ -211,14 +213,14 @@ export const TRILHAS = [
       { t: 'pinguela', len: 22 },
       { t: 'livre', len: 24, sobe: 4 },
       { t: 'livre', len: 26, sobe: -7 },
-      { t: 'atoleiro', len: 42, fundo: 0.66, w: 1, larg: 7.2, agua: 0.36, caldeirao: 0.24 },
+      { t: 'atoleiro', len: 26, fundo: 0.61, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true },
       { t: 'livre', len: 18, sobe: 1.5 },
       { t: 'melado', len: 34, fundo: 0.26, w: 0.95, larg: 5, sabao: 0.45, sobe: 6 },
       { t: 'livre', len: 24, sobe: 1.5 },
     ],
   },
   {
-    uf: 'SC', id: 'banhado', nome: 'Banhado da Lua', nivel: 'Barro puro', semente: 61, premio: 6500, km: 72, estrelas: 12,
+    uf: 'SC', id: 'banhado', nome: 'Banhado da Lua', preparo: 2, nivel: 'Barro puro', semente: 61, premio: 6500, km: 72, estrelas: 12,
     desc: 'De noite, no farol: barro na subida, na descida e debaixo da água. Pneu lameiro, guincho forte e snorkel.',
     clima: 'noite', molhado: 0.48, regos: 0.6, fundoRego: 0.17, curva: 0.55, mata: { araucaria: 0.3, folhosa: 0.45, xaxim: 0.25 }, pocas: 1.6, fundoPoca: 0.2, raizes: 0.6, pedra: 0.3, capim: 0.3,
     lados: [0.24, -0.05], medalhas: [385, 510, 690],
@@ -237,7 +239,7 @@ export const TRILHAS = [
       { t: 'rio', len: 32, fundo: 1.04 },
       { t: 'valeta', len: 32, fundo: 0.38, sobe: 7 },
       { t: 'livre', len: 26, sobe: -7 },
-      { t: 'atoleiro', len: 56, fundo: 0.93, w: 1, larg: 7.4 },
+      { t: 'atoleiro', len: 28, fundo: 0.76, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true },
       { t: 'livre', len: 18, sobe: 1 },
       { t: 'melado', len: 28, fundo: 0.28, w: 0.96, larg: 5, sabao: 0.45, sobe: 4 },
       { t: 'livre', len: 22, sobe: 0.5 },
@@ -273,7 +275,7 @@ export const TRILHAS = [
     ],
   },
   {
-    uf: 'CE', id: 'funil', nome: 'Duna do Funil', nivel: 'Bruta', semente: 71, premio: 5000, km: 48, estrelas: 8, fim: 'Barraca',
+    uf: 'CE', id: 'funil', nome: 'Duna do Funil', preparo: 1, nivel: 'Bruta', semente: 71, premio: 5000, km: 48, estrelas: 8, fim: 'Barraca',
     desc: 'Fim de tarde nas dunas mais altas. Areia solta até o eixo e ladeira que só cai no embalo. 10 libras, com beadlock.',
     areia: true, fofo: 0.68, largura: 6, coqueiros: 0.05, clima: 'tarde', molhado: 0.02, curva: 0.45, lados: [0.05, -0.05], medalhas: [140, 180, 250],
     secoes: [
@@ -310,11 +312,11 @@ export const TRILHAS = [
     ],
   },
   {
-    uf: 'RN', id: 'cabugi', nome: 'Matacões do Cabugi', nivel: 'Pedra bruta', semente: 105, premio: 6200, km: 64, estrelas: 10, fim: 'Mirante',
+    uf: 'RN', id: 'cabugi', nome: 'Matacões do Cabugi', preparo: 1, nivel: 'Pedra bruta', semente: 105, premio: 6200, km: 64, estrelas: 10, fim: 'Mirante',
     desc: 'Rock crawling ao pé do pico. Bloco da altura do eixo, degrau e laje em pé: bloqueio nos dois eixos, pneu grande e um olho na roda da frente.',
     seco: true, granito: true, pico: true, densa: 0.24, clima: 'sertao', molhado: 0.02, regos: 0.7, fundoRego: 0.18, curva: 0.5, mata: { araucaria: 0.06, folhosa: 0.5, xaxim: 0.44 }, pocas: 0, raizes: 0, pedra: 1.6, capim: 0.2, lados: [0.26, -0.08], medalhas: [290, 385, 520],
     secoes: [
-      { t: 'livre', len: 34, sobe: 3 }, { t: 'matacoes', len: 28, alt: 0.55, sobe: 4 }, { t: 'livre', len: 16, sobe: 1 }, { t: 'lajedo', len: 34, alt: 4.6, casca: 0.24 }, { t: 'livre', len: 16, sobe: 0 }, { t: 'degraus', len: 30, alt: 0.36, sobe: 3 },
+      { t: 'livre', len: 34, sobe: 3 }, { t: 'matacoes', len: 28, alt: 0.55, sobe: 4 }, { t: 'livre', len: 16, sobe: 1 }, { t: 'lajedo', len: 34, alt: 4.6, casca: 0.24 }, { t: 'livre', len: 16, sobe: 0 }, { t: 'degraus', len: 30, alt: 0.68, sobe: 3, clareira: true },
       { t: 'livre', len: 16, sobe: -2 }, { t: 'matacoes', len: 34, alt: 0.68, sobe: 5 }, { t: 'livre', len: 18, sobe: -2 }, { t: 'lateral', len: 26, tomba: 0.3, sobe: 0 }, { t: 'pedras', len: 34, alt: 0.44, sobe: 8 }, { t: 'livre', len: 16, sobe: -1 },
       { t: 'lajedo', len: 36, alt: 6, torta: 0.45, casca: 0.28 }, { t: 'livre', len: 20, sobe: -4 }, { t: 'matacoes', len: 38, alt: 0.76, sobe: 6 }, { t: 'livre', len: 42, sobe: 1 },
     ],
@@ -343,20 +345,20 @@ export const TRILHAS = [
     ],
   },
   {
-    uf: 'RS', id: 'tainhas', nome: 'Passo do Tainhas', nivel: 'Pesada', semente: 71, premio: 4800, km: 44, estrelas: 8, fim: 'Galpão',
+    uf: 'RS', id: 'tainhas', nome: 'Passo do Tainhas', preparo: 1, nivel: 'Pesada', semente: 71, premio: 4800, km: 44, estrelas: 8, fim: 'Galpão',
     desc: 'Quase toda por dentro do rio: seixo redondo que rola, laje lisa com panela escondida e barranco molhado na saída.',
     basalto: true, clima: 'sol', molhado: 0.24, regos: 0.7, fundoRego: 0.18, curva: 0.6, mata: { araucaria: 0.5, folhosa: 0.32, xaxim: 0.18 }, pocas: 0.6, raizes: 0.3, pedra: 1.1, capim: 0.4, lados: [0.42, 0.2], medalhas: [175, 230, 310],
     secoes: [
       { t: 'livre', len: 32, sobe: -4 }, { t: 'leito', len: 40, fundo: 0.34, alt: 0.42 }, { t: 'livre', len: 22, sobe: 4 }, { t: 'laje', len: 26, alt: 0.34, limo: 0.5, sobe: 4 }, { t: 'livre', len: 26, sobe: -6 }, { t: 'leito', len: 44, fundo: 0.42, laje: true },
-      { t: 'livre', len: 24, sobe: 6 }, { t: 'pedras', len: 26, alt: 0.36, sobe: 5 }, { t: 'livre', len: 26, sobe: -7 }, { t: 'leito', len: 52, fundo: 0.46, alt: 0.62 }, { t: 'livre', len: 16, sobe: 0.5 }, { t: 'melado', len: 26, fundo: 0.24, w: 0.88, larg: 5, sabao: 0.4, sobe: 4.5 }, { t: 'livre', len: 16, sobe: -1.5 }, { t: 'atoleiro', len: 16, fundo: 0.42, w: 0.8, larg: 5.4, lado: 0.8 }, { t: 'livre', len: 40, sobe: 4 },
+      { t: 'livre', len: 24, sobe: 6 }, { t: 'pedras', len: 26, alt: 0.36, sobe: 5 }, { t: 'livre', len: 26, sobe: -7 }, { t: 'leito', len: 52, fundo: 0.46, alt: 0.62 }, { t: 'livre', len: 16, sobe: 0.5 }, { t: 'melado', len: 26, fundo: 0.24, w: 0.88, larg: 5, sabao: 0.4, sobe: 4.5 }, { t: 'livre', len: 16, sobe: -1.5 }, { t: 'atoleiro', len: 28, fundo: 0.7, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 40, sobe: 4 },
     ],
   },
   {
-    uf: 'RS', id: 'canion', nome: 'Beira do Cânion', nivel: 'Pedra bruta', semente: 87, premio: 6000, km: 52, estrelas: 11, fim: 'Mirante',
+    uf: 'RS', id: 'canion', nome: 'Beira do Cânion', preparo: 1, nivel: 'Pedra bruta', semente: 87, premio: 6000, km: 52, estrelas: 11, fim: 'Mirante',
     desc: 'Cambará do Sul: laje de basalto na beira do abismo, com limo e degrau. À direita não tem segunda chance.',
     campo: true, basalto: true, canion: true, clima: 'serra', molhado: 0.16, regos: 0.8, fundoRego: 0.19, curva: 0.4, mata: { araucaria: 0.85, folhosa: 0.15, xaxim: 0 }, pocas: 0.3, raizes: 0, pedra: 1.2, capim: 0.7, lados: [0.16, 0.02], medalhas: [160, 210, 285],
     secoes: [
-      { t: 'livre', len: 44, sobe: 5 }, { t: 'laje', len: 32, alt: 0.34, limo: 0.45, sobe: 4 }, { t: 'livre', len: 22, sobe: 1 }, { t: 'degraus', len: 30, alt: 0.38, sobe: 3 }, { t: 'livre', len: 22, sobe: -3 }, { t: 'lateral', len: 28, tomba: 0.2, sobe: 0 },
+      { t: 'livre', len: 44, sobe: 5 }, { t: 'laje', len: 32, alt: 0.34, limo: 0.45, sobe: 4 }, { t: 'livre', len: 22, sobe: 1 }, { t: 'degraus', len: 30, alt: 0.7, sobe: 3, clareira: true }, { t: 'livre', len: 22, sobe: -3 }, { t: 'lateral', len: 28, tomba: 0.2, sobe: 0 },
       { t: 'livre', len: 18, sobe: 2 }, { t: 'laje', len: 38, alt: 0.46, limo: 0.6, torta: -0.5, sobe: 6 }, { t: 'livre', len: 22, sobe: -4 }, { t: 'pedras', len: 32, alt: 0.44, sobe: 8 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'laje', len: 34, alt: 0.55, limo: 0.55, torta: 0.6, passo: 5.4, sobe: 7 }, { t: 'livre', len: 60, sobe: 2 },
     ],
   },
@@ -391,19 +393,19 @@ export const TRILHAS = [
     ],
   },
   {
-    uf: 'MG', id: 'cipo', nome: 'Travessia do Cipó', nivel: 'Pesada', semente: 113, premio: 5000, km: 62, estrelas: 9, fim: 'Fazenda',
+    uf: 'MG', id: 'cipo', nome: 'Travessia do Cipó', preparo: 1, nivel: 'Pesada', semente: 113, premio: 5000, km: 62, estrelas: 9, fim: 'Fazenda',
     desc: 'Degrau atrás de degrau de quartzito claro. Entre um e outro, a chuva abriu voçoroca.',
     campo: true, capao: 0.3, palha: true, troca: { araucaria: 'folhosa', folhosa: 'folhosa', xaxim: 'moita' }, mata: { araucaria: 0, folhosa: 1, xaxim: 0 }, ipe: 0.16, ipeCor: 'amarelo', cupim: 5, raizes: 0, quartzito: true, clima: 'cerrado', molhado: 0.08, regos: 0.7, fundoRego: 0.18, curva: 0.55, pocas: 0.3, pedra: 1.6, capim: 0.5, lados: [0.32, -0.16], medalhas: [170, 220, 300],
     secoes: [
-      { t: 'livre', len: 34, sobe: 4 }, { t: 'degraus', len: 34, alt: 0.36, sobe: 4 }, { t: 'livre', len: 24, sobe: 2 }, { t: 'vocoroca', len: 36, fundo: 0.46, larg: 0.8, volta: 9, sobe: 4 }, { t: 'livre', len: 24, sobe: -5 }, { t: 'laje', len: 34, alt: 0.44, limo: 0.25, torta: 0.5, sobe: 6 }, { t: 'melado', len: 30, fundo: 0.16, w: 0.88, larg: 5, sabao: 0.45, sobe: -6 }, { t: 'livre', len: 12, sobe: -1 }, { t: 'leito', len: 36, fundo: 0.38, alt: 0.46 }, { t: 'livre', len: 24, sobe: 6 }, { t: 'pedras', len: 32, alt: 0.42, sobe: 7 }, { t: 'livre', len: 24, sobe: -2 }, { t: 'cascalho', len: 30, alt: 0.15, solto: 0.8, sobe: 8 }, { t: 'livre', len: 50, sobe: 2 },
+      { t: 'livre', len: 34, sobe: 4 }, { t: 'degraus', len: 30, alt: 0.68, sobe: 4, clareira: true }, { t: 'livre', len: 24, sobe: 2 }, { t: 'vocoroca', len: 36, fundo: 0.46, larg: 0.8, volta: 9, sobe: 4 }, { t: 'livre', len: 24, sobe: -5 }, { t: 'laje', len: 34, alt: 0.44, limo: 0.25, torta: 0.5, sobe: 6 }, { t: 'melado', len: 30, fundo: 0.16, w: 0.88, larg: 5, sabao: 0.45, sobe: -6 }, { t: 'livre', len: 12, sobe: -1 }, { t: 'leito', len: 36, fundo: 0.38, alt: 0.46 }, { t: 'livre', len: 24, sobe: 6 }, { t: 'pedras', len: 32, alt: 0.42, sobe: 7 }, { t: 'livre', len: 24, sobe: -2 }, { t: 'cascalho', len: 30, alt: 0.15, solto: 0.8, sobe: 8 }, { t: 'livre', len: 50, sobe: 2 },
     ],
   },
   {
-    uf: 'MG', id: 'vocoroca', nome: 'Voçoroca do Minério', nivel: 'Bruta', semente: 127, premio: 6300, km: 58, estrelas: 13, fim: 'Venda',
+    uf: 'MG', id: 'vocoroca', nome: 'Voçoroca do Minério', preparo: 1, nivel: 'Bruta', semente: 127, premio: 6300, km: 58, estrelas: 13, fim: 'Venda',
     desc: 'A chuva comeu a estrada da mina. Buraco de mais de meio metro trocando de lado, morro acima.',
     campo: true, capao: 0.3, palha: true, troca: { araucaria: 'folhosa', folhosa: 'folhosa', xaxim: 'moita' }, mata: { araucaria: 0, folhosa: 1, xaxim: 0 }, ipe: 0.16, ipeCor: 'amarelo', cupim: 5, raizes: 0, solo: 'minerio', clima: 'cerrado', molhado: 0.16, regos: 0.7, fundoRego: 0.18, curva: 0.5, pocas: 0.6, pedra: 0.9, capim: 0.3, lados: [0.4, -0.2], medalhas: [200, 265, 365],
     secoes: [
-      { t: 'livre', len: 34, sobe: 4 }, { t: 'vocoroca', len: 40, fundo: 0.52, larg: 0.85, volta: 10, sobe: 6 }, { t: 'livre', len: 22, sobe: -4 }, { t: 'atoleiro', len: 22, fundo: 0.5, w: 0.86, larg: 5.6, lado: 0.8 }, { t: 'livre', len: 16, sobe: 1 }, { t: 'melado', len: 28, fundo: 0.26, w: 0.9, larg: 5, sabao: 0.42, sobe: 5 }, { t: 'livre', len: 12, sobe: 0 }, { t: 'ovos', len: 28, fundo: 0.42, sobe: 3 }, { t: 'livre', len: 20, sobe: 2 }, { t: 'vocoroca', len: 44, fundo: 0.66, larg: 0.95, volta: 8, sobe: 7 }, { t: 'melado', len: 30, fundo: 0.18, w: 0.92, larg: 5, sabao: 0.5, sobe: -6 }, { t: 'livre', len: 12, sobe: 0 }, { t: 'valeta', len: 30, fundo: 0.6, sobe: 5 }, { t: 'livre', len: 20, sobe: -3 }, { t: 'atoleiro', len: 28, fundo: 0.5, w: 0.92, larg: 6, lado: -0.4, agua: 0.3, caldeirao: 0.2 }, { t: 'livre', len: 24, sobe: 5 }, { t: 'cascalho', len: 30, alt: 0.16, solto: 0.85, sobe: 9 }, { t: 'livre', len: 46, sobe: 1 },
+      { t: 'livre', len: 34, sobe: 4 }, { t: 'vocoroca', len: 40, fundo: 0.52, larg: 0.85, volta: 10, sobe: 6 }, { t: 'livre', len: 22, sobe: -4 }, { t: 'atoleiro', len: 28, fundo: 0.72, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 16, sobe: 1 }, { t: 'melado', len: 28, fundo: 0.26, w: 0.9, larg: 5, sabao: 0.42, sobe: 5 }, { t: 'livre', len: 12, sobe: 0 }, { t: 'ovos', len: 28, fundo: 0.42, sobe: 3 }, { t: 'livre', len: 20, sobe: 2 }, { t: 'vocoroca', len: 44, fundo: 0.66, larg: 0.95, volta: 8, sobe: 7 }, { t: 'melado', len: 30, fundo: 0.18, w: 0.92, larg: 5, sabao: 0.5, sobe: -6 }, { t: 'livre', len: 12, sobe: 0 }, { t: 'valeta', len: 30, fundo: 0.6, sobe: 5 }, { t: 'livre', len: 20, sobe: -3 }, { t: 'atoleiro', len: 28, fundo: 0.5, w: 0.92, larg: 6, lado: -0.4, agua: 0.3, caldeirao: 0.2 }, { t: 'livre', len: 24, sobe: 5 }, { t: 'cascalho', len: 30, alt: 0.16, solto: 0.85, sobe: 9 }, { t: 'livre', len: 46, sobe: 1 },
     ],
   },
   {
@@ -430,19 +432,19 @@ export const TRILHAS = [
     ],
   },
   {
-    uf: 'PR', id: 'itupava', nome: 'Caminho do Itupava', nivel: 'Pesada', semente: 139, premio: 4900, km: 50, estrelas: 8, fim: 'Rancho',
+    uf: 'PR', id: 'itupava', nome: 'Caminho do Itupava', preparo: 1, nivel: 'Pesada', semente: 139, premio: 4900, km: 50, estrelas: 8, fim: 'Rancho',
     desc: 'Serra do Mar na chuva: calçamento colonial com limo, faltando pedra, e arroio atrás de arroio.',
     basalto: true, solo: 'roxa', clima: 'chuva', molhado: 0.34, regos: 0.7, fundoRego: 0.18, curva: 0.7, mata: { araucaria: 0.04, folhosa: 0.62, xaxim: 0.34 }, pocas: 0.8, fundoPoca: 0.12, raizes: 1, pedra: 1, capim: 0.3, lados: [0.55, -0.32], medalhas: [180, 240, 325],
     secoes: [
-      { t: 'livre', len: 30, sobe: -3 }, { t: 'calcada', len: 36, alt: 0.16, falta: 0.16, limo: 0.55, sobe: -6 }, { t: 'livre', len: 22, sobe: -3 }, { t: 'leito', len: 30, fundo: 0.4, alt: 0.4 }, { t: 'livre', len: 22, sobe: 5 }, { t: 'calcada', len: 40, alt: 0.19, falta: 0.2, limo: 0.6, sobe: 8 }, { t: 'melado', len: 28, fundo: 0.16, w: 0.9, larg: 5, sabao: 0.45, sobe: -4 }, { t: 'livre', len: 12, sobe: -1 }, { t: 'atoleiro', len: 28, fundo: 0.46, w: 0.9, larg: 5.8, lado: 0.4, agua: 0.26, caldeirao: 0.16 }, { t: 'livre', len: 16, sobe: 1 }, { t: 'melado', len: 28, fundo: 0.24, w: 0.9, larg: 5, sabao: 0.42, sobe: 4.5 }, { t: 'livre', len: 12, sobe: 0 }, { t: 'lateral', len: 26, tomba: 0.22, sobe: 1 }, { t: 'livre', len: 22, sobe: -6 }, { t: 'rio', len: 26, fundo: 0.8 }, { t: 'livre', len: 24, sobe: 7 }, { t: 'degraus', len: 30, alt: 0.32, sobe: 3 }, { t: 'livre', len: 46, sobe: -2 },
+      { t: 'livre', len: 30, sobe: -3 }, { t: 'calcada', len: 36, alt: 0.16, falta: 0.16, limo: 0.55, sobe: -6 }, { t: 'livre', len: 22, sobe: -3 }, { t: 'leito', len: 30, fundo: 0.4, alt: 0.4 }, { t: 'livre', len: 22, sobe: 5 }, { t: 'calcada', len: 40, alt: 0.19, falta: 0.2, limo: 0.6, sobe: 8 }, { t: 'melado', len: 28, fundo: 0.16, w: 0.9, larg: 5, sabao: 0.45, sobe: -4 }, { t: 'livre', len: 12, sobe: -1 }, { t: 'atoleiro', len: 28, fundo: 0.7, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 16, sobe: 1 }, { t: 'melado', len: 28, fundo: 0.24, w: 0.9, larg: 5, sabao: 0.42, sobe: 4.5 }, { t: 'livre', len: 12, sobe: 0 }, { t: 'lateral', len: 26, tomba: 0.22, sobe: 1 }, { t: 'livre', len: 22, sobe: -6 }, { t: 'rio', len: 26, fundo: 0.8 }, { t: 'livre', len: 24, sobe: 7 }, { t: 'degraus', len: 30, alt: 0.32, sobe: 3 }, { t: 'livre', len: 46, sobe: -2 },
     ],
   },
   {
-    uf: 'PR', id: 'corte', nome: 'Corte Raso', nivel: 'Barro puro', semente: 149, premio: 6100, km: 48, estrelas: 12, fim: 'Rancho',
+    uf: 'PR', id: 'corte', nome: 'Corte Raso', preparo: 2, nivel: 'Barro puro', semente: 149, premio: 6100, km: 48, estrelas: 12, fim: 'Rancho',
     desc: 'Caminhão de tora passou a semana inteira na chuva. Cava funda, toco escondido e barro sem fundo.',
     pinus: true, troca: { araucaria: 'pinus', folhosa: 'pinus', xaxim: 'xaxim' }, mata: { araucaria: 0.9, folhosa: 0.1, xaxim: 0 }, raizes: 0.35, solo: 'roxa', clima: 'chuva', molhado: 0.5, regos: 0.6, fundoRego: 0.17, curva: 0.45, pocas: 1.6, fundoPoca: 0.18, pedra: 0.2, capim: 0.2, lados: [0.16, -0.08], medalhas: [305, 410, 550],
     secoes: [
-      { t: 'livre', len: 32, sobe: -2 }, { t: 'cava', len: 42, parede: 1.8, fundo: 0.42, w: 0.9, sobe: 4 }, { t: 'livre', len: 20, sobe: -3 }, { t: 'atoleiro', len: 32, fundo: 0.6, w: 0.95, larg: 6.2, lado: 0.7 }, { t: 'livre', len: 22, sobe: 3 }, { t: 'tocos', len: 34, alt: 0.4, sobe: 1 }, { t: 'melado', len: 28, fundo: 0.28, w: 0.95, larg: 5, sabao: 0.45, sobe: 4 }, { t: 'livre', len: 14, sobe: 0 }, { t: 'cava', len: 46, parede: 2.4, fundo: 0.5, w: 0.94, sobe: 7 }, { t: 'melado', len: 32, fundo: 0.2, w: 0.95, larg: 5, sabao: 0.5, sobe: -6 }, { t: 'livre', len: 12, sobe: -1 }, { t: 'atoleiro', len: 42, fundo: 0.6, w: 0.98, larg: 6.8, agua: 0.34, caldeirao: 0.22 }, { t: 'livre', len: 16, sobe: 1 }, { t: 'melado', len: 30, fundo: 0.28, w: 0.95, larg: 5, sabao: 0.45, sobe: 5 }, { t: 'livre', len: 12, sobe: 0 }, { t: 'ovos', len: 24, fundo: 0.38, sobe: 1 }, { t: 'livre', len: 44, sobe: 1 },
+      { t: 'livre', len: 32, sobe: -2 }, { t: 'cava', len: 42, parede: 1.8, fundo: 0.42, w: 0.9, sobe: 4 }, { t: 'livre', len: 20, sobe: -3 }, { t: 'atoleiro', len: 28, fundo: 0.78, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 22, sobe: 3 }, { t: 'tocos', len: 34, alt: 0.4, sobe: 1 }, { t: 'melado', len: 28, fundo: 0.28, w: 0.95, larg: 5, sabao: 0.45, sobe: 4 }, { t: 'livre', len: 14, sobe: 0 }, { t: 'cava', len: 46, parede: 2.4, fundo: 0.5, w: 0.94, sobe: 7 }, { t: 'melado', len: 32, fundo: 0.2, w: 0.95, larg: 5, sabao: 0.5, sobe: -6 }, { t: 'livre', len: 12, sobe: -1 }, { t: 'atoleiro', len: 42, fundo: 0.6, w: 0.98, larg: 6.8, agua: 0.34, caldeirao: 0.22 }, { t: 'livre', len: 16, sobe: 1 }, { t: 'melado', len: 30, fundo: 0.28, w: 0.95, larg: 5, sabao: 0.45, sobe: 5 }, { t: 'livre', len: 12, sobe: 0 }, { t: 'ovos', len: 24, fundo: 0.38, sobe: 1 }, { t: 'livre', len: 44, sobe: 1 },
     ],
   },
   {
@@ -467,83 +469,83 @@ export const TRILHAS = [
     ],
   },
   {
-    uf: 'MT', id: 'jofre', nome: 'Rumo a Porto Jofre', nivel: 'Pesada', semente: 163, premio: 5300, km: 110, estrelas: 10, fim: 'Pousada',
+    uf: 'MT', id: 'jofre', nome: 'Rumo a Porto Jofre', preparo: 1, nivel: 'Pesada', semente: 163, premio: 5300, km: 110, estrelas: 10, fim: 'Pousada',
     desc: 'Fim da estrada. Ponte com buraco de meio metro, atoleiro comprido e caixa de ovos de caminhão boiadeiro.',
     campo: true, varzea: true, plano: true, solo: 'preta', troca: { araucaria: 'carnauba', folhosa: 'folhosa', xaxim: 'moita' }, mata: { araucaria: 0.45, folhosa: 0.55, xaxim: 0 }, ipe: 0.22, ipeCor: 'rosa', capao: 0.34, cupim: 3, raizes: 0, pedra: 0, aterro: 1.1, fauna: ['jacare', 'tuiuiu'], clima: 'tarde', molhado: 0.36, regos: 0.7, fundoRego: 0.17, curva: 0.35, pocas: 1.8, fundoPoca: 0.16, capim: 0.3, lados: [0, 0], medalhas: [200, 260, 350],
     secoes: [
-      { t: 'livre', len: 34, sobe: 0 }, { t: 'atoleiro', len: 28, fundo: 0.52, w: 0.9, larg: 5 }, { t: 'livre', len: 22, sobe: 0 }, { t: 'ponte', len: 24, furo: 0.6 }, { t: 'livre', len: 24, sobe: 0 }, { t: 'ovos', len: 26, fundo: 0.36, sobe: 0 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'atoleiro', len: 36, fundo: 0.6, w: 0.93, larg: 5.2, lado: 0.3 }, { t: 'livre', len: 22, sobe: 0 }, { t: 'ponte', len: 28, furo: 0.7 }, { t: 'livre', len: 24, sobe: 0 }, { t: 'atoleiro', len: 38, fundo: 0.54, w: 0.95, larg: 5.4, agua: 0.32, caldeirao: 0.18 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'ponte', len: 20, furo: 0.75 }, { t: 'livre', len: 46, sobe: 0 },
+      { t: 'livre', len: 34, sobe: 0 }, { t: 'atoleiro', len: 28, fundo: 0.52, w: 0.9, larg: 5 }, { t: 'livre', len: 22, sobe: 0 }, { t: 'ponte', len: 24, furo: 0.6 }, { t: 'livre', len: 24, sobe: 0 }, { t: 'ovos', len: 26, fundo: 0.36, sobe: 0 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'atoleiro', len: 28, fundo: 0.71, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 22, sobe: 0 }, { t: 'ponte', len: 28, furo: 0.7 }, { t: 'livre', len: 24, sobe: 0 }, { t: 'atoleiro', len: 38, fundo: 0.54, w: 0.95, larg: 5.4, agua: 0.32, caldeirao: 0.18 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'ponte', len: 20, furo: 0.75 }, { t: 'livre', len: 46, sobe: 0 },
     ],
   },
   {
-    uf: 'MT', id: 'cheia', nome: 'Cheia do Pantanal', nivel: 'Barro puro', semente: 167, premio: 7000, km: 120, estrelas: 14, fim: 'Pousada',
+    uf: 'MT', id: 'cheia', nome: 'Cheia do Pantanal', preparo: 2, nivel: 'Barro puro', semente: 167, premio: 7000, km: 120, estrelas: 14, fim: 'Pousada',
     desc: 'Chuva em cima da cheia: lama preta debaixo da água e corixo de mais de 1 metro. Leve guincho e snorkel.',
     campo: true, varzea: true, plano: true, solo: 'preta', troca: { araucaria: 'carnauba', folhosa: 'folhosa', xaxim: 'moita' }, mata: { araucaria: 0.45, folhosa: 0.55, xaxim: 0 }, ipe: 0.22, ipeCor: 'rosa', capao: 0.34, cupim: 3, raizes: 0, pedra: 0, fauna: ['tuiuiu', 'jacare'], clima: 'chuva', molhado: 0.55, regos: 0.6, fundoRego: 0.16, curva: 0.4, pocas: 1.8, fundoPoca: 0.2, capim: 0.4, lados: [0, 0], medalhas: [465, 610, 835],
     secoes: [
-      { t: 'livre', len: 32, sobe: 0 }, { t: 'atoleiro', len: 40, fundo: 0.68, w: 0.97, larg: 6.4 }, { t: 'livre', len: 20, sobe: 0.4 }, { t: 'banhado', len: 54, fundo: 0.52, w: 0.86 }, { t: 'livre', len: 22, sobe: -0.4 }, { t: 'atoleiro', len: 46, fundo: 0.6, w: 1, larg: 7, agua: 0.36, caldeirao: 0.24 }, { t: 'livre', len: 20, sobe: 0.4 }, { t: 'ponte', len: 22, furo: 0.7 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'ovos', len: 26, fundo: 0.42, sobe: 0 }, { t: 'livre', len: 26, sobe: 0 }, { t: 'rio', len: 34, fundo: 1.05 }, { t: 'livre', len: 28, sobe: 0 }, { t: 'banhado', len: 62, fundo: 0.56, w: 0.9 }, { t: 'livre', len: 20, sobe: 0.4 }, { t: 'atoleiro', len: 50, fundo: 0.66, w: 1, larg: 7.2, agua: 0.42, caldeirao: 0.26 }, { t: 'livre', len: 42, sobe: 0.4 },
+      { t: 'livre', len: 32, sobe: 0 }, { t: 'atoleiro', len: 40, fundo: 0.68, w: 0.97, larg: 6.4 }, { t: 'livre', len: 20, sobe: 0.4 }, { t: 'banhado', len: 54, fundo: 0.52, w: 0.86 }, { t: 'livre', len: 22, sobe: -0.4 }, { t: 'atoleiro', len: 46, fundo: 0.6, w: 1, larg: 7, agua: 0.36, caldeirao: 0.24 }, { t: 'livre', len: 20, sobe: 0.4 }, { t: 'ponte', len: 22, furo: 0.7 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'ovos', len: 26, fundo: 0.42, sobe: 0 }, { t: 'livre', len: 26, sobe: 0 }, { t: 'rio', len: 34, fundo: 1.05 }, { t: 'livre', len: 28, sobe: 0 }, { t: 'banhado', len: 62, fundo: 0.56, w: 0.9 }, { t: 'livre', len: 20, sobe: 0.4 }, { t: 'atoleiro', len: 28, fundo: 0.78, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 42, sobe: 0.4 },
     ],
   },
   {
-    uf: 'AM', id: 'careiro', nome: 'Careiro Castanho', nivel: 'Média', semente: 173, premio: 5600, km: 100, estrelas: 10, fim: 'Balsa',
+    uf: 'AM', id: 'careiro', nome: 'Careiro Castanho', preparo: 1, nivel: 'Média', semente: 173, premio: 5600, km: 100, estrelas: 10, fim: 'Balsa',
     desc: 'Começo da BR-319: asfalto velho comido pela mata, ponte de tábua e o primeiro igarapé de água preta.',
     amazonia: true, troca: { araucaria: 'castanheira', folhosa: 'alta', xaxim: 'acai' }, mata: { araucaria: 0.03, folhosa: 0.8, xaxim: 0.17 }, asfalto: true, plano: true, rodovia: ['BR-319', 'km 100'], fauna: ['arara'], raizes: 0.2, pedra: 0, clima: 'amazonia', molhado: 0.24, regos: 0.8, fundoRego: 0.18, curva: 0.3, pocas: 1.4, fundoPoca: 0.12, capim: 0.5, lados: [0.05, -0.03], medalhas: [150, 200, 270],
     secoes: [
-      { t: 'livre', len: 34, sobe: 0 }, { t: 'asfalto', len: 40, buraco: 0.24, falta: 0.2 }, { t: 'livre', len: 26, sobe: -1 }, { t: 'atoleiro', len: 24, fundo: 0.44, w: 0.84, larg: 5.4, lado: 0.9 }, { t: 'livre', len: 26, sobe: 0.5 }, { t: 'ponte', len: 20, furo: 0.5, desvio: 1, vau: 0.35, lama: 0.12 }, { t: 'livre', len: 30, sobe: 0.5 }, { t: 'asfalto', len: 34, buraco: 0.3, falta: 0.36 }, { t: 'livre', len: 24, sobe: -1.5 }, { t: 'rio', len: 22, fundo: 0.6, varia: [0.35, 0.85] }, { t: 'livre', len: 30, sobe: 1.5 }, { t: 'atoleiro', len: 28, fundo: 0.44, w: 0.88, larg: 5.8, lado: -0.6, agua: 0.2, caldeirao: 0.12 }, { t: 'livre', len: 24, sobe: 0.5 }, { t: 'ponte', len: 22, furo: 0.6, desvio: -1, vau: 0.4, lama: 0.16 }, { t: 'livre', len: 48, sobe: 0 },
+      { t: 'livre', len: 34, sobe: 0 }, { t: 'asfalto', len: 40, buraco: 0.24, falta: 0.2 }, { t: 'livre', len: 26, sobe: -1 }, { t: 'atoleiro', len: 24, fundo: 0.44, w: 0.84, larg: 5.4, lado: 0.9 }, { t: 'livre', len: 26, sobe: 0.5 }, { t: 'ponte', len: 20, furo: 0.5, desvio: 1, vau: 0.35, lama: 0.12 }, { t: 'livre', len: 30, sobe: 0.5 }, { t: 'asfalto', len: 34, buraco: 0.3, falta: 0.36 }, { t: 'livre', len: 24, sobe: -1.5 }, { t: 'rio', len: 22, fundo: 0.6, varia: [0.35, 0.85] }, { t: 'livre', len: 30, sobe: 1.5 }, { t: 'atoleiro', len: 28, fundo: 0.66, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 24, sobe: 0.5 }, { t: 'ponte', len: 22, furo: 0.6, desvio: -1, vau: 0.4, lama: 0.16 }, { t: 'livre', len: 48, sobe: 0 },
     ],
   },
   {
-    uf: 'AM', id: 'tupana', nome: 'Ponte do Tupanã', nivel: 'Pesada', semente: 179, premio: 6800, km: 170, estrelas: 13, fim: 'Balsa',
+    uf: 'AM', id: 'tupana', nome: 'Ponte do Tupanã', preparo: 2, nivel: 'Pesada', semente: 179, premio: 6800, km: 170, estrelas: 13, fim: 'Balsa',
     desc: 'Duas pontes que a cheia não perdoa. Se caiu, o desvio é por dentro do igarapé. Tronco no chão e barro amarelo.',
     amazonia: true, troca: { araucaria: 'castanheira', folhosa: 'alta', xaxim: 'acai' }, mata: { araucaria: 0.03, folhosa: 0.8, xaxim: 0.17 }, asfalto: true, plano: true, rodovia: ['BR-319', 'km 170'], torre: true, fauna: ['arara', 'jacare'], raizes: 0.7, pedra: 0, clima: 'amazonia', molhado: 0.34, regos: 0.8, fundoRego: 0.18, curva: 0.4, pocas: 1.8, fundoPoca: 0.16, capim: 0.4, lados: [0.06, -0.04], medalhas: [230, 305, 415],
     secoes: [
-      { t: 'livre', len: 34, sobe: 0 }, { t: 'ponte', len: 24, furo: 0.7, desvio: -1, vau: 0.5, lama: 0.2 }, { t: 'livre', len: 30, sobe: 0.5 }, { t: 'atoleiro', len: 32, fundo: 0.56, w: 0.92, larg: 5.8, lado: 0.5 }, { t: 'livre', len: 24, sobe: 0.5 }, { t: 'asfalto', len: 30, buraco: 0.38, falta: 0.5 }, { t: 'livre', len: 22, sobe: -1.5 }, { t: 'rio', len: 26, fundo: 0.78, varia: [0.5, 1.05] }, { t: 'livre', len: 30, sobe: 2 }, { t: 'troncos', len: 14, raio: 0.13 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'atoleiro', len: 36, fundo: 0.52, w: 0.94, larg: 6.2, agua: 0.3, caldeirao: 0.18 }, { t: 'livre', len: 24, sobe: 0.5 }, { t: 'ponte', len: 26, furo: 0.8, desvio: 1, vau: 0.55, lama: 0.24 }, { t: 'livre', len: 30, sobe: 0.5 }, { t: 'ovos', len: 26, fundo: 0.38, sobe: 0 }, { t: 'livre', len: 44, sobe: 0 },
+      { t: 'livre', len: 34, sobe: 0 }, { t: 'ponte', len: 24, furo: 0.7, desvio: -1, vau: 0.5, lama: 0.2 }, { t: 'livre', len: 30, sobe: 0.5 }, { t: 'atoleiro', len: 32, fundo: 0.56, w: 0.92, larg: 5.8, lado: 0.5 }, { t: 'livre', len: 24, sobe: 0.5 }, { t: 'asfalto', len: 30, buraco: 0.38, falta: 0.5 }, { t: 'livre', len: 22, sobe: -1.5 }, { t: 'rio', len: 26, fundo: 0.78, varia: [0.5, 1.05] }, { t: 'livre', len: 30, sobe: 2 }, { t: 'troncos', len: 14, raio: 0.13 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'atoleiro', len: 28, fundo: 0.74, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 24, sobe: 0.5 }, { t: 'ponte', len: 26, furo: 0.8, desvio: 1, vau: 0.55, lama: 0.24 }, { t: 'livre', len: 30, sobe: 0.5 }, { t: 'ovos', len: 26, fundo: 0.38, sobe: 0 }, { t: 'livre', len: 44, sobe: 0 },
     ],
   },
   {
-    uf: 'AM', id: 'igapo', nome: 'Ramal do Igapó', nivel: 'Barro puro', semente: 181, premio: 8400, km: 240, estrelas: 16, fim: 'Flutuante',
+    uf: 'AM', id: 'igapo', nome: 'Ramal do Igapó', preparo: 2, nivel: 'Barro puro', semente: 181, premio: 8400, km: 240, estrelas: 16, fim: 'Flutuante',
     desc: 'Aterro estreito no meio da mata alagada. Água preta feito espelho dos dois lados e ponte de tora no caminho.',
     amazonia: true, troca: { araucaria: 'castanheira', folhosa: 'alta', xaxim: 'acai' }, mata: { araucaria: 0.03, folhosa: 0.8, xaxim: 0.17 }, plano: true, aterro: 1.15, regia: true, fauna: ['arara', 'jacare'], raizes: 0.6, pedra: 0, solo: 'amarela', clima: 'neblina', molhado: 0.42, regos: 0.7, fundoRego: 0.17, curva: 0.4, pocas: 1.8, fundoPoca: 0.18, capim: 0.4, lados: [0, 0], medalhas: [275, 365, 495],
     secoes: [
-      { t: 'livre', len: 34, sobe: 0 }, { t: 'atoleiro', len: 34, fundo: 0.58, w: 0.94, larg: 5.2 }, { t: 'livre', len: 24, sobe: 0 }, { t: 'ponte', len: 26, furo: 0.75, desvio: 1, vau: 0.55, lama: 0.24 }, { t: 'livre', len: 34, sobe: 0 }, { t: 'ovos', len: 26, fundo: 0.4, sobe: 0 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'atoleiro', len: 40, fundo: 0.56, w: 0.96, larg: 5.4, agua: 0.32, caldeirao: 0.2 }, { t: 'livre', len: 22, sobe: 0 }, { t: 'troncos', len: 16, raio: 0.14 }, { t: 'livre', len: 24, sobe: 0 }, { t: 'ponte', len: 24, furo: 0.85, desvio: -1, vau: 0.6, lama: 0.26 }, { t: 'livre', len: 34, sobe: 0 }, { t: 'atoleiro', len: 44, fundo: 0.62, w: 0.97, larg: 5.4, lado: 0.2 }, { t: 'livre', len: 22, sobe: 0 }, { t: 'ponte', len: 22, furo: 0.8 }, { t: 'livre', len: 44, sobe: 0 },
+      { t: 'livre', len: 34, sobe: 0 }, { t: 'atoleiro', len: 34, fundo: 0.58, w: 0.94, larg: 5.2 }, { t: 'livre', len: 24, sobe: 0 }, { t: 'ponte', len: 26, furo: 0.75, desvio: 1, vau: 0.55, lama: 0.24 }, { t: 'livre', len: 34, sobe: 0 }, { t: 'ovos', len: 26, fundo: 0.4, sobe: 0 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'atoleiro', len: 40, fundo: 0.56, w: 0.96, larg: 5.4, agua: 0.32, caldeirao: 0.2 }, { t: 'livre', len: 22, sobe: 0 }, { t: 'troncos', len: 16, raio: 0.14 }, { t: 'livre', len: 24, sobe: 0 }, { t: 'ponte', len: 24, furo: 0.85, desvio: -1, vau: 0.6, lama: 0.26 }, { t: 'livre', len: 34, sobe: 0 }, { t: 'atoleiro', len: 30, fundo: 0.85, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 22, sobe: 0 }, { t: 'ponte', len: 22, furo: 0.8 }, { t: 'livre', len: 44, sobe: 0 },
     ],
   },
   {
-    uf: 'AM', id: 'meio', nome: 'Trecho do Meio', nivel: 'Expedição', semente: 191, premio: 9800, km: 400, estrelas: 19, fim: 'Posto',
+    uf: 'AM', id: 'meio', nome: 'Trecho do Meio', preparo: 2, nivel: 'Expedição', semente: 191, premio: 9800, km: 400, estrelas: 19, fim: 'Posto',
     desc: 'Quatrocentos quilômetros sem posto e sem sinal. No inverno o meio da BR-319 é um atoleiro só. Leve guincho e snorkel.',
     amazonia: true, troca: { araucaria: 'castanheira', folhosa: 'alta', xaxim: 'acai' }, mata: { araucaria: 0.03, folhosa: 0.8, xaxim: 0.17 }, asfalto: true, plano: true, rodovia: ['BR-319', 'km 400'], torre: true, solo: 'amarela', fauna: ['arara'], raizes: 0.8, pedra: 0, clima: 'chuva', molhado: 0.55, regos: 0.6, fundoRego: 0.17, curva: 0.4, pocas: 2, fundoPoca: 0.2, capim: 0.2, lados: [0.06, -0.04], medalhas: [450, 595, 810],
     secoes: [
-      { t: 'livre', len: 32, sobe: 0 }, { t: 'atoleiro', len: 46, fundo: 0.68, w: 0.98, larg: 6.4, lado: 0.3 }, { t: 'livre', len: 20, sobe: 0.5 }, { t: 'asfalto', len: 26, buraco: 0.44, falta: 0.62 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'atoleiro', len: 48, fundo: 0.62, w: 1, larg: 6.8, agua: 0.38, caldeirao: 0.24 }, { t: 'livre', len: 24, sobe: 0.5 }, { t: 'ponte', len: 26, furo: 0.85, desvio: 1, vau: 0.7, lama: 0.3 }, { t: 'livre', len: 30, sobe: 0.5 }, { t: 'ovos', len: 28, fundo: 0.44, sobe: 0 }, { t: 'livre', len: 22, sobe: -2 }, { t: 'rio', len: 32, fundo: 1.0, varia: [0.75, 1.25] }, { t: 'livre', len: 28, sobe: 2.5 }, { t: 'cava', len: 44, parede: 1.4, fundo: 0.52, w: 0.95, sobe: 1 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'atoleiro', len: 54, fundo: 0.68, w: 1, larg: 7, agua: 0.42, caldeirao: 0.26 }, { t: 'livre', len: 22, sobe: 0.5 }, { t: 'troncos', len: 18, raio: 0.15 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'atoleiro', len: 40, fundo: 0.7, w: 0.98, larg: 6.4 }, { t: 'livre', len: 44, sobe: 0 },
+      { t: 'livre', len: 32, sobe: 0 }, { t: 'atoleiro', len: 46, fundo: 0.68, w: 0.98, larg: 6.4, lado: 0.3 }, { t: 'livre', len: 20, sobe: 0.5 }, { t: 'asfalto', len: 26, buraco: 0.44, falta: 0.62 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'atoleiro', len: 48, fundo: 0.62, w: 1, larg: 6.8, agua: 0.38, caldeirao: 0.24 }, { t: 'livre', len: 24, sobe: 0.5 }, { t: 'ponte', len: 26, furo: 0.85, desvio: 1, vau: 0.7, lama: 0.3 }, { t: 'livre', len: 30, sobe: 0.5 }, { t: 'ovos', len: 28, fundo: 0.44, sobe: 0 }, { t: 'livre', len: 22, sobe: -2 }, { t: 'rio', len: 32, fundo: 1.0, varia: [0.75, 1.25] }, { t: 'livre', len: 28, sobe: 2.5 }, { t: 'cava', len: 44, parede: 1.4, fundo: 0.52, w: 0.95, sobe: 1 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'atoleiro', len: 54, fundo: 0.68, w: 1, larg: 7, agua: 0.42, caldeirao: 0.26 }, { t: 'livre', len: 22, sobe: 0.5 }, { t: 'troncos', len: 18, raio: 0.15 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'atoleiro', len: 30, fundo: 0.88, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 44, sobe: 0 },
     ],
   },
   {
-    uf: 'PA', id: 'altamira', nome: 'Saída de Altamira', nivel: 'Média', semente: 193, premio: 5900, km: 60, estrelas: 11, fim: 'Vila',
+    uf: 'PA', id: 'altamira', nome: 'Saída de Altamira', preparo: 1, nivel: 'Média', semente: 193, premio: 5900, km: 60, estrelas: 11, fim: 'Vila',
     desc: 'Transamazônica no pasto: ladeira de barro vermelho, castanheira sozinha no meio do nada e boi na estrada.',
     amazonia: true, troca: { araucaria: 'castanheira', folhosa: 'alta', xaxim: 'acai' }, solo: 'minerio', campo: true, capao: 0.34, mata: { araucaria: 0.3, folhosa: 0.7, xaxim: 0 }, rodovia: ['BR-230', 'km 630'], fauna: ['boi', 'arara'], raizes: 0, pedra: 0.2, clima: 'amazonia', molhado: 0.24, regos: 1.1, fundoRego: 0.2, curva: 0.4, pocas: 1, fundoPoca: 0.1, capim: 0.4, lados: [0.12, -0.08], medalhas: [155, 205, 280],
     secoes: [
-      { t: 'livre', len: 34, sobe: 3 }, { t: 'melado', len: 30, fundo: 0.24, w: 0.86, larg: 5, sabao: 0.4, sobe: 5 }, { t: 'livre', len: 26, sobe: -4 }, { t: 'atoleiro', len: 26, fundo: 0.46, w: 0.88, larg: 5.8, lado: 0.9 }, { t: 'livre', len: 26, sobe: 3 }, { t: 'valeta', len: 26, fundo: 0.42, sobe: 4 }, { t: 'livre', len: 24, sobe: -3 }, { t: 'melado', len: 28, fundo: 0.18, w: 0.86, larg: 5, sabao: 0.42, sobe: -5 }, { t: 'livre', len: 22, sobe: -1 }, { t: 'ponte', len: 20, furo: 0.55, desvio: -1, vau: 0.4, lama: 0.16 }, { t: 'livre', len: 32, sobe: 3 }, { t: 'cava', len: 34, parede: 1.5, fundo: 0.36, w: 0.86, sobe: 5 }, { t: 'livre', len: 24, sobe: -3 }, { t: 'atoleiro', len: 30, fundo: 0.46, w: 0.9, larg: 5.8, agua: 0.22, caldeirao: 0.14 }, { t: 'livre', len: 48, sobe: 2 },
+      { t: 'livre', len: 34, sobe: 3 }, { t: 'melado', len: 30, fundo: 0.24, w: 0.86, larg: 5, sabao: 0.4, sobe: 5 }, { t: 'livre', len: 26, sobe: -4 }, { t: 'atoleiro', len: 26, fundo: 0.46, w: 0.88, larg: 5.8, lado: 0.9 }, { t: 'livre', len: 26, sobe: 3 }, { t: 'valeta', len: 26, fundo: 0.42, sobe: 4 }, { t: 'livre', len: 24, sobe: -3 }, { t: 'melado', len: 28, fundo: 0.18, w: 0.86, larg: 5, sabao: 0.42, sobe: -5 }, { t: 'livre', len: 22, sobe: -1 }, { t: 'ponte', len: 20, furo: 0.55, desvio: -1, vau: 0.4, lama: 0.16 }, { t: 'livre', len: 32, sobe: 3 }, { t: 'cava', len: 34, parede: 1.5, fundo: 0.36, w: 0.86, sobe: 5 }, { t: 'livre', len: 24, sobe: -3 }, { t: 'atoleiro', len: 28, fundo: 0.63, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 48, sobe: 2 },
     ],
   },
   {
-    uf: 'PA', id: 'medici', nome: 'Ladeiras de Medicilândia', nivel: 'Pesada', semente: 197, premio: 7200, km: 150, estrelas: 14, fim: 'Vila',
+    uf: 'PA', id: 'medici', nome: 'Ladeiras de Medicilândia', preparo: 1, nivel: 'Pesada', semente: 197, premio: 7200, km: 150, estrelas: 14, fim: 'Vila',
     desc: 'Morro atrás de morro de barro vermelho molhado. Quem sobe torto desce de lado.',
     amazonia: true, troca: { araucaria: 'castanheira', folhosa: 'alta', xaxim: 'acai' }, solo: 'minerio', mata: { araucaria: 0.03, folhosa: 0.8, xaxim: 0.17 }, rodovia: ['BR-230', 'km 720'], fauna: ['arara'], raizes: 0.5, pedra: 0.2, clima: 'amazonia', molhado: 0.36, regos: 0.9, fundoRego: 0.19, curva: 0.6, pocas: 1.2, fundoPoca: 0.14, capim: 0.2, lados: [0.3, -0.2], medalhas: [255, 335, 455],
     secoes: [
-      { t: 'livre', len: 32, sobe: 1 }, { t: 'melado', len: 36, fundo: 0.3, w: 0.92, larg: 5, sabao: 0.46, sobe: 7 }, { t: 'livre', len: 14, sobe: 0 }, { t: 'melado', len: 34, fundo: 0.2, w: 0.92, larg: 5, sabao: 0.48, sobe: -7 }, { t: 'livre', len: 20, sobe: -1 }, { t: 'atoleiro', len: 32, fundo: 0.56, w: 0.93, larg: 6 }, { t: 'livre', len: 26, sobe: 3 }, { t: 'valeta', len: 32, fundo: 0.58, sobe: 6 }, { t: 'livre', len: 22, sobe: -4 }, { t: 'rio', len: 24, fundo: 0.72, varia: [0.45, 1] }, { t: 'livre', len: 28, sobe: 5 }, { t: 'cava', len: 42, parede: 2, fundo: 0.46, w: 0.92, sobe: 8 }, { t: 'livre', len: 14, sobe: 0 }, { t: 'melado', len: 34, fundo: 0.22, w: 0.94, larg: 5, sabao: 0.5, sobe: -7 }, { t: 'livre', len: 18, sobe: -1 }, { t: 'atoleiro', len: 36, fundo: 0.54, w: 0.95, larg: 6.2, agua: 0.3, caldeirao: 0.2 }, { t: 'livre', len: 24, sobe: 3 }, { t: 'melado', len: 32, fundo: 0.3, w: 0.94, larg: 5, sabao: 0.46, sobe: 6 }, { t: 'livre', len: 44, sobe: 1 },
+      { t: 'livre', len: 32, sobe: 1 }, { t: 'melado', len: 36, fundo: 0.3, w: 0.92, larg: 5, sabao: 0.46, sobe: 7 }, { t: 'livre', len: 14, sobe: 0 }, { t: 'melado', len: 34, fundo: 0.2, w: 0.92, larg: 5, sabao: 0.48, sobe: -7 }, { t: 'livre', len: 20, sobe: -1 }, { t: 'atoleiro', len: 32, fundo: 0.56, w: 0.93, larg: 6 }, { t: 'livre', len: 26, sobe: 3 }, { t: 'valeta', len: 32, fundo: 0.58, sobe: 6 }, { t: 'livre', len: 22, sobe: -4 }, { t: 'rio', len: 24, fundo: 0.72, varia: [0.45, 1] }, { t: 'livre', len: 28, sobe: 5 }, { t: 'cava', len: 42, parede: 2, fundo: 0.46, w: 0.92, sobe: 8 }, { t: 'livre', len: 14, sobe: 0 }, { t: 'melado', len: 34, fundo: 0.22, w: 0.94, larg: 5, sabao: 0.5, sobe: -7 }, { t: 'livre', len: 18, sobe: -1 }, { t: 'atoleiro', len: 28, fundo: 0.76, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 24, sobe: 3 }, { t: 'melado', len: 32, fundo: 0.3, w: 0.94, larg: 5, sabao: 0.46, sobe: 6 }, { t: 'livre', len: 44, sobe: 1 },
     ],
   },
   {
-    uf: 'PA', id: 'travessao', nome: 'Travessão do 120', nivel: 'Barro puro', semente: 199, premio: 8800, km: 190, estrelas: 17, fim: 'Vila',
+    uf: 'PA', id: 'travessao', nome: 'Travessão do 120', preparo: 2, nivel: 'Barro puro', semente: 199, premio: 8800, km: 190, estrelas: 17, fim: 'Vila',
     desc: 'Vicinal que entra na mata fechada: ponte de tora caindo, estiva, igarapé sem fundo certo e barro até o chassi.',
     amazonia: true, troca: { araucaria: 'castanheira', folhosa: 'alta', xaxim: 'acai' }, solo: 'minerio', mata: { araucaria: 0.03, folhosa: 0.8, xaxim: 0.17 }, fauna: ['arara'], raizes: 1.2, pedra: 0, clima: 'neblina', molhado: 0.44, regos: 0.7, fundoRego: 0.18, curva: 0.7, pocas: 1.8, fundoPoca: 0.18, capim: 0.3, lados: [0.16, -0.1], medalhas: [325, 430, 585],
     secoes: [
-      { t: 'livre', len: 32, sobe: 0 }, { t: 'atoleiro', len: 38, fundo: 0.62, w: 0.95, larg: 6.2, lado: 0.4 }, { t: 'livre', len: 22, sobe: 2 }, { t: 'troncos', len: 18, raio: 0.15 }, { t: 'livre', len: 20, sobe: -2 }, { t: 'rio', len: 28, fundo: 0.88, varia: [0.6, 1.15] }, { t: 'livre', len: 28, sobe: 4 }, { t: 'melado', len: 32, fundo: 0.3, w: 0.95, larg: 5, sabao: 0.46, sobe: 6 }, { t: 'livre', len: 14, sobe: 0 }, { t: 'cava', len: 44, parede: 1.9, fundo: 0.5, w: 0.94, sobe: -4 }, { t: 'livre', len: 22, sobe: -1 }, { t: 'ponte', len: 26, furo: 0.85, desvio: -1, vau: 0.6, lama: 0.28 }, { t: 'livre', len: 32, sobe: 2 }, { t: 'atoleiro', len: 44, fundo: 0.6, w: 0.98, larg: 6.6, agua: 0.36, caldeirao: 0.24 }, { t: 'livre', len: 22, sobe: 2 }, { t: 'ovos', len: 26, fundo: 0.42, sobe: 0 }, { t: 'livre', len: 20, sobe: -2 }, { t: 'ponte', len: 24, furo: 0.9, desvio: 1, vau: 0.65, lama: 0.28 }, { t: 'livre', len: 46, sobe: 2 },
+      { t: 'livre', len: 32, sobe: 0 }, { t: 'atoleiro', len: 38, fundo: 0.62, w: 0.95, larg: 6.2, lado: 0.4 }, { t: 'livre', len: 22, sobe: 2 }, { t: 'troncos', len: 18, raio: 0.15 }, { t: 'livre', len: 20, sobe: -2 }, { t: 'rio', len: 28, fundo: 0.88, varia: [0.6, 1.15] }, { t: 'livre', len: 28, sobe: 4 }, { t: 'melado', len: 32, fundo: 0.3, w: 0.95, larg: 5, sabao: 0.46, sobe: 6 }, { t: 'livre', len: 14, sobe: 0 }, { t: 'cava', len: 44, parede: 1.9, fundo: 0.5, w: 0.94, sobe: -4 }, { t: 'livre', len: 22, sobe: -1 }, { t: 'ponte', len: 26, furo: 0.85, desvio: -1, vau: 0.6, lama: 0.28 }, { t: 'livre', len: 32, sobe: 2 }, { t: 'atoleiro', len: 30, fundo: 0.86, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 22, sobe: 2 }, { t: 'ovos', len: 26, fundo: 0.42, sobe: 0 }, { t: 'livre', len: 20, sobe: -2 }, { t: 'ponte', len: 24, furo: 0.9, desvio: 1, vau: 0.65, lama: 0.28 }, { t: 'livre', len: 46, sobe: 2 },
     ],
   },
   {
-    uf: 'PA', id: 'inverno', nome: 'Inverno Amazônico', nivel: 'Expedição', semente: 211, premio: 11000, km: 320, estrelas: 21, fim: 'Vila',
+    uf: 'PA', id: 'inverno', nome: 'Inverno Amazônico', preparo: 2, nivel: 'Expedição', semente: 211, premio: 11000, km: 320, estrelas: 21, fim: 'Vila',
     desc: 'A trilha mais dura do jogo: Transamazônica em fevereiro. Fila de atoleiro, ladeira de sabão e rio subindo.',
     amazonia: true, troca: { araucaria: 'castanheira', folhosa: 'alta', xaxim: 'acai' }, solo: 'minerio', mata: { araucaria: 0.03, folhosa: 0.8, xaxim: 0.17 }, rodovia: ['BR-230', 'km 1000'], fauna: ['arara'], raizes: 0.8, pedra: 0, clima: 'chuva', molhado: 0.58, regos: 0.6, fundoRego: 0.17, curva: 0.5, pocas: 2, fundoPoca: 0.2, capim: 0.1, lados: [0.2, -0.14], medalhas: [600, 800, 1080],
     secoes: [
-      { t: 'livre', len: 32, sobe: 0 }, { t: 'atoleiro', len: 50, fundo: 0.7, w: 1, larg: 6.8 }, { t: 'livre', len: 22, sobe: 3 }, { t: 'melado', len: 36, fundo: 0.32, w: 0.97, larg: 5, sabao: 0.5, sobe: 7 }, { t: 'livre', len: 14, sobe: 0 }, { t: 'melado', len: 34, fundo: 0.24, w: 0.97, larg: 5, sabao: 0.52, sobe: -7 }, { t: 'livre', len: 20, sobe: -1 }, { t: 'atoleiro', len: 50, fundo: 0.64, w: 1, larg: 7, agua: 0.42, caldeirao: 0.26 }, { t: 'livre', len: 24, sobe: 2 }, { t: 'ponte', len: 28, furo: 0.9, desvio: 1, vau: 0.75, lama: 0.32 }, { t: 'livre', len: 30, sobe: 2 }, { t: 'cava', len: 46, parede: 2.2, fundo: 0.54, w: 0.96, sobe: 6 }, { t: 'livre', len: 22, sobe: -4 }, { t: 'rio', len: 34, fundo: 1.07, varia: [0.85, 1.3] }, { t: 'livre', len: 28, sobe: 5 }, { t: 'ovos', len: 28, fundo: 0.46, sobe: 0 }, { t: 'livre', len: 20, sobe: -2 }, { t: 'atoleiro', len: 56, fundo: 0.7, w: 1, larg: 7.2, agua: 0.44, caldeirao: 0.28 }, { t: 'livre', len: 22, sobe: 3 }, { t: 'melado', len: 36, fundo: 0.32, w: 0.97, larg: 5, sabao: 0.5, sobe: 7 }, { t: 'livre', len: 14, sobe: 0 }, { t: 'atoleiro', len: 40, fundo: 0.7, w: 0.98, larg: 6.6 }, { t: 'livre', len: 44, sobe: 1 },
+      { t: 'livre', len: 32, sobe: 0 }, { t: 'atoleiro', len: 50, fundo: 0.7, w: 1, larg: 6.8 }, { t: 'livre', len: 22, sobe: 3 }, { t: 'melado', len: 36, fundo: 0.32, w: 0.97, larg: 5, sabao: 0.5, sobe: 7 }, { t: 'livre', len: 14, sobe: 0 }, { t: 'melado', len: 34, fundo: 0.24, w: 0.97, larg: 5, sabao: 0.52, sobe: -7 }, { t: 'livre', len: 20, sobe: -1 }, { t: 'atoleiro', len: 50, fundo: 0.64, w: 1, larg: 7, agua: 0.42, caldeirao: 0.26 }, { t: 'livre', len: 24, sobe: 2 }, { t: 'ponte', len: 28, furo: 0.9, desvio: 1, vau: 0.75, lama: 0.32 }, { t: 'livre', len: 30, sobe: 2 }, { t: 'cava', len: 46, parede: 2.2, fundo: 0.54, w: 0.96, sobe: 6 }, { t: 'livre', len: 22, sobe: -4 }, { t: 'rio', len: 34, fundo: 1.07, varia: [0.85, 1.3] }, { t: 'livre', len: 28, sobe: 5 }, { t: 'ovos', len: 28, fundo: 0.46, sobe: 0 }, { t: 'livre', len: 20, sobe: -2 }, { t: 'atoleiro', len: 56, fundo: 0.7, w: 1, larg: 7.2, agua: 0.44, caldeirao: 0.28 }, { t: 'livre', len: 22, sobe: 3 }, { t: 'melado', len: 36, fundo: 0.32, w: 0.97, larg: 5, sabao: 0.5, sobe: 7 }, { t: 'livre', len: 14, sobe: 0 }, { t: 'atoleiro', len: 32, fundo: 0.85, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 44, sobe: 1 },
     ],
   },
   {
@@ -571,11 +573,49 @@ export const TRILHAS = [
     ],
   },
   {
-    uf: 'TO', id: 'velha', nome: 'Rumo à Cachoeira da Velha', nivel: 'Bruta', semente: 233, premio: 6600, km: 160, estrelas: 13, fim: 'Rancho',
+    uf: 'TO', id: 'velha', nome: 'Rumo à Cachoeira da Velha', preparo: 1, nivel: 'Bruta', semente: 233, premio: 6600, km: 160, estrelas: 13, fim: 'Rancho',
     desc: 'O areião mais fundo do Jalapão, ladeira de areia, voçoroca e o Rio Novo batendo no capô. Leve guincho e snorkel.',
     arenal: true, cristal: true, campo: true, palha: true, solo: 'areia', chapada: true, capao: 0.46, ralo: 0.16, troca: { araucaria: 'torta', folhosa: 'torta', xaxim: 'moita' }, mata: { araucaria: 0.5, folhosa: 0.5, xaxim: 0 }, clima: 'jalapao', raizes: 0, pocas: 0, molhado: 0.1, fauna: ['ema', 'arara'], fervedouros: [[0.62, 1]], cupim: 4, regos: 0.4, fundoRego: 0.18, curva: 0.55, pedra: 0.5, capim: 0, lados: [0.2, -0.12], medalhas: [270, 355, 480],
     secoes: [
-      { t: 'livre', len: 36, sobe: 1 }, { t: 'areiao', len: 64, w: 0.94, fundo: 0.32, sobe: 1 }, { t: 'livre', len: 26, sobe: 2 }, { t: 'vocoroca', len: 40, fundo: 0.55, larg: 0.9, volta: 9, sobe: 4 }, { t: 'livre', len: 22, sobe: -2 }, { t: 'areiao', len: 40, w: 0.9, fundo: 0.26, sobe: 6 }, { t: 'livre', len: 20, sobe: 1 }, { t: 'degraus', len: 30, alt: 0.3, sobe: 2 }, { t: 'livre', len: 26, sobe: -7 }, { t: 'banhado', len: 46, fundo: 0.42, w: 0.8 }, { t: 'livre', len: 24, sobe: -1 }, { t: 'rio', len: 34, fundo: 1 }, { t: 'livre', len: 30, sobe: 4 }, { t: 'costela', len: 36, alt: 0.18 }, { t: 'livre', len: 22, sobe: 1 }, { t: 'areiao', len: 80, w: 0.98, fundo: 0.34, sobe: 3 }, { t: 'livre', len: 24, sobe: -4 }, { t: 'rio', len: 28, fundo: 0.8 }, { t: 'livre', len: 26, sobe: 3 }, { t: 'areiao', len: 44, w: 0.96, fundo: 0.3, sobe: 6 }, { t: 'livre', len: 50, sobe: 1 },
+      { t: 'livre', len: 36, sobe: 1 }, { t: 'areiao', len: 64, w: 0.94, fundo: 0.32, sobe: 1 }, { t: 'livre', len: 26, sobe: 2 }, { t: 'vocoroca', len: 40, fundo: 0.55, larg: 0.9, volta: 9, sobe: 4 }, { t: 'livre', len: 22, sobe: -2 }, { t: 'areiao', len: 40, w: 0.9, fundo: 0.26, sobe: 6 }, { t: 'livre', len: 20, sobe: 1 }, { t: 'degraus', len: 30, alt: 0.7, sobe: 2, clareira: true }, { t: 'livre', len: 26, sobe: -7 }, { t: 'banhado', len: 46, fundo: 0.42, w: 0.8 }, { t: 'livre', len: 24, sobe: -1 }, { t: 'rio', len: 34, fundo: 1 }, { t: 'livre', len: 30, sobe: 4 }, { t: 'costela', len: 36, alt: 0.18 }, { t: 'livre', len: 22, sobe: 1 }, { t: 'areiao', len: 80, w: 0.98, fundo: 0.34, sobe: 3 }, { t: 'livre', len: 24, sobe: -4 }, { t: 'rio', len: 28, fundo: 0.8 }, { t: 'livre', len: 26, sobe: 3 }, { t: 'areiao', len: 44, w: 0.96, fundo: 0.3, sobe: 6 }, { t: 'livre', len: 50, sobe: 1 },
+    ],
+  },
+  // ---- Só Monstro: sem trator. Lama de mais de um metro, onde só pneu de 38 a 42 com eixo pesado alcança o fundo firme. Atolou, acabou
+  {
+    uf: 'SC', id: 'lameirao', nome: 'Lameirão da Gincana', nivel: 'Só Monstro', monstro: true, semente: 251, premio: 22000, km: 40, estrelas: 24,
+    desc: 'O buraco em que os jipeiros medem força. Lama que cobre pneu de 35 e nenhum trator para puxar.',
+    clima: 'neblina', molhado: 0.5, regos: 0.6, fundoRego: 0.17, curva: 0.4, mata: { araucaria: 0.45, folhosa: 0.4, xaxim: 0.15 }, pocas: 1.4, fundoPoca: 0.2, raizes: 0.4, pedra: 0.2, capim: 0.4,
+    lados: [0.1, 0], medalhas: [115, 150, 205],
+    secoes: [
+      { t: 'livre', len: 34, sobe: 0 },
+      { t: 'ovos', len: 24, fundo: 0.45, sobe: 0 },
+      { t: 'livre', len: 22, sobe: 0 },
+      { t: 'atoleiro', len: 30, fundo: 1.1, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true },
+      { t: 'livre', len: 24, sobe: 2 },
+      { t: 'melado', len: 38, fundo: 0.4, w: 0.92, larg: 6, sabao: 0.42, sobe: 8 },
+      { t: 'livre', len: 22, sobe: 0 },
+      { t: 'cava', len: 34, fundo: 0.6, w: 0.85, parede: 2.2, sobe: -4 },
+      { t: 'livre', len: 24, sobe: -3 },
+      { t: 'atoleiro', len: 34, fundo: 1.2, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true },
+      { t: 'livre', len: 26, sobe: 1 },
+    ],
+  },
+  {
+    uf: 'MG', id: 'escadaria', nome: 'Escadaria do Garimpo', nivel: 'Só Monstro', monstro: true, semente: 263, premio: 24000, km: 66, estrelas: 27, fim: 'Venda',
+    desc: 'Degraus de pedra na altura do para-choque e, no pé da serra, a lama funda da lavra velha. Sem trator.',
+    campo: true, capao: 0.3, palha: true, troca: { araucaria: 'folhosa', folhosa: 'folhosa', xaxim: 'moita' }, mata: { araucaria: 0, folhosa: 1, xaxim: 0 }, ipe: 0.16, ipeCor: 'amarelo', cupim: 5, raizes: 0, solo: 'minerio', clima: 'cerrado', molhado: 0.16, regos: 0.6, fundoRego: 0.18, curva: 0.4, pocas: 0.6, pedra: 1, capim: 0.3, lados: [0.2, -0.1], medalhas: [150, 195, 265],
+    secoes: [
+      { t: 'livre', len: 34, sobe: 1 }, { t: 'degraus', len: 30, alt: 0.8, sobe: 2, clareira: true }, { t: 'livre', len: 24, sobe: -2 }, { t: 'atoleiro', len: 30, fundo: 1.1, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 24, sobe: 2 }, { t: 'matacoes', len: 26, alt: 0.9, sobe: 1 }, { t: 'livre', len: 22, sobe: -2 },
+      { t: 'cava', len: 32, fundo: 0.6, w: 0.85, parede: 2.4, sobe: 3 }, { t: 'livre', len: 22, sobe: 1 }, { t: 'degraus', len: 30, alt: 0.95, sobe: 2, clareira: true }, { t: 'livre', len: 26, sobe: 0 },
+    ],
+  },
+  {
+    uf: 'AM', id: 'perdida', nome: 'Estrada Perdida', nivel: 'Só Monstro', monstro: true, semente: 277, premio: 28000, km: 420, estrelas: 30, fim: 'Flutuante',
+    desc: 'O pedaço da BR que a floresta engoliu. Três poços de mais de um metro, igarapé fundo e ninguém para resgatar.',
+    amazonia: true, troca: { araucaria: 'castanheira', folhosa: 'alta', xaxim: 'acai' }, mata: { araucaria: 0.05, folhosa: 0.75, xaxim: 0.2 }, plano: true, fauna: ['arara', 'preguica'], raizes: 0.8, pedra: 0, solo: 'amarela', clima: 'neblina', molhado: 0.5, regos: 0.7, fundoRego: 0.17, curva: 0.35, pocas: 1.6, fundoPoca: 0.18, capim: 0.4, lados: [0, 0], medalhas: [135, 175, 245],
+    secoes: [
+      { t: 'livre', len: 34, sobe: 0 }, { t: 'atoleiro', len: 28, fundo: 1.05, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 26, sobe: 0 }, { t: 'ovos', len: 26, fundo: 0.48, sobe: 0 }, { t: 'livre', len: 22, sobe: 0 }, { t: 'rio', len: 34, fundo: 1.05 }, { t: 'livre', len: 26, sobe: 0 }, { t: 'atoleiro', len: 32, fundo: 1.15, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true },
+      { t: 'livre', len: 24, sobe: 0 }, { t: 'melado', len: 34, fundo: 0.4, w: 0.94, larg: 6, sabao: 0.42, sobe: 7 }, { t: 'livre', len: 24, sobe: -5 }, { t: 'atoleiro', len: 36, fundo: 1.25, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 26, sobe: 0 },
     ],
   },
 ];

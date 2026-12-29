@@ -6,7 +6,8 @@ import { monta, montagemOriginal } from '../js/pecas.js';
 import { Terreno } from '../js/terreno.js';
 import { Jipe } from '../js/fisica.js';
 
-export function pilota(def, esp, { marcha = 'baixa', murcho = true, guincho = true, embalo = 1, log = false } = {}) {
+export function pilota(def, esp, { marcha = 'baixa', murcho = true, guincho = true, embalo = 1, log = false, umavez = false, trator = 0 } = {}) { // trator: quantos resgates valem, e o trator devolve para antes do obstáculo
+  const emb0 = embalo;
   const t = new Terreno(def), j = new Jipe(esp, t); j.poe(t.largada - 6);
   for (let k = 0; k < 200; k++) j.anda(1 / 60, { gas: 0, re: 0, vira: 0 });
   j.marcha = marcha; j.libras = !murcho ? 32 : esp.bead ? 10 : 18;
@@ -24,7 +25,8 @@ export function pilota(def, esp, { marcha = 'baixa', murcho = true, guincho = tr
     if (j.quebras.length > nq) { nq = j.quebras.length; onde.push('!' + j.quebras.at(-1)); if (nq > 1) preso = 13; }
     if (j.guincho && j.frente > 1.8 && t.trecho(j.p[2] - 2).t === 'livre') { if ((livre += 1 / 60) > 1) { j.guincho = null; livre = 0; } } else livre = 0; // saiu do barro: solta o cabo
     if (preso > 3 && guincho && !j.guincho && usos < 60) { if (j.engata()) { usos++; onde.push(tr[0] + Math.round(j.p[2])); preso = 0; } }
-    if (preso > 12) { resets++; onde.push('R' + tr[0] + Math.round(j.p[2])); j.poe(j.p[2] + (resets > 2 ? 6 : 3)); preso = 0; j.conserta(); if (resets > 14) break; }
+    if (preso > 12 && trator) { resets++; const s = t.trecho(j.p[2]); onde.push('R' + tr[0] + Math.round(j.p[2])); if (resets > trator) break; const z = s.t === 'livre' ? j.p[2] - 4 : s.z0 - 7; j.poe(Math.max(t.largada, z)); zmax = z; preso = 0; nq = 0; j.conserta(); T += 60; embalo = emb0 * [1, 1.25, 0.8, 1.5][resets % 4]; }
+    if (preso > 12) { resets++; onde.push('R' + tr[0] + Math.round(j.p[2])); j.poe(j.p[2] + (resets > 2 ? 6 : 3)); preso = 0; j.conserta(); if (umavez || resets > 14) break; }
     if (log && Math.round(T * 60) % 60 === 0) console.log(T.toFixed(0), tr, 'z', j.p[2].toFixed(1), 'v', j.frente.toFixed(1), 'fundo', j.rodas.map(r => r.fundo.toFixed(2)).join(' '), 'pan', j.pancou.toFixed(2), 'g', j.g, 'rpm', j.giro.toFixed(0), 'T', j.temp.toFixed(0), 'x', (j.p[0]-t.centro(j.p[2])).toFixed(1), 'pat', j.patina.toFixed(1), 'up', j.Y[1].toFixed(2), 'y', (j.p[1] - t.altura(j.p[0], j.p[2])).toFixed(2));
   }
   return { fim: j.p[2] >= t.chegada, T: Math.round(T), z: Math.round(j.p[2]), de: Math.round(t.chegada), guincho: usos, resets, parou: Math.round(parou), bat: +j.bat.toFixed(2), onde: onde.join(' ') };

@@ -291,16 +291,16 @@ export class Mundo {
     };
     const AM = t.def.amazonia, rio = t.def.cha ? faz('#3a1a08', 0.8, '.07', '1.', 0.12) : t.def.cristal ? faz('#1fa596', 0.46, '.07', '1.', 0.09) : faz(AM ? '#1d160d' : '#4d5a48', AM ? 0.9 : 0.78, '.11', '1.', 0.16), poca = faz({ minerio: '#7a3420', roxa: '#6d3a24', preta: '#4a4236', amarela: '#86603a', areia: '#8a7657' }[t.def.solo] || '#7a4c2c', 0.82, '.006', '1.6', 0.03);
     const barrenta = t.trechos.some(s => s.agua) && faz({ minerio: '#6b2f1d', roxa: '#5c3220', preta: '#3d3830', amarela: '#765231' }[t.def.solo] || '#6a4529', 0.94, '.012', '1.1', 0.05);
-    const tira = (z0, z1, y, l0, l1, mat) => {
+    const tira = (z0, z1, y, l0, l1, mat, cru) => {
       const dz = l1 - l0 > 60 ? 1.2 : 0.6, N = Math.max(2, Math.ceil((z1 - z0) / dz)), us = []; for (let u = l0; u < l1; u += Math.max(0.5, (Math.abs(u) - 8) * 0.45)) us.push(u); us.push(l1);
       const p = [], uv = [], no = [], ix = [], f = [], K = us.length;
-      for (let i = 0; i <= N; i++) { const z = lerp(z0, z1, i / N), c = t.centro(z); us.forEach((l, k) => { const x = c + l; p.push(x, y, z); uv.push(x / 5, z / 5); no.push(0, 1, 0); f.push(Math.max(0, Math.min(12, (y - t.altura(x, z) + 0.015) / 0.12))); if (i < N && k < K - 1) { const a = i * K + k; ix.push(a, a + K, a + 1, a + 1, a + K, a + K + 1); } }); }
+      for (let i = 0; i <= N; i++) { const z = lerp(z0, z1, i / N), c = t.centro(z); us.forEach((l, k) => { const x = c + l; p.push(x, y, z); uv.push(x / 5, z / 5); no.push(0, 1, 0); const q = (y - t.altura(x, z) + 0.015) / 0.12; cru?.push(q); f.push(Math.max(0, Math.min(12, q))); if (i < N && k < K - 1) { const a = i * K + k; ix.push(a, a + K, a + 1, a + 1, a + K, a + K + 1); } }); }
       const g = this.guarda(new THREE.BufferGeometry()); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(no, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('fundo', new THREE.Float32BufferAttribute(f, 1)); g.setIndex(ix);
-      const me = new THREE.Mesh(g, mat); me.receiveShadow = true; me.renderOrder = 2; this.cena.add(me);
+      const me = new THREE.Mesh(g, mat); me.receiveShadow = true; me.renderOrder = 2; this.cena.add(me); return me;
     };
     const corrente = t.def.cha ? faz('#4a1d06', 0.78, '.13', '.9', 0.1) : faz('#4a6258', 0.42, '.13', '.9', 0.13), brejo = (t.def.varzea || t.trechos.some(s => s.t === 'ponte')) && faz(AM ? '#17120b' : t.def.solo === 'preta' ? '#4c5340' : '#3f4430', AM ? 0.88 : 0.62, '.008', '1.4', 0.035), lagoa = t.areia && faz(t.def.cristal ? '#1b9c98' : '#4aa79c', t.def.cristal ? 0.6 : 0.7, '.02', '1.', 0.07); if (t.def.praia) this.#mar();
     if (t.def.cristal || t.def.salina) this.#cristal();
-    for (const a of t.aguas) if (a.fonte) continue; else if (a.lagoa) tira(a.z0, a.z1, a.y, -44, 44, lagoa); else if (a.barrenta) tira(a.z0, a.z1, a.y, a.lado - a.larg, a.lado + a.larg, barrenta); else if (a.larg) tira(a.z0, a.z1, a.y, -a.larg, a.larg, a.brejo ? brejo : corrente); else if (!a.mar) tira(a.z0, a.z1, a.y, a.vala ? -9 : t.def.canion ? -9 : -148, a.vala ? 9 : 148, a.vala ? poca : rio);
+    for (const a of t.aguas) if (a.fonte) continue; else if (a.lagoa) tira(a.z0, a.z1, a.y, -44, 44, lagoa); else if (a.barrenta) tira(a.z0, a.z1, a.y, a.lado - a.larg, a.lado + a.larg, barrenta); else if (a.larg) tira(a.z0, a.z1, a.y, -a.larg, a.larg, a.brejo ? brejo : corrente); else if (!a.mar && (this.enche = tira(a.z0, a.z1, a.y, a.vala ? -9 : t.def.canion ? -9 : -148, a.vala ? 9 : 148, a.vala ? poca : rio, a.sobe ? a.cru = [] : null)) && a.sobe) a.malha = this.enche;
     for (const a of t.pocas) tira(a.z0 - 3, a.z1 + 3, a.y, a.lado - a.larg / 2, a.lado + a.larg / 2, poca);
   }
 
@@ -595,14 +595,17 @@ export class Mundo {
   }
 
   // o tempo vira durante a trilha: céu, sol, neblina e chão vão mudando aos poucos
+  // rio subindo (evento enchente): dy = quanto acima do normal
+  sobeRio(a, y0) { const dy = a.y - y0, f = a.malha.geometry.attributes.fundo; a.malha.position.y = dy; for (let k = 0; k < a.cru.length; k++) f.array[k] = Math.max(0, Math.min(12, a.cru[k] + dy / 0.12)); f.needsUpdate = true; }
   vira(nome) {
-    const c = this.clima, a = nome === 'limpa' ? c : nome === 'fumaca' ? { ...c, meio: '#c9b394', baixo: '#c9a77e', neblina: '#c2a27c', forca: c.forca * 0.72, perto: 9, longe: 95 } : nome === 'chuva' ? { ...CLIMAS.chuva, perto: 12, longe: Math.min(c.longe, 115) } : { ...c, topo: '#a9b4b8', meio: '#bcc5c6', baixo: '#c6cdcc', neblina: '#bfc8c8', sol: '#e4e6e0', forca: c.forca * 0.3, perto: 3, longe: 38, nuvem: 1, exp: c.exp * 0.96 }, u = this.ceu.material.uniforms, f = this.cena.fog;
-    this.virando = { k: 0, dura: nome === 'fumaca' || nome === 'limpa' ? 5 : nome === 'chuva' ? 16 : 13, chuva: nome === 'chuva', de: { cor: ['a', 'b', 'c', 's', 'f'].map(q => u[q].value.clone()), n: u.n.value, perto: f.near, longe: f.far, forca: this.sol.intensity, exp: this.exp ?? c.exp, molha: this.molha.value, umido: this.umido.value }, para: { cor: [a.topo, a.meio, a.baixo, a.sol, a.neblina].map(K), n: a.nuvem, perto: a.perto, longe: a.longe, forca: a.forca, exp: a.exp } };
+    const c = this.clima, a = nome === 'limpa' ? c : nome === 'fumaca' ? { ...c, meio: '#c9b394', baixo: '#c9a77e', neblina: '#c2a27c', forca: c.forca * 0.72, perto: 9, longe: 95 } : nome === 'chuva' ? { ...CLIMAS.chuva, perto: 12, longe: Math.min(c.longe, 115) } : nome === 'noite' ? { ...CLIMAS.noite, longe: Math.min(c.longe, 120) } : { ...c, topo: '#a9b4b8', meio: '#bcc5c6', baixo: '#c6cdcc', neblina: '#bfc8c8', sol: '#e4e6e0', forca: c.forca * 0.3, perto: 3, longe: 38, nuvem: 1, exp: c.exp * 0.96 }, u = this.ceu.material.uniforms, f = this.cena.fog;
+    this.virando = { k: 0, dura: nome === 'fumaca' || nome === 'limpa' ? 5 : nome === 'chuva' ? 16 : nome === 'noite' ? 42 : 13, noite: nome === 'noite', luz: this.cena.environmentIntensity, chuva: nome === 'chuva', de: { cor: ['a', 'b', 'c', 's', 'f'].map(q => u[q].value.clone()), n: u.n.value, perto: f.near, longe: f.far, forca: this.sol.intensity, exp: this.exp ?? c.exp, molha: this.molha.value, umido: this.umido.value }, para: { cor: [a.topo, a.meio, a.baixo, a.sol, a.neblina].map(K), n: a.nuvem, perto: a.perto, longe: a.longe, forca: a.forca, exp: a.exp } };
   }
   raio() { this.clarao = 1; }
   #tempoVira(dt) {
     const v = this.virando; v.k = Math.min(1, v.k + dt / v.dura); const q = passo(0, 1, v.k), { de, para } = v, u = this.ceu.material.uniforms; ['a', 'b', 'c', 's', 'f'].forEach((n, i) => u[n].value.lerpColors(de.cor[i], para.cor[i], q)); u.n.value = lerp(de.n, para.n, q);
     const f = this.cena.fog; f.color.copy(u.f.value); this.cena.background.copy(u.f.value); f.near = lerp(de.perto, para.perto, q); f.far = lerp(de.longe, para.longe, q); this.sol.color.copy(u.s.value); this.forca = lerp(de.forca, para.forca, q); this.sol.intensity = this.forca; this.exp = lerp(de.exp, para.exp, q);
+    if (v.noite) this.cena.environmentIntensity = v.luz * lerp(1, 0.16, passo(0, 1, v.k));
     if (v.chuva) { this.caiu.value = passo(0.35, 0.9, v.k); this.molha.value = lerp(de.molha, Math.max(de.molha, 0.35), passo(0.4, 1, v.k)); this.umido.value = lerp(de.umido, 0.6, passo(0.4, 1, v.k)); } if (v.k === 1) this.virando = null;
   }
 

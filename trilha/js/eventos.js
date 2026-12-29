@@ -1,5 +1,6 @@
 // Eventos de trilha: o que pode acontecer em cada lugar, sorteado a cada largada. Sem tela: só regras, para dar para testar fora do navegador.
 //   árvore caída (ou gigante, na Amazônia), barreira (deslizamento), porteira fechada, bicho na pista, areia nova na estrada, queimada, alguém atolado pedindo ajuda, chuvarada, cerração e vento de lado
+//   estes saem do desenho da trilha, sem precisar estar em LUGAR: caminhão atravessado, enchente no rio, bifurcação sem GPS, pedra rolando do barranco e noite caindo
 export const LUGAR = {
   rancho: 'porteira boi atolado chuvarada', nono: 'porteira boi arvore atolado chuvarada', cascata: 'arvore barreira atolado chuvarada', rio: 'arvore barreira atolado chuvarada', pedreira: 'arvore barreira atolado cerracao', serra: 'arvore barreira atolado cerracao', banhado: 'arvore atolado cerracao',
   corvo: 'boi barreira atolado cerracao', rastro: 'arvore atolado vento', rocinha: 'arvore barreira atolado',
@@ -37,24 +38,34 @@ export const LUGAR = {
   jari: 'gigante arvore onca atolado', mambucaba: 'arvore barreira atolado', graciosa: 'arvore barreira atolado', serrapelada: 'gigante onca atolado',
   mateiros: 'ema boi areial atolado', ferve: 'ema lobo areial queimada atolado', espirito: 'vento atolado', velha: 'ema lobo areial queimada atolado',
 };
-const BICHO = ['boi', 'bufalo', 'jacare', 'ovelha', 'capivara', 'onca', 'ema', 'lobo'], CEU = ['chuvarada', 'cerracao', 'vento', 'queimada'];
+const BICHO = ['boi', 'bufalo', 'jacare', 'ovelha', 'capivara', 'onca', 'ema', 'lobo'], CEU = ['chuvarada', 'cerracao', 'vento', 'queimada', 'noite'];
 // quanto o evento atrasa quem resolve sem enrolar: esse tempo entra na meta das medalhas
-export const FOLGA = { arvore: 22, gigante: 34, barreira: 8, porteira: 10, bicho: 9, atolado: 0, chuvarada: 20, cerracao: 10, vento: 4, areial: 9, queimada: 6 };
+export const FOLGA = { arvore: 22, gigante: 34, barreira: 8, porteira: 10, bicho: 9, atolado: 0, chuvarada: 20, cerracao: 10, vento: 4, areial: 9, queimada: 6, caminhao: 26, enchente: 25, bifurca: 12, rolando: 8, noite: 12 };
+// onde cada um cabe: s = trecho livre
+const CABE = { bifurca: s => s.len >= 26 && Math.abs(s.sobe || 0) < s.len * 0.15, caminhao: s => s.len >= 20, rolando: s => s.len >= 20 };
+export function doDesenho(def) {
+  if (def.areia) return ['noite']; const L = def.secoes.filter((s, k) => s.t === 'livre' && !s.curvas && !s.corte && Math.abs(s.sobe || 0) < s.len * 0.2 && k && k < def.secoes.length - 1), tem = (LUGAR[def.id] || '').split(' '), r = def.clima === 'noite' ? [] : ['noite'];
+  if (!def.canion && !def.aterro && !def.taipa && !def.asfalto && !def.arenal && def.solo !== 'areia' && L.some(CABE.bifurca)) r.push('bifurca'); if (L.some(CABE.caminhao)) r.push('caminhao'); if (def.secoes.some((s, k) => k > 1 && s.t === 'rio' && !s.varia) && !def.aterro) r.push('enchente'); if (tem.includes('barreira') && L.some(CABE.rolando)) r.push('rolando');
+  return r;
+}
 export const AJUDA = 45, SOCORRO = 120; // só para quem para e puxa o outro
 
 // devolve [{ t, z, l, bicho? }], cada um num trecho livre diferente, em ordem
 export function sorteia(def, { sorte = Math.random, calouro = false, forca = null, chamado = null } = {}) {
-  const pode = (LUGAR[def.id] || '').split(' ').filter(Boolean), PRE = def.areia ? 130 : 24; let z = PRE; const vagas = [];
-  for (const s of def.secoes) { if (s.t === 'livre' && s.len >= 18 && !s.curvas && !s.corte && Math.abs(s.sobe || 0) < s.len * 0.2 && z > PRE + 10) vagas.push([z, s.len]); z += s.len; } vagas.pop(); // a última é a chegada
+  const pode = [...(LUGAR[def.id] || '').split(' ').filter(Boolean), ...doDesenho(def)], PRE = def.areia ? 130 : 24; let z = PRE; const vagas = [];
+  for (const s of def.secoes) { if (s.t === 'livre' && s.len >= 18 && !s.curvas && !s.corte && Math.abs(s.sobe || 0) < s.len * 0.2 && z > PRE + 10) vagas.push([z, s.len, s]); z += s.len; } vagas.pop(); // a última é a chegada
   let quais = forca || (calouro ? pode.filter(t => t === 'porteira') : null);
   if (!quais) {
-    const n = (def.estrelas || 0) < 5 ? 1 + (sorte() < 0.55) : 2 + (sorte() < 0.45), mistura = pode.map(t => [sorte() + (t === 'atolado' ? 0.3 : 0), t]).sort((a, b) => a[0] - b[0]).map(q => q[1]); quais = [];
+    const n = (def.estrelas || 0) < 5 ? 1 + (sorte() < 0.65) : 2 + (sorte() < 0.6), mistura = pode.map(t => [sorte() + (t === 'atolado' || t === 'noite' || t === 'caminhao' ? 0.35 : ['enchente', 'bifurca', 'rolando'].includes(t) ? -0.1 : 0), t]).sort((a, b) => a[0] - b[0]).map(q => q[1]); quais = [];
     for (const t of mistura) if (quais.length < n && !(CEU.includes(t) && quais.some(q => CEU.includes(q))) && !(BICHO.includes(t) && quais.some(q => BICHO.includes(q)))) quais.push(t);
   }
   const sai = []; if (chamado) { // quem chamou fica no miolo da trilha, e o resto do caminho vem mais calmo
     quais = quais.filter(t => t !== 'atolado').slice(0, forca ? 9 : 1); if (!vagas.length) { let q = PRE; for (const s of def.secoes) { if (s.t === 'livre' && s.len >= 16 && q > PRE + 10) vagas.push([q, s.len]); q += s.len; } if (vagas.length > 1) vagas.pop(); }
     const n = vagas.length, k = n > 2 ? Math.round(n * (0.35 + sorte() * 0.35)) : n - 1; if (n) { const [z0, len] = vagas.splice(Math.min(n - 1, k), 1)[0]; sai.push({ t: 'socorro', ...chamado, z: z0 + len / 2 + 1, l: sorte() < 0.5 ? -1 : 1 }); } }
-  for (const t of quais) { if (!vagas.length) break;
+  for (const t of quais) {
+    if (t === 'enchente') { let q = PRE; const R = []; for (const s of def.secoes) { if (s.t === 'rio' && !s.varia && q > PRE + 20) R.push(q); q += s.len; } if (R.length) { const r = R[sorte() * R.length | 0]; sai.push({ t, z: r - 4, rio: r, l: sorte() < 0.5 ? -1 : 1 }); } continue; }
+    if (CABE[t]) { let l = vagas.filter(v => CABE[t](v[2] || {})); if (t === 'caminhao' && l.some(v => v[2].sobe > 1.5)) l = l.filter(v => v[2].sobe > 1.5); if (!l.length) continue; const v = l[sorte() * l.length | 0]; vagas.splice(vagas.indexOf(v), 1); sai.push({ t, z: v[0] + v[1] / 2 + (t === 'caminhao' ? 1 : 0), l: sorte() < 0.5 ? -1 : 1 }); continue; }
+    if (!vagas.length) break;
     // o céu muda na primeira metade, para a trilha sentir
     const L = CEU.includes(t) ? Math.max(1, Math.ceil(vagas.length / 2)) : vagas.length, [z0, len] = vagas.splice(sorte() * L | 0, 1)[0];
     sai.push({ t: BICHO.includes(t) ? 'bicho' : t, bicho: BICHO.includes(t) ? t : undefined, z: z0 + 11 + sorte() * Math.max(0, len - 19), l: sorte() < 0.5 ? -1 : 1 }); }

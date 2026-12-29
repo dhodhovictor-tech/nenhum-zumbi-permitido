@@ -202,10 +202,10 @@ export const JIPES = [
     vao: { c: 112, max: 118, kg: 540, larg: 84, cambio: 190 }, semRel: 37, pneuMax: 37, pneuCorte: 40, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['isb59'], cambio: ['re48'] },
   },
   {
-    id: 'daily', nome: 'Iveco Daily 4x4', base: 'Iveco Daily 55S17W 4x4, cabine simples e carroceria de alumínio, 2016', tipo: 'longo', carroceria: 'daily', aro: 16, roda: { des: 'daily', furos: 6, janelas: 10, tam: [0.05, 0.075] }, corRoda: '#b4b8ba', cor: '#dfe2e2', preco: 260000, gr: 2,
-    desc: 'Pneu 36, super-reduzida e bloqueio nas duas pontas, tudo de fábrica. Quem atravessa o mundo monta a casa em cima dela; na trilha apertada, cuidado com a altura.',
-    massa: 3380, entre: 3.05, bitola: 1.74, larg: 2.05, comp: 5.55, livre: 0.62, raio0: 0.4585, mola: 74000, boca: 1.05, alto: 0.19, esterco: 1.13, teto: 0.68, olho: [1.12, 0.62], folgaR: 0.014,
-    orig: { motor: 'f1c', cambio: 'zf6s400', caixa: 'bremach', dianteiro: 'carraro', traseiro: 'carraro', relacao: 4.88, pneu: 'xzl-361', bloqD: 'bl5', bloqT: 'bl5', embreagem: 'emb0', snorkel: 'sn1' },
+    id: 'daily', nome: 'Iveco Daily 4x4', base: 'Iveco Daily 55S17W 4x4, cabine simples e carroceria de alumínio, 2016', tipo: 'longo', carroceria: 'daily', aro: 17.5, roda: { des: 'daily', furos: 6, janelas: 10, tam: [0.05, 0.075] }, corRoda: '#b4b8ba', cor: '#dfe2e2', preco: 260000, gr: 2,
+    desc: 'Super-reduzida e bloqueio nas duas pontas, tudo de fábrica. O pneu original é misto, de estrada: para o barro pesado, o 36 militar é a primeira compra. Quem atravessa o mundo monta a casa em cima dela; na trilha apertada, cuidado com a altura.',
+    massa: 3330, entre: 3.05, bitola: 1.749, larg: 2.05, comp: 5.55, livre: 0.587, raio0: 0.4255, mola: 74000, boca: 1.017, alto: 0.193, esterco: 1.13, teto: 0.68, olho: [1.12, 0.62], folgaR: 0.047,
+    orig: { motor: 'f1c', cambio: 'zf6s400', caixa: 'bremach', dianteiro: 'carraro', traseiro: 'carraro', relacao: 4.88, pneu: 'com33', bloqD: 'bl5', bloqT: 'bl5', embreagem: 'emb0', snorkel: 'sn1' },
     vao: { c: 84, max: 94, kg: 420, larg: 78, cambio: 150 }, semRel: 38.5, pneuMax: 38.5, pneuCorte: 40, capota: 'te3', tetos: ['te0', 'te3'], direto: {},
   },
   {

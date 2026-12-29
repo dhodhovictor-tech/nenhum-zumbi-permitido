@@ -415,7 +415,8 @@ export class Terreno {
   }
 
   // terra que desceu do barranco: tapa um lado da estrada e deixa o outro
-  #monte(b, z, u) { const d = Math.abs(z - b.z + 0.8 * ruido(u / 1.7, b.z, 91)); if (d > 6) return 0; const s = u * b.l + 0.45 * ruido(z / 1.6, b.z, 92); return (1 - passo(1.6, 5.6, d)) * passo(-0.35, 3, s) * (1 - passo(6, 12, s)) * (0.88 + 0.16 * ruido(u / 1.1, z / 1.1, 93)); }
+  // terra caída não para em pé: a encosta do monte fica perto dos 37 graus de verdade
+  #monte(b, z, u) { const d = Math.abs(z - b.z + 0.8 * ruido(u / 1.7, b.z, 91)); if (d > 6.8) return 0; const s = u * b.l + 0.45 * ruido(z / 1.6, b.z, 92); return (1 - passo(1.4, 6.6, d)) * passo(-0.35, 3.8, s) * (1 - passo(6, 12, s)) * (0.88 + 0.16 * ruido(u / 1.1, z / 1.1, 93)); }
 
   // o que os eventos põem no caminho. obst = colunas que batem no jipe, como as árvores
   #eventos(S) {

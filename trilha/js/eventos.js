@@ -21,6 +21,20 @@ export const LUGAR = {
   foz: 'vento atolado', xingo: 'vento boi atolado', barriga: 'porteira boi atolado', saramem: 'vento atolado', angico: 'porteira boi atolado', betume: 'boi atolado',
   azul: 'porteira boi ema atolado queimada', bartolomeu: 'porteira boi atolado chuvarada', fercal: 'arvore barreira atolado', forte: 'jacare capivara atolado chuvarada', mamore: 'arvore gigante atolado chuvarada', linha: 'gigante boi atolado',
   geoglifos: 'porteira boi atolado chuvarada', xapuri: 'arvore gigante onca atolado chuvarada', feijo: 'gigante atolado', curiau: 'bufalo jacare atolado chuvarada', navio: 'arvore gigante barreira atolado chuvarada', oiapoque: 'gigante onca atolado',
+  // picadas.js
+  baturite: 'arvore barreira atolado chuvarada', ibiapaba: 'arvore barreira atolado', pauferro: 'arvore barreira atolado chuvarada', bananeiras: 'arvore barreira atolado',
+  triunfo: 'arvore barreira atolado chuvarada', murici: 'arvore barreira atolado chuvarada', itabaiana: 'arvore barreira atolado chuvarada', junco: 'arvore barreira atolado',
+  jussaral: 'arvore barreira atolado', coruripe: 'arvore barreira atolado', martins: 'porteira boi atolado', saotome: 'porteira boi atolado',
+  pedroii: 'porteira boi atolado', cabruca: 'arvore barreira atolado', conduru: 'arvore barreira atolado cerracao', mantiqueira: 'arvore barreira atolado',
+  brigadeiro: 'arvore barreira atolado cerracao', caparao: 'arvore barreira atolado', matilde: 'arvore barreira atolado cerracao', macae: 'arvore barreira atolado',
+  pamonha: 'arvore barreira atolado', maquine: 'arvore barreira atolado', rolante: 'arvore barreira atolado cerracao', bocaina: 'arvore atolado chuvarada cerracao',
+  tijucas: 'arvore atolado chuvarada', dourada: 'porteira boi arvore atolado chuvarada', caiapo: 'porteira boi arvore atolado', brazlandia: 'porteira boi arvore atolado chuvarada',
+  maranhao: 'porteira boi arvore atolado', guimaraes: 'porteira boi arvore atolado chuvarada', bodoquena: 'porteira boi arvore atolado chuvarada', maracaju: 'porteira boi arvore atolado',
+  lajeado: 'porteira boi arvore atolado chuvarada', mesas: 'porteira boi arvore atolado chuvarada', urucui: 'porteira boi arvore atolado', juina: 'gigante arvore onca atolado',
+  cantao: 'gigante arvore onca atolado', gurupi: 'gigante arvore onca atolado', croa: 'gigante arvore onca atolado chuvarada', jurua: 'gigante arvore onca atolado',
+  figueiredo: 'gigante arvore onca atolado chuvarada', purus: 'gigante arvore onca atolado', carajas: 'gigante arvore onca atolado chuvarada', machadinho: 'gigante arvore onca atolado chuvarada',
+  pacaas: 'gigante arvore onca atolado', caroebe: 'gigante arvore onca atolado chuvarada', mucajai: 'gigante arvore onca atolado', cupixi: 'gigante arvore onca atolado',
+  jari: 'gigante arvore onca atolado', mambucaba: 'arvore barreira atolado', graciosa: 'arvore barreira atolado', serrapelada: 'gigante onca atolado',
   mateiros: 'ema boi areial atolado', ferve: 'ema lobo areial queimada atolado', espirito: 'vento atolado', velha: 'ema lobo areial queimada atolado',
 };
 const BICHO = ['boi', 'bufalo', 'jacare', 'ovelha', 'capivara', 'onca', 'ema', 'lobo'], CEU = ['chuvarada', 'cerracao', 'vento', 'queimada'];
@@ -31,7 +45,7 @@ export const AJUDA = 45; // só para quem para e puxa o outro
 // devolve [{ t, z, l, bicho? }], cada um num trecho livre diferente, em ordem
 export function sorteia(def, { sorte = Math.random, calouro = false, forca = null } = {}) {
   const pode = (LUGAR[def.id] || '').split(' ').filter(Boolean), PRE = def.areia ? 130 : 24; let z = PRE; const vagas = [];
-  for (const s of def.secoes) { if (s.t === 'livre' && s.len >= 18 && !s.curvas && !s.corte && z > PRE + 10) vagas.push([z, s.len]); z += s.len; } vagas.pop(); // a última é a chegada
+  for (const s of def.secoes) { if (s.t === 'livre' && s.len >= 18 && !s.curvas && !s.corte && Math.abs(s.sobe || 0) < s.len * 0.2 && z > PRE + 10) vagas.push([z, s.len]); z += s.len; } vagas.pop(); // a última é a chegada
   let quais = forca || (calouro ? pode.filter(t => t === 'porteira') : null);
   if (!quais) {
     const n = (def.estrelas || 0) < 5 ? 1 + (sorte() < 0.55) : 2 + (sorte() < 0.45), mistura = pode.map(t => [sorte() + (t === 'atolado' ? 0.3 : 0), t]).sort((a, b) => a[0] - b[0]).map(q => q[1]); quais = [];

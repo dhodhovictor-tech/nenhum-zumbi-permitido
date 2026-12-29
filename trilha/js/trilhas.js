@@ -32,6 +32,9 @@
 //   calcada   calçamento antigo            { len, alt, falta (0 a 1, pedras que sumiram), limo, sobe }
 //   tocos     pinus cortado                { len, alt, sobe }
 //   cava      estrada afundada no barranco { len, parede (m), fundo (m da rodeira), w, sobe }
+//   facao     valas fundas que serpenteiam { len, fundo (m), parede (m do barranco), torto (m que um lado afunda mais), w, volta, sobe }
+//   lamacal   atoleiro na subida         { len, fundo (m), w, larg, sabao, passo (m do patamar), sobe }: negativo desce
+// fechada: 0 a 1: picada estreita, barranco de terra dos dois lados e mato encostado.
 //   ponte     tabuado com buraco           { len, furo (m) }
 //   concreto  placa de concreto da serra, com mureta à direita { len, sobe }: só com concreto: true na trilha
 //   gelo      água congelada na pista      { len, liso (0 a 0,8), falha (-1 a 1: quanto maior, menos placa), sobe }: só com geada: true na trilha
@@ -52,6 +55,7 @@
 // marcos: [[peça, ponto de 0 a 1, lado]] põe na beira uma peça de lugares.js: 'loco', 'vagoes' (batem), 'oca', 'cruzes', 'zero' (Marco Zero e a linha do Equador), 'roda' e 'quadro' (geoglifos).
 // farolMar: farol tombado dentro do mar. lago: represa no fundo do cânion. torreDigital: a torre de Brasília no horizonte. forte: a muralha depois da chegada. trilhos: dormente e trilho velho. seringa: seringueira riscada. lavoura: 'arroz' precisa de aterro. fauna: 'bufalo'.
 // granito: true espalha lajedo e pedra grande pela beira. salinas, farol, dromedarios e pico são enfeites.
+import { PICADAS } from './picadas.js'; // as trilhas fechadas e duras, duas por estado
 export const TRILHAS = [
   {
     uf: 'SC', id: 'rancho', nome: 'Estrada do Rancho', nivel: 'Leve', semente: 7, premio: 1200, km: 12, estrelas: 0,
@@ -1118,9 +1122,10 @@ export const TRILHAS = [
     ],
   },
 ];
+for (const p of PICADAS) TRILHAS.splice(TRILHAS.findLastIndex(t => t.uf === p.uf) + 1, 0, p); // cada uma entra depois das do seu estado
 
 export const NOMES = {
   atoleiro: 'Atoleiro', melado: 'Ladeira de barro', rio: 'Rio', pedras: 'Pedras', valeta: 'Valeta',
-  duna: 'Duna', areiao: 'Areião', lagoa: 'Lagoa', lateral: 'Inclinação', troncos: 'Troncos', degraus: 'Degraus', ovos: 'Caixa de ovos', pinguela: 'Pinguela', lajedo: 'Lajedo', matacoes: 'Matacões', laje: 'Laje de pedra', cascalho: 'Cascalho', vocoroca: 'Voçoroca', calcada: 'Calçamento', tocos: 'Tocos', cava: 'Cava', ponte: 'Ponte', leito: 'Leito do rio', banhado: 'Banhado', asfalto: 'Asfalto velho', costela: 'Costela de vaca',
+  duna: 'Duna', areiao: 'Areião', lagoa: 'Lagoa', lateral: 'Inclinação', troncos: 'Troncos', degraus: 'Degraus', ovos: 'Caixa de ovos', pinguela: 'Pinguela', lajedo: 'Lajedo', matacoes: 'Matacões', laje: 'Laje de pedra', cascalho: 'Cascalho', vocoroca: 'Voçoroca', calcada: 'Calçamento', tocos: 'Tocos', cava: 'Cava', facao: 'Facão', lamacal: 'Atoleiro na subida', ponte: 'Ponte', leito: 'Leito do rio', banhado: 'Banhado', asfalto: 'Asfalto velho', costela: 'Costela de vaca',
 };
 

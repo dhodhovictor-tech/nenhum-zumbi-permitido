@@ -2,7 +2,7 @@
 //   node trilha/teste/arremesso.mjs parte/partes [pasta do jogo] [tipos] [veiculos] [trilhas] [quantos piores mostrar]
 const [,, pp = '0/1', pasta, tipos, veics = 'f75:0,troller:2,hilux30:2,f4000:1,u1300:2,engesa:3', trs, top = '8'] = process.argv, R = (pasta || new URL('..', import.meta.url).pathname) + '/', [parte, partes] = pp.split('/').map(Number);
 const { JIPES } = await import(R + 'js/jipes.js'), { monta, montagemOriginal } = await import(R + 'js/pecas.js'), { Terreno } = await import(R + 'js/terreno.js'), { Jipe } = await import(R + 'js/fisica.js'), { TRILHAS } = await import(R + 'js/trilhas.js'), { receita } = await import('./receitas.mjs');
-const T0 = Date.now(), LIM = +(process.env.LIM || 100) * 1000, QUAIS = (tipos || 'ovos,cava,corte,barreira,paredao,degraus,valeta,vocoroca,matacoes,lateral,pedras').split(','), soma = {}, piores = []; let casos = 0, faltou = 0, k = 0;
+const T0 = Date.now(), LIM = +(process.env.LIM || 100) * 1000, QUAIS = (tipos || 'ovos,cava,facao,lamacal,corte,barreira,paredao,degraus,valeta,vocoroca,matacoes,lateral,pedras').split(','), soma = {}, piores = []; let casos = 0, faltou = 0, k = 0;
 const V = veics.split(',').map(q => { const [id, n] = q.split(':'), b = JIPES.find(j => j.id === id); return { id: q, e: monta(b, +n ? receita(b, +n) : montagemOriginal(b)) }; });
 for (const def of TRILHAS) {
   if (trs && !trs.split(',').includes(def.id)) continue; if (k++ % partes !== parte) continue;

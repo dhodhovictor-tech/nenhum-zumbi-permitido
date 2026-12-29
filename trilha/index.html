@@ -29,6 +29,7 @@
     <button id="abreLoja"><b>Loja</b><span></span></button>
     <button id="abreOf"><b>Oficina</b><span></span></button>
   </nav>
+  <div id="extras"><button data-cheia hidden>Tela cheia</button><button id="abreCod">Levar meu progresso</button></div>
 </main>
 
 <section id="mapa" aria-label="Mapa do Brasil" hidden>
@@ -66,6 +67,7 @@
     <button id="bPausa" class="mini" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.500 5H17v14h-3.500z"/></svg></button>
     <div id="rota" aria-hidden="true"><svg id="morro" viewBox="0 0 300 40" preserveAspectRatio="none"></svg><i id="feito"></i><b id="eu"></b></div>
     <output id="tempo">0:00</output>
+    <button data-cheia class="mini" aria-label="Tela cheia" hidden><svg viewBox="0 0 24 24"><path d="M4 4h6v2.500H6.500V10H4zM14 4h6v6h-2.500V6.500H14zM4 14h2.500v3.500H10V20H4zM17.500 14H20v6h-6v-2.500h3.500z"/></svg></button>
   </div>
   <p id="fala" aria-live="polite"></p>
   <div id="painel">
@@ -78,12 +80,13 @@
     <button id="bGuincho"><kbd>G</kbd><b>Guincho</b><span>pronto</span></button>
     <button id="bMarcha"><kbd>Q</kbd><b>Tração</b><span>4x4 alta</span></button>
     <button id="bTrava"><kbd>B</kbd><b>Bloqueio</b><span>solto</span></button>
-    <button id="bCaixa"><kbd>T</kbd><b>Câmbio</b><span>automático</span></button>
+    <button id="bCaixa" class="extra"><kbd>T</kbd><b>Câmbio</b><span>automático</span></button>
     <button id="bPneu"><kbd>E</kbd><b>Pneu</b><span>32 libras</span></button>
     <button id="bPrancha" hidden><kbd>F</kbd><b>Pranchas</b><span>pôr</span></button>
-    <button id="bHilift" hidden><kbd>V</kbd><b>Hi-Lift</b><span>calçar</span></button>
-    <button id="bVolta"><kbd>R</kbd><b>Resgate</b><span>+1 min</span></button>
-    <button id="bCam"><kbd>C</kbd><b>Câmera</b><span>perto</span></button>
+    <button id="bHilift" class="extra" hidden><kbd>V</kbd><b>Hi-Lift</b><span>calçar</span></button>
+    <button id="bVolta" class="extra"><kbd>R</kbd><b>Resgate</b><span>+1 min</span></button>
+    <button id="bCam" class="extra"><kbd>C</kbd><b>Câmera</b><span>perto</span></button>
+    <button id="bMais" aria-expanded="false"><b>Mais</b><span>abrir</span></button>
   </div>
   <div id="toque">
     <div id="volante" aria-label="Direção: arraste para os lados"><i></i><svg viewBox="0 0 200 60"><path d="M30 14 12 30l18 16M170 14l18 16-18 16"/></svg></div>
@@ -105,6 +108,15 @@
   </div>
   <p id="teclas">W A S D ou setas para dirigir, espaço para o freio de mão, H para a buzina, arraste o mouse para olhar em volta. Controle também funciona.</p>
   <div class="linha"><button class="forte" id="cont">Continuar</button><button id="denovo">Recomeçar</button><button id="somb">Som: ligado</button><button id="sair">Sair para o menu</button></div>
+</dialog>
+
+<dialog id="codigo">
+  <h2>Levar meu progresso</h2>
+  <p>Dinheiro, jipes, peças e medalhas ficam guardados só neste aparelho e neste endereço. Copie o código daqui e cole na mesma tela do outro lugar.</p>
+  <label for="codTexto">Código</label>
+  <textarea id="codTexto" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+  <p id="codDiz" role="status"></p>
+  <div class="linha"><button class="forte" id="codCopia">Copiar o meu</button><button id="codLimpa">Colar outro</button><button id="codTraz" hidden>Usar este código</button><button id="codSai">Fechar</button></div>
 </dialog>
 
 <dialog id="fim">

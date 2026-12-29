@@ -89,7 +89,8 @@ export class Mundo {
   }
 
   #chao() {
-    const { t } = this, { n, m, U, C } = t, LIN = 90; this.LIN = LIN; this.pedacos = [];
+    const { t } = this, { n, m, U, C } = t, LIN = 90; this.LIN = LIN; // 90 divide por 2 e por 3: os pedaços de longe pulam linhas e as bordas ainda casam
+    this.pedacos = [];
     const T = texturas().solo;
     const mat = this.guarda(new THREE.MeshStandardMaterial({ roughness: 0.95, envMapIntensity: 0.8 })), molha = { value: t.def.clima === 'chuva' ? 0.35 : t.def.clima === 'neblina' ? 0.12 : 0 };
     // tipo = quanto há de barro, pedra, mato e marca de pneu em cada vértice; a textura decide quem aparece em cada pixel pela altura
@@ -140,6 +141,8 @@ export class Mundo {
     mat.customProgramCacheKey = () => 'chao' + (t.areia ? 'a' : t.def.granito ? 'g' : t.def.seco ? 's' : '') + (t.def.basalto ? 'b' : '') + (t.def.quartzito ? 'q' : '') + (t.def.pinus ? 'p' : t.def.palha ? 'h' : t.def.campo ? 'c' : '') + (t.def.solo || '');
     const ix = []; for (let i = 0; i < LIN; i++) for (let j = 0; j < m - 1; j++) { const a = i * m + j; ix.push(a, a + m, a + 1, a + 1, a + m, a + m + 1); }
     const indice = new THREE.BufferAttribute(new Uint16Array(ix), 1);
+    const pula = s => { const o = []; for (let i = 0; i < LIN; i += s) for (let j = 0; j < m - 1; j++) { const a = i * m + j, b = a + s * m; o.push(a, b, a + 1, a + 1, b, b + 1); } return new THREE.BufferAttribute(new Uint16Array(o), 1); };
+    this.indices = this.leve ? [indice, pula(2), pula(3)] : null;
     for (let i0 = 0; i0 < n - 1; i0 += LIN) {
       const nl = Math.min(LIN, n - 1 - i0) + 1, N = nl * m, g = this.guarda(new THREE.BufferGeometry());
       const p = new Float32Array(N * 3);
@@ -147,7 +150,7 @@ export class Mundo {
       const at = (a, s) => { const b = new THREE.BufferAttribute(a, s); b.setUsage(THREE.DynamicDrawUsage); return b; };
       g.setAttribute('position', at(p, 3)); g.setAttribute('normal', at(new Float32Array(N * 3), 3)); g.setAttribute('tom', at(new Float32Array(N * 3), 3)); g.setAttribute('tipo', at(new Float32Array(N * 4), 4));
       if (nl === LIN + 1) g.setIndex(indice); else g.setIndex(ix.slice(0, (nl - 1) * (m - 1) * 6));
-      const q = { g, i0, nl }; this.pedacos.push(q); this.#pinta(q, 0, nl - 1); g.computeBoundingSphere();
+      const q = { g, i0, nl, meio: (i0 + LIN / 2) * DZ, nivel: 0 }; this.pedacos.push(q); this.#pinta(q, 0, nl - 1); g.computeBoundingSphere();
       const me = new THREE.Mesh(g, mat); me.receiveShadow = true; this.cena.add(me);
     }
   }
@@ -459,6 +462,7 @@ export class Mundo {
     this.sol.target.position.set(x, alvo.y, z); this.sol.position.set(x, alvo.y, z).addScaledVector(this.dirSol, 60);
     const L = this.clima.longe + 30; for (const m of this.moitas) m.im.visible = Math.abs(m.z - cam.position.z) < (m.baixo ? Math.min(L, 70) : L);
     for (const m of this.rochas) m.im.visible = Math.abs(m.z - cam.position.z) < (m.miuda ? 45 : L);
+    if (this.indices) for (const q of this.pedacos) if (q.nl === this.LIN + 1) { const d = Math.abs(q.meio - cam.position.z), k = d < 45 ? 0 : d < 85 ? 1 : 2; if (k !== q.nivel) { q.nivel = k; q.g.setIndex(this.indices[k]); } }
     this.atualizaChao();
   }
 }

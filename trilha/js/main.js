@@ -99,6 +99,7 @@ function desenhaMenu() {
   S('abreLoja', d.livre ? 'No modo livre tudo já é seu' : 'Jipes, peças e acessórios', !meu); $('abreLoja').disabled = $('ofLoja').hidden = d.livre; $('abreOf').disabled = !meu;
   S('abreOf', d.livre ? 'Monte com qualquer peça' : n ? `Montar e ver o galpão: ${n} ${n > 1 ? 'peças guardadas' : 'peça guardada'}` : 'Montar e ver o galpão'); desenhaMapa();
 }
+let semCheia = false; // quem saiu da tela cheia não é posto de volta à força
 const espera = f => { $('carga').classList.remove('sai'); setTimeout(() => { f(); render.compile(mundo.cena, cam); $('carga').classList.add('sai'); }, 40); };
 $('menu').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; som.liga();
@@ -110,7 +111,7 @@ $('mapa').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; som.liga(); if (b.id === 'mpSai') { vai('menu'); $('abreMapa').focus(); return; }
   if (b.dataset.t) { escolha.trilha = b.dataset.t; guarda.poe('escolha', escolha); desenhaMapa(); document.querySelector(`#trilhas [data-t="${b.dataset.t}"]`)?.focus({ preventScroll: true }); }
   if (b.id === 'largar' && !oficina.meu(base)) return vai('loja', 'jipes');
-  if (b.id === 'largar') { guarda.poe('escolha', escolha); if (def.id === escolha.trilha && !terreno.usado) comeca(); else espera(() => { abreTrilha(); comeca(); }); }
+  if (b.id === 'largar') { if (ehToque && !semCheia) cheia(true); guarda.poe('escolha', escolha); if (def.id === escolha.trilha && !terreno.usado) comeca(); else espera(() => { abreTrilha(); comeca(); }); }
 });
 addEventListener('keydown', e => { if (e.code !== 'Escape' || estado !== 'menu') return; if (naOficina()) vai('menu'); else if (!$('mapa').hidden) $('mpSai').click(); });
 let rotaE = () => 0;
@@ -126,7 +127,7 @@ function comeca() {
   if (terreno.usado) abreTrilha(); abreJipe(); terreno.usado = true;
   camModo = camModo === 2 ? 0 : camModo; posiciona(); modelo.suj.value = modelo.sujRoda.value = 0;
   corrida = { t: 0, multa: 0, guinchos: 0, resgates: 0, quebras: 0, partes: [], furos: 0, tombo: 0, pedido: pedidos()[def.id], nq: 0, np: 0, arvores: 0, volta: terreno.largada - 1, preso: 0, dito: {}, ocupado: 0, valendo: false };
-  $('mapa').hidden = true; document.body.className = 'jogo' + (ehToque ? ' toque' : '') + (jipe.manual ? ' manual' : ''); $('bTrava').hidden = !(esp.blD.liga || esp.blT.liga); $('bPrancha').hidden = !esp.prancha; $('bHilift').hidden = !esp.hilift; tiraPranchas(); estado = 'jogo'; solta(); atualizaFerr();
+  $('mapa').hidden = true; document.body.className = 'jogo' + (ehToque ? ' toque' : '') + (jipe.manual ? ' manual' : ''); $('bTrava').hidden = !(esp.blD.liga || esp.blT.liga); $('bPrancha').hidden = !esp.prancha; $('bHilift').hidden = !esp.hilift; tiraPranchas(); mais(false); estado = 'jogo'; solta(); atualizaFerr();
   fala((ehToque ? 'Bora! Arraste o volante e pise no gás.' : 'Bora! W acelera, A e D viram.') + (corrida.pedido ? ` Encomenda: ${corrida.pedido.t}.` : ''), corrida.pedido ? 7 : 5);
 }
 function menu() { estado = 'menu'; jipe.guincho = null; $('pausa').close(); $('fim').close(); document.body.className = 'menu'; espera(() => { abreTrilha(); abreJipe(); posiciona(); desenhaMenu(); }); }
@@ -193,7 +194,9 @@ function atualizaFerr() {
   p('bTrava', jipe.trava ? 'travado' : 'solto', jipe.trava); p('bCaixa', jipe.manual ? 'manual' : 'automático', jipe.manual);
   p('bPneu', corrida.ocupado ? '…' : jipe.pneuFora ? 'consertar' : jipe.libras + ' libras', jipe.libras < 30); $('bPneu').classList.toggle('chama', jipe.pneuFora); p('bCam', CAMS[camModo].nome);
 }
-for (const [i, f] of [['bGuincho', guincho], ['bMarcha', marcha], ['bPneu', pneu], ['bPrancha', prancha], ['bHilift', hilift], ['bTrava', trava], ['bCaixa', manual], ['bVolta', resgate], ['bCam', camera]]) $(i).onclick = e => { f(); e.currentTarget.blur(); };
+for (const [i, f] of [['bGuincho', guincho], ['bMarcha', marcha], ['bPneu', pneu], ['bPrancha', prancha], ['bHilift', hilift], ['bTrava', trava], ['bCaixa', manual], ['bVolta', resgate], ['bCam', camera]]) $(i).onclick = e => { f(); e.currentTarget.blur(); if (i !== 'bCam') mais(false); };
+function mais(on) { $('ferr').classList.toggle('aberto', on); $('bMais').setAttribute('aria-expanded', on); $('bMais').querySelector('span').textContent = on ? 'fechar' : 'abrir'; }
+$('bMais').onclick = e => { mais(!$('ferr').classList.contains('aberto')); e.currentTarget.blur(); };
 
 // ---- o Zequinha dá as dicas --------------------------------------------------
 let falaFim = 0; function fala(t, s = 4) { $('fala').textContent = t; $('fala').classList.add('on'); falaFim = performance.now() + s * 1000; }
@@ -297,8 +300,32 @@ function painel() {
   const a = lim(jipe.rodas.reduce((s, r) => s + r.fundo, 0) / 4 / 0.55 * 0.8 + jipe.pancou * 0.4, 0, 1); $('nivel').style.width = a * 100 + '%'; $('nivel').className = a > 0.6 ? 'alto' : '';
   const f = lim((jipe.p[2] - terreno.largada) / (terreno.chegada - terreno.largada), 0, 1) * 100; $('feito').style.clipPath = `inset(0 ${100 - f}% 0 0)`; $('eu').style.left = f + '%'; $('eu').style.top = rotaE(f / 100) * 100 + '%'; $('tempo').textContent = relogio(corrida.t + corrida.multa);
 }
-function tamanho() { const w = innerWidth, h = innerHeight; render.setPixelRatio(escala); render.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 72 : 58; cam.updateProjectionMatrix(); }
+function tamanho() { const w = innerWidth, h = innerHeight; render.setPixelRatio(escala); render.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 72 : 58 - 8 * lim((w / h - 1.8) / 0.4, 0, 1); cam.updateProjectionMatrix(); }
 addEventListener('resize', tamanho);
+
+// ---- tela cheia: só onde o navegador deixa; instalado na tela inicial já abre cheio -------------
+const podeCheia = document.fullscreenEnabled && !matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
+async function cheia(on) {
+  if (!podeCheia || on === !!document.fullscreenElement) return;
+  try { if (on) { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); await screen.orientation?.lock?.('landscape'); } else await document.exitFullscreen(); } catch {}
+}
+for (const b of document.querySelectorAll('[data-cheia]')) { b.hidden = !podeCheia; b.addEventListener('click', e => { e.stopPropagation(); semCheia = !!document.fullscreenElement; cheia(!semCheia); b.blur(); }); }
+document.addEventListener('fullscreenchange', () => { const on = !!document.fullscreenElement; document.querySelector('#extras [data-cheia]').textContent = on ? 'Sair da tela cheia' : 'Tela cheia'; tamanho(); });
+
+// ---- levar o progresso para outro endereço ou aparelho ------------------------------------------
+{
+  const T = $('codTexto'), diz = t => { $('codDiz').textContent = t; }, MARCA = 'BARRO1.';
+  const meu = () => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('barro.')) o[k] = localStorage.getItem(k); } return MARCA + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))); };
+  const abre = cola => { T.readOnly = !cola; $('codTraz').hidden = !cola; $('codLimpa').hidden = cola; $('codCopia').hidden = cola; diz(cola ? 'O código colado troca todo o progresso que está aqui.' : ''); try { T.value = cola ? '' : meu(); } catch { diz('Este navegador não deixou ler o progresso guardado.'); } if (cola) T.focus(); };
+  $('abreCod').onclick = () => { abre(false); $('codigo').showModal(); }; $('codSai').onclick = () => $('codigo').close(); $('codLimpa').onclick = () => abre(true);
+  $('codCopia').onclick = async () => { try { await navigator.clipboard.writeText(T.value); } catch { T.focus(); T.select(); if (!document.execCommand('copy')) { diz('Não deu para copiar sozinho. Segure o dedo no código e escolha Copiar.'); return; } } diz('Copiado. Agora abra o jogo no outro lugar, toque em "Levar meu progresso" e em "Colar outro".'); };
+  $('codTraz').onclick = () => {
+    let o; try { const t = T.value.replace(/\s/g, ''); if (!t.startsWith(MARCA)) throw 0; o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.slice(MARCA.length)), c => c.charCodeAt(0)))); const v = Object.entries(o); if (!v.length || v.some(([k, x]) => !k.startsWith('barro.') || typeof x !== 'string')) throw 0; for (const [, x] of v) JSON.parse(x); }
+    catch { diz('Esse código está incompleto. Copie de novo, inteiro, do começo ao fim.'); return; }
+    try { for (const k of Object.keys(localStorage)) if (k.startsWith('barro.')) localStorage.removeItem(k); for (const k in o) localStorage.setItem(k, o[k]); } catch { diz('Este navegador não deixou guardar o progresso.'); return; }
+    location.reload();
+  };
+}
 
 let vez = false, antes = performance.now(), media = 16, ajuste = performance.now() + 4000, tinhaGuincho = false, lentos = 0;
 function quadro(agora) {

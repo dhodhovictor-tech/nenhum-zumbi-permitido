@@ -102,7 +102,7 @@ export function faz(x, tarefa) {
   const s = x.est, q = tarefa.id, g = tarefa.gamb ? 0.55 : 0; if (!tarefa.pode) return false; x.horas -= tarefa.h; x.caixa -= tarefa.preco; if (tarefa.com === 'kit') x.pecas[tarefa.k]--; x.feito.push(tarefa.nome);
   if (q === 'furo') { x.furos = 0; return true; } if (q === 'revisao') { s.dano = s.dano.map((v, i) => s.cedeu[i] + (v - s.cedeu[i]) * 0.35); s.rodas.forEach(r => { r[1] *= 0.35; }); s.amassou *= 0.35; s.raspou *= 0.35; if (s.junta < 1) s.junta *= 0.35; x.feito.push('revisao'); return true; }
   s.quebras = s.quebras.filter(a => a !== q); const ei = /traseir/.test(q) ? 1 : 0;
-  if (/semieixo|homocin/.test(q)) for (const i of ei ? [2, 3] : [0, 1]) s.rodas[i] = [false, g];
+  if (/semieixo|homocin/.test(q)) { const n = s.rodas.length / 2; for (let i = 0; i < n; i++) s.rodas[i + ei * n] = [false, g]; }
   else if (/amortecedor|coilover|mola|braço|ponta de eixo/.test(q)) { if (!s.quebras.some(a => /amortecedor|coilover|mola|braço/.test(a) && /traseir/.test(a) === !!ei)) { s.cedeu[ei] = 0; s.dano[ei] = g; } else s.cedeu[ei] = Math.min(s.cedeu[ei], 2); }
   else if (/direção/.test(q)) s.torta = 0; else if (/radiador/.test(q)) { s.furouRad = false; s.amassou = g; } else if (/cárter/.test(q)) { s.furouOleo = false; s.raspou = g; }
   else if (/junta|pist|biela/.test(q)) { if (!s.quebras.some(a => /junta|pist|biela/.test(a))) s.junta = g; }

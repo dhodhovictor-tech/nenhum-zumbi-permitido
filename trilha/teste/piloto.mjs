@@ -21,8 +21,8 @@ export function pilota(def, esp, { marcha = 'baixa', murcho = true, guincho = tr
     const tr = [3, t.areia ? 3 + j.frente * 1.6 : 3].map(d => t.trecho(j.p[2] + d).t).reduce((a, b) => b === 'rio' || b === 'lagoa' ? b : a), sg = t.trecho(j.p[2] + 3), v0 = tr === 'melado' ? (sg.sobe > 0 ? 7.5 : 2.6) * embalo : t.areia && (tr === 'livre' || tr === 'lateral') ? 12 :  { livre: 6.5, atoleiro: 7.5, rio: 3.2, pedras: 2.2, valeta: 3.4, lateral: 4, troncos: 3, pinguela: 3, ovos: 2, gelo: 2.6, concreto: 6, degraus: 2.2, duna: 13, areiao: 11, lagoa: 5, lajedo: 3.4, matacoes: 1.7, laje: 2.6, leito: 2.6, banhado: 7.5, cascalho: 4.2, vocoroca: 2.6, calcada: 3.2, tocos: 2.4, cava: 5, facao: 4.2, lamacal: 7.5, ponte: 2.6, asfalto: 4.5, costela: 3, ...(t.arenal ? { areiao: 6.5, banhado: 6 } : {}) }[tr] * embalo;
     const vq = esp.cam && cot ? Math.min(v0, 1.9) : v0; // caminhão faz cotovelo devagar
     const gas = Math.max(0, Math.min(1, (vq - j.frente) * 0.7));
-    // cotovelo apertado para caminhão: ré com o volante ao contrário e tenta de novo
-    if (esp.cam && cot && preso > 1.2 && !re && manobras < 24) { re = 2.6; manobras++; } if (re > 0) { re -= 1 / 60; anda({ gas: 0, re: j.frente < -1.6 ? 0 : 0.8, vira: Math.atan2(l, f) > 0 ? -1 : 1 }); T += 1 / 60; if (re <= 0) { re = 0; preso = -4; } continue; }
+    // cotovelo apertado para caminhão, ou 8x8 atravessado na estrada: ré com o volante ao contrário e tenta de novo
+    if (esp.cam && (cot || esp.eixos && Math.abs(l) > f * 0.25) && preso > 1.2 && !re && manobras < 24) { re = 2.6; manobras++; } if (re > 0) { re -= 1 / 60; anda({ gas: 0, re: j.frente < -1.6 ? 0 : 0.8, vira: Math.atan2(l, f) > 0 ? -1 : 1 }); T += 1 / 60; if (re <= 0) { re = 0; preso = -4; } continue; }
     anda({ gas, re: j.frente > vq + 1.2 && (!t.areia || tr === 'rio' || tr === 'lagoa') ? 0.6 : 0, vira: Math.max(-1, Math.min(1, Math.atan2(l, f) * 2.2)) }); T += 1 / 60;
     if (marca && j.p[2] > (marca.at(-1)?.[0] ?? 0) + 1) marca.push([j.p[2], T]);
     if (!j.p.every(Number.isFinite)) throw Error('NaN em ' + T);

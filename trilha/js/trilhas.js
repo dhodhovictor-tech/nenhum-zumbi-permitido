@@ -56,6 +56,7 @@
 // farolMar: farol tombado dentro do mar. lago: represa no fundo do cânion. torreDigital: a torre de Brasília no horizonte. forte: a muralha depois da chegada. trilhos: dormente e trilho velho. seringa: seringueira riscada. lavoura: 'arroz' precisa de aterro. fauna: 'bufalo'.
 // granito: true espalha lajedo e pedra grande pela beira. salinas, farol, dromedarios e pico são enfeites.
 import { PICADAS } from './picadas.js'; // as trilhas fechadas e duras, duas por estado
+import { LARGAS } from './largas.js'; // as estradas de obra, onde caminhão 8x8 cabe
 export const TRILHAS = [
   {
     uf: 'SC', id: 'rancho', nome: 'Estrada do Rancho', nivel: 'Leve', semente: 7, premio: 1200, km: 12, estrelas: 0,
@@ -1122,7 +1123,7 @@ export const TRILHAS = [
     ],
   },
 ];
-for (const p of PICADAS) TRILHAS.splice(TRILHAS.findLastIndex(t => t.uf === p.uf) + 1, 0, p); // cada uma entra depois das do seu estado
+for (const p of [...PICADAS, ...LARGAS]) TRILHAS.splice(TRILHAS.findLastIndex(t => t.uf === p.uf) + 1, 0, p); // cada uma entra depois das do seu estado
 
 export const NOMES = {
   atoleiro: 'Atoleiro', melado: 'Ladeira de barro', rio: 'Rio', pedras: 'Pedras', valeta: 'Valeta',

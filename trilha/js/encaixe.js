@@ -32,7 +32,8 @@ export function confere(j, m) {
     if (j.unimog && ['cambio', 'caixa', 'dianteiro', 'traseiro'].includes(c)) nao([c], 'No Unimog o cardã corre dentro de um tubo que liga câmbio e eixo: o conjunto é um só, e só entra o do próprio modelo.'); }
   // Tatra: um tubo só vai de ponta a ponta, e câmbio, caixa e eixos são presos nele
   for (const c of ['cambio', 'caixa', 'dianteiro', 'traseiro']) if (!dir(c, m[c]) && (j.tubo || peca(c, m[c]).tubo)) nao([c], 'No Tatra não há chassi: câmbio, caixa e eixos são presos num tubo central. Só serve o conjunto dele, e só nele.');
-  if (pn.so && pn.so !== j.id) nao(['pneu'], 'Pneu de trator inteiro: só no Brucutu, que foi refeito em volta dele.');
+  if (pn.so && ![pn.so].flat().includes(j.id)) nao(['pneu'], pn.soDiz || 'Pneu de caminhão 8x8: sozinho ele pesa mais que o cubo dos outros aguenta. Só no Tatra 813 e no HEMTT.');
+  if (j.eixos) for (const c of ['dianteiro', 'traseiro']) if (!dir(c, m[c]) && !j.tubo) nao([c], 'No 8x8 são dois eixos em cada ponta, feitos em par: só serve o conjunto dele.'); else ; else for (const c of ['dianteiro', 'traseiro']) if (m[c] === 'oshk') nao([c], 'Eixo de caminhão 8x8: vem em par, com balancim, e não tem onde prender aqui.');
   // caminhonete pesada usa peça de ferro grosso, mas não a de caminhão de aro 20
   if (j.gr) { const kg = j.massa.toLocaleString('pt-BR');
     if (!dir('motor', M.id) && M.kgfm < 30) nao(['motor'], `${Math.round(M.kgfm)} kgfm não tira ${kg} kg do lugar.`);

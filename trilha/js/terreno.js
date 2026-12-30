@@ -75,7 +75,7 @@ export class Terreno {
       for (const s of T) if (s.curvas && z > s.z0 && z < s.z1) { const f = (z - s.z0) / s.len, k = passo(0, 0.07, f) * (1 - passo(0.93, 1, f)); g = lerp(g, 1.5 * Math.tanh(2.6 * Math.sin(Math.PI * s.curvas * f)) * (hash(s.z0 | 0, 47, S) < 0.5 ? -1 : 1), k); } // cotovelos de serra: a estrada vai e volta na encosta
       c += g * DZ; const co = this.cos[i] = 1 / Math.sqrt(1 + g * g);
       this.E[i] = E0[i] + ruido(z / 23, 11, S) * 0.5 + ruido(z / 9, 1, S) * 0.2 + ruido(z / 4.2, 2, S) * 0.06; if (def.aterro) this.E[i] = E0[i] + ruido(z / 23, 11, S) * 0.14 + ruido(z / 4.2, 2, S) * 0.05;
-      let hw = (1.72 + 0.36 * ruido(z / 13, 5, S) + 0.25 * ruido(z / 5, 15, S)) * (1 - 0.12 * (def.fechada || 0));
+      let hw = (1.72 + 0.36 * ruido(z / 13, 5, S) + 0.25 * ruido(z / 5, 15, S)) * (1 - 0.12 * (def.fechada || 0)) * (def.larga ? 1.58 : 1);
       for (const s of T) if (s.clareira) hw = lerp(hw, 8.4 + 0.5 * ruido(z / 6, 16, S), passo(s.z0 - 12, s.z0 + 1, z) * (1 - passo(s.z1 - 1, s.z1 + 12, z))); else if (s.t === 'atoleiro' || s.t === 'melado' || s.t === 'lamacal') hw = lerp(hw, s.larg / 2 + 0.5 + Math.abs(s.lado || 0) + 0.4 * ruido(z / 6, 16, S), passo(s.z0 - 9, s.z0 + 3, z) * (1 - passo(s.z1 - 3, s.z1 + 9, z)));
       for (const s of T) if (s.t === 'asfalto' || s.t === 'concreto') hw = lerp(hw, 2.9 + 0.2 * ruido(z / 7, 16, S), passo(s.z0 - 9, s.z0 + 2, z) * (1 - passo(s.z1 - 2, s.z1 + 9, z)));
       for (const s of T) if (s.t === 'banhado' || s.t === 'leito') hw = lerp(hw, 3 + 0.5 * ruido(z / 7, 16, S), passo(s.z0 - 9, s.z0 + 3, z) * (1 - passo(s.z1 - 3, s.z1 + 9, z)));
@@ -173,7 +173,7 @@ export class Terreno {
         const out = a - hw;
         let fr = 0.045 + 0.06 * passo(-0.2, 0.7, ruido(z / 8, 17, S)) + 0.12 * Math.min(0.3, rampa), w = def.molhado + 0.16 * ruido(x / 3, z / 5, S + 4), mud = 0;
         // fundo das rodeiras
-        const rod = Math.exp(-(((a - 0.72) / 0.24) ** 2));
+        const rod = def.larga ? 1.5 * Math.exp(-(((a - 0.98) / 0.34) ** 2)) : Math.exp(-(((a - 0.72) / 0.24) ** 2)); // estrada de obra: rodeira de caminhão, mais aberta e mais funda
         let h = E + ruido(x / 1.3, z / 1.7, S + 1) * 0.035 + (a < hw ? 0.05 * (1 - (a / hw) ** 2) : 0) + 0.06 * ruido(z / 6, 18, S) * u / 1.5;
         if (t.t === 'valeta') {
           const k = passo(t.z0, t.z0 + 6, z) * (1 - passo(t.z1 - 5, t.z1, z));

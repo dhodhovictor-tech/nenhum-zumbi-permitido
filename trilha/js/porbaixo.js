@@ -6,6 +6,7 @@ import { Kit } from './kit.js';
 import { EIXO, bola, bolaPresa } from './eixos.js';
 import { turbos } from './turbos.js';
 import { peca } from './pecas.js';
+import { tandem } from './tandem.js';
 
 const V = Math.PI * 2, X = [1, 0, 0], Z = [0, 0, 1], cima = new THREE.Vector3(0, 1, 0);
 const ALUMINIO = ['suz5', 'r72', 'eaton2405', 'eaton2305a', 'eaton2305c', 'eaton2305m', 'r380', 'g52', 'v5mt1', 'mt82', 'v5m31', 'r151f', 'fs6r31', 'r5m21', '6r80', '6l50', 'v4a5a', 'v6awh', 'a750f', 're5r05', 're7r01', 'zf420', 'zf542', 'ba75', 'aw4', 'ax15', 're48', 'rfe68', 'zf6s400', 'zf850', 'vaz5'];
@@ -15,6 +16,7 @@ export class PorBaixo {
     Object.assign(this, d); this.mod = mod; this.e = mod.e; this.lixo = mod.lixo; this.elos = []; this.molas = []; const e = this.e, m = e.m;
     this.Y = y => y - this.cgm; this.bw = e.bitola / 2; this.heli = [0, 1].map(k => e.molas === 'heli' || (e.molas === 'mista' && !k)); this.cl = m.amortecedor === 'am3';
     this.ids = [m.dianteiro, m.traseiro]; this.aro = Math.min((e.pn.aro || 16) * 0.0127, e.raio * 0.62); this.sobe = [0, 1].map(k => EIXO[this.ids[k]]?.portal ? peca(k ? 'traseiro' : 'dianteiro', this.ids[k]).sobe : 0);
+    if (e.eixos) return void tandem(this); // 8x8: tudo desenhado à parte
     this.ind = [!!e.ifs, !!e.irs]; this.fixo(); this.eixos = [0, 1].map(k => { const g = this.ind[k] ? this.miolo(k) : this.carcaca(k), q = this.malha(g); return q; }); this.freios(); this.suspensao(); for (const k of [0, 1]) if (this.ind[k]) this.independente(k); this.direcao(); this.cardas();
   }
   malha(g, onde = this.mod.corpo, mat = this.mod.mKit) { this.lixo.push(g); const m = new THREE.Mesh(g, mat); m.receiveShadow = m.userData.fina = true; onde.add(m); return m; }
@@ -113,7 +115,7 @@ export class PorBaixo {
         else { K.cx([x - 0.07, 0, 0], [0.04, 0.2, 0.07], 'fundido', 0.014); for (const v of [-1, 1]) K.cx([x - 0.09, v * 0.102, 0], [0.06, 0.03, 0.06], 'fundido', 0.01); }
         K.cx([x - 0.1, -0.035, -0.08], [0.03, 0.028, 0.17], 'fundidoE', 0.008, [0, 0.12, 0]); K.esf([x - 0.11, -0.035, -0.16], 0.021, 'acoE', [1, 1, 1], 14); }
       return K.fim(); });
-    this.lixo.push(...this.mfreio); this.mod.rodas.forEach((g, i) => { const m = new THREE.Mesh(this.mfreio[i >> 1], this.mod.mKit); m.receiveShadow = m.userData.fina = true; if (i % 2) m.scale.x = -1; g.add(m); });
+    this.lixo.push(...this.mfreio); this.mod.rodas.forEach((g, i) => { const m = new THREE.Mesh(this.mfreio[this.e.eixos ? +(this.e.eixos[i >> 1] < 0) : i >> 1], this.mod.mKit); m.receiveShadow = m.userData.fina = true; if (i % 2) m.scale.x = -1; g.add(m); });
   }
 
   // ---- peças que ligam dois pontos e se mexem: { m, a, b } com a e b vindo de funções
@@ -174,9 +176,9 @@ export class PorBaixo {
     if (!hid && !e.ifs) { const a = this.liso(0.42, Yc - 0.085, F - 0.24), D = new Kit(), b = ponta(0), q = b(), Ld = 0.62; D.cil([0, 0.03, 0], [0, Ld - 0.03, 0], 0.0145, 'acoE', 12); for (const y of [0, Ld]) D.esf([0, y, 0], 0.021, 'acoE', [1, 1, 1], 12); const m = this.malha(D.fim()); this.elos.push({ m, a, b: () => { const p = ponta(1)(); return new THREE.Vector3(p.x + 0.34, p.y + 0.02, p.z + 0.02); }, escala: Ld }); const S = new Kit(), am = e.m.amortecedor; S.cil([0, 0, 0], [0, 0.22, 0], 0.022, am === 'am0' ? 'preto' : am === 'am1' ? 'amarelo' : 'vermelho', 16); S.cil([0, 0.22, 0], [0, 0.42, 0], 0.007, 'cromo', 8); this.elo(this.malha(S.fim()), this.noEixo(0, -0.3, this.sobe[0] + 0.02, -0.12), () => { const p = ponta(0)(); p.x -= 0.32; p.y += 0.035; return p; }); }
   }
   // ---- cardãs: cruzeta nas pontas, luva deslizante e, com lift alto, junta dupla na caixa
-  cardas() {
+  cardas(lista, grosso = 1) {
     const lift = ['al4', 'al6'].includes(this.e.m.altura), junta = () => { const K = new Kit(), forte = this.e.m.semieixo === 'se1'; K.torno([[-0.016, 0], [-0.016, 0.046], [-0.004, 0.046], [0, 0.036]], [0, 0, 0], [0, 1, 0], 'acoE', 18); for (const q of [-1, 1]) { K.cx([q * 0.028, 0.022, 0], [0.012, 0.055, 0.036], 'fundido', 0.004); K.cx([0, 0.058, q * 0.028], [0.036, 0.055, 0.012], 'fundido', 0.004); } K.cil([-0.038, 0.04, 0], [0.038, 0.04, 0], 0.0115, forte ? 'zinco' : 'aco', 12); K.cil([0, 0.04, -0.038], [0, 0.04, 0.038], 0.0115, forte ? 'zinco' : 'aco', 12); K.cil([0, 0.08, 0], [0, 0.1, 0], 0.034, 'fundido', 16); return K.fim(); }, tubo = () => { const K = new Kit(); K.cil([0, 0, 0], [0, 1, 0], 0.029, 'chassi', 20); return K.fim(); }, luva = () => { const K = new Kit(); if (lift) { for (const q of [-1, 1]) { K.cx([q * 0.03, 0.115, 0], [0.012, 0.06, 0.04], 'fundido', 0.004); } K.cx([0, 0.085, 0], [0.08, 0.02, 0.08], 'fundidoE', 0.008); K.cil([-0.04, 0.125, 0], [0.04, 0.125, 0], 0.0115, 'aco', 12); K.cil([0, 0.15, 0], [0, 0.18, 0], 0.033, 'fundido', 16); } K.torno([...Array(11)].map((_, i) => [0.18 + i * 0.009, 0.033 + (i % 2) * 0.007]), [0, 0, 0], [0, 1, 0], 'borracha', 16, 1.2); K.cil([0, 0.275, 0], [0, 0.31, 0], 0.036, 'acoE', 18); return K.fim(); };
-    const gj = junta(), gt = tubo(), gl = luva(); this.cd = [0, 1].map(k => ({ a: new THREE.Vector3(this.saida[0], this.saida[1], this.saida[2] + (k ? -0.19 : 0.19)), b: this.noEixo(k, ...this.bico[k]), j0: this.malha(gj), j1: this.malha(gj), t: this.malha(gt), l: this.malha(gl) })); if (this.e.so2) for (const k of ['j0', 'j1', 't', 'l']) { this.cd[0][k].visible = false; if (this.A.atras) this.cd[1][k].visible = false; }
+    const gj = junta(), gt = tubo(), gl = luva(); if (lista) { for (const g of [gj, gl]) g.scale(grosso, 1, grosso); gt.scale(grosso, 1, grosso); this.cd = lista.map(([a, b]) => ({ a, b, j0: this.malha(gj), j1: this.malha(gj), t: this.malha(gt), l: this.malha(gl) })); return; } this.cd = [0, 1].map(k => ({ a: new THREE.Vector3(this.saida[0], this.saida[1], this.saida[2] + (k ? -0.19 : 0.19)), b: this.noEixo(k, ...this.bico[k]), j0: this.malha(gj), j1: this.malha(gj), t: this.malha(gt), l: this.malha(gl) })); if (this.e.so2) for (const k of ['j0', 'j1', 't', 'l']) { this.cd[0][k].visible = false; if (this.A.atras) this.cd[1][k].visible = false; }
   }
 
   mostra() {
@@ -185,6 +187,6 @@ export class PorBaixo {
     this.molas.forEach((m, i) => { if (!m) return; const k = i >> 1, s = i % 2 ? -1 : 1, a = this.eixos[k], y = a.position.y + s * 0.42 * Math.tan(a.rotation.z) + this.sobe[k]; m.position.set(s * 0.42, 0, a.position.z); if (this.heli[k]) { const b = y + (this.e.m.altura === 'al2' ? 0.088 : 0.052), t = this.yo + 0.062; m.position.y = b; m.morphTargetInfluences[0] = Math.max(0.05, t - b); } else { const r = (EIXO[this.ids[k]] || EIXO.dana44).r, b = y - r - (this.e.m.altura === 'al2' ? 0.04 : 0.004); m.position.y = b; m.rotation.z = a.rotation.z * 0.5; m.morphTargetInfluences[0] = this.yo - (this.e.m.altura === 'al2' ? 0.05 : 0) - 0.012 - b; } });
     for (const l of this.elos) { const a = l.a(), b = l.b(), d = tmp.copy(b).sub(a), L = d.length() || 1; l.m.position.copy(a); d.divideScalar(L); if (l.plano) l.m.rotation.set(0, l.plano > 0 ? 0 : Math.PI, Math.atan2(d.y, Math.abs(d.x)) - Math.PI / 2, 'YXZ'); else l.m.quaternion.setFromUnitVectors(cima, d); if (l.escala) l.m.scale.y = L / l.escala; }
     for (const c of this.coil) { const a = c.a(), b = c.b(), d = b.clone().sub(a), L = d.length(); d.divideScalar(L); c.w.quaternion.setFromUnitVectors(cima, d); c.w.position.copy(a).addScaledVector(d, this.Lc * 0.64); c.w.morphTargetInfluences[0] = Math.max(0.05, L - this.Lc * 0.64 - 0.036); }
-    for (const c of this.cd) { const b = c.b(), d = b.clone().sub(c.a), L = d.length(); d.divideScalar(L); Q.setFromUnitVectors(cima, d); for (const m of [c.j0, c.t, c.l]) m.quaternion.copy(Q); c.j0.position.copy(c.a); c.l.position.copy(c.a); c.t.position.copy(c.a).addScaledVector(d, 0.09); c.t.scale.y = Math.max(0.05, L - 0.18); c.j1.quaternion.setFromUnitVectors(cima, d.clone().negate()); c.j1.position.copy(b); }
+    for (const c of this.cd) { const a = c.a.isVector3 ? c.a : c.a(), b = c.b(), d = b.clone().sub(a), L = d.length(); d.divideScalar(L); Q.setFromUnitVectors(cima, d); for (const m of [c.j0, c.t, c.l]) m.quaternion.copy(Q); c.j0.position.copy(a); c.l.position.copy(a); c.t.position.copy(a).addScaledVector(d, 0.09); c.t.scale.y = Math.max(0.05, L - 0.18); c.j1.quaternion.setFromUnitVectors(cima, d.clone().negate()); c.j1.position.copy(b); }
   }
 }

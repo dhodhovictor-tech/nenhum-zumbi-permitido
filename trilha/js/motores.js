@@ -72,6 +72,8 @@ export const RONCO = {
   bf6l913: { inj: 'direta', voz: ['obra', 0.86], bate: 1.35, bloco: 860, tubo: 44, abafa: 860, rouco: 0.34, manco: 0.12, valv: 0.36, engr: [27, 0.09], helice: [11, 0.42], adm: [120, 0.35], turbo: [1700, 1.5], vol: 1.12 }, // Deutz a ar: sem água para abafar, martela seco com a ventoinha uivando
   c7: { inj: 'rail', voz: ['obra', 1], bate: 0.95, bloco: 720, tubo: 36, abafa: 600, rouco: 0.2, manco: 0.05, valv: 0.2, engr: [33, 0.09], helice: [9, 0.18], adm: [110, 0.35], turbo: [1950, 2.0], vol: 1.1 },
   om366a: { inj: 'direta', voz: ['obra', 0.92], bate: 1.2, bloco: 700, tubo: 42, abafa: 700, rouco: 0.28, manco: 0.1, valv: 0.22, engr: [29, 0.1], helice: [8, 0.2], adm: [118, 0.35], turbo: [1600, 1.7], vol: 1.1 },
+  t930: { inj: 'direta', voz: ['seco', 0.72], bate: 1.2, bloco: 640, tubo: 40, abafa: 900, rouco: 0.34, manco: 0.09, valv: 0.34, engr: [31, 0.1], helice: [13, 0.46], adm: [110, 0.45], vol: 1.14 }, // V12 a ar: seis tiros por volta e as duas ventoinhas uivando
+  d8v92: { inj: 'direta', voz: ['v8', 1.04], bate: 1.05, bloco: 820, tubo: 62, abafa: 1050, rouco: 0.42, manco: 0.07, valv: 0.24, engr: [41, 0.16], helice: [9, 0.16], adm: [150, 0.35], turbo: [1750, 1.9], vol: 1.14 }, // Detroit de dois tempos: explode o dobro de vezes, parece que está sempre no fundo
   c4btaa: { inj: 'direta', voz: ['obra', 0.88], bate: 1.35, bloco: 720, tubo: 50, abafa: 620, rouco: 0.26, manco: 0.22, valv: 0.28, engr: [27, 0.12], helice: [7, 0.18], adm: [130, 0.3], turbo: [1750, 1.5], vol: 1.08 },
   isbe39: { inj: 'rail', voz: ['obra', 1.05], bate: 1, bloco: 960, tubo: 47, abafa: 780, rouco: 0.26, manco: 0.1, valv: 0.26, engr: [33, 0.1], helice: [9, 0.14], adm: [145, 0.35], turbo: [1900, 1.7], vol: 1.05 }, // MaxPower: marreta mais fina e turbina presente
   mwm412: { inj: 'rail', voz: ['obra', 0.82], bate: 1.18, bloco: 670, tubo: 45, abafa: 520, rouco: 0.2, manco: 0.2, valv: 0.36, engr: [31, 0.14], helice: [8, 0.2], adm: [118, 0.35], turbo: [1550, 1.3], vol: 1.08 }, // três válvulas por panela, engrenagem de trator
@@ -148,7 +150,7 @@ function voltaG(M, p, giro, carga, corte, taxa) {
 // Uma volta emendável: ciclos inteiros de 720°. carga 1 = pé no fundo, 0 = pé fora.
 export function volta(M, p, giro, carga, corte, taxa = 32000) {
   if (!p.inj) return voltaG(M, p, giro, carga, corte, taxa);
-  const ciclos = Math.max(14, Math.round(2 * giro / 120)), n = Math.round(ciclos * 120 / giro * taxa), real = ciclos * 120 * taxa / n, T = n / ciclos, cil = M.cil, frac = real / corte;
+  const ciclos = Math.max(14, Math.round(2 * giro / 120)), n = Math.round(ciclos * 120 / giro * taxa), real = ciclos * 120 * taxa / n, T = n / ciclos, cil = M.cil * (M.dois ? 2 : 1), frac = real / corte;
   const r = sorteio(cil * 7919 + M.massa * 31 + Math.round(M.lenta) + (carga ? 1 : 0)), anel = i => ((i % n) + n) % n, parado = Math.max(0, 1 - (real / M.lenta - 1) / 0.8); // parado: na lenta quem queima é a marcha lenta, mesmo com o pé fora
   const esc = new Float32Array(n), esc2 = p.bancos ? new Float32Array(n) : esc, adm = new Float32Array(n), met = new Float32Array(n), queima = carga ? 1 : 0.32 + 0.3 * parado;
   const jeito = Array.from({ length: cil }, () => 1 + (r() - 0.5) * 2 * p.manco * (0.5 + 0.8 * parado)), atraso = Array.from({ length: cil }, () => (r() - 0.5) * p.manco * 0.05 * T / cil);

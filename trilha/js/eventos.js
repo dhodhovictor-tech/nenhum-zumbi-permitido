@@ -22,6 +22,7 @@ export const LUGAR = {
   foz: 'vento atolado', xingo: 'vento boi atolado', barriga: 'porteira boi atolado', saramem: 'vento atolado', angico: 'porteira boi atolado', betume: 'boi atolado',
   azul: 'porteira boi ema atolado queimada', bartolomeu: 'porteira boi atolado chuvarada', fercal: 'arvore barreira atolado', forte: 'jacare capivara atolado chuvarada', mamore: 'arvore gigante atolado chuvarada', linha: 'gigante boi atolado',
   geoglifos: 'porteira boi atolado chuvarada', xapuri: 'arvore gigante onca atolado chuvarada', feijo: 'gigante atolado', curiau: 'bufalo jacare atolado chuvarada', navio: 'arvore gigante barreira atolado chuvarada', oiapoque: 'gigante onca atolado',
+  usina: 'porteira boi arvore atolado', alcantara: 'arvore boi atolado', mina: 'barreira boi atolado', canal: 'porteira boi vento atolado', ferrovia: 'porteira boi arvore atolado', soja: 'gigante boi onca atolado',
   // picadas.js
   baturite: 'arvore barreira atolado chuvarada', ibiapaba: 'arvore barreira atolado', pauferro: 'arvore barreira atolado chuvarada', bananeiras: 'arvore barreira atolado',
   triunfo: 'arvore barreira atolado chuvarada', murici: 'arvore barreira atolado chuvarada', itabaiana: 'arvore barreira atolado chuvarada', junco: 'arvore barreira atolado',

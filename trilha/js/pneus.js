@@ -59,7 +59,10 @@ export const PNEUS = [
   F('mil28', '30" militar', '7.00-16, garra reta', 30, 0.19, 16, 20, 1800, 'mi', militar), F('mil31', '32" militar', '7.50-16, garra reta', 32, 0.21, 16, 24, 2400, 'mi', militar),
   F('tat37', '37" militar do Tatra', '10.50-16, garra reta', 37.2, 0.27, 16, 44, 5200, 'mi', [0.99, 0.94, 0.95, 0.98]),
   // o pneu do Brucutu: não vende em loja, vem com a obra
-  { ...F('trator61', 'Trator 18.4-30', 'Pneu de trator inteiro, da altura de um peito: anda por cima do que atola os outros', 61, 0.467, 30, 185, 26000, 'r2', [1.62, 1.1, 0.86, 0.8]), so: 'brucutu', diag: 1, agro: 1, cam: 1, areia: 0.97, furo: 84, inercia: 98, letra: 'AGRÍCOLA|R-1' },
+  { ...F('trator61', 'Trator 18.4-30', 'Pneu de trator inteiro, da altura de um peito: anda por cima do que atola os outros', 61, 0.467, 30, 185, 26000, 'r2', [1.62, 1.1, 0.86, 0.8]), so: 'brucutu', diag: 1, agro: 1, cam: 1, areia: 0.97, furo: 84, inercia: 98, letra: 'AGRÍCOLA|R-1', soDiz: 'Pneu de trator inteiro: só no Brucutu, que foi refeito em volta dele.' },
+  // os dos 8x8: oito de uma vez
+  { ...F('kolos50', 'Kolos 18.00-20 militar', '50", baixa pressão, com calibragem central', 50, 0.41, 20, 142, 34000, 'mi', [1.2, 0.96, 0.92, 0.96]), so: ['tatra813', 'hemtt'], cam: 1, furo: 80, inercia: 62 },
+  { ...F('xzl53', 'Michelin XZL 16.00 R20', '52,8", radial militar', 52.8, 0.43, 20, 168, 42000, 'mi', [1.22, 1.02, 0.98, 1]), so: ['tatra813', 'hemtt'], cam: 1, furo: 84, inercia: 66 },
   ...MODELOS.flatMap(q => { const D = q.medidas.map(z => z[1]), a = Math.min(...D), b = Math.max(...D); return q.medidas.map(([medida, d, larg, aro]) => {
     const t = b > a ? (d - a) / (b - a) : 0.5, massa = Math.round((q.kg[0] + (q.kg[1] - q.kg[0]) * t) * 2) / 2, g = (d - 33) * 0.01; // pneu maior tem garra maior
     return { id: `${q.id}-${String(d).replace('.', '')}`, mod: q.id, tipo: q.tipo, nome: `${q.nome} ${medida}`, medida, info: q.info, d, larg, aro, massa, des: q.des, diag: q.diag, barro: +(q.barro + g * 0.9).toFixed(2), pedra: +(q.pedra + g * 0.7).toFixed(2), chao: q.chao, lado: q.lado, areia: q.areia, furo: q.furo, inercia: q.inercia, notas: q.notas, letra: q.letra, branca: q.branca, agro: q.agro, cam: q.tipo === 'pesado' && aro >= 20 ? 1 : 0, preco: Math.round(4 * q.preco * (d / 31) ** 2.4 / 50) * 50, ok: 1 };

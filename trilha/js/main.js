@@ -10,7 +10,7 @@ import { ESTADOS as UFS } from './estados.js';
 import { fretesDe, carrega, Carga, acerto, exige, peso, TIPO, CLASSE, AVISO } from './fretes.js';
 import { renova, servicoDe, resgateDe, daConta, chamadoDe, feito, quemFaz } from './servicos.js';
 import { Conta, aperta } from './cambio.js';
-import { aberta, total, estrelasDe, recibo, medalhaDe, MED, LEI, conserto } from './carreira.js';
+import { aberta, total, estrelasDe, recibo, daEstreia, medalhaDe, MED, LEI, conserto } from './carreira.js';
 import { degrau, limite, falta, pede, contaReboque, REBOQUE } from './preparo.js';
 import { Estudio } from './estudio.js';
 import { Terreno, lerp, DZ } from './terreno.js';
@@ -135,7 +135,7 @@ const seloA = t => { const a = achadoEm(t); return a?.resgate ? `<span class="pe
 const cartao = t => {
   const d = oficina.d, r = recordes[t.id], ab = acesso(t), sel = t.id === escolha.trilha, e = d.est[t.id] || 0;
   const canto = !ab ? `Abre com ★ ${t.estrelas}` : d.livre ? (r ? relogio(r.t) : t.nivel) : `${t.nivel} <em aria-label="${e} de 3 estrelas">${'★'.repeat(e)}${'☆'.repeat(3 - e)}</em>`;
-  return `<button role="radio" data-t="${t.id}" aria-checked="${t.id === escolha.trilha}" class="${ab ? '' : 'fechada'}${t.monstro ? ' monstro' : ''}"><b>${t.nome}</b><span class="n">${canto}</span><p>${t.desc}${r ? ` Seu melhor: ${relogio(r.t)}${r.m ? ', ' + r.m : ''}.` : ` Ouro em ${relogio(t.medalhas[0])}.`}${d.livre ? '' : ` Paga ${real(t.premio)}${d.feitas[t.id] ? '' : ', em dobro na primeira vez'}.`}${avisoPreparo(t)}</p>${ab && !d.livre ? seloA(t) : ''}${ab && !d.livre && d.rival?.t === t.id ? `<span class="ped ach">Duelo com ${TU.quem(d.rival.id).nome}: aceite em Encontros</span>` : ''}${ab && !d.livre && d.defesa?.t === t.id ? '<span class="ped ach">Chamado da Defesa Civil: atenda em Serviços</span>' : ''}${ab && !sel && !d.livre ? selo(doQuadro(t)) : ''}</button>${ab && sel ? cartaoServicos(t) : ''}`;
+  return `<button role="radio" data-t="${t.id}" aria-checked="${t.id === escolha.trilha}" class="${ab ? '' : 'fechada'}${t.monstro ? ' monstro' : ''}"><b>${t.nome}</b><span class="n">${canto}</span><p>${t.desc}${r ? ` Seu melhor: ${relogio(r.t)}${r.m ? ', ' + r.m : ''}.` : ` Ouro em ${relogio(t.medalhas[0])}.`}${d.livre ? '' : ` Paga ${real(t.premio)}${d.feitas[t.id] ? '' : `, mais ${real(daEstreia(t))} na primeira vez`}.`}${avisoPreparo(t)}</p>${ab && !d.livre ? seloA(t) : ''}${ab && !d.livre && d.rival?.t === t.id ? `<span class="ped ach">Duelo com ${TU.quem(d.rival.id).nome}: aceite em Encontros</span>` : ''}${ab && !d.livre && d.defesa?.t === t.id ? '<span class="ped ach">Chamado da Defesa Civil: atenda em Serviços</span>' : ''}${ab && !sel && !d.livre ? selo(doQuadro(t)) : ''}</button>${ab && sel ? cartaoServicos(t) : ''}`;
 };
 const mapa = new Mapa(TRILHAS.find(t => t.id === escolha.trilha).uf, cartao, () => { const l = TRILHAS.filter(t => t.uf === mapa.uf); if (l.length && !l.some(t => t.id === escolha.trilha)) escolha.trilha = l[0].id; desenhaMapa(); });
 function desenhaMapa() {

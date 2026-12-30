@@ -5,6 +5,7 @@ export const LEI = { litro: 6.2, furo: 180, trator: 220, kit: 3500, guincho: 190
 const CONSERTO = [[/coilover/, 1400], [/braço/, 900], [/amortecedor/, 380], [/molas?/, 520], [/direção/, 450], [/ponta de eixo/, 950], [/radiador/, 600], [/cárter/, 700], [/homocin/, 650], [/semieixo/, 550], [/biela|pist/, 1800], [/junta/, 900], [/marcha/, 700]];
 export const conserto = q => (CONSERTO.find(c => c[0].test(q)) || [0, 450])[1];
 const BONUS = { ouro: 0.5, prata: 0.25, bronze: 0.1 }, a50 = v => Math.round(v / 50) * 50;
+export const ESTREIA = 0.6, daEstreia = t => a50(t.premio * ESTREIA); // quanto a primeira vez numa trilha paga a mais
 
 // ---- estrelas: chegar vale 1, prata 2, ouro 3
 // o tempo dá a medalha, mas ouro só com o jipe inteiro e prata só sem trator
@@ -20,7 +21,7 @@ export const aberta = (t, est) => total(est) >= (t.estrelas || 0);
 export function recibo(t, c, e, primeira, frete) {
   const l = [['Prêmio da trilha', t.premio]], so = v => v && l.push(v);
   so(c.medalha && [`Medalha de ${c.medalha}`, a50(t.premio * BONUS[c.medalha])]);
-  so(primeira && ['Primeira vez nesta trilha', t.premio]);
+  so(primeira && ['Primeira vez nesta trilha', daEstreia(t)]);
   so(!c.resgates && !c.guinchos && !c.quebras.length && ['Passou sem guincho, resgate ou quebra', a50(t.premio * 0.15)]);
   so(frete && [frete.texto, frete.valor]);
   for (const q of c.extras || []) l.push(q); // o que os eventos renderam no caminho

@@ -1,7 +1,7 @@
 // Expedição: atravessar um estado em 4 ou 5 etapas com combustível, peças e dinheiro contados. Sem tela: só regras, para dar para testar fora do navegador.
 // Uma viagem (x) guarda tudo o que vai junto: tanque e galões em litros, peças por kit, caixa em reais e o estrago do carro. Cada noite tem horas contadas, e de manhã se escolhe o caminho.
 import { TRILHAS } from './trilhas.js';
-import { conserto, LEI, aberta, MED } from './carreira.js';
+import { conserto, LEI, aberta, MED, daEstreia } from './carreira.js';
 import { cabeNo } from './fretes.js';
 import { buscaDe, diaMec } from './buscas.js';
 const lim = (v, a, b) => Math.max(a, Math.min(b, v)), a50 = v => Math.round(v / 50) * 50, G = 9.81;
@@ -122,7 +122,7 @@ export function acertaBusca(x, vale = true) { const tem = !!x.busca.tem && x.aca
 // fama: chegou de Brucutu pronto, e todo mundo quer ver o caminhão
 export function acerta(x, velho, novas = [], fama = false) {
   const T = i => TRILHAS.find(t => t.id === i), l = []; for (const f of x.feitas) l.push([`Etapa ${x.feitas.indexOf(f) + 1}: ${T(f.t).nome}${f.x ? ', no reboque' : ''}`, f.p]);
-  const nv = x.feitas.filter(f => !f.x && novas.includes(f.t)).reduce((s, f) => s + T(f.t).premio, 0), soma = x.feitas.reduce((s, f) => s + f.p, 0), chegou = x.etapa >= x.n && !x.feitas.some(f => f.x);
+  const nv = x.feitas.filter(f => !f.x && novas.includes(f.t)).reduce((s, f) => s + daEstreia(T(f.t)), 0), soma = x.feitas.reduce((s, f) => s + f.p, 0), chegou = x.etapa >= x.n && !x.feitas.some(f => f.x);
   if (nv) l.push(['Trilhas que você fez pela primeira vez', nv]); if (chegou && !velho) l.push(['Primeira travessia deste estado', a50(soma * 0.25)]); if (chegou && !x.tratores) l.push(['Atravessou sem chamar trator', a50(soma * 0.1)]); if (chegou && fama) l.push(['O Brucutu virou atração no caminho', a50(soma * 0.2)]);
   l.push(...sobras(x));
   return { linhas: l, total: l.reduce((s, a) => s + a[1], 0), chegou };

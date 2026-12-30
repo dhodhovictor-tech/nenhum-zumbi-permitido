@@ -1,0 +1,27 @@
+{
+  "name": "Ricochete",
+  "short_name": "Ricochete",
+  "description": "Tiro ao alvo com física: campanha, puzzles, duelos e 29 armas.",
+  "lang": "pt-BR",
+  "id": "./?app=ricochete",
+  "start_url": "./jogo.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#15181b",
+  "theme_color": "#15181b",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "fotos/1.jpg", "sizes": "1280x591", "type": "image/jpeg", "label": "Campanha: roda-gigante" },
+    { "src": "fotos/2.jpg", "sizes": "1280x591", "type": "image/jpeg", "label": "Puzzle: portais" },
+    { "src": "fotos/3.jpg", "sizes": "1280x591", "type": "image/jpeg", "label": "Duelo com o Barão" },
+    { "src": "fotos/4.jpg", "sizes": "1280x591", "type": "image/jpeg", "label": "Arsenal com camuflagens" },
+    { "src": "fotos/5.jpg", "sizes": "1280x591", "type": "image/jpeg", "label": "Armas especiais" }
+  ]
+}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Instalar o Ricochete</title>
+<meta name="description" content="Ricochete: jogo de tiro ao alvo com física. Instale no celular e jogue sem internet.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#1b1d1f" media="(prefers-color-scheme:dark)">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+:root{color-scheme:light dark;--f:#fff;--t:#1f2225;--s:#5b6166;--l:#dfe2e4;--v:#0a7d55;--vt:#fff;--c:#f2f5f4}
+@media(prefers-color-scheme:dark){:root{--f:#1b1d1f;--t:#e7e9ea;--s:#a7adb1;--l:#3a3e41;--v:#5fd3a2;--vt:#08291c;--c:#26292b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--f);color:var(--t);font:400 16px/1.5 Roboto,system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 20px calc(32px + env(safe-area-inset-bottom))}
+header{display:flex;gap:20px;align-items:center}
+header img{width:88px;height:88px;border-radius:20px;flex:none}
+h1{font-size:28px;line-height:1.15;font-weight:500;margin:0}
+header p{margin:4px 0 0;color:var(--s)}
+dl{display:flex;margin:20px 0;padding:0}
+dl div{flex:1;text-align:center;padding:0 6px}dl div+div{border-left:1px solid var(--l)}
+dt{color:var(--s);font-size:13px}dd{margin:0;font-weight:500}
+dl div{display:flex;flex-direction:column-reverse}
+button,.jogar{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border-radius:10px;font:500 16px/1 Roboto,system-ui,sans-serif;text-decoration:none;cursor:pointer;border:0}
+#instala{background:var(--v);color:var(--vt)}#instala:disabled{opacity:.65;cursor:default}
+.jogar{margin-top:8px;color:var(--v);background:none}
+button:focus-visible,a:focus-visible,.fotos:focus-visible{outline:3px solid var(--v);outline-offset:3px}
+#passos{margin:12px 0 0;padding:14px 16px;border-radius:10px;background:var(--c)}
+#passos ol{margin:6px 0 0;padding-left:22px}#passos p{margin:0}
+.fotos{display:flex;gap:10px;overflow-x:auto;margin:22px -20px 0;padding:0 20px 8px;scroll-snap-type:x proximity;scroll-padding:20px}
+.fotos img{height:176px;width:auto;aspect-ratio:1280/591;border-radius:10px;flex:none;scroll-snap-align:start;background:var(--c)}
+h2{font-size:18px;font-weight:500;margin:26px 0 6px}
+section p{margin:0 0 8px;color:var(--s)}ul{margin:0;padding-left:20px;color:var(--s)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <header><img src="icons/icon-192.png" alt="" width="88" height="88"><div><h1>Ricochete</h1><p>Tiro ao alvo com física</p></div></header>
+  <dl><div><dt>Tamanho</dt><dd>1,4 MB</dd></div><div><dt>Sem internet</dt><dd>Funciona</dd></div><div><dt>Versão</dt><dd>1.0</dd></div></dl>
+  <button id="instala">Instalar</button>
+  <a class="jogar" href="jogo.html">Jogar sem instalar</a>
+  <div id="passos" role="status" hidden></div>
+  <div class="fotos" tabindex="0" aria-label="Fotos do jogo">
+    <img src="fotos/1.jpg" alt="Missão da campanha com alvos girando numa roda"><img src="fotos/2.jpg" alt="Puzzle com uma bola, uma rampa e dois portais"><img src="fotos/3.jpg" alt="Duelo contra o Barão, que usa uma AK-47 dourada"><img src="fotos/4.jpg" alt="Arsenal com a lista de camuflagens da AK-47"><img src="fotos/5.jpg" alt="Loja com as armas especiais e os desafios de cada uma">
+  </div>
+  <section><h2>Sobre o jogo</h2><p>Mova a arma com um dedo e atire com o outro. A bala quica no aço, corta corda e derruba o que estiver no caminho.</p>
+    <ul><li>Campanha com nota de pontaria e de tempo</li><li>50 puzzles, 13 treinos e sete duelos</li><li>29 armas, com acessórios que aparecem no desenho</li><li>Desafios por arma que liberam camuflagens e armas especiais</li></ul></section>
+  <section><h2>Já joga em outro lugar?</h2><p>No jogo antigo, abra Perfil e toque em Copiar código. No app, abra Perfil, cole o código e toque em Usar o código colado.</p></section>
+  <section><h2>Seu progresso</h2><p>Fica guardado só neste aparelho. Apagar os dados do navegador ou desinstalar o app pode apagar tudo, então guarde um código de vez em quando.</p></section>
+</main>
+<script>
+const b=document.getElementById('instala'),q=document.getElementById('passos');let convite=null;
+const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),android=/Android/.test(ua);
+const mostra=(t,l)=>{q.replaceChildren();const p=document.createElement('p');p.textContent=t;q.append(p);if(l){const o=document.createElement('ol');for(const x of l){const i=document.createElement('li');i.textContent=x;o.append(i)}q.append(o)}q.hidden=false};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();convite=e;q.hidden=true});
+addEventListener('appinstalled',()=>{convite=null;b.textContent='Abrir';b.disabled=false;b.dataset.pronto='1';mostra('Instalado. O ícone do Ricochete está na tela inicial ou na lista de apps.')});
+b.onclick=async()=>{
+  if(b.dataset.pronto){location.href='jogo.html';return}
+  if(convite){const c=convite;convite=null;c.prompt();const r=await c.userChoice;if(r.outcome==='accepted'&&!b.dataset.pronto){b.textContent='Instalando…';b.disabled=true;setTimeout(()=>{if(!b.dataset.pronto){b.textContent='Instalar';b.disabled=false}},20000)}return}
+  if(ios)mostra('No iPhone, a instalação é pelo Safari:',['Toque em Compartilhar, o quadrado com a seta para cima.','Escolha Adicionar à Tela de Início.','Toque em Adicionar.']);
+  else if(android)mostra('Este navegador não abriu a instalação sozinho. No Chrome:',['Abra esta página no Chrome, se ainda não estiver nele.','Toque no menu ⋮, no canto de cima.','Escolha Adicionar à tela inicial ou Instalar app.','Se o app já estiver instalado, procure o ícone do Ricochete.']);
+  else mostra('Abra esta página no celular para instalar. No computador, o Chrome mostra o botão de instalar na barra de endereço.');
+};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

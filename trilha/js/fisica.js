@@ -138,6 +138,7 @@ export class Jipe {
 
     // pedal: gás para frente; o outro freia e, parado, engata a ré
     let gas = c.gas, freio = 0;
+    this.cortando = !!e.corta && Math.abs(c.vira) > 0.85 && Math.abs(vf) < 4 && c.gas > 0.1 && this.g > 0; // freio direcional: trava a roda de trás do lado de dentro
     if (c.re > 0.05) { if (vf > 0.6 && this.g > 0) { freio = c.re; gas = 0; } else { gas = c.re * 0.8; if (this.g > 0) this.engrena(-1); } }
     else if (c.gas > 0.05 && this.g < 0) { if (vf < -0.6) { freio = c.gas; gas = 0; } else this.engrena(this.saida); }
     const parado = c.gas < 0.05 && c.re < 0.05, cv = e.curva;
@@ -209,9 +210,9 @@ export class Jipe {
       const barro = s.m, mole = s.w, m0 = s.m0, tap = s.tap, naPedra = s.p > 0.5 || s.duro; r.pedra = s.p > 0.5;
       r.barro = barro; let Fx = 0, N = 0, vl = 0;
       if (r.comp > 0) {
-        const curso = r.frente ? e.cursoD ?? e.curso : e.curso, comp = Math.min(r.comp, curso + 0.12), dc = lim((r.comp - cru0 + r.cedeu) / dt, -3, 3);
+        const curso = r.frente ? e.cursoD ?? e.curso : e.cursoT ?? e.curso, comp = Math.min(r.comp, curso + 0.12), dc = lim((r.comp - cru0 + r.cedeu) / dt, -3, 3);
         const mola = e.mola * (this.cedeu[r.frente ? 0 : 1] > 1 ? 0.62 : 1); N = mola * comp + lim(e.massa * 2.1 * e.amort * (this.cedeu[r.frente ? 0 : 1] ? 0.35 : 1) * dc, -this.peso * 2.2, this.peso * 2.2) + (comp > curso - 0.06 ? (comp - curso + 0.06) * e.mola * 5 * lim(1 + dc * 1.6, 0.1, 1) : 0); // a borracha do batente come a pancada, não devolve
-        if (r.frente && e.barra) N += e.barra * lim(comp - this.rodas[this.rodas.indexOf(r) ^ 1].comp, -0.2, 0.2); // barra estabilizadora
+        if (r.frente ? e.barra : e.irs) N += (e.barra || 9000) * lim(comp - this.rodas[this.rodas.indexOf(r) ^ 1].comp, -0.2, 0.2); // barra estabilizadora
         N = lim(N, 0, this.peso * 5); r.comp = comp;
         const enterra = s.h - (hy + comp - R * 0.35); if (enterra > 0 && !tap) { // terra acima do meio da roda: é parede. O lado do pneu esbarra e escora, em vez de a suspensão erguer o jipe
           const a = 0.18, h = (x, z) => t.amostra(x, z, s2, yr).h, gx = lim((h(hx + a, hz) - h(hx - a, hz)) / a / 2, -9, 9), gz = lim((h(hx, hz + a) - h(hx, hz - a)) / a / 2, -9, 9), gg = Math.hypot(gx, gz);
@@ -226,7 +227,7 @@ export class Jipe {
       const bl = r.frente ? e.blD : e.blT, tv = bl.liga && !this.trava ? 0 : bl.trava;
       let Td = 0; if (!(e.so2 && r.frente) && !r.quebrou && !(outra.quebrou && tv < 0.9)) { const lm = outra.agarra * R + 90, ab = lim(Tq, -lm, lm); Td = ab + (Tq - ab) * tv; } // diferencial aberto entrega só o que a roda mais solta segura
       r.w += Td * dt / I;
-      const mao = c.mao && !r.frente ? 1 : 0, bf = Math.max(freio, mao, r === this.caiu ? 1 : 0, parado && Math.abs(vf) < 0.7 ? 1 : 0) * 2600 * this.ferro * Math.max(1, I / 30) + 6;
+      const corta = this.cortando && !r.frente && r.x * this.vira > 0 ? 9000 : 0, mao = c.mao && !r.frente ? 1 : 0, bf = corta + Math.max(freio, mao, r === this.caiu ? 1 : 0, parado && Math.abs(vf) < 0.7 ? 1 : 0) * 2600 * this.ferro * Math.max(1, I / 30) + 6;
       const dw = bf * dt / I; r.w = Math.abs(r.w) <= dw ? 0 : r.w - Math.sign(r.w) * dw;
       if (N > 0) {
         encosta++;
@@ -326,7 +327,7 @@ export class Jipe {
       if (b[3] && fy > 0) pan += fy;
     }
     for (let k = 0; k < 2; k++) {
-      const A = this.rodas[k * 2], B = this.rodas[k * 2 + 1], y = !k && e.ifs ? e.raio + e.alto - this.cg - e.bolaD : -(this.solta - (A.comp + B.comp) / 2) - (k ? e.bolaT : e.bolaD), P = this.mundo(0.14, y, A.z); t.amostra(P[0], P[2], s, P[1] + 0.3);
+      const A = this.rodas[k * 2], B = this.rodas[k * 2 + 1], y = (k ? e.irs : e.ifs) ? e.raio + e.alto - this.cg - (k ? e.bolaT : e.bolaD) : -(this.solta - (A.comp + B.comp) / 2) - (k ? e.bolaT : e.bolaD), P = this.mundo(0.14, y, A.z); t.amostra(P[0], P[2], s, P[1] + 0.3);
       const ph = s.h - P[1], pm = s.h + s.m - P[1], era = toca[90 + k]; toca[90 + k] = ph > 0; if (pm <= 0) continue; const V = this.velEm(P), vh = Math.hypot(V[0], V[2]), q = vh > 0.01 ? Math.min(1, vh / 0.25) / vh : 0;
       const fy = ph > 0 ? lim((38000 * Math.min(ph, 0.3) * lim(1.6 - V[1], 0, 1) - 1500 * V[1]) * this.ferro, 0, 26000 * this.ferro) : 0; if (ph > 0) { if (!era) S.diff = Math.max(S.diff, lim((Math.max(0, -V[1]) + vh * 0.35) / 2, 0.15, 1)); rala += Math.min(1, vh / 1.5) * 0.6; } const arr = fy * 0.55 + Math.min(pm, s.m) * e.massa * 0.9; this.forca(P, -V[0] * q * arr, fy, -V[2] * q * arr); pan += fy * 0.6;
     }

@@ -3,7 +3,7 @@
 // O casco dobra essa folha em volta da quina, então farol, grade e para-choque acompanham a curva.
 import * as THREE from 'three';
 import { toCreasedNormals } from '../lib/BufferGeometryUtils.js';
-import { dupla, face, secao, hilux as hilux98, puxador } from './carrocerias.js';
+import { caminho, dupla, face, secao, hilux as hilux98, puxador } from './carrocerias.js';
 import { campo, esculpe, FINO } from './escultura.js';
 
 const lim = (v, a, b) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t;
@@ -83,7 +83,7 @@ const capo = (k, C, { z0, base, topo, cai = 2.1, lado = 0.012, res = () => 0, d 
 };
 
 // abas, estribo e retrovisor que todos usam
-const abas = (k, D, { ez, yR, rx, ry, a0 }) => { const { hx, xo } = D;
+const abas = (k, D, { ez, yR, rx, ry, a0 }) => { const { hx, xo } = D; if (D.aba === 0) return;
     for (const z of D.semCama ? [ez] : [ez, -ez]) { const g = D.aba || 0.06, m = D.matAba || 'lata', f = z > 0, w = xo - hx; k.aba(m, z, yR, D.abaChata ? [[hx - 0.01, rx + g + 0.004, ry + g + 0.004], [hx + w * 0.55, rx + g, ry + g], [xo - 0.012, rx + g * 0.9, ry + g * 0.9], [xo - 0.002, rx + g * 0.76, ry + g * 0.76], [xo, rx + g * 0.12, ry + g * 0.12], [xo - 0.012, rx - 0.004, ry - 0.004], [hx - 0.03, rx - 0.012, ry - 0.012]] : D.matAba ? [[hx - 0.003, rx + g, ry + g], [hx + w * 0.7, rx + g * 0.93, ry + g * 0.93], [xo - 0.006, rx + g * 0.75, ry + g * 0.75], [xo, rx + g * 0.3, ry + g * 0.3], [xo - 0.006, rx - 0.004, ry - 0.004], [hx - 0.03, rx - 0.012, ry - 0.012]] : [[hx + 0.001, rx + 0.012, ry + 0.012], [hx + 0.005, rx + 0.006, ry + 0.006], [hx + 0.005, rx - 0.002, ry - 0.002], [hx, rx - 0.009, ry - 0.009], [hx - 0.05, rx - 0.013, ry - 0.013]], f ? a0 + 0.02 : D.abaT ?? a0 + 0.02, f ? D.abaF ?? 0.42 : a0 + 0.02); }
 };
 // retrovisor: concha arredondada na frente, espelho fundo atrás e o pé saindo da ponta da janela. esp = [meia largura, meia altura, fundura]
@@ -179,6 +179,8 @@ export function picape(k, e, D) {
   const cx = { k, e, D, C, B, arco, arcoT, pc0, ez, cp, yf, rec, simples: () => k.caixa('preto', hx * 1.5, 0.16, 0.1, 0, D.yb, C.zq + 0.12, 0.02) }; D.frente(cx); D.tras(cx);
   if (D.asa) asa(k, D, D.asa); if (D.barra) { const m = D.barra, z = zc - 0.13, w = hx - 0.11, bt = D.barraY ?? D.teto - 0.155; k.par(() => { k.fio(m, [[w, borda + 0.01, z - 0.02], [w - 0.05, bt - 0.115, z], [w - 0.15, bt - 0.015, z], [0, bt, z]], 0.034, 12); k.fio(m, [[w - 0.055, bt - 0.145, z], [w - 0.01, borda + 0.13, z - 0.34], [w, borda + 0.01, z - 0.62]], 0.028, 10); k.caixa(m, 0.09, 0.028, 0.66, w, borda + 0.026, z - 0.31, 0.012); }); }
   molde(k, D, { ez, yR, rx, ry });
+  // chapa de dentro da caçamba, lisa: a de fora é esculpida e por dentro ficaria manchada
+  if (!D.semCama) { const a = zc - 0.04 + Math.min(0, D.jota || 0), b = -B.zq + 0.035, n = 44, L = [[a, borda - 0.004]]; for (let i = 0; i <= n; i++) { const z = mix(a, b, i / n), d = (z + ez) / (rx + 0.004); L.push([z, Math.max(0.655, Math.abs(d) < 1 ? yR + (ry + 0.004) * Math.sqrt(1 - d * d) : 0)]); } L.push([b, borda - 0.004]); k.par(() => { k.chapa('lata', caminho(s => { L.forEach((q, i) => s[i ? 'lineTo' : 'moveTo'](...q)); s.closePath(); }), hx - 0.06, 0.012); for (let i = 1; i < 6; i++) { const z = mix(a, b, i / 6), y = Math.max(0.67, ...L.slice(1, -1).filter(q => Math.abs(q[0] - z) < 0.07).map(q => q[1] + 0.03)); if (borda - y > 0.14) k.caixa('lata', 0.012, borda - y - 0.05, 0.045, hx - 0.076, (borda + y) / 2 - 0.01, z, 0.005); } }); }
   if (!D.jan) k.vidraca({ w: D.lb, y0: cint - 0.015, y1: D.teto - 0.03, z0: D.zp0 - 0.05, z1: D.zs, mat: 'lata', borda: 0.045, limpa: 'baixo', raio: 0.12 });
   k.painel({ x: 0, y: cint - 0.09, z: D.zp0 - 0.28, w: hx * 2 - 0.18, h: 0.2, mat: 'plastico', rel: 'relogioS', rw: 0.4, rh: 0.12, rx: 0.36 });
   return { hx, cint, piso, zp: D.porta, zt, zc, zg: C.zq, F, yb: D.yb, lp: 1.6, yt: D.teto, zs: D.zs, lb: D.lb, tomba: 0.15, zb: D.meio, xs: hx - 0.05, ys: cint - 0.16, arco: Math.max(rx, ry) + 0.005, est: [0, 0.5, zt], estBaixo: zt + 0.42, janelaT: 1.2, paraC: 'nenhum', banco: -0.02, teto: 'rigido', porta: 1, corTeto: 'lata', alarga: xo, cofre: cint - 0.22, janelaUma: 1, redondo: 1, liso: 1, coluna: D.coluna || 0.12, moderna: { inclina: D.inclina }, cabine: D.jan && cabine(k, { zR: zc, ...D }), ...D.mais };
@@ -473,13 +475,13 @@ function frontier23(k, e) {
 }
 
 // ================================================================ Jipes fechados, com a mesma pele curva
-function jipao(k, e, D) {
+export function jipao(k, e, D) {
   const pc0 = e.m.parachoque === 'pc0', { hx, piso, cint, F } = D, ez = e.entre / 2, yR = e.r0 + 0.01, rx = D.rx || e.r0 + 0.095, ry = D.ry || e.r0 + 0.08, pb = D.pb || piso + 0.03, rec = D.rec || 0;
   const C = new Casco(k, { hx, ...D.nariz }), B = new Casco(k, { hx, dir: -1, z: -D.zt, bow: 0.02, R: 0.1, Rz: 0.1, ...D.rabo }), a0 = Math.asin((piso - yR) / ry), c = Math.cos(a0) * rx, ab = Math.asin((pb - yR) / ry), cb = Math.cos(ab) * rx;
   const cp = capo(k, C, { z0: D.zp0, ...D.capo }), arco = y => C.uz(ez + (rx - 0.012) * Math.sqrt(Math.max(0, 1 - ((y - yR) / ry) ** 2))), zl = C.zq - rec, yf = Math.max(D.yf || 0.55, yR + ry * Math.sqrt(Math.max(0, 1 - ((zl - ez) / rx) ** 2)) + 0.004), an = Math.asin(Math.min(1, (yf - yR) / ry)), zr = -B.zq, dentro = zl - ez < rx;
   const S = new THREE.Shape(); S.moveTo(zl, yf); S.lineTo(zl, rec ? cp.lado(zl) : cp.P(1, 1)[1] + 0.02); for (const q of cp.linha) if (q[0] < zl - 0.02) S.lineTo(...q); S.lineTo(D.zp0 - 0.05, cint); S.lineTo(zr, cint); S.lineTo(zr, pb); S.lineTo(-ez - cb, pb); S.absellipse(-ez, yR, rx, ry, Math.PI - ab, a0, true); S.lineTo(ez - c, piso); S.absellipse(ez, yR, rx, ry, Math.PI - a0, dentro ? an : Math.asin((yf - yR) / ry), true); S.closePath();
   k.par(() => {
-    k.chapa('lata', S, hx, 0.03); k.caixa('lata', 0.2, 0.26, 0.9, hx - 0.13, piso + 0.24, -ez, 0.05); abas(k, D, { ez, yR, rx, ry, a0 }); estribo(k, D, ez, c); retro(k, D); k.caixa('preto', 0.03, 0.09, 2 * (ez - c) - 0.02, hx - 0.03, piso - 0.03, 0, 0.012); k.gancho(0.34, D.yb - 0.14, F - 0.04);
+    k.chapa('lata', S, hx, 0.03); k.caixa(D.aba === 0 ? 'preto' : 'lata', 0.2, 0.26, 0.9, hx - 0.13, piso + 0.24, -ez, 0.05); abas(k, D, { ez, yR, rx, ry, a0 }); estribo(k, D, ez, c); retro(k, D); k.caixa('preto', 0.03, 0.09, 2 * (ez - c) - 0.02, hx - 0.03, piso - 0.03, 0, 0.012); k.gancho(0.34, D.yb - 0.14, F - 0.04);
     const X = hx + 0.004, zp = D.porta, zm = D.meio, y0 = piso + 0.04; k.risco([[zp, cint - 0.01], [zp + 0.012, y0 + 0.06], [zp - 0.03, y0], [zm + 0.03, y0], [zm, y0 + 0.04], [zm, cint - 0.01]], X);
     if (D.fundo) k.risco([[zm - 0.012, y0 + 0.01], [-ez + c + 0.04, y0 + 0.01], [-ez + c - 0.03, y0 + 0.12], [D.fundo, yR + ry + 0.05], [D.fundo, cint - 0.01]], X);
     for (const z of D.fundo ? [zm + 0.13, D.fundo + 0.13] : [zm + 0.13]) { puxador(k, D.puxa || 'lata', hx + 0.002, D.maca, z); }

@@ -59,7 +59,7 @@ export function arena(tipo, cat, e) {
 
 // ---- adversários: apelido, carro da categoria e quanto anda bem (0 = o melhor)
 const APELIDOS = ['Barriga', 'Tatu', 'Polaco', 'Cabeça', 'Mineiro', 'Ferrugem', 'Pastel', 'Gordo', 'Canela', 'Toco', 'Pardal', 'Bigode', 'Jacaré', 'Carcará', 'Coruja', 'Bagre', 'Graxa', 'Formiga', 'Trovão', 'Sabiá', 'Cascudo', 'Marreta', 'Chimarrão', 'Pinhão', 'Biela', 'Capivara'];
-const CARROS = { original: ['cinquentao', 'bandeira', 'samuca', 'troller', 'defender', 'jimny', 'f75', 'hilux', 'l200', 'tr4', 'ranger', 'triton'], preparado: ['troller', 'samuca', 'bandeira', 'defender', 'l200', 'hilux30', 'engesa', 'troller32', 'frontier40', 'carajas'], monstro: ['troller', 'bandeira', 'marrua', 'f75', 'engesa', 'c303', 'f250', 'defender', 'troller32'], caminhao: ['u406', 'u1300', 'la1113', 'ee15'] };
+const CARROS = { original: ['cinquentao', 'bandeira', 'samuca', 'troller', 'defender', 'jimny', 'f75', 'hilux', 'l200', 'tr4', 'ranger', 'triton', 'javali', 'montez', 'cherokee', 'd20'], preparado: ['troller', 'samuca', 'bandeira', 'defender', 'l200', 'hilux30', 'engesa', 'troller32', 'frontier40', 'carajas', 'cherokee', 'montez', 'f1000'], monstro: ['troller', 'bandeira', 'marrua', 'f75', 'engesa', 'c303', 'f250', 'defender', 'troller32', 'gaiola', 'gaiola'], caminhao: ['u406', 'u1300', 'la1113', 'ee15'] };
 export function rivais(tipo, cat, e, N = 7) {
   const r = dado(e.ed * 31 + PROVAS.indexOf(tipo) * 7 + CATS.indexOf(cat) * 3 + 77), A = APELIDOS.slice(), C = CARROS[cat]; return Array.from({ length: N }, (_, k) => ({ nome: A.splice(r() * A.length | 0, 1)[0], jipe: C[r() * C.length | 0], q: lim((k + r() * 0.9) / N, 0, 1), s: r() * 1e6 | 0 }));
 }

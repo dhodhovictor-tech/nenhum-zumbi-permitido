@@ -48,6 +48,17 @@ export const RONCO = {
   yd25: { inj: 'rail', voz: ['van', 1.07], bate: 0.95, bloco: 1580, tubo: 63, abafa: 640, rouco: 0.18, manco: 0.09, valv: 0.42, helice: [8, 0.12], adm: [195, 0.3], turbo: [2450, 1.3], vol: 0.93 }, // corrente de comando chiando
   ys23: { inj: 'rail', voz: ['van', 1.26], bate: 0.56, bloco: 1950, tubo: 80, abafa: 430, rouco: 0.14, manco: 0.05, valv: 0.18, helice: [9, 0.08], adm: [220, 0.3], turbo: [2950, 1.9], vol: 0.86 }, // duas turbinas assobiando
   '4d56': { inj: 'indireta', voz: ['furgao', 1.1], bate: 0.72, bloco: 1600, tubo: 70, abafa: 600, rouco: 0.17, manco: 0.1, valv: 0.28, helice: [7, 0.12], adm: [200, 0.3], turbo: [2500, 1.2], vol: 0.9 },
+  // clássicos: Javali de três panelas, Peugeot de furgão, picapes dos anos 90 e o AP soprado da gaiola
+  cbt301: { inj: 'direta', voz: ['onibus', 0.94], bate: 1.3, bloco: 700, tubo: 47, abafa: 640, rouco: 0.3, manco: 0.26, valv: 0.3, engr: [27, 0.12], helice: [6, 0.18], adm: [118, 0.4], turbo: [1500, 0.9], vol: 1.05 }, // três explosões: o galope de trator
+  xud9: { inj: 'indireta', voz: ['furgao', 1.22], bate: 0.6, bloco: 1650, tubo: 76, abafa: 600, rouco: 0.16, manco: 0.09, valv: 0.24, helice: [0, 0], adm: [230, 0.35], turbo: [2700, 1.1], vol: 0.85 }, // Peugeot: fino, de carro de passeio
+  mwm229t: { inj: 'direta', voz: ['onibus', 0.96], bate: 1.12, bloco: 760, tubo: 48, abafa: 560, rouco: 0.24, manco: 0.24, valv: 0.3, engr: [27, 0.1], helice: [6, 0.18], adm: [128, 0.35], turbo: [1500, 1.1], vol: 1.05 },
+  mwm410: { inj: 'direta', voz: ['obra', 0.94], bate: 1.08, bloco: 800, tubo: 47, abafa: 590, rouco: 0.24, manco: 0.17, valv: 0.26, engr: [29, 0.1], helice: [7, 0.17], adm: [128, 0.35], turbo: [1650, 1.3], vol: 1.05 },
+  s4t: { inj: 'direta', voz: ['van', 0.84], bate: 1.26, bloco: 860, tubo: 50, abafa: 600, rouco: 0.24, manco: 0.19, valv: 0.36, engr: [28, 0.08], helice: [6, 0.17], adm: [135, 0.35], turbo: [1600, 1.2], vol: 1.03 }, // herdeiro do Q20B: a mesma batida, com turbina
+  s4tp: { inj: 'direta', voz: ['van', 0.87], bate: 1.2, bloco: 880, tubo: 50, abafa: 660, rouco: 0.26, manco: 0.16, valv: 0.34, engr: [28, 0.08], helice: [6, 0.17], adm: [138, 0.35], turbo: [1700, 1.5], vol: 1.04 },
+  amc40: { tubo: 62, abafa: 820, rouco: 0.26, manco: 0.05, valv: 0.22, helice: [5, 0.12], adm: [190, 0.55], vol: 0.92 }, // seis em linha com o tique de tucho
+  ford49: { tubo: 54, abafa: 640, rouco: 0.22, manco: 0.07, valv: 0.14, helice: [5, 0.15], adm: [160, 0.45], vol: 0.92 },
+  v643: { tubo: 60, abafa: 900, rouco: 0.34, manco: 0.15, valv: 0.16, helice: [5, 0.12], adm: [175, 0.5], vol: 0.98, bancos: [0, 1, 0, 1, 0, 1] },
+  apt: { tubo: 74, abafa: 1300, rouco: 0.55, manco: 0.2, valv: 0.12, helice: [0, 0], adm: [240, 0.8], turbo: [2600, 2.2], vol: 1.12 }, // escape direto e turbina espirrando
   // caminhão: seis panelas grandes, giro baixo
   om352u: { inj: 'direta', voz: ['onibus', 0.93], bate: 1.2, bloco: 600, tubo: 38, abafa: 520, rouco: 0.22, manco: 0.14, valv: 0.24, engr: [27, 0.1], helice: [6, 0.24], adm: [105, 0.4], vol: 1.05 },
   om352: { inj: 'direta', voz: ['onibus', 0.86], bate: 1.25, bloco: 620, tubo: 40, abafa: 620, rouco: 0.28, manco: 0.15, valv: 0.24, engr: [27, 0.09], helice: [6, 0.22], adm: [110, 0.4], vol: 1.08 }, // o ronco do 1113 subindo a serra

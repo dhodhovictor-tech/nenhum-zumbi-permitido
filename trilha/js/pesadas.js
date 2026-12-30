@@ -19,13 +19,13 @@ export const aco = (k, { X, F, y0, y1, reto = 0.5, recuo = 0.26, fundo: f = 0.34
   if (h) k.fio('preto', [[-arcoX - 0.12, y1 - 0.02, F - 0.05], [-arcoX, y1 + h * 0.6, F - 0.03], [-arcoX + 0.12, y1 + h, F - 0.02], [arcoX - 0.12, y1 + h, F - 0.02], [arcoX, y1 + h * 0.6, F - 0.03], [arcoX + 0.12, y1 - 0.02, F - 0.05]], 0.028, 12);
 };
 // espelho de reboque em braço
-const espelhao = (k, x, y, z, { w = 0.19, h = 0.27, pisca = 1, braco = 0.14 } = {}) => k.par(() => { k.caixa('plastico', braco + 0.08, 0.05, 0.06, x + braco / 2, y - 0.05, z, 0.02); k.caixa('plastico', braco + 0.06, 0.035, 0.045, x + braco / 2, y + 0.03, z, 0.014); const c = x + braco + w / 2; k.caixa('plastico', w, h, 0.11, c, y, z, 0.035); k.placa('cromo', w - 0.03, h * 0.62, 0.03, 0.006, c, y + h * 0.13, z - 0.058); k.placa('cromo', w - 0.03, h * 0.22, 0.02, 0.006, c, y - h * 0.33, z - 0.058); if (pisca) k.caixa('ambar', 0.05, 0.075, 0.03, c + w / 2 - 0.02, y - h * 0.12, z + 0.045, 0.012); });
+export const espelhao = (k, x, y, z, { w = 0.19, h = 0.27, pisca = 1, braco = 0.14 } = {}) => k.par(() => { k.caixa('plastico', braco + 0.08, 0.05, 0.06, x + braco / 2, y - 0.05, z, 0.02); k.caixa('plastico', braco + 0.06, 0.035, 0.045, x + braco / 2, y + 0.03, z, 0.014); const c = x + braco + w / 2; k.caixa('plastico', w, h, 0.11, c, y, z, 0.035); k.placa('cromo', w - 0.03, h * 0.62, 0.03, 0.006, c, y + h * 0.13, z - 0.058); k.placa('cromo', w - 0.03, h * 0.22, 0.02, 0.006, c, y - h * 0.33, z - 0.058); if (pisca) k.caixa('ambar', 0.05, 0.075, 0.03, c + w / 2 - 0.02, y - h * 0.12, z + 0.045, 0.012); });
 // estribo de tubo com degrau rebaixado
 const tubos = (k, x, y, z0, z1, d) => k.par(() => { k.tubo('preto', [x, y, z0], [x, y, z1], 0.034, 14); for (const z of d) k.fio('preto', [[x, y, z - 0.24], [x + 0.03, y - 0.085, z - 0.16], [x + 0.03, y - 0.085, z + 0.16], [x, y, z + 0.24]], 0.02, 8); for (const z of [z0 + 0.15, (z0 + z1) / 2, z1 - 0.15]) k.tubo('preto', [x - 0.34, y + 0.06, z], [x, y, z], 0.018, 8); });
 export const antena = (k, x, y, z, h = 0.75) => { k.domo('plastico', x, y, z, 0.022, 0.03); k.tubo('preto', [x, y, z], [x, y + h, z - 0.02], 0.0035, 5); };
 
 // assoalho de caçamba alto, com nervuras: cobre as torres dos amortecedores
-const leito = (k, w, z0, z1, y = 0.84) => { k.caixa('ferro', w * 2, 0.03, z0 - z1, 0, y, (z0 + z1) / 2, 0.006); for (let i = 0; i < 11; i++) k.caixa('ferro', 0.05, 0.014, z0 - z1 - 0.04, (i - 5) * w * 0.17, y + 0.02, (z0 + z1) / 2, 0.004); };
+export const leito = (k, w, z0, z1, y = 0.84) => { k.caixa('ferro', w * 2, 0.03, z0 - z1, 0, y, (z0 + z1) / 2, 0.006); for (let i = 0; i < 11; i++) k.caixa('ferro', 0.05, 0.014, z0 - z1 - 0.04, (i - 5) * w * 0.17, y + 0.02, (z0 + z1) / 2, 0.004); };
 
 // ---------------------------------------------------------------- Ford F-250 Super Duty (2006 a 2011), cabine simples e caçamba comprida
 function f250(k, e) {

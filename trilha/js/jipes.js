@@ -245,4 +245,48 @@ export const JIPES = [
     orig: { motor: 'om352', cambio: 'cl390', caixa: 'et2', dianteiro: 'ee15', traseiro: 'ee15', relacao: 6.14, pneu: 'ps22-401', embreagem: 'emb0', bloqT: 'bl3', guincho: 'gu3', snorkel: 'sn1' },
     vao: { c: 108, max: 116, kg: 520, larg: 86, cambio: 210 }, semRel: 44, pneuMax: 46.5, pneuCorte: 46.5, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['om352a', 'om366a'] },
   },
+  // ---- utilitários clássicos e a gaiola
+  {
+    id: 'javali', nome: 'CBT Javali', base: 'CBT Javali 3.0 turbodiesel 4x4, 1992', tipo: 'medio', carroceria: 'javali', aro: 16, roda: { furos: 5, janelas: 6, tam: [0.03, 0.13], des: 'javali', cubo: '#8d8f8a' }, corRoda: '#dcd9cc', cor: '#7d2f22', preco: 36000,
+    desc: 'Jipe feito por fábrica de trator em São Carlos. Três cilindros, primeira de 6,68 e eixo de Engesa: não corre nada, mas anda onde o motor nem percebe a subida.',
+    massa: 1890, entre: 2.28, bitola: 1.42, larg: 1.76, comp: 3.78, livre: 0.5, raio0: 0.4, mola: 42000, boca: 1.05,
+    orig: { motor: 'cbt301', cambio: 'clark2205', caixa: 'cxcbt', dianteiro: 'ecbt', traseiro: 'ecbt', relacao: 4.88, pneu: 'mil31', embreagem: 'emb0' },
+    vao: { c: 72, max: 82, kg: 400, larg: 68, cambio: 78 }, semRel: 35, pneuMax: 37, pneuCorte: 40, capota: 'te3', direto: { motor: ['mwm229', 'q20b'], cambio: ['clark240'] },
+  },
+  {
+    id: 'montez', nome: 'JPX Montez', base: 'JPX Montez 1.9 TD intercooler 4x4, 1998', tipo: 'leve', carroceria: 'montez', aro: 16, roda: { furos: 5, janelas: 12, tam: [0.05, 0.045], des: 'montez', cubo: '#3a3c3d' }, corRoda: '#c3c7c8', cor: '#cdc8b4', molas: 'heli', preco: 39000, ifs: 1,
+    desc: 'O mineiro de alma francesa: roda independente nas quatro pontas, diferencial preso no chassi e bloqueio 100% por alavanca. O motor é pequeno, o vão livre não.',
+    massa: 1480, entre: 2.25, bitola: 1.44, larg: 1.73, comp: 3.74, livre: 0.5, raio0: 0.3747, mola: 33000, boca: 0.98,
+    orig: { motor: 'xud9', cambio: 'ba75', caixa: 'cxjpx', dianteiro: 'jpxd', traseiro: 'jpxt', relacao: 4.88, pneu: 'at29j', embreagem: 'emb0', bloqT: 'bl9' },
+    vao: { c: 62, max: 72, kg: 230, larg: 64, cambio: 78 }, semRel: 32, pneuMax: 33, pneuCorte: 35, capota: 'te2', direto: { motor: ['ap20'] },
+  },
+  {
+    id: 'cherokee', nome: 'Cherokee XJ', base: 'Jeep Cherokee Sport 4.0 4x4, 1998', tipo: 'medio', carroceria: 'cherokee', aro: 15, roda: { furos: 5, liga: 5, des: 'cherokee', calota: 1, cubo: '#a9aeb0' }, corRoda: '#c3c8ca', cor: '#e4e5e1', molas: 'mista', preco: 42000,
+    desc: 'Seis cilindros que não morrem e eixo rígido nas duas pontas, num corpo leve de monobloco. De fábrica é baixa: raspa em tudo até levantar.',
+    massa: 1525, entre: 2.576, bitola: 1.47, larg: 1.79, comp: 4.25, livre: 0.41, raio0: 0.3594, mola: 34000, boca: 0.86, teto: -0.08,
+    orig: { motor: 'amc40', cambio: 'aw4', caixa: 'np231', dianteiro: 'dana30', traseiro: 'chr825', relacao: 3.54, pneu: 'at28c', embreagem: 'emb0' },
+    vao: { c: 80, max: 86, kg: 300, larg: 66, cambio: 100 }, semRel: 31, pneuMax: 33, pneuCorte: 35, capota: 'te3', tetos: ['te0', 'te3'], direto: { cambio: ['ax15'], motor: ['gm41'] },
+  },
+  {
+    id: 'f1000', nome: 'F-1000', base: 'Ford F-1000 XLT 4x4 cabine simples, MWM turbo, 1995', tipo: 'longo', carroceria: 'f1000', aro: 15, roda: { furos: 8, janelas: 8, tam: [0.06, 0.085], des: 'f1000', cubo: '#9da0a0' }, corRoda: '#a6aaab', cor: '#e8e7e1', preco: 68000, gr: 1,
+    desc: 'A picape da roça: motor de trator turbinado, Dana 44 na frente, Dana 60 atrás e caçamba de verdade. Pede espaço para virar.',
+    massa: 2280, entre: 3.1, bitola: 1.67, larg: 1.99, comp: 5.18, livre: 0.5, raio0: 0.4, mola: 50000, boca: 0.95, alto: 0.03, esterco: 1.1, teto: 0.1, olho: [0.75, 0.42],
+    orig: { motor: 'mwm229t', cambio: 'clark2615o', caixa: 'bw1356', dianteiro: 'dana44hd', traseiro: 'dana60', relacao: 3.73, pneu: 'mis31', bloqT: 'bl1', embreagem: 'emb0' },
+    vao: { c: 90, max: 104, kg: 480, larg: 84, cambio: 135 }, semRel: 34, pneuMax: 35, pneuCorte: 38, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['mwm410', 'ford49', 'mwm229', 'c4btaa'], cambio: ['clark240', 'zf542', 'clark2615'] },
+  },
+  {
+    id: 'd20', nome: 'D-20', base: 'Chevrolet D-20 Custom 4x4 cabine simples, Maxion S4T, 1994', tipo: 'longo', carroceria: 'd20', aro: 15, roda: { furos: 6, janelas: 8, tam: [0.026, 0.07], des: 'd20', cubo: '#3a3c3d' }, corRoda: '#adb1b2', cor: '#d9d9d3', preco: 65000, gr: 1,
+    desc: 'A rival da F-1000. Mais macia e mais comprida, com o Maxion que sobe a serra carregado. A 4x4 é rara, e o câmbio de primeira curta salva na lama.',
+    massa: 2240, entre: 3.226, bitola: 1.65, larg: 1.98, comp: 5.24, livre: 0.46, raio0: 0.3683, mola: 49000, boca: 0.92, alto: 0.02, esterco: 1.12, teto: 0.07, olho: [0.72, 0.44],
+    orig: { motor: 's4t', cambio: 'zf542', caixa: 'bw1356', dianteiro: 'dana44hd', traseiro: 'dana60', relacao: 3.73, pneu: 'at29', bloqT: 'bl1', embreagem: 'emb0' },
+    vao: { c: 90, max: 104, kg: 480, larg: 84, cambio: 135 }, semRel: 33, pneuMax: 35, pneuCorte: 38, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['s4tp', 'q20b', 'gm41', 'gm250s'], cambio: ['clark2615o', 'clark240', 'clark2615'] },
+  },
+  // gaiola: 1 = não tem lataria. Aceita quase tudo, porque foi feita para ser cortada e soldada
+  {
+    id: 'gaiola', nome: 'Gaiola tubular', base: 'Gaiola tubular 4x4 artesanal, AP 2.0 turbo e Dana 60', tipo: 'medio', carroceria: 'gaiola', aro: 17, roda: { furos: 8, liga: 8 }, corRoda: '#c9cdce', cor: '#8b8f90', molas: 'heli', preco: 290000, gaiola: 1,
+    desc: 'Só tubo, motor e roda. Passa onde nenhum jipe passa, mas é cara, larga, leva pouca carga, e no rio fundo a água entra direto no motor.',
+    massa: 1080, entre: 2.65, bitola: 1.65, larg: 1.98, comp: 3.65, livre: 0.62, raio0: 0.508, mola: 24500, boca: 0.95, alto: -0.1,
+    orig: { motor: 'apt', cambio: 'clark2615o', caixa: 'tera', dianteiro: 'dana60', traseiro: 'dana60', relacao: 4.88, pneu: 'm8060d-40', rodas: 'ro3', altura: 'al0', amortecedor: 'am3', direcao: 'di2', semieixo: 'se1', bloqD: 'bl2', bloqT: 'bl4', compressor: 'co1', embreagem: 'emb2', guincho: 'gu2', assoalho: 'as1' },
+    vao: { c: 90, max: 104, kg: 460, larg: 90, cambio: 130 }, semRel: 41, pneuMax: 42, pneuCorte: 44, capota: 'te1', tetos: ['te0', 'te1'], direto: { motor: ['v643', 'v8302', 'gm41'] },
+  },
 ];

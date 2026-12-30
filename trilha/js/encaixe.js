@@ -34,7 +34,7 @@ export function confere(j, m) {
     if (!dir('cambio', C.id) && C.seg < 45) nao(['cambio'], `Câmbio de jipe, para ${C.seg} kgfm: não segura ${kg} kg.`);
     if (!dir('caixa', X.id) && X.seg < 3800) nao(['caixa'], `Caixa de jipe: a corrente não aguenta ${kg} kg na reduzida.`);
     for (const c of ['dianteiro', 'traseiro']) { const e = peca(c, m[c]); if (!dir(c, e.id) && !e.cam && !e.ifs && e.cap < j.massa * 5.1) nao([c], `${e.nome}: eixo fino para ${kg} kg.`); }
-    { const a = j.id === 'ram2500' ? 17 : 16; if (pn.aro < a) nao(['pneu'], `O disco de freio é grande demais: roda menor que aro ${a} não entra.`); }
+    { const a = j.id === 'ram2500' ? 17 : Math.min(16, j.aro); if (pn.aro < a) nao(['pneu'], `O disco de freio é grande demais: roda menor que aro ${a} não entra.`); }
     if (pn.d < Math.min(31, peca('pneu', O.pneu).d)) nao(['pneu'], `Pneu de carro leve: não aguenta a carga de ${kg} kg.`); }
   if (j.cam && !dir('motor', M.id) && M.kgfm < 32) nao(['motor'], `${Math.round(M.kgfm)} kgfm não tira ${j.massa.toLocaleString('pt-BR')} kg do lugar.`);
   if (j.cam && !dir('cambio', C.id) && (C.seg < 60 || C.auto)) nao(['cambio'], 'Câmbio de jipe: o primeiro atoleiro com esse peso arranca os dentes.');
@@ -84,8 +84,12 @@ export function confere(j, m) {
     else if (sobeu > 2) ad('rebaixa', 'altura', 'rebaixar o diferencial e trocar as mangas de eixo da suspensão independente', 5600, 24); else if (sobeu) ad('torcao', 'altura', j.molas ? 'calço na mola da frente e alinhamento' : 'reapertar a barra de torção e alinhar', 450);
     if (pn.d > 35.6) nao(['pneu', 'dianteiro'], `Pneu de ${Math.round(pn.d)}" com suspensão independente não dura: só com eixo rígido na frente.`);
     else if (pn.d > 33.6 && (sobeu < 4 || m.semieixo !== 'se1')) nao(['pneu', 'altura', 'semieixo', 'dianteiro'], `Pneu de ${Math.round(pn.d)}" com suspensão independente pede lift de 4" com diferencial rebaixado e homocinética de cromo-moly.`);
-    if (m.direcao === 'di1') nao(['direcao', 'dianteiro'], 'Hidráulica total empurra as duas rodas por uma barra só: precisa de eixo rígido na frente.');
+    if (m.direcao !== 'di0') nao(['direcao', 'dianteiro'], 'Hidráulica total empurra as duas rodas por uma barra só: precisa de eixo rígido na frente.');
   }
+  // JPX: a alavanca de bloqueio só existe no diferencial dele
+  for (const [b, c] of [['bloqD', 'dianteiro'], ['bloqT', 'traseiro']]) if (m[b] === 'bl9' && !m[c].startsWith('jpx')) nao([b, c], 'Só existe para o diferencial central do JPX Montez.');
+  // gaiola: não tem lataria, então não há teto, bagageiro nem para-choque para trocar
+  if (j.gaiola) { if (m.parachoque !== 'pc0') nao(['parachoque'], 'Na gaiola o para-choque é o próprio tubo do chassi.'); if (m.bagageiro !== 'ba0') nao(['bagageiro'], 'A gaiola não tem teto para segurar bagageiro.'); if (pn.d < 34) nao(['pneu'], `Pneu de ${Math.round(pn.d)}" some debaixo da gaiola: ela foi desenhada para 35" ou mais.`); }
   // roda: caminhão usa aro 20 em cubo de seis ou oito furos enormes
   if (pn.duplo && O.pneu !== pn.id) nao(['pneu'], 'Medida de caminhão com rodado duplo: só na F-4000.');
   if (!pn.duplo && peca('pneu', O.pneu).duplo) ad('simples', 'pneu', 'rodado simples atrás, com cubo deslocado (Super Single)', 4800, -58);
@@ -103,12 +107,12 @@ export function confere(j, m) {
   else if (r > folga(j, m, 0.028)) { const a = PECAS.altura.find(q => r <= folga(j, { ...m, altura: q.id }, 0.028)); nao(['pneu', 'altura'], a ? `Pneu de ${Math.round(pn.d)}" raspa no para-lama: precisa de lift de ${a.sobe}" ou mais.` : 'Não cabe no para-lama nem com o maior lift.'); }
   else if (r > folga(j, m)) ad('corta:' + pn.id, 'pneu', 'cortar a borda do para-lama', 900);
   // miudezas
-  if (['gu2', 'gu3', 'gu5', 'gu6', 'gu7', 'gu8', 'gu9'].includes(m.guincho) && !dir('guincho', m.guincho)) if (m.parachoque === 'pc0') ad('base', 'guincho', 'base reforçada: o para-choque original não segura', 900, 9);
+  if (['gu2', 'gu3', 'gu5', 'gu6', 'gu7', 'gu8', 'gu9'].includes(m.guincho) && !dir('guincho', m.guincho) && !j.gaiola) if (m.parachoque === 'pc0') ad('base', 'guincho', 'base reforçada: o para-choque original não segura', 900, 9);
   if (['gu6', 'gu9'].includes(m.guincho)) ad('tdf:' + C.id, 'guincho', `tomada de força no ${curto(C)} e cardã até a frente`, 1900, 12); if (['gu5', 'gu7'].includes(m.guincho) && !dir('guincho', m.guincho)) ad('bomba', 'guincho', 'bomba e mangueiras de alta pressão', 1300, 6);
-  if (m.amortecedor === 'am3') ad('4link', 'amortecedor', ifs ? `torre de coilover ${j.molas ? 'reforçada na frente' : 'no lugar da barra de torção'} e 4-link atrás` : j.molas === 'heli' ? 'torres e braços longos' : 'trocar feixe de mola por 4-link, com torres novas', j.molas === 'heli' ? 3200 : 6500, 15);
-  if (m.direcao === 'di1' && peca('altura', m.altura).sobe < 2) ad('pistao', 'direcao', 'reposicionar o pistão: com altura original ele pega no cárter', 800, 2);
+  if (m.amortecedor === 'am3' && !dir('amortecedor', 'am3')) ad('4link', 'amortecedor', ifs ? `torre de coilover ${j.molas ? 'reforçada na frente' : 'no lugar da barra de torção'} e 4-link atrás` : j.molas === 'heli' ? 'torres e braços longos' : 'trocar feixe de mola por 4-link, com torres novas', j.molas === 'heli' ? 3200 : 6500, 15);
+  if (m.direcao !== 'di0' && !j.gaiola && peca('altura', m.altura).sobe < 2) ad('pistao', 'direcao', 'reposicionar o pistão: com altura original ele pega no cárter', 800, 2);
   if (m.amortecedor === 'am2' && peca('altura', m.altura).sobe < 4) ad('torre', 'amortecedor', 'torre nova para caber o curso maior', 1100, 5);
-  const teto = m.teto === 'te0' ? j.capota : m.teto; if (j.tetos && !j.tetos.includes(m.teto)) nao(['teto'], 'A cabine é fechada de fábrica: o teto faz parte da lataria.');
+  const teto = m.teto === 'te0' ? j.capota : m.teto; if (j.tetos && !j.tetos.includes(m.teto)) nao(['teto'], j.gaiola ? 'Gaiola não tem capota: é tubo e vento.' : 'A cabine é fechada de fábrica: o teto faz parte da lataria.');
   if (m.bagageiro !== 'ba0' && teto !== 'te3') nao(['bagageiro'], 'Bagageiro precisa de teto rígido.');
   return L;
 }
@@ -119,7 +123,7 @@ export function ajusta(j, m, campo) {
   if (campo === 'dianteiro' || campo === 'traseiro') {
     const outro = campo === 'dianteiro' ? 'traseiro' : 'dianteiro', a = peca(campo, m[campo]), b = peca(outro, m[outro]);
     if (!!a.sobe !== !!b.sobe || (a.sobe && a.id !== b.id && [a.id, b.id].includes('portalv'))) { m[outro] = a.sobe ? a.id : peca(outro, o[outro]).sobe ? (a.so ? 'dana60' : a.id) : o[outro]; foi.push(outro); }
-    for (const [q, c] of [['bloqD', 'dianteiro'], ['bloqT', 'traseiro']]) if (m[q] === 'bl8' && m[c] !== 'portalv') { m[q] = 'bl0'; foi.push(q); }
+    for (const [q, c] of [['bloqD', 'dianteiro'], ['bloqT', 'traseiro']]) if ((m[q] === 'bl8' && m[c] !== 'portalv') || (m[q] === 'bl9' && !m[c].startsWith('jpx'))) { m[q] = 'bl0'; foi.push(q); }
     const [x, y] = relacoes(m), r = +m.relacao, vo = m.dianteiro === 'portalv', serve = q => q >= x && q <= y && [5.99, 7.1].includes(q) === vo; if (x <= y && !serve(r)) { m.relacao = PECAS.relacao.filter(q => j.cam || !q.cam).map(q => q.id).filter(serve).sort((p, q) => Math.abs(p - r) - Math.abs(q - r))[0]; foi.push('relacao'); }
     if (m.semieixo === 'se1' && ![m.dianteiro, m.traseiro].some(id => peca('dianteiro', id).hd)) { m.semieixo = 'se0'; foi.push('semieixo'); }
   }

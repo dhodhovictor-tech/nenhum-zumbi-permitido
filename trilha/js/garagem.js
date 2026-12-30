@@ -7,7 +7,7 @@ import { JIPES } from './jipes.js';
 import { PNEU_ANTIGO } from './pneus.js';
 import { encaixa } from './encaixe.js';
 import { AJUDAS, INICIO, LEI } from './carreira.js';
-import { etapasDe, manco, crua, desconto, anda, falta, foraDaPlaca, antigo, VISTORIA, valePlaca } from './antigos.js';
+import { etapasDe, manco, crua, desconto, anda, temMotor, falta, foraDaPlaca, antigo, VISTORIA, valePlaca } from './antigos.js';
 const CAMPOS = GRUPOS.flatMap(g => g.campos.map(c => c[0])), cem = v => Math.round(v / 10) * 10;
 
 export class Garagem {
@@ -68,6 +68,8 @@ export class Garagem {
 
   // ---- antigos: restauração por etapas e placa preta. As regras estão em antigos.js
   anda(j) { return anda(this.d, j.id); }
+  mexe(j) { return temMotor(this.d, j.id); } // com o motor feito já dá para trocar peça, mesmo sem poder sair
+  emObra(j) { return !!j.resgate && !this.anda(j); }
   porFazer(j) { return this.d.livre ? [] : falta(this.d.rest[j.id]); }
   placaPreta(j) { return !this.d.livre && !!this.d.placa[j.id]; }
   // o que o desenho do carro precisa saber
@@ -97,7 +99,7 @@ export class Garagem {
   compraPeca(k) { const q = this.abreChave(k); if (this.d.livre || !q.preco || this.d.din < q.preco) return false; this.d.din -= q.preco; this.guardaPeca(k, 1); this.salva(); return true; }
   vale(k) { return cem(this.abreChave(k).preco * LEI.revendePeca); }
   vendePeca(k) { if (this.d.livre || !this.d.galpao[k]) return 0; const v = this.vale(k); this.guardaPeca(k, -1); this.d.din += v; this.salva(); return v; }
-  quemUsa(k) { const r = []; if (!this.d.livre) for (const j of this.jipes) { if (!this.anda(j)) continue; const m = this.montagem(j); for (const c of camposDe(k.split(':')[0])) if (this.chave(c, m[c]) === k) r.push({ j, c }); } return r; }
+  quemUsa(k) { const r = []; if (!this.d.livre) for (const j of this.jipes) { if (!this.mexe(j)) continue; const m = this.montagem(j); for (const c of camposDe(k.split(':')[0])) if (this.chave(c, m[c]) === k) r.push({ j, c }); } return r; }
 
   // ---- montar
   temAd(j) { return k => this.d.livre || !!this.d.tem[j.id]?.['ad:' + k]; }

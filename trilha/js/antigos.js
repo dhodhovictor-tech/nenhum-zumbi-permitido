@@ -43,7 +43,10 @@ export const cru = j => j?.resgate ? Object.fromEntries(etapasDe(j).map(e => [e.
 export const falta = r => r ? Object.keys(r).filter(e => !r[e]) : [];
 // o que falta na obra pesa no volante: motor cansado, câmbio patinando, freio fraco
 export const manco = (j, r) => { let cansado = 1, freia = 1; if (r && j.resgate) for (const e of etapasDe(j)) if (!r[e.id]) { cansado *= e.forca || (e.id === 'motor' ? 0.5 : 1); freia = Math.min(freia, e.freio || 1); } return { cansado: Math.max(0.45, cansado), freia }; };
-export const anda = (d, id) => d.livre || !d.rest?.[id] || !!d.rest[id].motor;
+export const temMotor = (d, id) => d.livre || !d.rest?.[id] || !!d.rest[id].motor;
+// sai da oficina? Achado de rancho anda com o motor feito; caminhão de resgate só com a obra inteira. Se não sobrou outro carro que ande, o motor basta: senão não há como juntar o dinheiro da obra
+const inteiro = (d, id) => temMotor(d, id) && !(d.rest?.[id] && !d.livre && JIPES.find(j => j.id === id)?.resgate);
+export const anda = (d, id) => inteiro(d, id) || temMotor(d, id) && !d.meus.some(i => inteiro(d, i));
 // quanto a restauração por fazer tira do valor de venda
 export const desconto = (d, j) => d.livre ? 0 : falta(d.rest?.[j.id]).reduce((s, e) => s + (custoEtapa(j, e) - (trouxe(d, j.id, e) ? buscaDe(j.id, e).preco : 0)) * 1.34, 0);
 // quanto a placa preta aumenta o valor de venda: caminhão de coleção é mais difícil de vender

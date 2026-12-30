@@ -51,15 +51,16 @@ export function doDesenho(def) {
 export const AJUDA = 90, SOCORRO = 210; // só para quem para e puxa o outro
 
 // devolve [{ t, z, l, bicho? }], cada um num trecho livre diferente, em ordem
-export function sorteia(def, { sorte = Math.random, calouro = false, forca = null, chamado = null } = {}) {
+export function sorteia(def, { sorte = Math.random, calouro = false, forca = null, chamado = null, achado = null } = {}) {
   const pode = [...(LUGAR[def.id] || '').split(' ').filter(Boolean), ...doDesenho(def)], PRE = def.areia ? 130 : 24; let z = PRE; const vagas = [];
   for (const s of def.secoes) { if (s.t === 'livre' && s.len >= 18 && !s.curvas && !s.corte && Math.abs(s.sobe || 0) < s.len * 0.2 && z > PRE + 10) vagas.push([z, s.len, s]); z += s.len; } vagas.pop(); // a última é a chegada
+  if (achado) { const k = vagas.findIndex(v => achado.z >= v[0] && achado.z <= v[0] + v[1]); if (k >= 0) vagas.splice(k, 1); }
   let quais = forca || (calouro ? pode.filter(t => t === 'porteira') : null);
   if (!quais) {
     const n = (def.estrelas || 0) < 5 ? 1 + (sorte() < 0.65) : 2 + (sorte() < 0.6), mistura = pode.map(t => [sorte() + (t === 'atolado' || t === 'noite' || t === 'caminhao' ? 0.35 : ['enchente', 'bifurca', 'rolando'].includes(t) ? -0.1 : 0), t]).sort((a, b) => a[0] - b[0]).map(q => q[1]); quais = [];
     for (const t of mistura) if (quais.length < n && !(CEU.includes(t) && quais.some(q => CEU.includes(q))) && !(BICHO.includes(t) && quais.some(q => BICHO.includes(q)))) quais.push(t);
   }
-  const sai = []; if (chamado) { // quem chamou fica no miolo da trilha, e o resto do caminho vem mais calmo
+  if (achado) quais = quais.filter(t => t !== 'atolado' && t !== 'caminhao').slice(0, forca ? 9 : 1); const sai = achado ? [{ ...achado, t: 'achado', l: 1 }] : []; if (chamado) { // quem chamou fica no miolo da trilha, e o resto do caminho vem mais calmo
     quais = quais.filter(t => t !== 'atolado').slice(0, forca ? 9 : 1); if (!vagas.length) { let q = PRE; for (const s of def.secoes) { if (s.t === 'livre' && s.len >= 16 && q > PRE + 10) vagas.push([q, s.len]); q += s.len; } if (vagas.length > 1) vagas.pop(); }
     const n = vagas.length, k = n > 2 ? Math.round(n * (0.35 + sorte() * 0.35)) : n - 1; if (n) { const [z0, len] = vagas.splice(Math.min(n - 1, k), 1)[0]; sai.push({ t: 'socorro', ...chamado, z: z0 + len / 2 + 1, l: sorte() < 0.5 ? -1 : 1 }); } }
   for (const t of quais) {

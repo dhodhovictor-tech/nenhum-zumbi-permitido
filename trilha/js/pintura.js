@@ -42,15 +42,15 @@ export function reflexo(render, ceu, { mato = '#28331c', chao = '#4d3a28', alto 
 }
 
 // u = { suj, uPo, uInv, tAO, uA0, uA1, uAc } compartilhados pelo jipe. modo: roda (suja por inteiro), kit (metal por vértice), lente (friso do plástico)
-export function acaba(m, u, suj, { roda = false, kit = false, lente = false, vidro = false, tinta = false, amassa = null } = {}) {
+export function acaba(m, u, suj, { roda = false, kit = false, lente = false, vidro = false, tinta = false, velho = false, amassa = null } = {}) { // tinta: chapa do carro, com faixa de época; velho: enferruja e desbota (carro achado em rancho)
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { uSuj: suj, uPo: u.uPo, uInv: u.uInv, tAO: u.tAO, uA0: u.uA0, uA1: u.uA1, uAc: u.uAc, uCo: u.uCo, uCr: u.uCr, tRu: { value: ruido() } });
+    Object.assign(s.uniforms, { uSuj: suj, uPo: u.uPo, uInv: u.uInv, tAO: u.tAO, uA0: u.uA0, uA1: u.uA1, uAc: u.uAc, uCo: u.uCo, uCr: u.uCr, uFx: u.uFx, uFc: u.uFc, uFy: u.uFy, uVe: u.uVe, tRu: { value: ruido() } });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vL, vLn, vA, vAn; uniform mat4 uInv;${kit ? ' attribute vec2 mr; varying vec2 vMr;' : ''}`)
       .replace('#include <project_vertex>', `vL=${amassa ? 'position' : 'transformed'}; vLn=objectNormal; vA=(uInv*modelMatrix*vec4(transformed,1.)).xyz; vAn=mat3(uInv)*(mat3(modelMatrix)*objectNormal);${kit ? ' vMr=mr;' : ''}\n#include <project_vertex>`);
     // pneu amassado: dn = para onde fica o chão no giro da roda, dn.z = distância do eixo ao chão, dn.w = quanto cedeu. O que passaria do chão fica plano e a lateral estufa
     if (amassa) { s.uniforms.uAm = amassa; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec4 uAm;').replace('#include <begin_vertex>', '#include <begin_vertex>\n{ float bx=dot(transformed.yz,uAm.xy), pas=max(0.,bx-uAm.z); transformed.yz-=uAm.xy*pas; float ra=length(position.yz)/(uAm.z+uAm.w), es=smoothstep(.25,.95,bx/uAm.z)*smoothstep(.52,.72,ra)*(1.-.55*smoothstep(.86,1.,ra)); transformed.x+=sign(position.x)*es*uAm.w*.95; }'); }
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vL, vLn, vA, vAn; uniform float uSuj, uPo, uAc, uCr; uniform vec4 uCo; uniform sampler2D tRu; uniform highp sampler3D tAO; uniform vec3 uA0, uA1; float lama; vec3 dL;${kit ? ' varying vec2 vMr;' : ''}
+      varying vec3 vL, vLn, vA, vAn; uniform float uSuj, uPo, uAc, uCr; uniform vec4 uCo; uniform sampler2D tRu; uniform highp sampler3D tAO; uniform vec3 uA0, uA1; uniform vec3 uFc, uVe; uniform vec4 uFy; uniform float uFx; float lama, gasto; vec3 dL;${kit ? ' varying vec2 vMr;' : ''}
       vec4 tri(vec3 p, vec3 w){ return texture2D(tRu,p.zy)*w.x+texture2D(tRu,p.xz)*w.y+texture2D(tRu,p.xy)*w.z; }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       ${roda ? '' : '// lataria recortada: some o que ficaria dentro do pneu gigante (y, z, raio e lado de dentro)\n if(uCo.z>0.&&abs(vA.x)>uCo.w){ float rc=length(vec2(vA.y-uCo.x,abs(vA.z)-uCo.y)); if(rc<uCo.z&&rc>uCr) discard; }'}
@@ -59,13 +59,24 @@ export function acaba(m, u, suj, { roda = false, kit = false, lente = false, vid
         vec2 gx=(texture2D(tRu,vL.zy*4.1+.37).ba-.5)*pw.x, gy=(texture2D(tRu,vL.xz*4.1+.37).ba-.5)*pw.y, gz=(texture2D(tRu,vL.xy*4.1+.37).ba-.5)*pw.z; dL=vec3(gy.x+gz.x,gx.y+gz.y,gx.x+gy.y); }
       float po=uPo*${roda ? (amassa ? 'uPo*.04' : '.06') : 'smoothstep(.6,.0,vA.y+.4)*.12'}*(.4+n1.r);
       ${lente ? `vec3 vo=normalize(transpose(mat3(viewMatrix)*mat3(1.))*-vViewPosition); vec2 ql=vec2(dot(vL,pw.x>.5?vec3(0.,0.,1.):vec3(1.,0.,0.)),vL.y)*74.-vo.xy*.55; vec2 cl=abs(fract(ql)-.5); float fk=1.-smoothstep(.2,.7,max(fwidth(ql.x),fwidth(ql.y))), pr=max(cl.x,cl.y); diffuseColor.rgb*=mix(1.,.62+.85*smoothstep(.5,.05,pr)*(.82+.36*step(.5,fract(floor(ql.x)*.5+floor(ql.y)*.5)))-.35*smoothstep(.44,.49,pr),fk);` : ''}
+      gasto=0.;
+      ${tinta ? `if(uFx>.5){ float yf=vA.y, lt=smoothstep(.45,.75,abs(normalize(vAn).x)), aa=max(fwidth(yf),.0012), q=0., b=uFy.x; // faixa de época, medida da linha da cintura para baixo
+        if(uFx<1.5) q=smoothstep(-aa,aa,yf-(b-.13)); else if(uFx<2.5) q=1.-smoothstep(-aa,aa,yf-(b-uFy.y*.62)); else if(uFx<3.5) q=lt*smoothstep(-aa,aa,yf-(b-.31))*(1.-smoothstep(-aa,aa,yf-(b-.13)));
+        else q=lt*max(smoothstep(-aa,aa,yf-(b-.18))*(1.-smoothstep(-aa,aa,yf-(b-.12))),smoothstep(-aa,aa,yf-(b-.235))*(1.-smoothstep(-aa,aa,yf-(b-.21))));
+        diffuseColor.rgb=mix(diffuseColor.rgb,uFc,q); }` : ''}
+      ${tinta || velho ? `if(uVe.x+uVe.y>.001){ // x = ferrugem, y = primer, z = desbotado
+        vec4 r1=tri(vA*.55+.13,pw), r2=tri(vA*1.9+.61,pw), r3=tri(vA*7.3,pw); float cinz=dot(diffuseColor.rgb,vec3(.3,.5,.2));
+        vec3 velha=mix(diffuseColor.rgb,vec3(cinz)*1.1+.05,.38)*(.72+.5*r1.r); velha=mix(velha,velha*.6,smoothstep(.45,.75,r2.r)*.5); diffuseColor.rgb=mix(diffuseColor.rgb,velha,uVe.z);
+        float bx=smoothstep(.45,-.35,vA.y-uFy.x+.45), cm=smoothstep(.55,.95,normalize(vAn).y), nf=r1.r*.5+r2.r*.32+r3.g*.18; float f=smoothstep(.52,.58,nf+bx*.13+cm*.07)*uVe.x, halo=smoothstep(.45,.54,nf+bx*.13+cm*.07)*uVe.x;
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.2,.09,.045),halo*.5); diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.075,.027,.014),vec3(.2,.072,.03),r3.r*.75+r2.g*.35),f);
+        float pr=uVe.y; vec3 fundo=mix(vec3(.36,.345,.33),vec3(.24,.1,.075),smoothstep(.56,.61,r1.r*.7+r2.r*.3)*.85); fundo*=.93+.12*r3.r; diffuseColor.rgb=mix(diffuseColor.rgb,fundo,pr); gasto=max(max(f,halo*.6),max(pr*.92,uVe.z*.62)); }` : ''}
       ${tinta ? 'float vz=abs(dot(normalize(vNormal),normalize(vViewPosition))); diffuseColor.rgb*=mix(1.,.62+.5*vz,metalness*1.6);' : ''}
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.3,.17,.1),po);
       diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.1,.045,.022),vec3(.2,.1,.052),nl*.7+seca*.35),lama*.97);`)
-      .replace('#include <roughnessmap_fragment>', `float roughnessFactor=mix(${kit ? 'vMr.y' : 'roughness'}+po*.6,.36+seca*.45+nl*.15,lama);`).replace('#include <metalnessmap_fragment>', `float metalnessFactor=${kit ? 'vMr.x' : 'metalness'}*(1.-lama);`)
+      .replace('#include <roughnessmap_fragment>', `float roughnessFactor=mix(${kit ? 'vMr.y' : 'roughness'}+po*.6+gasto*.5,.36+seca*.45+nl*.15,lama);`).replace('#include <metalnessmap_fragment>', `float metalnessFactor=${kit ? 'vMr.x' : 'metalness'}*(1.-lama)*(1.-gasto*.9);`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(normal-(viewMatrix*vec4(transpose(mat3(uInvF))*dL,0.)).xyz*lama*.9);')
       .replace('#include <clearcoat_normal_fragment_maps>', '#include <clearcoat_normal_fragment_maps>\n#ifdef USE_CLEARCOAT\n clearcoatNormal=normal;\n#endif')
-      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\n material.clearcoat*=1.-lama;\n#endif')
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\n material.clearcoat*=(1.-lama)*(1.-min(1.,gasto*1.25));\n#endif')
       .replace('#include <aomap_fragment>', `if(uAc>0.){ vec3 na=normalize(vAn)*(gl_FrontFacing?1.:-1.); float oc=0.,d=uAc*1.9; for(int i=0;i<4;i++){ float s=textureLod(tAO,(vA+na*d-uA0)/uA1,float(i)*.8).r; oc+=(1.-oc)*min(1.,s*(.55+float(i)*.35)); d*=2.; }
         float ao=1.-.82*oc; reflectedLight.indirectDiffuse*=ao; reflectedLight.indirectSpecular*=ao; reflectedLight.directDiffuse*=mix(1.,ao,.3);
         #ifdef USE_CLEARCOAT
@@ -74,5 +85,5 @@ export function acaba(m, u, suj, { roda = false, kit = false, lente = false, vid
       }`).replace('uniform vec3 uA0, uA1;', 'uniform vec3 uA0, uA1; uniform mat4 uInv;').replace('uInvF', 'uInv');
     if (vidro) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'float br=max(max(totalSpecular.r,totalSpecular.g),totalSpecular.b), al=clamp(diffuseColor.a+br*(1.-diffuseColor.a),0.,1.); gl_FragColor=vec4((totalDiffuse*diffuseColor.a+totalSpecular)/max(al,.001),al);');
   };
-  m.customProgramCacheKey = () => 'acaba3' + roda + kit + lente + vidro + tinta + !!amassa; return m;
+  m.customProgramCacheKey = () => 'acaba4' + velho + roda + kit + lente + vidro + tinta + !!amassa; return m;
 }

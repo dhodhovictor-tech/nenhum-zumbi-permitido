@@ -8,6 +8,7 @@ import { ModeloJipe } from './modelo.js';
 import { AJUDA, SOCORRO, recompensa } from './eventos.js';
 import { amarra, puxa, acerta, saiu, vao, cava, cavadas, gruda, perto, LONGE, TRANCO } from './reboque.js';
 import { daConta, puxada, doResgate } from './servicos.js';
+import { montaRancho, acaoAchado, andaAchado, solta as desprende, arruma } from './achados.js';
 import { texturas } from './mundo.js';
 
 const lim = (v, a, b) => Math.max(a, Math.min(b, v)), CIMA = new THREE.Vector3(0, 1, 0);
@@ -51,6 +52,11 @@ export class Cenas {
   bota(G, g, m, p, s, r) { const o = new THREE.Mesh(g, m); o.position.set(...p); if (s) o.scale.set(...s); if (r) o.rotation.set(...r); o.castShadow = o.receiveShadow = true; G.add(o); return o; }
   entre(G, m, a, b, e) { const v = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), o = this.bota(G, this.cil, m, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], [e, v.length(), e]); o.quaternion.setFromUnitVectors(CIMA, v.normalize()); o.castShadow = e > 0.02; return o; }
   chao(z, u) { const x = this.t.centro(z) + u; return [x, this.t.altura(x, z), z]; }
+
+  // ---- achado de rancho (achados.js)
+  m_achado(e) { this.achado = e; montaRancho(this, e); }
+  get cambao() { return this.achado?.preso ? this.achado : null; }
+  arruma() { if (this.achado) arruma(this, this.achado); }
 
   // ---- árvore caída: uma das árvores da mata, deitada, com a raiz arrancada
   m_arvore(e) {
@@ -209,6 +215,7 @@ export class Cenas {
       if (e.t === 'atolado' || e.t === 'socorro') { if (!e.j) continue; const tras = vao(e, j), pa = cavadas(e) && tras > -9 && tras < 20 ? [`Cavar (${cavadas(e)})`, () => this.cava(e)] : []; if (e.presa) return [e.cabo ? 'Soltar o cabo' : 'Soltar a cinta', () => { this.solta(e); fala(e.cabo ? 'Cabo solto.' : 'Cinta solta.', 2); }, ...pa]; if (tras >= perto(j.e) && tras < 20 && j.e.guinchado) return ['Passar o cabo do guincho', () => this.guincho(), ...pa]; if (tras > 0.6 && tras < 12) return ['Amarrar a cinta', () => { if (anda) return fala('Para o jipe primeiro.', 2.5); ocupa(6, 'Amarrando a cinta de um gancho no outro…', () => { amarra(e, j); this.g.corrida().puxando = e; fala('Cinta presa. Ré para folgar, e sai no embalo, a uns 10 por hora. Mais que 15 arrebenta.', 5.5); }); }, ...pa]; if (pa.length && !anda) return pa; }
     }
     for (const s of this.igarapes) if (!s.medido && z > s.z0 - 15 && z < s.z0 + 1) return ['Medir a fundura', () => { if (anda) return fala('Para o jipe primeiro.', 2.5); ocupa(5, 'Medindo o igarapé com a vara…', () => this.mede(s)); }];
+    if (this.achado) { const a = acaoAchado(this, this.achado); if (a) return a; if (this.cambao && !anda) return ['Soltar do cambão', () => { desprende(this, this.achado); fala(`O ${this.achado.nome} fica aqui. Se chegar sem ele, volta para o rancho e espera você.`, 5); }]; }
     return null;
   }
   // chegou de resgate com a estrada fechada: o trator já limpou
@@ -216,6 +223,7 @@ export class Cenas {
 
   anda(dt) {
     const j = this.g.jipe(), z = j.p[2], C = this.g.corrida(), T = this.g.toque(), diz = (e, t, s) => { if (e.dito) return; e.dito = 1; this.g.fala(t, s); }, tecla = T ? '' : ' (Enter)'; this.T += dt;
+    if (this.achado) andaAchado(this, this.achado, dt);
     for (const e of this.t.eventos) {
       const d = e.z - z;
       if (e.t === 'arvore') {

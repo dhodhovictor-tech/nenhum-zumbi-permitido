@@ -25,3 +25,11 @@ export function receita(j, nivel) {
   return m;
 }
 export const custo = (j, m) => { const o = montagemOriginal(j); return Object.keys(o).reduce((s, c) => s + (listaDe(c) && m[c] !== o[c] ? preco(c, m[c]) || 0 : 0), 0); };
+// preparo de época, o máximo que cabe na categoria Clássicos
+import { deEpoca, MOTORES } from '../js/antigos.js'; import { monta } from '../js/pecas.js';
+export function epoca(j) {
+  let m = montagemOriginal(j); const poe = (c, id) => { const q = encaixa(j, m, c, id); if (q.n < 2 && deEpoca(j, q.m)) { m = q.m; return true; } return false; };
+  poe('altura', 'al2'); const cv = x => monta(j, x).numeros.kgfm; for (const id of MOTORES) { const a = m; if (poe('motor', id) && cv(m) <= cv(a)) m = a; }
+  for (const [c, l] of [['bloqT', ['bl6', 'bl4', 'bl3', 'bl1']], ['bloqD', ['bl6', 'bl4', 'bl3', 'bl1']], ['embreagem', ['emb2', 'emb1']], ['amortecedor', ['am1']], ['guincho', ['gu2', 'gu1']], ['snorkel', ['sn1']], ['radiador', ['ra2']], ['pneu', DE_LAMA(33.6)], ['relacao', [5.38, 4.88, 4.56]]]) for (const id of l) if (m[c] === id || poe(c, id)) break;
+  return m;
+}

@@ -1,0 +1,65 @@
+// Jipes e picapes antigos: achado de rancho, restauração por etapas, placa preta e o que é "de época". Sem tela: só regras, para dar para testar fora do navegador.
+//   d.achado = { v: carro, t: trilha, ate: corrida em que some, s: semente, pago: já é seu mas ficou na trilha }   um por vez
+//   d.rest[carro] = { motor, lataria, pintura, interior }: 1 = pronto. Quem não está aqui está inteiro
+//   d.placa[carro] = 1: passou na vistoria e está de placa preta
+import { JIPES, ANO } from './jipes.js';
+import { GRUPOS, peca, monta, montagemOriginal } from './pecas.js';
+import { aberta } from './carreira.js';
+const a50 = v => Math.round(v / 50) * 50;
+
+export { ANO };
+export const antigo = j => ANO[j.id] || 0;
+
+// ---- cores de época, por carro: a de fábrica do jogo vem sempre primeiro
+const V = ['#5d6b3a', 'verde oliva'], A = ['#c9c3ae', 'areia'], B = ['#e9e4d2', 'branco antigo'], AC = ['#6f9bb0', 'azul claro'], VM = ['#8e2a1f', 'vermelho colonial'], AM = ['#d9ae4a', 'amarelo ouro'], VC = ['#7d9a86', 'verde água'], C = ['#8b8f8e', 'cinza'], BG = ['#c4a878', 'bege'], AZ = ['#2f6680', 'azul médio'], AE = ['#24405c', 'azul noite'], VE = ['#2f4a35', 'verde garrafa'], P = ['#8f9699', 'prata'], VN = ['#5a1f22', 'vinho'], PR = ['#1f2422', 'preto'], LR = ['#c8672a', 'laranja'], MR = ['#5b3a28', 'marrom café'];
+const DELES = { cinquentao: [AM, V, VM, B, AC, LR], f75: [AZ, B, VC, V, BG, VM], bandeira: [BG, B, V, AC, C, VM], samuca: [B, VM, PR, AZ, P], defender: [VE, B, V, AE, VM, BG], engesa: [V, B, A, AE], javali: [V, B, A, VM], carajas: [B, A, V, P, VM], f1000: [AE, P, VN, B, PR, VE], d20: [B, P, VN, AE, PR], c303: [['#56614a', 'verde militar'], A, B], u406: [V, B, LR, C], u1300: [V, A, B, LR], la1113: [AC, B, VM, V, AM], ee15: [V, A, B] };
+export const coresDe = j => { const l = DELES[j.id] || [], o = l.find(c => c[0] === j.cor) || [j.cor, 'de fábrica']; return [[o[0], o[1]], ...l.filter(c => c[0] !== j.cor)]; };
+export const FAIXAS = [['fx0', 'Lisa'], ['fx1', 'Saia e blusa'], ['fx2', 'Saia baixa'], ['fx3', 'Faixa larga'], ['fx4', 'Faixa dupla']], CORES_FAIXA = [B, PR, VM, AM, AZ, V, C, LR];
+
+// ---- o que é de época
+const CAMPOS = GRUPOS.flatMap(g => g.campos.map(c => c[0]));
+const SOLTO = ['cinta', 'patesca', 'prancha', 'hilift', 'bateria', 'vedacao', 'bagageiro', 'galao', 'compressor'], TOLERA = { rodas: ['ro4'], guincho: ['gu0', 'gu1', 'gu6'], guinchoT: ['gu0'], luz: ['lu0', 'lu1', 'lu3'], teto: ['te0', 'te2'], frente: ['fr0', 'fr1'] };
+// placa preta: o que tira a originalidade. Devolve os nomes do que está fora
+export function foraDaPlaca(j, m) {
+  const o = montagemOriginal(j), l = CAMPOS.filter(c => m[c] !== o[c] && !SOLTO.includes(c) && !TOLERA[c]?.includes(m[c])).map(c => peca(c, m[c]).nome);
+  if (m.marchas || m.reduzida) l.push('marcha sob medida'); if (!coresDe(j).some(c => c[0] === m.cor)) l.push('cor fora da época'); if (m.corRoda !== o.corRoda) l.push('roda de outra cor'); return l;
+}
+// clássico: antigo com preparo de época. Motor e freio de mão de obra antiga, pneu até 33", nada de eletrônica nem de coilover
+export const MOTORES = ['bf161', 'ohc23', 'g13', 'g16', 'ap18', 'ap20', 'gm41', 'gm151', 'gm250s', 'v8302', 'ford49', 'om324', 'om314', 'om364', 't14b', 'mwm229', 'q20b', 'cbt301', 'mwm229t', 's4t', 'tdi300', 'b30', 'om352', 'om352u'];
+const PODE = { altura: ['al0', 'al2'], amortecedor: ['am0', 'am1'], rodas: ['ro0', 'ro1', 'ro4'], direcao: ['di0'], turbo: ['tb0'], bomba: ['bo0', 'bo1'], intercooler: ['ic0'], luz: ['lu0', 'lu1', 'lu3'], pedal: ['pe0'] };
+export function deEpoca(j, m) {
+  if (!ANO[j.id] || j.cam) return false; const o = montagemOriginal(j); if (m.motor !== o.motor && !MOTORES.includes(m.motor)) return false; if (m.pneu !== o.pneu && peca('pneu', m.pneu).d > 33.6) return false;
+  if (['bloqD', 'bloqT'].some(c => m[c] !== o[c] && peca(c, m[c]).liga)) return false; return Object.entries(PODE).every(([c, l]) => m[c] === o[c] || l.includes(m[c]));
+}
+
+// ---- restauração: quanto cada etapa custa do preço do carro. Lataria vem antes da pintura
+export const ETAPAS = [['motor', 'Motor', 'Desmonta, retifica e volta a andar', 0.14], ['lataria', 'Lataria', 'Solda, lanterna e deixa no primer', 0.12], ['pintura', 'Pintura', 'Tinta nova, na cor que você escolher', 0.08], ['interior', 'Interior', 'Bancos, painel e forração', 0.06]];
+export const custoEtapa = (j, e) => a50(j.preco * ETAPAS.find(q => q[0] === e)[3]), precoAchado = j => a50(j.preco * (j.cam ? 0.22 : 0.18)), VISTORIA = 900, PLACA = 0.3;
+export const cru = () => ({ motor: 0, lataria: 0, pintura: 0, interior: 0 });
+export const falta = r => r ? ETAPAS.filter(e => !r[e[0]]).map(e => e[0]) : [];
+export const anda = (d, id) => d.livre || !d.rest?.[id] || !!d.rest[id].motor;
+// quanto a restauração por fazer tira do valor de venda
+export const desconto = (d, j) => d.livre ? 0 : falta(d.rest?.[j.id]).reduce((s, e) => s + custoEtapa(j, e) * 1.34, 0);
+// quanto a placa preta aumenta o valor de venda: caminhão de coleção é mais difícil de vender
+export const valePlaca = j => j.cam ? 0.1 : 0.25;
+
+// ---- onde o achado aparece
+// trilha em que dá para sair com um carro no cambão: sem duna, cânion, cotovelo de concreto nem preparo pesado
+export const daParaRebocar = t => !t.monstro && !t.preparo && !t.areia && !t.canion && !t.aterro && !t.taipa && !t.concreto && !t.gelo && !t.costao && !t.varzea && (t.estrelas || 0) < 40 && vaga(t) !== null;
+// o rancho fica num trecho livre, de um terço à metade da trilha: o resto do caminho é com o carro atrás
+export function vaga(def) {
+  let z = def.areia ? 130 : 24; const total = def.secoes.reduce((s, q) => s + q.len, 0), l = []; for (const s of def.secoes) { if (s.t === 'livre' && s.len >= 18 && !s.curvas && !s.corte && !s.desvio && Math.abs(s.sobe || 0) < s.len * 0.13) l.push([z + s.len / 2, (z + s.len / 2 - 24) / total, s.len]); z += s.len; }
+  const b = l.filter(q => q[1] > 0.22 && q[1] < 0.62).sort((p, q) => Math.abs(p[1] - 0.4) - Math.abs(q[1] - 0.4))[0]; return b ? b[0] : null;
+}
+export const DADOS = Object.fromEntries(Object.keys(ANO).map(i => { const j = JIPES.find(q => q.id === i), e = monta(j, montagemOriginal(j)); return [i, { massa: Math.round(e.massa), comp: e.comp, larg: e.larg }]; }));
+export const achadoDe = d => { const a = d.livre ? null : d.achado, j = a && JIPES.find(q => q.id === a.v); return a && { ...a, nome: j.nome, preco: a.pago ? 0 : precoAchado(j), ...DADOS[a.v], dias: a.ate - d.n }; };
+export function renovaAchado(d, trilhas, sorte = Math.random) {
+  if (d.livre) return d.achado || null; d.rest ||= {}; d.placa ||= {}; const a = d.achado, l = trilhas.filter(t => aberta(t, d.est) && daParaRebocar(t));
+  if (a && (d.meus.includes(a.v) || !DADOS[a.v] || !l.some(t => t.id === a.t))) d.achado = null; else if (a && !a.pago && a.ate <= d.n) { d.achado = null; d.achadoEm = d.n + 2 + (sorte() * 3 | 0); }
+  if (d.achado || (d.achadoEm || 0) > d.n || !l.length || !d.meus.length) return d.achado || null;
+  // o carro que vai atrás não pode pesar mais do que o seu maior aguenta puxar
+  const forte = Math.max(...d.meus.filter(i => anda(d, i)).map(i => { const j = JIPES.find(q => q.id === i); return j ? j.massa : 0; }), 0), vs = Object.keys(ANO).filter(v => !d.meus.includes(v) && DADOS[v].massa <= forte * 1.15); if (!vs.length) return null;
+  const L = l.filter(t => !(d.quadro || []).some(q => q.t === t.id)); if (!L.length) return null; const feitas = L.filter(t => d.feitas[t.id]), T = feitas.length && sorte() < 0.6 ? feitas : L;
+  const v = vs[sorte() * vs.length | 0], cs = coresDe(JIPES.find(j => j.id === v)); return d.achado = { v, cor: cs[sorte() * cs.length | 0][0], t: T[sorte() * T.length | 0].id, ate: d.n + 7, s: sorte() * 1e6 | 0 };
+}
+export function guardaAchado(d) { const { v, cor } = d.achado; if (!d.meus.includes(v)) d.meus.push(v); d.m.carreira[v] = { ...montagemOriginal(JIPES.find(j => j.id === v)), guincho: 'gu0', cor: cor || JIPES.find(j => j.id === v).cor }; delete d.tem[v]; (d.rest ||= {})[v] = cru(); d.achado = null; d.achadoEm = d.n + 3 + (d.n * 7 % 3); }

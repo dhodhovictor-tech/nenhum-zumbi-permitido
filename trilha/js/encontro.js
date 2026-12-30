@@ -1,4 +1,4 @@
-// Encontro de jipeiros: quatro provas com data marcada, em quatro categorias. Sem tela: só regras, para dar para testar no Node.
+// Encontro de jipeiros: quatro provas com data marcada, em cinco categorias. Sem tela: só regras, para dar para testar no Node.
 //   trilhao   três trilhas seguidas sem passar na oficina: vale a soma dos tempos, e o que quebrar segue quebrado
 //   atoleiro  poço comprido que vai afundando: duas tentativas, vale o metro mais longe, sem guincho
 //   subida    rampa que vai ficando em pé: três tentativas, vale a maior altura
@@ -6,27 +6,31 @@
 // Na carreira cada prova abre por 4 corridas e fecha por outras 4, sempre com duas abertas. Cada categoria corre uma vez por edição.
 import { TRILHAS } from './trilhas.js';
 import { montagemOriginal } from './pecas.js';
+import { deEpoca, antigo } from './antigos.js';
 
-export const PROVAS = ['trilhao', 'atoleiro', 'subida', 'raid'], CATS = ['original', 'preparado', 'monstro', 'caminhao'], TENTA = { atoleiro: 2, subida: 3 };
+export const PROVAS = ['trilhao', 'atoleiro', 'subida', 'raid'], CATS = ['original', 'preparado', 'monstro', 'caminhao', 'classico'], TENTA = { atoleiro: 2, subida: 3 };
 export const PROVA = {
   trilhao: { nome: 'Trilhão de fim de semana', diz: 'Três trilhas seguidas, sem passar na oficina. Ganha a menor soma de tempo, e o que quebrar na primeira segue quebrado até o fim.' },
   atoleiro: { nome: 'Prova de atoleiro', diz: 'Um poço comprido que vai ficando mais fundo. Duas tentativas, sem guincho: vale até onde você chegar.' },
   subida: { nome: 'Subida impossível', diz: 'Uma rampa que vai ficando em pé. Três tentativas: vale a maior altura.' },
   raid: { nome: 'Raid de regularidade', diz: 'Não é corrida: ganha quem passar mais perto do tempo certo em cada ponto escondido. Adiantado perde o dobro.' },
 };
-export const CAT = { original: 'Original', preparado: 'Preparado', monstro: 'Monstro', caminhao: 'Caminhão' }, DIZCAT = { original: 'peças de fábrica', preparado: 'mexido, com pneu menor que 37"', monstro: 'pneu de 37" ou mais', caminhao: 'todos os caminhões' };
+export const CAT = { original: 'Original', preparado: 'Preparado', monstro: 'Monstro', caminhao: 'Caminhão', classico: 'Clássicos' }, DIZCAT = { original: 'peças de fábrica', preparado: 'mexido, com pneu menor que 37"', monstro: 'pneu de 37" ou mais', caminhao: 'todos os caminhões', classico: 'mais de 30 anos, preparo de época e pneu até 33" ou o de fábrica' };
 const JANELA = 4, CICLO = 8, a50 = v => Math.round(v / 50) * 50, lim = (v, a, b) => Math.max(a, Math.min(b, v));
 const dado = s => { let x = (s * 2654435761 ^ 0x9e3779b9) >>> 0; return () => { x = (x + 0x6d2b79f5) >>> 0; let t = Math.imul(x ^ x >>> 15, 1 | x); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 
 // ---- categoria sai do veículo montado: acessório, guincho e cor não tiram ninguém da original
-const LIVRES = ['guincho', 'guinchoT', 'cinta', 'patesca', 'bateria', 'prancha', 'hilift', 'compressor', 'luz', 'teto', 'bagageiro', 'frente', 'rodas', 'parachoque', 'marchas', 'reduzida', 'pressao', 'mola', 'v', 'cor', 'corRoda'];
+const LIVRES = ['guincho', 'guinchoT', 'cinta', 'patesca', 'bateria', 'prancha', 'hilift', 'compressor', 'luz', 'teto', 'bagageiro', 'frente', 'rodas', 'parachoque', 'marchas', 'reduzida', 'pressao', 'mola', 'v', 'cor', 'corRoda', 'galao', 'faixa', 'corF'];
 export function categoria(j, esp) { if (esp.cam) return 'caminhao'; if (esp.pn.d >= 36.6) return 'monstro'; const o = montagemOriginal(j); return Object.keys(o).every(c => LIVRES.includes(c) || esp.m[c] === undefined || esp.m[c] === o[c]) ? 'original' : 'preparado'; }
+
+// antigo com preparo de época corre também na Clássicos, à escolha de quem se inscreve
+export const categorias = (j, esp) => [categoria(j, esp), ...(antigo(j) && deEpoca(j, esp.m) ? ['classico'] : [])];
 
 // ---- datas: n = corridas já feitas
 const FASE = { trilhao: 0, atoleiro: 2, subida: 4, raid: 6 }; // meio ciclo de diferença entre trilhao e subida, e entre atoleiro e raid
 export function data(tipo, n) { const k = n + CICLO - FASE[tipo] + (tipo === 'atoleiro' ? 4 : tipo === 'raid' ? 4 : 0), f = k % CICLO; return { ed: Math.floor(k / CICLO), aberta: f < JANELA, faltam: f < JANELA ? JANELA - f : CICLO - f }; }
 // que trilhas servem para cada categoria, conforme as estrelas que a pessoa já tem
-const serve = { original: (t, T) => !t.preparo && !t.monstro && !t.areia && t.estrelas <= lim(T, 4, 14), preparado: (t, T) => (t.preparo || 0) < 2 && !t.monstro && t.estrelas <= lim(T, 6, 30), monstro: (t, T) => !t.monstro && t.estrelas >= Math.min(8, T) && t.estrelas <= Math.max(12, T), caminhao: (t, T) => !t.preparo && !t.monstro && !t.areia && (t.fechada || 0) < 0.6 && t.estrelas <= lim(T, 4, 16) };
+const serve = { original: (t, T) => !t.preparo && !t.monstro && !t.areia && t.estrelas <= lim(T, 4, 14), preparado: (t, T) => (t.preparo || 0) < 2 && !t.monstro && t.estrelas <= lim(T, 6, 30), monstro: (t, T) => !t.monstro && t.estrelas >= Math.min(8, T) && t.estrelas <= Math.max(12, T), caminhao: (t, T) => !t.preparo && !t.monstro && !t.areia && (t.fechada || 0) < 0.6 && t.estrelas <= lim(T, 4, 16), classico: (t, T) => (t.preparo || 0) < 1 && !t.monstro && !t.areia && t.estrelas <= lim(T, 4, 18) };
 export const poolDe = (cat, T) => TRILHAS.filter(t => serve[cat](t, T));
 const BASES = TRILHAS.filter(t => !t.areia && !t.canion && !t.paredao && !t.aterro && !t.taipa && !t.concreto && !t.asfalto && !t.amazonia && !t.arenal && !t.varzea && t.clima !== 'noite' && !t.gelo && !t.costao && !t.tepui);
 // uma edição: onde é, quais trilhas e quanto paga, por categoria. Guarda no save para não mudar no meio
@@ -46,12 +50,13 @@ export function edicao(tipo, ed, T) {
 // põe em dia as edições guardadas em d.enc
 // até a v62 quem demorava 3,5 s para chegar no obstáculo era eliminado com 0 m: devolve a inscrição e reabre essas provas, uma vez só
 function refaz(d) { const E = d.enc; if (E.refeito) return; E.refeito = 1; for (const p of ['atoleiro', 'subida']) for (const c of CATS) { const k = p + ':' + c, e = E.ed[p]; if (e && E.foi[k] === e.ed && !E.tro[k]) { delete E.foi[k]; d.din += e.cats[c].taxa; } } }
-export function agenda(d, T) { const E = d.enc ||= { ed: {}, foi: {}, tro: {}, refeito: 1 }; refaz(d); for (const p of PROVAS) { const q = data(p, d.n); if (E.ed[p]?.ed !== q.ed) E.ed[p] = edicao(p, q.ed, T); } return E; }
+// edição guardada antes da Clássicos existir ganha só essa categoria
+export function agenda(d, T) { const E = d.enc ||= { ed: {}, foi: {}, tro: {}, refeito: 1 }; refaz(d); for (const p of PROVAS) { const q = data(p, d.n); if (E.ed[p]?.ed !== q.ed) E.ed[p] = edicao(p, q.ed, T); else if (!E.ed[p].cats.classico) E.ed[p].cats.classico = edicao(p, q.ed, T).cats.classico; } return E; }
 export const jaFoi = (d, p, c) => !d.livre && d.enc.foi[p + ':' + c] === d.enc.ed[p].ed;
 
 // ---- arenas: a prova de barro e a rampa são pistas montadas na terra do estado que recebe o encontro
-export const POCO = { original: [0.1, 0.6, 70], preparado: [0.18, 0.95, 95], monstro: [0.3, 1.6, 130], caminhao: [0.2, 1.05, 100] }; // fundo na entrada, no fim, e comprimento
-export const RAMPA = { original: [54, 32, 2.2], preparado: [56, 36, 2.2], monstro: [60, 42, 2.2], caminhao: [58, 32, 2.2] }; // comprimento, altura e quanto a inclinação cresce
+export const POCO = { original: [0.1, 0.6, 70], preparado: [0.18, 0.95, 95], monstro: [0.3, 1.6, 130], caminhao: [0.2, 1.05, 100], classico: [0.18, 1, 95] }; // fundo na entrada, no fim, e comprimento
+export const RAMPA = { original: [54, 32, 2.2], preparado: [56, 36, 2.2], monstro: [60, 42, 2.2], caminhao: [58, 32, 2.2], classico: [56, 38, 2.3] }; // comprimento, altura e quanto a inclinação cresce
 export function arena(tipo, cat, e) {
   const b = TRILHAS.find(t => t.id === e.base), livre = (len, x) => ({ t: 'livre', len, sobe: 0, ...x }); let secoes;
   if (tipo === 'atoleiro') { const [f0, f1, len] = POCO[cat]; secoes = [livre(30), { t: 'atoleiro', len, fundo: f1, cresce: f0 / f1, w: 0.9, larg: 18.5, clareira: true }, livre(26)]; }
@@ -61,14 +66,14 @@ export function arena(tipo, cat, e) {
 
 // ---- adversários: apelido, carro da categoria e quanto anda bem (0 = o melhor)
 const APELIDOS = ['Barriga', 'Tatu', 'Polaco', 'Cabeça', 'Mineiro', 'Ferrugem', 'Pastel', 'Gordo', 'Canela', 'Toco', 'Pardal', 'Bigode', 'Jacaré', 'Carcará', 'Coruja', 'Bagre', 'Graxa', 'Formiga', 'Trovão', 'Sabiá', 'Cascudo', 'Marreta', 'Chimarrão', 'Pinhão', 'Biela', 'Capivara'];
-const CARROS = { original: ['cinquentao', 'bandeira', 'samuca', 'troller', 'defender', 'jimny', 'f75', 'hilux', 'l200', 'tr4', 'ranger', 'triton', 'javali', 'montez', 'cherokee', 'd20'], preparado: ['troller', 'samuca', 'bandeira', 'defender', 'l200', 'hilux30', 'engesa', 'troller32', 'frontier40', 'carajas', 'cherokee', 'montez', 'f1000'], monstro: ['troller', 'bandeira', 'marrua', 'f75', 'engesa', 'c303', 'f250', 'defender', 'troller32', 'gaiola', 'gaiola'], caminhao: ['u406', 'u1300', 'la1113', 'ee15'] };
+const CARROS = { original: ['cinquentao', 'bandeira', 'samuca', 'troller', 'defender', 'jimny', 'f75', 'hilux', 'l200', 'tr4', 'ranger', 'triton', 'javali', 'montez', 'cherokee', 'd20'], preparado: ['troller', 'samuca', 'bandeira', 'defender', 'l200', 'hilux30', 'engesa', 'troller32', 'frontier40', 'carajas', 'cherokee', 'montez', 'f1000'], monstro: ['troller', 'bandeira', 'marrua', 'f75', 'engesa', 'c303', 'f250', 'defender', 'troller32', 'gaiola', 'gaiola'], caminhao: ['u406', 'u1300', 'la1113', 'ee15'], classico: ['cinquentao', 'cinquentao', 'f75', 'f75', 'bandeira', 'bandeira', 'samuca', 'engesa', 'javali', 'carajas', 'f1000', 'd20', 'defender', 'c303'] };
 export function rivais(tipo, cat, e, N = 7) {
   const r = dado(e.ed * 31 + PROVAS.indexOf(tipo) * 7 + CATS.indexOf(cat) * 3 + 77), A = APELIDOS.slice(), C = CARROS[cat]; return Array.from({ length: N }, (_, k) => ({ nome: A.splice(r() * A.length | 0, 1)[0], jipe: C[r() * C.length | 0], q: lim((k + r() * 0.9) / N, 0, 1), s: r() * 1e6 | 0 }));
 }
 // quanto cada um fez. trilhao: segundos da etapa; raid: pontos perdidos; atoleiro e subida: metros
-export const NIVEL = { atoleiro: { original: [46, 20], preparado: [60, 26], monstro: [97, 40], caminhao: [58, 25] }, subida: { original: [11, 5.5], preparado: [11.5, 5.5], monstro: [18.5, 7.5], caminhao: [9, 3.5] } };
+export const NIVEL = { atoleiro: { original: [46, 20], preparado: [60, 26], monstro: [97, 40], caminhao: [58, 25], classico: [56, 22] }, subida: { original: [11, 5.5], preparado: [11.5, 5.5], monstro: [18.5, 7.5], caminhao: [9, 3.5], classico: [11.2, 5.4] } };
 // ritmo do trilhão, em partes da medalha de ouro: [quem anda melhor, quem anda pior]. Medido com o piloto automático em cada categoria: carro monstro bem tocado faz metade do ouro
-export const RITMO = { original: [0.82, 1.4], preparado: [0.66, 1.25], monstro: [0.47, 1.05], caminhao: [0.85, 1.5] };
+export const RITMO = { original: [0.82, 1.4], preparado: [0.66, 1.25], monstro: [0.47, 1.05], caminhao: [0.85, 1.5], classico: [0.8, 1.4] };
 export function resultado(tipo, cat, rv, op = {}) {
   const r = dado(rv.s + (op.etapa || 0) * 101), x = (r() - 0.5) * 0.14;
   if (tipo === 'trilhao') { const [a, b] = RITMO[cat]; return Math.round(op.medalhas[0] * (a + (b - a) * lim(rv.q + x * 2, 0, 1.1)) + (r() < 0.12 ? 60 : 0)); }
@@ -90,7 +95,7 @@ export function segueTentativa(p, q, t) {
 // ---- raid: tempo certo em cada ponto da trilha, e onde ficam os pontos escondidos
 const ANDA = { livre: 6.5, atoleiro: 5.5, rio: 3.2, pedras: 2.4, valeta: 3.4, lateral: 4, troncos: 3, pinguela: 3, ovos: 2.2, gelo: 2.6, concreto: 6, degraus: 2.2, melado: 3.6, lajedo: 3.4, matacoes: 1.8, laje: 2.6, leito: 2.6, banhado: 5.5, cascalho: 4.2, vocoroca: 2.6, calcada: 3.2, tocos: 2.4, cava: 4, facao: 3.6, lamacal: 5, ponte: 2.6, asfalto: 5, costela: 3, areiao: 6, duna: 9, lagoa: 4 };
 export function livroDeBordo(T, cat) { // T = Terreno montado
-  const a = T.largada + 3, passo = 2, L = [0]; for (let z = a; z < T.chegada; z += passo) L.push(L.at(-1) + passo / (ANDA[T.trecho(z).t] || 3.5)); const k = (T.def.medalhas[0] * 0.45 + T.def.medalhas[1] * 0.55) * { original: 1.05, preparado: 0.98, monstro: 0.94, caminhao: 1.2 }[cat] / L.at(-1);
+  const a = T.largada + 3, passo = 2, L = [0]; for (let z = a; z < T.chegada; z += passo) L.push(L.at(-1) + passo / (ANDA[T.trecho(z).t] || 3.5)); const k = (T.def.medalhas[0] * 0.45 + T.def.medalhas[1] * 0.55) * { original: 1.05, preparado: 0.98, monstro: 0.94, caminhao: 1.2, classico: 1.04 }[cat] / L.at(-1);
   const certo = z => { const q = lim((z - a) / passo, 0, L.length - 1), i = Math.min(L.length - 2, q | 0); return k * (L[i] + (L[i + 1] - L[i]) * (q - i)); }, n = lim(Math.round((T.chegada - a) / 55), 5, 9), r = dado(T.def.semente), pcs = Array.from({ length: n }, (_, i) => i === n - 1 ? T.chegada - 0.5 : a + (T.chegada - a) * (i + 0.75 + (r() - 0.5) * 0.4) / n); return { certo, pcs };
 }
 export const perde = dif => Math.round(dif > 0 ? dif : -dif * 2); // dif = passou − certo

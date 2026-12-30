@@ -46,3 +46,19 @@ export function puxa(e, J, dt, gas = 0) {
   acerta(e); e.F = F; e.d = d; return { A, B, D, d, F, aviso };
 }
 export const saiu = (e, t) => { const a = e.j.p[2] - e.z0; return a > LONGE + 5 || a > LONGE && Math.abs(e.j.p[0] - t.centro(e.j.p[2])) < e.hw + (e.larg || 1.2) / 2; };
+
+// ---- cambão: barra rígida entre os dois carros. Puxa e também segura, então na descida o de trás não bate
+export const CAMBAO = 2.1; // m entre um para-choque e o outro
+const empurra = (c, P, x, y, z, dt) => { // impulso num ponto do carro, fora do passo da física dele
+  const { p, v, o, X, Y, Z } = c, m = dt / c.e.massa, a = P[0] - p[0], b = P[1] - p[1], q = P[2] - p[2], T = [b * z - q * y, q * x - a * z, a * y - b * x], em = (E, I) => (T[0] * E[0] + T[1] * E[1] + T[2] * E[2]) / I * dt, tx = em(X, c.Ix), ty = em(Y, c.Iy), tz = em(Z, c.Iz);
+  v[0] += x * m; v[1] += y * m; v[2] += z * m; for (let k = 0; k < 3; k++) o[k] += X[k] * tx + Y[k] * ty + Z[k] * tz;
+};
+export const pontas = (j, J) => [J.mundo(0, -0.12, -J.e.comp / 2), j.mundo(0, -0.12, j.e.comp / 2)];
+// j = o carro rebocado, em ponto morto, com a roda da frente seguindo a barra. Devolve a força na barra
+export function reboca(j, J, dt) {
+  const [A, B] = pontas(j, J), D = [A[0] - B[0], A[1] - B[1], A[2] - B[2]], d = Math.hypot(...D) || 1, n = D.map(q => q / d), a = J.velEm(A), b = j.velEm(B), vr = (a[0] - b[0]) * n[0] + (a[1] - b[1]) * n[1] + (a[2] - b[2]) * n[2], M = 1 / (1 / J.e.massa + 1 / j.e.massa);
+  const F = lim((d - CAMBAO) * Math.min(160000, 0.1 * M / dt / dt) + vr * Math.min(12000, 0.3 * M / dt), -M * 30, M * 30); empurra(J, A, -n[0] * F, -n[1] * F, -n[2] * F, dt); empurra(j, B, n[0] * F, n[1] * F, n[2] * F, dt);
+  const lx = n[0] * j.X[0] + n[2] * j.X[2], lz = n[0] * j.Z[0] + n[2] * j.Z[2]; j.solto = true; j.marcha = 'baixa'; j.anda(dt, { gas: 0, re: 0, vira: lim(Math.atan2(lx, lz) * 1.9, -1, 1), mao: false, livre: true }); return F;
+}
+// põe o rebocado atrás do outro, alinhado com a estrada
+export function engancha(j, J) { j.conserta(); j.poe(J.p[2] - J.e.comp / 2 - j.e.comp / 2 - CAMBAO); j.solto = true; j.libras = 18; }

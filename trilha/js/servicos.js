@@ -31,7 +31,7 @@ export function renova(d, trilhas, meus, sorte = Math.random) {
   d.quadro = Q.filter(i => i.ate > d.n && l.some(t => t.id === i.t) && (i.q === 'frete' ? CARGAS.some(c => c.id === i.c) : PESO[i.v])); d.serie ||= 0; if (!l.length) return d.quadro;
   const servem = () => d.quadro.filter(i => i.q === 'frete' && classes.includes(CARGAS.find(c => c.id === i.c).classe)).length;
   for (const q of ['frete', 'resgate']) for (let faltam = alvo[q] - d.quadro.filter(i => i.q === q).length; faltam > 0; faltam--) {
-    const livres = l.filter(t => !d.quadro.some(i => i.t === t.id)); if (!livres.length) break;
+    const livres = l.filter(t => t.id !== d.achado?.t && !d.quadro.some(i => i.t === t.id)); if (!livres.length) break;
     const feitas = livres.filter(t => d.feitas[t.id]), t = escolhe(feitas.length && sorte() < 0.62 ? feitas : livres, sorte), i = { k: ++d.serie, q, t: t.id, ate: d.n + 4 + (sorte() * 6 | 0), s: sorte() * 1e6 | 0, p: sorte() < 0.2 ? 1 : 0 };
     if (q === 'resgate') i.v = escolhe(vitimas(t), sorte).id;
     else { const minha = !classes.length ? 'jipe' : servem() < alvo.frete * 0.6 || sorte() < 0.6 ? escolhe(classes, sorte) : escolhe(['jipe', 'camionete', 'caminhao'], sorte); i.c = escolhe(CARGAS.filter(c => c.classe === minha && (!c.so || c.so.some(v => meus.includes(v)))), sorte).id; }

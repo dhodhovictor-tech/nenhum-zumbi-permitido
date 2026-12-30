@@ -285,6 +285,7 @@ export const PECAS = {
     { id: 'ro1', nome: 'Aço reforçado', info: 'Barata e bruta: amassa, mas não trinca', massa: 1, preco: 1400 },
     { id: 'ro2', nome: 'Liga leve', info: 'Tira peso da roda: arranca melhor', massa: -2, liga: 6, preco: 3200 },
     { id: 'ro3', nome: 'Beadlock', info: 'Anel que trava o pneu: roda com 6 a 12 libras e agarra mais murcho. Nunca destalona', massa: 5, bead: 1, preco: 7800 },
+    { id: 'ro4', nome: 'Calota cromada', info: 'A roda de fábrica com calota de época, polida. Só em carro com mais de 30 anos', massa: 0.6, crom: 1, preco: 950 },
   ],
   compressor: [
     { id: 'co0', nome: 'Sem compressor', info: 'Enche o pneu na bombinha', preco: 0 },
@@ -351,9 +352,10 @@ export const PECAS = {
   direcao: [{ id: 'di0', nome: 'Original', info: 'Esterço de fábrica', esterco: 1, preco: 0 }, { id: 'di1', nome: 'Hidráulica total', info: 'Esterça 15% mais, sem barra de direção', esterco: 1.15, massa: 12, preco: 6200 }, { id: 'di2', nome: 'Hidráulica com freio direcional', info: 'Vire tudo, devagar e com o pé no acelerador: a roda de dentro trava e o jipe gira quase no lugar', esterco: 1.15, corta: 1, massa: 15, preco: 9800 }],
   parachoque: [{ id: 'pc0', nome: 'Original', preco: 0 }, { id: 'pc1', nome: 'Aço com gancho', info: 'Quina cortada: sobe degrau melhor', quina: 0.12, massa: 28, preco: 1900 }, { id: 'pc2', nome: 'Tubular', info: 'Leve, com quebra-mato', quina: 0.08, massa: 16, preco: 1400 }],
   teto: [{ id: 'te0', nome: 'De fábrica', preco: 0 }, { id: 'te1', nome: 'Sem capota', info: 'Só o santantônio', massa: -25, preco: 0 }, { id: 'te2', nome: 'Capota de lona', massa: 8, preco: 900 }, { id: 'te3', nome: 'Teto rígido', massa: 45, preco: 2800 }],
-  luz: [{ id: 'lu0', nome: 'Farol original', forca: 1, preco: 0 }, { id: 'lu1', nome: 'Farol de milha', info: 'Dois faróis no para-choque', forca: 2, preco: 700 }, { id: 'lu2', nome: 'Barra de LED', info: 'Noite vira dia', forca: 3.6, preco: 1500 }],
+  luz: [{ id: 'lu0', nome: 'Farol original', forca: 1, preco: 0 }, { id: 'lu1', nome: 'Farol de milha', info: 'Dois faróis no para-choque', forca: 2, preco: 700 }, { id: 'lu3', nome: 'Milha amarelo de época', info: 'Par redondo e cromado, de lente amarela, em qualquer carro', forca: 1.8, preco: 650 }, { id: 'lu2', nome: 'Barra de LED', info: 'Noite vira dia', forca: 3.6, preco: 1500 }],
   frente: [{ id: 'fr0', nome: 'Farol quadrado', info: 'Bandeirante de 1990 em diante', preco: 0 }, { id: 'fr1', nome: 'Farol redondo', info: 'Bandeirante mais antiga, grade com o nome', preco: 1200 }],
-  bagageiro: [{ id: 'ba0', nome: 'Sem bagageiro', preco: 0 }, { id: 'ba2', nome: 'Bagageiro de teto', info: 'Precisa de teto rígido', massa: 30, preco: 1600 }],
+  bagageiro: [{ id: 'ba0', nome: 'Sem bagageiro', preco: 0 }, { id: 'ba2', nome: 'Bagageiro de teto', info: 'Precisa de teto rígido', massa: 30, preco: 1600 }, { id: 'ba3', nome: 'Bagageiro de ripas', info: 'Madeira envernizada, com mala de couro e lona amarrada. Precisa de teto rígido', massa: 34, preco: 1300 }],
+  galao: [{ id: 'gl0', nome: 'Sem galão', preco: 0 }, { id: 'gl1', nome: 'Galão de 20 litros', info: 'De chapa, no suporte da lateral, como nos antigos. Só em carro com mais de 30 anos', massa: 9, preco: 380 }],
 };
 export const CORES = ['#5d6b3a', '#c9c3ae', '#d8842a', '#a5281e', '#2f6f8f', '#e0b52c', '#f0eee6', '#1f2422', '#4a7a4a', '#6d3b2a', '#7d8a92', '#c65a8a', '#d9ae4a', '#c4a878', '#4b4947'];
 export const NOMES_COR = ['verde oliva', 'areia', 'laranja', 'vermelho', 'azul', 'amarelo', 'branco', 'preto', 'verde', 'marrom', 'cinza', 'rosa', 'mostarda', 'bege', 'grafite'];
@@ -367,7 +369,7 @@ export const GRUPOS = [
   { nome: 'Rodas e suspensão', campos: [['pneu', 'Pneu'], ['rodas', 'Roda'], ['compressor', 'Compressor'], ['altura', 'Altura'], ['amortecedor', 'Amortecedor'], ['direcao', 'Direção']] },
   { nome: 'Auto-resgate', campos: [['guincho', 'Guincho dianteiro'], ['guinchoT', 'Guincho traseiro', 'guincho'], ['cinta', 'Cinta de árvore'], ['patesca', 'Patesca'], ['bateria', 'Bateria'], ['prancha', 'Pranchas'], ['hilift', 'Macaco']] },
   { nome: 'Trilha', campos: [['snorkel', 'Snorkel'], ['vedacao', 'Ignição'], ['assoalho', 'Proteção de assoalho'], ['parachoque', 'Para-choque'], ['luz', 'Luz']] },
-  { nome: 'Visual', campos: [['teto', 'Teto'], ['bagageiro', 'Bagageiro'], ['frente', 'Frente', 'frente', 'bandeirante']] },
+  { nome: 'Visual', campos: [['teto', 'Teto'], ['bagageiro', 'Bagageiro'], ['galao', 'Galão'], ['frente', 'Frente', 'frente', 'bandeirante']] },
 ];
 const LISTA = {}; for (const g of GRUPOS) for (const [c, , l] of g.campos) LISTA[c] = l || c;
 export const nomeLista = campo => LISTA[campo]; // eixo da frente e de trás saem da mesma prateleira
@@ -377,7 +379,7 @@ export const peca = (campo, id) => { const l = listaDe(campo); return l.find(p =
 
 export function montagemOriginal(j) {
   const m = {}; for (const c in LISTA) m[c] = listaDe(c)[0].id;
-  return { ...m, v: 6, guincho: 'gu1', bloqD: 'bl0', bloqT: 'bl0', ...j.orig, marchas: null, reduzida: null, pressao: 0.7, mola: 1, cor: j.cor, corRoda: j.corRoda || '#d9d0b4' };
+  return { ...m, v: 6, guincho: 'gu1', bloqD: 'bl0', bloqT: 'bl0', ...j.orig, marchas: null, reduzida: null, pressao: 0.7, mola: 1, cor: j.cor, corRoda: j.corRoda || '#d9d0b4', faixa: 'fx0', corF: '#e9e4d2' };
 }
 // Conserta montagem salva: peça que sumiu do catálogo volta para a original
 export function acerta(j, m) {
@@ -467,7 +469,7 @@ export function monta(j, mt) {
   const trator = cv.kgfm * 9.81 * marchas[0] * baixa * rel * 0.85, agarra = massa * 9.81 * 0.95 * raio;
   for (const [c, e] of [['dianteiro', ed], ['traseiro', et]]) if (Math.min(trator, agarra) * 0.75 > capDe(e) * 0.62 && !(m[c] === o[c] && m.pneu === o.pneu && m.motor === o.motor && m.turbo === 'tb0') && !avisos.some(a => a[0] === c)) avisos.push([c, `Eixo ${c} fraco para esse pneu e essa força: pé leve na pedra.`]);
   return {
-    ...j, r0, cg: 0.76 + (j.raio0 - 0.39) + dy * 0.9 + (j.alto || 0), bitola: (portal && !portal0 ? Math.max(j.bitola, 1.63) : j.bitola) + (pn.larg - O('pneu').larg) * 0.9, m, massa: Math.round(massa), raio, dy, boca: j.boca + dy + sn.boca, esterco: P('direcao').esterco * (j.esterco || 1), bead: !!P('rodas').bead, compressor: m.compressor === 'co1', roda: P('rodas').id === 'ro0' ? j.roda : { ...j.roda, des: undefined, calota: undefined, liga: P('rodas').liga, bead: P('rodas').bead, janelas: 8, tam: [0.075, 0.13] }, molas: m.amortecedor === 'am3' ? 'heli' : j.molas, livreEixo: raio + portal - Math.max(ed.bola - alto, et.bola - altoT), ifs, irs, alto, corta: P('direcao').corta, livre: j.livre + dy,
+    ...j, r0, cg: 0.76 + (j.raio0 - 0.39) + dy * 0.9 + (j.alto || 0), bitola: (portal && !portal0 ? Math.max(j.bitola, 1.63) : j.bitola) + (pn.larg - O('pneu').larg) * 0.9, m, massa: Math.round(massa), raio, dy, boca: j.boca + dy + sn.boca, esterco: P('direcao').esterco * (j.esterco || 1), bead: !!P('rodas').bead, compressor: m.compressor === 'co1', roda: P('rodas').id === 'ro0' ? j.roda : P('rodas').crom ? { ...j.roda, cromada: 1 } : { ...j.roda, des: undefined, calota: undefined, liga: P('rodas').liga, bead: P('rodas').bead, janelas: 8, tam: [0.075, 0.13] }, molas: m.amortecedor === 'am3' ? 'heli' : j.molas, livreEixo: raio + portal - Math.max(ed.bola - alto, et.bola - altoT), ifs, irs, alto, corta: P('direcao').corta, livre: j.livre + dy,
     mola: j.mola * m.mola * (0.5 + 0.5 * massa / j.massa) * (P('altura').sobe > 3 ? 0.94 : 1), curso: amo.curso, cursoD: ifs ? 0.13 + amo.curso * 0.38 : amo.curso, cursoT: irs ? 0.15 + amo.curso * 0.4 : amo.curso, barra: ifs ? 9000 : 0, amort: amo.amort, aguenta: amo.amort ** 1.4 * amo.curso / 0.34 * (j.gaiola ? FRAGIL.susp : 1), aguentaFrente: j.gaiola ? FRAGIL.bico : P('parachoque').quina ? 2.5 : 1, curva: cv, marchas, auto: cx.auto, so2: ct.tras, re: cx.re, alta: ct.alta, baixa, rel,
     capD: capDe(ed) * (j.gaiola ? FRAGIL.eixo : 1), capT: capDe(et) * (j.gaiola ? FRAGIL.eixo : 1), bolaBD: ed.bola, bolaBT: et.bola, bolaD: ed.bola - (ed.sobe || 0), bolaT: et.bola - (et.sobe || 0), blD: P('bloqD'), blT: P('bloqT'), pn, segEmb, segCambio: cx.seg, segCaixa: ct.seg, frio: P('radiador').frio, ic: m.intercooler === 'ic1',
     guincho: P('guincho'), guinchoT: P('guinchoT'), guinchado: !!(P('guincho').forca || P('guinchoT').forca), atrito: P('assoalho').atrito, quina: P('parachoque').quina || 0, egt, fumaca: m.bomba === 'bo1' ? 1 : m.bomba === 'bo3' ? 0.35 : 0, turboRapido: P('escape').solto ? 1.6 : 1, pedal: P('pedal').rapido ? 3.2 : 1.1, carga: P('bateria').carga, cinta: m.cinta === 'ci1', patesca: m.patesca === 'pt1', prancha: m.prancha === 'pa1', hilift: m.hilift === 'hi1', distribuidor: cv.M.carb && m.vedacao === 'vd0' ? j.boca + dy - 0.2 : 0, luz: P('luz').forca, avisos, adapta,

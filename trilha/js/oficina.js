@@ -5,6 +5,7 @@ import { MODELOS, TIPOS } from './pneus.js';
 import { carda } from './encaixe.js';
 import { LEI } from './carreira.js';
 import { Garagem } from './garagem.js';
+import { ANO, ETAPAS, custoEtapa, coresDe, FAIXAS, CORES_FAIXA, VISTORIA, valePlaca } from './antigos.js';
 const $ = i => document.getElementById(i), nf = (v, d = 0) => v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }), real = v => 'R$ ' + nf(v);
 export const NOTAS = q => ['Barro', 'pedra', 'areia', 'asfalto', 'contra furo', 'inércia'].map((n, i) => `${n} ${q.notas[i]}`).join(', ');
 export const PRATELEIRA = { eixo: 'Eixo', bloqueio: 'Bloqueio', guincho: 'Guincho' }, nomeDe = l => PRATELEIRA[l] || NOME[l];
@@ -19,7 +20,12 @@ export class Oficina extends Garagem {
     $('oficina').addEventListener('click', e => { const b = e.target.closest('button'); if (b) this.clique(b); });
     $('oficina').addEventListener('input', e => this.regula(e.target)); $('oficina').addEventListener('change', e => { if (e.target.type === 'range') { this.salva(); this.aoMudar(); } });
   }
-  pinta(campo, v) { const m = this.montagem(); m[campo] = v; this.d.m[this.modo][this.j.id] = m; this.salva(); this.aoMudar(); this.desenha(); }
+  pinta(campo, v) {
+    const m = this.montagem(); if (m[campo] === v) return; m[campo] = v; if (!this.d.livre && ['cor', 'faixa', 'corF'].includes(campo) && this.d.rest[this.j.id] && !this.d.rest[this.j.id].pintura) this.recado('A cor nova aparece quando você fizer a etapa da pintura.', 5000);
+    if (this.avisaPlaca(m, campo + v)) return; this.d.m[this.modo][this.j.id] = m; this.confereA(this.j); this.salva(); this.aoMudar(); this.desenha();
+  }
+  // carro de placa preta: avisa antes, e só troca no segundo toque
+  avisaPlaca(m, qual) { if (!this.perderia(this.j, m) || this.certeza === qual) { this.certeza = null; return false; } this.certeza = qual; this.recado('Isso tira a placa preta: deixa de ser original. Toque de novo se quiser mesmo assim.', 7000); return true; }
   abre(j) { this.j = j; this.desenha(); const v = this.voltou[j.id]; if (v) { delete this.voltou[j.id]; this.recado(`Agora só monta o que cabe de verdade. Voltou para o original: ${[...v].join(', ')}.` + (this.devolvido && !this.d.livre ? ` Devolvemos ${real(this.devolvido)}.` : ''), 12000); } }
 
   clique(b) {
@@ -29,6 +35,8 @@ export class Oficina extends Garagem {
     if (d.campo && !d.p) { this.mod = d.campo === 'pneu' ? peca('pneu', this.montagem().pneu).mod : null; this.aberto = this.aberto === d.campo ? null : d.campo; this.desenha(); if (this.aberto) this.aoVer?.(d.campo); document.querySelector(`#ofCorpo [data-campo="${d.campo}"]:not([data-p])`)?.focus({ preventScroll: true }); return; }
     if (d.p) {
       const c = d.campo, id = c === 'relacao' ? +d.p : d.p, p = peca(c, id); if (this.montagem()[c] === id) return;
+      if (!this.anda(this.j)) return this.recado('Este ainda é achado de rancho: primeiro faça o motor, na aba Antigo.', 6000);
+      { const q = this.plano(this.j, c, id); if (q.n < 2 && this.avisaPlaca(q.m, c + id)) return; }
       let x = this.instala(this.j, c, id);
       if (x.n === 2) return this.recado(`${p.nome} não cabe. ${x.t}`, 7000);
       if (!x.ok && x.faltam.length) {
@@ -40,12 +48,15 @@ export class Oficina extends Garagem {
       const t = (x.de ? `Saiu do ${x.de.nome}, que ficou com ${x.ficou.nome}. ` : '') + (x.foi.length ? 'Foi junto: ' + x.foi.map(c => vista(c, peca(c, x.m[c]), x.m.motor, peca('cambio', x.m.cambio).auto).nome).join(', ') + '.' : ''); if (t) this.recado(t, 6000); document.querySelector(`#ofCorpo [data-p="${d.p}"]`)?.focus({ preventScroll: true }); return;
     }
     if (d.cor) this.pinta('cor', d.cor); if (d.roda) this.pinta('corRoda', d.roda);
+    if (d.faixa) this.pinta('faixa', d.faixa); if (d.corf) { const m = this.montagem(); if (m.faixa === 'fx0') return this.recado('Escolha primeiro o desenho da faixa.'); this.pinta('corF', d.corf); }
+    if (d.etapa) { const x = this.restaura(this.j, d.etapa); if (!x.ok) return x.t && this.recado(x.t, 6000); this.som.x && this.som.nota(x.fim ? [523, 659, 784, 1047] : [523, 659]); this.aoMudar(); this.desenha(); this.recado(x.fim ? `O ${this.j.nome} está inteiro outra vez! ${this.impede(this.j).length ? '' : 'Já dá para pedir a vistoria da placa preta.'}` : `${x.nome}: pronto.`, 6000); return; }
+    if (d.a === 'vistoria') { if (this.vistoria(this.j)) { this.som.x && this.som.nota([523, 659, 784, 1047]); this.aoMudar(); this.desenha(); this.recado(`Aprovado! O ${this.j.nome} agora roda de placa preta.`, 6000); } return; }
     if (d.loja) { this.aoLoja?.(d.loja); return; }
     if (d.jipe) { this.vendendo = null; const j = JIPES.find(q => q.id === d.jipe); if (j !== this.j) this.aoTrocar(j); this.desenha(); document.querySelector(`#ofCorpo [data-jipe="${d.jipe}"]`)?.focus({ preventScroll: true }); return; }
     if (d.monta) { const q = this.abreChave(d.monta), cs = GRUPOS.flatMap(g => g.campos.map(c => [g.nome, c[0]])).filter(c => nomeLista(c[1]) === q.l && (!q.p.so || q.p.so === c[1])), c = cs.find(c => this.plano(this.j, c[1], q.id).n < 2) || cs[0]; this.grupo = c[0]; this.aberto = c[1]; this.desenha(); this.aoVer?.(c[1]); document.querySelector(`#ofCorpo [data-p="${q.id}"]`)?.scrollIntoView({ block: 'center' }); return; }
     if (d.vende) { const q = this.abreChave(d.vende), v = this.vendePeca(d.vende); if (v) { this.desenha(); this.recado(`Vendeu ${q.p.nome} por ${real(v)}.`); } return; }
     if (d.a === 'vendeJipe') { if (this.vendendo !== this.j.id) { this.vendendo = this.j.id; this.desenha(); return; } this.vendendo = null; const n = this.j.nome, v = this.vendeJipe(this.j); this.aoTrocar(this.jipes[0]); this.desenha(); this.recado(`Vendeu o ${n} por ${real(v)}.`); return; }
-    if (d.a === 'original') { const f = this.volta(this.j); if (f.length) return this.recado(`Não dá para voltar tudo: ${f.map(q => q.p.nome).join(', ')} não está no galpão.`, 7000); this.aoMudar(); this.desenha(); this.recado('Voltou tudo para o original de fábrica.'); }
+    if (d.a === 'original') { if (!this.anda(this.j)) return this.recado('Primeiro o motor, na aba Antigo.'); const f = this.volta(this.j); if (f.length) return this.recado(`Não dá para voltar tudo: ${f.map(q => q.p.nome).join(', ')} não está no galpão.`, 7000); this.aoMudar(); this.desenha(); this.recado('Voltou tudo para o original de fábrica.'); }
     if (d.a === 'medida') { const m = this.montagem(); m[d.q] = d.q === 'marchas' ? null : null; this.d.m[this.modo][this.j.id] = m; this.salva(); this.aoMudar(); this.desenha(); }
     if (d.a === 'kit') { if (this.d.din < KIT) return this.recado(`Faltam ${real(KIT - this.d.din)}.`); this.d.din -= KIT; (this.d.tem[this.j.id] ||= {}).kit = 1; this.salva(); this.desenha(); }
   }
@@ -64,17 +75,24 @@ export class Oficina extends Garagem {
   desenha() {
     const m = this.montagem(), e = monta(this.j, m), av = Object.fromEntries(e.avisos.map(a => [a[0], a[1]]));
     $('ofNome').textContent = this.j.nome; $('ofBase').textContent = 'Base: ' + this.j.base;
-    $('ofModo').innerHTML = this.d.livre ? 'Modo livre: todas as peças sem pagar' : `Em caixa <b>${real(this.d.din)}</b>`;
-    const nomes = ['Galpão', 'Ficha', ...GRUPOS.map(g => g.nome), 'Pintura']; $('ofAbas').innerHTML = nomes.map(n => { const g = GRUPOS.find(q => q.nome === n), ruim = g && g.campos.some(c => av[c[0]] || (c[0] === 'dianteiro' && av.eixo)); return `<button data-g="${n}" aria-pressed="${n === this.grupo}">${n}${ruim ? ' <em aria-label="tem aviso">!</em>' : ''}</button>`; }).join('');
-    $('ofCorpo').innerHTML = this.grupo === 'Galpão' ? this.galpao() : this.grupo === 'Ficha' ? this.ficha(e, m) : this.grupo === 'Pintura' ? this.pintura(m) : this.pecas(GRUPOS.find(g => g.nome === this.grupo), m, e, av);
+    if (this.grupo === 'Antigo' && !this.temAntigo()) this.grupo = 'Galpão'; $('ofModo').innerHTML = this.d.livre ? 'Modo livre: todas as peças sem pagar' : `Em caixa <b>${real(this.d.din)}</b>`;
+    const nomes = ['Galpão', ...(this.temAntigo() ? ['Antigo'] : []), 'Ficha', ...GRUPOS.map(g => g.nome), 'Pintura']; $('ofAbas').innerHTML = nomes.map(n => { const g = GRUPOS.find(q => q.nome === n), ruim = g && g.campos.some(c => av[c[0]] || (c[0] === 'dianteiro' && av.eixo)); return `<button data-g="${n}" aria-pressed="${n === this.grupo}">${n}${ruim || n === 'Antigo' && this.porFazer(this.j).length ? ' <em aria-label="tem aviso">!</em>' : ''}</button>`; }).join('');
+    $('ofCorpo').innerHTML = this.grupo === 'Galpão' ? this.galpao() : this.grupo === 'Antigo' ? this.antigo() : this.grupo === 'Ficha' ? this.ficha(e, m) : this.grupo === 'Pintura' ? this.pintura(m) : this.pecas(GRUPOS.find(g => g.nome === this.grupo), m, e, av);
     if (this.grupo === 'Ficha') this.graficos(e, m); this.faixa(e);
+  }
+  temAntigo() { return !this.d.livre && !!ANO[this.j.id]; }
+  // carro com mais de 30 anos: o que falta restaurar e a vistoria da placa preta
+  antigo() {
+    const j = this.j, f = this.porFazer(j), r = this.d.rest[j.id], pp = this.placaPreta(j), no = this.impede(j), din = this.d.din;
+    const et = r ? `<h3>Restauração</h3><p class="nota">Veio do rancho do jeito que estava. ${r.motor ? 'Já anda: o resto dá para fazer aos poucos.' : 'Sem o motor ele não sai da oficina.'}</p>` + ETAPAS.map(([id, nome, diz]) => { const c = custoEtapa(j, id), trava = id === 'pintura' && !r.lataria; return `<div class="solta"><span><b>${nome}</b>${r[id] ? 'Pronto' : trava ? 'Depois da lataria' : diz}</span>${r[id] ? '' : `<button data-etapa="${id}"${id === f.find(e => e !== 'pintura' || r.lataria) ? ' class="forte"' : ''}${trava || c > din ? ' disabled' : ''}>${c > din && !trava ? 'Faltam ' + real(c - din) : 'Fazer por ' + real(c)}</button>`}</div>`; }).join('') : '';
+    return et + `<h3>Placa preta</h3>` + (pp ? `<p class="nota">O ${j.nome}, ${ANO[j.id]}, tem placa de coleção. Frete feito com ele paga 30% a mais, e na venda vale ${valePlaca(j) * 100}% a mais. Peça ou cor que não é de época tira a placa.</p>` : `<p class="nota">Para carro com mais de 30 anos, inteiro e original. Este é ${ANO[j.id]}. Com ela o frete paga 30% a mais e o carro vale ${valePlaca(j) * 100}% a mais. Farol de milha, bagageiro, galão, calota, ferramenta e o guincho pequeno não atrapalham.</p>` + (no.length ? `<p class="aviso">Não passa ainda: ${no.join(', ')}.</p>` : `<button data-a="vistoria" class="forte"${din < VISTORIA ? ' disabled' : ''}>${din < VISTORIA ? 'Faltam ' + real(VISTORIA - din) : 'Fazer a vistoria por ' + real(VISTORIA)}</button>`));
   }
   // tudo o que é seu num lugar só: jipes e prateleiras
   galpao() {
     const L = this.d.livre, pr = this.soltas(), js = this.jipes;
     const jipes = `<h3>${L ? 'Veículos' : js.length > 1 ? 'Seus veículos' : 'Seu veículo'}</h3><div class="vagas">${js.map(j => `<button data-jipe="${j.id}" aria-pressed="${j === this.j}"><b>${j.nome}</b><span>${j === this.j ? 'na oficina' : 'trazer'}</span></button>`).join('')}</div>`;
     if (L) return jipes + '<p class="nota">No modo livre a prateleira tem tudo: abra uma parte do jipe e monte o que quiser.</p>';
-    const venda = js.length > 1 ? `<button data-a="vendeJipe"${this.vendendo ? ' class="forte"' : ''}>${this.vendendo ? 'Confirmar: vender' : 'Vender'} o ${this.j.nome} por ${real(this.valeJipe(this.j))}</button>` : '';
+    const venda = this.podeVender(this.j) ? `<button data-a="vendeJipe"${this.vendendo ? ' class="forte"' : ''}>${this.vendendo ? 'Confirmar: vender' : 'Vender'} o ${this.j.nome} por ${real(this.valeJipe(this.j))}</button>` : '';
     const listas = [...new Set(GRUPOS.flatMap(g => g.campos.map(c => nomeLista(c[0]))))];
     return jipes + venda + `<h3>Prateleiras</h3>` + (pr.length ? listas.map(l => { const q = pr.filter(p => p.l === l); return q.length ? `<h4>${nomeDe(l)}</h4>` + q.map(p => `<div class="solta"><span><b>${p.n > 1 ? p.n + ' × ' : ''}${p.p.nome}</b>${this.dado(l === 'eixo' ? 'dianteiro' : p.c, p.p)}</span><button data-monta="${p.k}" aria-label="Montar ${p.p.nome}">Montar</button><button data-vende="${p.k}" aria-label="Vender ${p.p.nome}">Vender ${real(this.vale(p.k))}</button></div>`).join('') : ''; }).join('') : '<p class="nota">Vazias. O que você comprar na loja chega aqui, e a peça que sair de um jipe também. Tudo serve para qualquer jipe em que caiba.</p>') + '<div class="linha"><button data-loja="pecas">Ir à loja</button></div>';
   }
@@ -117,7 +135,8 @@ export class Oficina extends Garagem {
     return p.info || '';
   }
   pintura(m) {
-    return `<h3>Lataria</h3><div class="cores">${CORES.map((c, i) => `<button data-cor="${c}" aria-label="${NOMES_COR[i]}" aria-pressed="${c === m.cor}"><i style="background:${c}"></i></button>`).join('')}</div><h3>Rodas</h3><div class="cores">${RODAS.map(([c, n]) => `<button data-roda="${c}" aria-label="roda ${n}" aria-pressed="${c === m.corRoda}"><i style="background:${c}"></i></button>`).join('')}</div>`;
+    const bola = (a, c, n, on) => `<button data-${a}="${c}" aria-label="${n}" title="${n}" aria-pressed="${on}"><i style="background:${c}"></i></button>`, ant = ANO[this.j.id] ? `<h3>Cores de época</h3><div class="cores">${coresDe(this.j).map(([c, n]) => bola('cor', c, n, c === m.cor)).join('')}</div><h3>Faixa de época</h3><div class="vagas">${FAIXAS.map(([i, n]) => `<button data-faixa="${i}" aria-pressed="${i === m.faixa}"><b>${n}</b></button>`).join('')}</div><div class="cores"${m.faixa === 'fx0' ? ' hidden' : ''}>${CORES_FAIXA.map(([c, n]) => bola('corf', c, 'faixa ' + n, c === m.corF)).join('')}</div>` : '';
+    return ant + `<h3>${ant ? 'Outras cores' : 'Lataria'}</h3><div class="cores">${CORES.map((c, i) => `<button data-cor="${c}" aria-label="${NOMES_COR[i]}" aria-pressed="${c === m.cor}"><i style="background:${c}"></i></button>`).join('')}</div><h3>Rodas</h3><div class="cores">${RODAS.map(([c, n]) => `<button data-roda="${c}" aria-label="roda ${n}" aria-pressed="${c === m.corRoda}"><i style="background:${c}"></i></button>`).join('')}</div>`;
   }
   faixa(e) { const n = e.numeros; $('ofFaixa').innerHTML = [['Potência', nf(n.cv), 'cv'], ['Torque', nf(n.kgfm, 1), 'kgfm'], ['Peso', nf(n.massa), 'kg'], ['Redução total', nf(n.crawl), ':1'], ['Vão livre', nf(n.livre * 100), 'cm']].map(([a, b, c]) => `<div><span>${a}</span><b>${b}</b> <small>${c}</small></div>`).join(''); }
   ficha(e, m) {

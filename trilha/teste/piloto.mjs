@@ -5,13 +5,15 @@ import { JIPES } from '../js/jipes.js';
 import { monta, montagemOriginal } from '../js/pecas.js';
 import { Terreno } from '../js/terreno.js';
 import { Jipe } from '../js/fisica.js';
+import { reboca, engancha } from '../js/reboque.js';
 
-export function pilota(def, esp, { marcha = 'baixa', murcho = true, guincho = true, embalo = 1, log = false, umavez = false, trator = 0, marca = null } = {}) { // trator: quantos resgates valem, e o trator devolve para antes do obstáculo
+export function pilota(def, esp, { marcha = 'baixa', murcho = true, guincho = true, embalo = 1, log = false, umavez = false, trator = 0, marca = null, reb = null } = {}) { // reb: { esp, z } = carro que vai no cambão a partir de z // trator: quantos resgates valem, e o trator devolve para antes do obstáculo
   const emb0 = embalo;
   const t = new Terreno(def), j = new Jipe(esp, t); j.poe(t.largada - 6);
   for (let k = 0; k < 200; k++) j.anda(1 / 60, { gas: 0, re: 0, vira: 0 });
   j.marcha = marcha; j.libras = !murcho ? 32 : esp.bead ? 10 : 18;
   let re = 0, manobras = 0, T = 0, preso = 0, usos = 0, resets = 0, nq = 0, solto = 0, zmax = 0, parou = 0, livre = 0; const onde = [];
+  let R = null, tombou = 0, barra = 0, Tr = 0; const anda = c => { j.anda(1 / 60, c); if (reb && !R && j.p[2] > reb.z) { R = new Jipe(reb.esp, t); engancha(R, j); Tr = T; } if (R) { barra = Math.max(barra, Math.abs(reboca(R, j, 1 / 60))); if (R.capotado) { tombou++; engancha(R, j); } } };
   while (T < 900 && j.p[2] < t.chegada) {
     const cot = [-2, 0, 5].some(d => t.trecho(j.p[2] + d).curvas); let alvo = j.p[2] + 4 + Math.abs(j.frente) * 0.5; if (cot) { let L = 3.6 + Math.abs(j.frente) * 0.4 + (esp.cam ? 1.4 : 0); alvo = j.p[2]; while (L > 0) { L -= Math.hypot(0.25, t.linha(alvo + 0.25) - t.linha(alvo)); alvo += 0.25; } } // cotovelo: mira pela distância na estrada
     const dx = t.linha(alvo) - j.p[0], dz = alvo - j.p[2];
@@ -20,8 +22,8 @@ export function pilota(def, esp, { marcha = 'baixa', murcho = true, guincho = tr
     const vq = esp.cam && cot ? Math.min(v0, 1.9) : v0; // caminhão faz cotovelo devagar
     const gas = Math.max(0, Math.min(1, (vq - j.frente) * 0.7));
     // cotovelo apertado para caminhão: ré com o volante ao contrário e tenta de novo
-    if (esp.cam && cot && preso > 1.2 && !re && manobras < 24) { re = 2.6; manobras++; } if (re > 0) { re -= 1 / 60; j.anda(1 / 60, { gas: 0, re: j.frente < -1.6 ? 0 : 0.8, vira: Math.atan2(l, f) > 0 ? -1 : 1 }); T += 1 / 60; if (re <= 0) { re = 0; preso = -4; } continue; }
-    j.anda(1 / 60, { gas, re: j.frente > vq + 1.2 && (!t.areia || tr === 'rio' || tr === 'lagoa') ? 0.6 : 0, vira: Math.max(-1, Math.min(1, Math.atan2(l, f) * 2.2)) }); T += 1 / 60;
+    if (esp.cam && cot && preso > 1.2 && !re && manobras < 24) { re = 2.6; manobras++; } if (re > 0) { re -= 1 / 60; anda({ gas: 0, re: j.frente < -1.6 ? 0 : 0.8, vira: Math.atan2(l, f) > 0 ? -1 : 1 }); T += 1 / 60; if (re <= 0) { re = 0; preso = -4; } continue; }
+    anda({ gas, re: j.frente > vq + 1.2 && (!t.areia || tr === 'rio' || tr === 'lagoa') ? 0.6 : 0, vira: Math.max(-1, Math.min(1, Math.atan2(l, f) * 2.2)) }); T += 1 / 60;
     if (marca && j.p[2] > (marca.at(-1)?.[0] ?? 0) + 1) marca.push([j.p[2], T]);
     if (!j.p.every(Number.isFinite)) throw Error('NaN em ' + T);
     if (j.p[2] > zmax + 0.4) { zmax = j.p[2]; preso = 0; } else preso += 1 / 60;
@@ -30,11 +32,11 @@ export function pilota(def, esp, { marcha = 'baixa', murcho = true, guincho = tr
     if (j.quebras.length > nq) { nq = j.quebras.length; onde.push('!' + j.quebras.at(-1)); if (nq > 1) preso = 13; }
     if (j.guincho && j.frente > 1.8 && t.trecho(j.p[2] - 2).t === 'livre') { if ((livre += 1 / 60) > 1) { j.guincho = null; livre = 0; } } else livre = 0; // saiu do barro: solta o cabo
     if (preso > 3 && guincho && !j.guincho && usos < 60) { if (j.engata()) { usos++; onde.push(tr[0] + Math.round(j.p[2])); preso = 0; } }
-    if (preso > 12 && trator) { resets++; const s = t.trecho(j.p[2]); onde.push('R' + tr[0] + Math.round(j.p[2])); if (resets > trator) break; const z = s.t === 'livre' ? j.p[2] - 4 : s.z0 - 7; j.poe(Math.max(t.largada, z)); zmax = z; preso = 0; nq = 0; j.conserta(); T += 60; embalo = emb0 * [1, 1.25, 0.8, 1.5][resets % 4]; }
-    if (preso > 12) { resets++; onde.push('R' + tr[0] + Math.round(j.p[2])); j.poe(j.p[2] + (resets > 2 ? 6 : 3)); preso = 0; j.conserta(); if (umavez || resets > 14) break; }
+    if (preso > 12 && trator) { resets++; const s = t.trecho(j.p[2]); onde.push('R' + tr[0] + Math.round(j.p[2])); if (resets > trator) break; const z = s.t === 'livre' ? j.p[2] - 4 : s.z0 - 7; j.poe(Math.max(t.largada, z)); if (R) engancha(R, j); zmax = z; preso = 0; nq = 0; j.conserta(); T += 60; embalo = emb0 * [1, 1.25, 0.8, 1.5][resets % 4]; }
+    if (preso > 12) { resets++; onde.push('R' + tr[0] + Math.round(j.p[2])); j.poe(j.p[2] + (resets > 2 ? 6 : 3)); if (R) engancha(R, j); preso = 0; j.conserta(); if (umavez || resets > 14) break; }
     if (log && Math.round(T * 60) % 60 === 0) console.log(T.toFixed(0), tr, 'z', j.p[2].toFixed(1), 'v', j.frente.toFixed(1), 'fundo', j.rodas.map(r => r.fundo.toFixed(2)).join(' '), 'pan', j.pancou.toFixed(2), 'g', j.g, 'rpm', j.giro.toFixed(0), 'T', j.temp.toFixed(0), 'x', (j.p[0]-t.centro(j.p[2])).toFixed(1), 'pat', j.patina.toFixed(1), 'up', j.Y[1].toFixed(2), 'y', (j.p[1] - t.altura(j.p[0], j.p[2])).toFixed(2));
   }
-  return { fim: j.p[2] >= t.chegada, T: Math.round(T), z: Math.round(j.p[2]), de: Math.round(t.chegada), guincho: usos, resets, parou: Math.round(parou), bat: +j.bat.toFixed(2), onde: onde.join(' ') };
+  return { fim: j.p[2] >= t.chegada, T: Math.round(T), z: Math.round(j.p[2]), de: Math.round(t.chegada), guincho: usos, resets, parou: Math.round(parou), bat: +j.bat.toFixed(2), onde: onde.join(' '), ...(reb ? { tombou, barra: Math.round(barra), Tr: Math.round(Tr), longe: R ? +Math.hypot(R.p[0] - j.p[0], R.p[2] - j.p[2]).toFixed(1) : 0 } : {}) };
 }
 if (process.argv[1]?.endsWith('piloto.mjs')) {
   const so = process.argv[2]; // opcional: id de uma trilha só, para rodar em paralelo

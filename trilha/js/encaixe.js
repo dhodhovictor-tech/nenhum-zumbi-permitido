@@ -2,6 +2,7 @@
 // confere() lista o que a montagem exige: n: 1 = dá com adaptação (cobra p e pesa kg), n: 2 = não cabe (t explica por quê).
 // Medidas de encaixe em centímetros. São aproximadas; os limites de pneu e as relações vêm das fichas técnicas.
 import { peca, PECAS, montagemOriginal } from './pecas.js';
+import { ANO } from './jipes.js';
 const curto = p => p.nome.split(',')[0];
 const POL = 0.0254, CORTE = 28, SOBRA = 22; // quanto dá para encurtar um eixo e quanto ele pode passar da bitola
 
@@ -127,6 +128,7 @@ export function confere(j, m) {
   if (m.direcao !== 'di0' && !j.gaiola && peca('altura', m.altura).sobe < 2) ad('pistao', 'direcao', 'reposicionar o pistão: com altura original ele pega no cárter', 800, 2);
   if (m.amortecedor === 'am2' && peca('altura', m.altura).sobe < 4) ad('torre', 'amortecedor', 'torre nova para caber o curso maior', 1100, 5);
   const teto = m.teto === 'te0' ? j.capota : m.teto; if (j.tetos && !j.tetos.includes(m.teto)) nao(['teto'], j.gaiola ? 'Gaiola não tem capota: é tubo e vento.' : 'A cabine é fechada de fábrica: o teto faz parte da lataria.');
+  if (!ANO[j.id] || j.cam) { if (m.galao === 'gl1') nao(['galao'], 'O galão na lateral é só para jipe e caminhonete com mais de 30 anos.'); if (m.rodas === 'ro4') nao(['rodas'], 'Calota de época é só para jipe e caminhonete com mais de 30 anos.'); }
   if (m.bagageiro !== 'ba0' && teto !== 'te3') nao(['bagageiro'], 'Bagageiro precisa de teto rígido.');
   return L;
 }

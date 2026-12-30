@@ -44,15 +44,16 @@ export function reflexo(render, ceu, { mato = '#28331c', chao = '#4d3a28', alto 
 // u = { suj, uPo, uInv, tAO, uA0, uA1, uAc } compartilhados pelo jipe. modo: roda (suja por inteiro), kit (metal por vértice), lente (friso do plástico)
 export function acaba(m, u, suj, { roda = false, kit = false, lente = false, vidro = false, tinta = false, amassa = null } = {}) {
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { uSuj: suj, uPo: u.uPo, uInv: u.uInv, tAO: u.tAO, uA0: u.uA0, uA1: u.uA1, uAc: u.uAc, tRu: { value: ruido() } });
+    Object.assign(s.uniforms, { uSuj: suj, uPo: u.uPo, uInv: u.uInv, tAO: u.tAO, uA0: u.uA0, uA1: u.uA1, uAc: u.uAc, uCo: u.uCo, uCr: u.uCr, tRu: { value: ruido() } });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vL, vLn, vA, vAn; uniform mat4 uInv;${kit ? ' attribute vec2 mr; varying vec2 vMr;' : ''}`)
       .replace('#include <project_vertex>', `vL=${amassa ? 'position' : 'transformed'}; vLn=objectNormal; vA=(uInv*modelMatrix*vec4(transformed,1.)).xyz; vAn=mat3(uInv)*(mat3(modelMatrix)*objectNormal);${kit ? ' vMr=mr;' : ''}\n#include <project_vertex>`);
     // pneu amassado: dn = para onde fica o chão no giro da roda, dn.z = distância do eixo ao chão, dn.w = quanto cedeu. O que passaria do chão fica plano e a lateral estufa
     if (amassa) { s.uniforms.uAm = amassa; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec4 uAm;').replace('#include <begin_vertex>', '#include <begin_vertex>\n{ float bx=dot(transformed.yz,uAm.xy), pas=max(0.,bx-uAm.z); transformed.yz-=uAm.xy*pas; float ra=length(position.yz)/(uAm.z+uAm.w), es=smoothstep(.25,.95,bx/uAm.z)*smoothstep(.52,.72,ra)*(1.-.55*smoothstep(.86,1.,ra)); transformed.x+=sign(position.x)*es*uAm.w*.95; }'); }
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vL, vLn, vA, vAn; uniform float uSuj, uPo, uAc; uniform sampler2D tRu; uniform highp sampler3D tAO; uniform vec3 uA0, uA1; float lama; vec3 dL;${kit ? ' varying vec2 vMr;' : ''}
+      varying vec3 vL, vLn, vA, vAn; uniform float uSuj, uPo, uAc, uCr; uniform vec4 uCo; uniform sampler2D tRu; uniform highp sampler3D tAO; uniform vec3 uA0, uA1; float lama; vec3 dL;${kit ? ' varying vec2 vMr;' : ''}
       vec4 tri(vec3 p, vec3 w){ return texture2D(tRu,p.zy)*w.x+texture2D(tRu,p.xz)*w.y+texture2D(tRu,p.xy)*w.z; }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
+      ${roda ? '' : '// lataria recortada: some o que ficaria dentro do pneu gigante (y, z, raio e lado de dentro)\n if(uCo.z>0.&&abs(vA.x)>uCo.w){ float rc=length(vec2(vA.y-uCo.x,abs(vA.z)-uCo.y)); if(rc<uCo.z&&rc>uCr) discard; }'}
       vec3 pw=pow(abs(normalize(vLn)),vec3(4.)); pw/=pw.x+pw.y+pw.z; vec4 n1=tri(vL*1.3,pw), n2=tri(vL*4.1+.37,pw); float nl=n1.r*.6+n2.r*.4, seca=smoothstep(.35,.7,n1.r); lama=0.; dL=vec3(0.);
       if(uSuj>.001){ ${roda ? 'lama=smoothstep(.0,.16,uSuj*1.15-nl*.95);' : 'float alt=max(vA.y+.35,0.); lama=smoothstep(0.,.09,uSuj*1.9-alt*1.15-nl*.95); lama=max(lama,smoothstep(.0,.12,uSuj*1.25-alt*.45-1.0+n2.g*.62));'}
         vec2 gx=(texture2D(tRu,vL.zy*4.1+.37).ba-.5)*pw.x, gy=(texture2D(tRu,vL.xz*4.1+.37).ba-.5)*pw.y, gz=(texture2D(tRu,vL.xy*4.1+.37).ba-.5)*pw.z; dL=vec3(gy.x+gz.x,gx.y+gz.y,gx.x+gy.y); }

@@ -3,7 +3,7 @@
 const [,, pp = '0/1', pasta, tipos, veics = 'f75:0,troller:2,hilux30:2,f4000:1,u1300:2,engesa:3', trs, top = '8'] = process.argv, R = (pasta || new URL('..', import.meta.url).pathname) + '/', [parte, partes] = pp.split('/').map(Number);
 const { JIPES } = await import(R + 'js/jipes.js'), { monta, montagemOriginal } = await import(R + 'js/pecas.js'), { Terreno } = await import(R + 'js/terreno.js'), { Jipe } = await import(R + 'js/fisica.js'), { TRILHAS } = await import(R + 'js/trilhas.js'), { receita } = await import('./receitas.mjs');
 const T0 = Date.now(), LIM = +(process.env.LIM || 100) * 1000, QUAIS = (tipos || 'ovos,cava,facao,lamacal,corte,barreira,paredao,degraus,valeta,vocoroca,matacoes,lateral,pedras').split(','), soma = {}, piores = []; let casos = 0, faltou = 0, k = 0;
-const V = veics.split(',').map(q => { const [id, n] = q.split(':'), b = JIPES.find(j => j.id === id); return { id: q, e: monta(b, +n ? receita(b, +n) : montagemOriginal(b)) }; });
+const V = veics.split(',').map(q => { const [id, n, pn] = q.split(':'), b = JIPES.find(j => j.id === id), m = +n ? receita(b, +n) : montagemOriginal(b); if (pn) Object.assign(m, { pneu: pn }, b.gaiola ? {} : { altura: 'al6', dianteiro: 'dana70', traseiro: 'dana70', semieixo: 'se1' }); return { id: q, e: monta(b, m) }; }); // veículo: id:nível ou id:nível:pneu
 for (const def of TRILHAS) {
   if (trs && !trs.split(',').includes(def.id)) continue; if (k++ % partes !== parte) continue;
   const ev = []; if (QUAIS.includes('barreira')) { let z = 24; for (const s of def.secoes) { if (s.t === 'livre' && s.len >= 20 && z > 40 && ev.length < 2) ev.push({ t: 'barreira', z: z + s.len / 2, l: 1 }); z += s.len; } }

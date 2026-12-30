@@ -2,7 +2,7 @@
 // carroceria: o desenho da lataria, em carrocerias.js. aro em polegadas.
 // Medidas em metros, massa em kg (com as peças originais montadas).
 // Limites de encaixe (encaixe.js): vao = cofre do motor {c: comprimento que entra direto, max: com adaptação, kg, larg, cambio: kg} em cm;
-// semRel = maior pneu que a relação original empurra; pneuMax = maior pneu antes de pegar no chassi; direto = peças que vieram de fábrica em versões irmãs.
+// semRel = maior pneu que a relação original empurra; pneuMax = maior pneu antes de pegar no chassi; monstro = maior pneu com a lataria recortada de ponta a ponta; direto = peças que vieram de fábrica em versões irmãs.
 export const JIPES = [
   {
     id: 'cinquentao', nome: 'Cinquentão', base: 'Willys CJ-5 nacional', tipo: 'classico', carroceria: 'willys', aro: 16, roda: { des: 'cinquentao', furos: 5, janelas: 5, tam: [0.06, 0.18], cubo: '#1b1b1a' }, corRoda: '#262625', cor: '#d9ae4a', preco: 18000,
@@ -16,7 +16,7 @@ export const JIPES = [
     desc: 'Diesel pesado de capota de aço. Torque em baixa, primeira curta e eixo parrudo, mas enterra mais.',
     massa: 1890, entre: 2.285, bitola: 1.42, larg: 1.665, comp: 3.835, livre: 0.52, raio0: 0.43, mola: 41000, boca: 1.05,
     orig: { motor: 't14b', cambio: 'band5', caixa: 'cxband', dianteiro: 'eband', traseiro: 'eband', relacao: 4.11, pneu: 'mil31', embreagem: 'emb0', frente: 'fr1' },
-    vao: { c: 84, max: 90, kg: 400, larg: 75, cambio: 130 }, semRel: 34, pneuMax: 38.5, capota: 'te3', direto: { motor: ['om324', 'om314', 'om364'], cambio: ['band4'] },
+    vao: { c: 84, max: 90, kg: 400, larg: 75, cambio: 130 }, semRel: 34, pneuMax: 38.5, monstro: 44, capota: 'te3', direto: { motor: ['om324', 'om314', 'om364'], cambio: ['band4'] },
   },
   {
     id: 'samuca', nome: 'Samuca', base: 'Suzuki Samurai 1.3 JX, capota de metal', tipo: 'leve', carroceria: 'samurai', aro: 15, roda: { des: 'samuca', furos: 5, janelas: 10, tam: [0.105, 0.105] }, corRoda: '#d6d5d1', cor: '#4b4947', preco: 22000,
@@ -30,14 +30,14 @@ export const JIPES = [
     desc: 'Cearense de fibra com motor MWM turbodiesel e dois eixos Dana 44. Força de sobra e mola macia.',
     massa: 1780, entre: 2.415, bitola: 1.55, larg: 1.84, comp: 3.9, livre: 0.5, raio0: 0.41, mola: 38500, boca: 1.05,
     orig: { motor: 'mwm28', cambio: 'eaton2405', caixa: 'bw1354', dianteiro: 'dana44', traseiro: 'dana44', relacao: 4.09, pneu: 'at30', embreagem: 'emb0' },
-    vao: { c: 74, max: 82, kg: 345, larg: 75, cambio: 120 }, semRel: 33, pneuMax: 38.5, capota: 'te3', direto: { motor: ['ngd30'] },
+    vao: { c: 74, max: 82, kg: 345, larg: 75, cambio: 120 }, semRel: 33, pneuMax: 38.5, monstro: 44, capota: 'te3', direto: { motor: ['ngd30'] },
   },
   {
     id: 'defender', nome: 'Defender 90', base: 'Land Rover Defender 90 300Tdi', tipo: 'longo', carroceria: 'defender', aro: 16, roda: { des: 'defender', furos: 5, janelas: 12, tam: [0.075, 0.075] }, corRoda: '#e6e4da', cor: '#2c4a38', molas: 'heli', preco: 95000,
     desc: 'Alumínio rebitado, mola de curso longo e tração nas quatro o tempo todo. Reduz muito, mas a homocinética pede carinho.',
     massa: 1760, entre: 2.36, bitola: 1.486, larg: 1.79, comp: 3.8, livre: 0.53, raio0: 0.44, mola: 37500, boca: 1.05,
     orig: { motor: 'tdi300', cambio: 'r380', caixa: 'lt230', dianteiro: 'rover', traseiro: 'rover', relacao: 3.54, pneu: 'at32', embreagem: 'emb0' },
-    vao: { c: 72, max: 86, kg: 350, larg: 75, cambio: 120 }, semRel: 33, pneuMax: 37, capota: 'te3', direto: { motor: ['hs28'] },
+    vao: { c: 72, max: 86, kg: 350, larg: 75, cambio: 120 }, semRel: 33, pneuMax: 37, monstro: 44, capota: 'te3', direto: { motor: ['hs28'] },
   },
   {
     id: 'jimny', nome: 'Jimny', base: 'Suzuki Jimny 1.3 16V 4Sport', tipo: 'leve', carroceria: 'jimny', aro: 15, roda: { furos: 5, liga: 5, des: 'jimny' }, corRoda: '#3a3c3d', cor: '#2f6f8f', molas: 'heli', preco: 45000,
@@ -51,14 +51,14 @@ export const JIPES = [
     desc: 'Nasceu para o Exército: chapa reta, chassi fechado e eixos que aguentam pneu grande sem reclamar. Falta motor, sobra ferro.',
     massa: 1580, entre: 2.34, bitola: 1.5, larg: 1.79, comp: 3.73, livre: 0.51, raio0: 0.4, mola: 34500, boca: 1.05,
     orig: { motor: 'gm151', cambio: 'clark260', caixa: 'dana20', dianteiro: 'eengesa', traseiro: 'eengesa', relacao: 4.56, pneu: 'at29', embreagem: 'emb0' },
-    vao: { c: 86, max: 92, kg: 360, larg: 72, cambio: 120 }, semRel: 33, pneuMax: 38.5, capota: 'te2', direto: { motor: ['gm250s', 'gm41', 'q20b'], cambio: ['clark240'], caixa: ['dana300'] },
+    vao: { c: 86, max: 92, kg: 360, larg: 72, cambio: 120 }, semRel: 33, pneuMax: 38.5, monstro: 44, capota: 'te2', direto: { motor: ['gm250s', 'gm41', 'q20b'], cambio: ['clark240'], caixa: ['dana300'] },
   },
   {
     id: 'marrua', nome: 'Marruá', base: 'Agrale Marruá AM200, picape 2.8 turbo', tipo: 'longo', carroceria: 'marrua', aro: 16, roda: { des: 'marrua', furos: 8, janelas: 10, tam: [0.05, 0.075], cubo: '#1b1b1a' }, corRoda: '#5b6062', cor: '#efb40e', molas: 'mista', preco: 85000,
     desc: 'Filho do Engesa e soldado até hoje. Dana 60 atrás, primeira curtíssima e pneu 33 de fábrica. A picape mais bruta do Brasil: pesada, larga e comprida.',
     massa: 2280, entre: 2.9, bitola: 1.66, larg: 1.98, comp: 4.92, livre: 0.55, raio0: 0.42, mola: 50000, boca: 1.15,
     orig: { motor: 'mwm28e', cambio: 'eaton2305m', caixa: 'bw1354', dianteiro: 'dana44', traseiro: 'dana60', relacao: 4.56, pneu: 'at33', embreagem: 'emb0' },
-    vao: { c: 76, max: 86, kg: 400, larg: 80, cambio: 140 }, semRel: 35, pneuMax: 38.5, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['isf28', 'mwm28'], cambio: ['eaton2305c', 'eaton2405'] },
+    vao: { c: 76, max: 86, kg: 400, larg: 80, cambio: 140 }, semRel: 35, pneuMax: 38.5, monstro: 44, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['isf28', 'mwm28'], cambio: ['eaton2305c', 'eaton2405'] },
   },
   {
     id: 'f75', nome: 'F-75', base: 'Ford / Willys F-75 4x4, seis cilindros', tipo: 'classico', carroceria: 'f75', aro: 16, roda: { des: 'f75', furos: 5, janelas: 5, tam: [0.06, 0.18], cubo: '#1b1b1a' }, corRoda: '#a9aeb0', cor: '#2f6680', preco: 16000,
@@ -149,7 +149,7 @@ export const JIPES = [
     desc: 'O T4 com motor eletrônico: mais força na mesma fibra que não enferruja. Dana 44 nas duas pontas, pronto para pneu grande.',
     massa: 1850, entre: 2.415, bitola: 1.55, larg: 1.84, comp: 3.95, livre: 0.5, raio0: 0.41, mola: 39500, boca: 1.05,
     orig: { motor: 'ngd30', cambio: 'eaton2405', caixa: 'bw1354', dianteiro: 'dana44', traseiro: 'dana44', relacao: 4.09, pneu: 'at30', embreagem: 'emb0' },
-    vao: { c: 74, max: 82, kg: 345, larg: 75, cambio: 120 }, semRel: 33, pneuMax: 38.5, capota: 'te3', direto: { motor: ['mwm28'] },
+    vao: { c: 74, max: 82, kg: 345, larg: 75, cambio: 120 }, semRel: 33, pneuMax: 38.5, monstro: 44, capota: 'te3', direto: { motor: ['mwm28'] },
   },
   {
     id: 'troller32', nome: 'Troller T4 3.2', base: 'Troller T4 3.2 cinco cilindros, 2015 a 2021', tipo: 'longo', carroceria: 'troller32', aro: 17, roda: { furos: 6, liga: 6, des: 'troller32', calota: 1, cubo: '#3a3d3f' }, corRoda: '#6c7174', cor: '#e8e8e2', molas: 'heli', preco: 120000,
@@ -185,7 +185,7 @@ export const JIPES = [
     desc: '203 cavalos em quatro cilindros de caminhão e dois eixos rígidos de Dana. Anda como picape e puxa como trator; na trilha estreita o tamanho cobra.',
     massa: 2900, entre: 3.48, bitola: 1.72, larg: 2.03, comp: 5.8, livre: 0.52, raio0: 0.4013, mola: 63500, boca: 1.0, alto: 0.05, esterco: 1.16, teto: 0.15, olho: [0.77, 0.58], folgaR: 0.012,
     orig: { motor: 'isbe39', cambio: 'zf420', caixa: 'bw1356', dianteiro: 'dana60', traseiro: 'dana70', relacao: 3.73, pneu: 'at31f', bloqT: 'bl1', embreagem: 'emb0' },
-    vao: { c: 90, max: 102, kg: 460, larg: 84, cambio: 155 }, semRel: 37, pneuMax: 37, pneuCorte: 42, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['c4btaa'], cambio: ['fs4205'], traseiro: ['dana80'] },
+    vao: { c: 90, max: 102, kg: 460, larg: 84, cambio: 155 }, semRel: 37, pneuMax: 37, monstro: 46, pneuCorte: 42, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['c4btaa'], cambio: ['fs4205'], traseiro: ['dana80'] },
   },
   {
     id: 'marrua300', nome: 'Marruá AM300', base: 'Agrale Marruá AM300 cabine dupla, MWM 4.8, versão de expedição', tipo: 'longo', carroceria: 'marrua300', aro: 16, roda: { des: 'marrua', furos: 8, janelas: 10, tam: [0.05, 0.075], cubo: '#1b1b1a' }, corRoda: '#2c2e2f', cor: '#4a5336', preco: 165000, gr: 2,
@@ -199,7 +199,7 @@ export const JIPES = [
     desc: 'Seis cilindros Cummins e 104 quilos de torque: não existe subida, existe tração. Mas são seis metros e três toneladas e meia para manobrar no mato.',
     massa: 3480, entre: 3.797, bitola: 1.74, larg: 2.01, comp: 6.07, livre: 0.53, raio0: 0.4216, mola: 76000, boca: 0.98, alto: 0.05, esterco: 1.24, teto: 0.18, olho: [0.76, 0.74], folgaR: 0.012,
     orig: { motor: 'isb67', cambio: 'rfe68', caixa: 'nv271', dianteiro: 'aam925', traseiro: 'aam115', relacao: 3.73, pneu: 'at33r', bloqT: 'bl1', embreagem: 'emb0' },
-    vao: { c: 112, max: 118, kg: 540, larg: 84, cambio: 190 }, semRel: 37, pneuMax: 37, pneuCorte: 40, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['isb59'], cambio: ['re48'] },
+    vao: { c: 112, max: 118, kg: 540, larg: 84, cambio: 190 }, semRel: 37, pneuMax: 37, monstro: 46, pneuCorte: 40, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['isb59'], cambio: ['re48'] },
   },
   {
     id: 'daily', nome: 'Iveco Daily 4x4', base: 'Iveco Daily 55S17W 4x4, cabine simples e carroceria de alumínio, 2016', tipo: 'longo', carroceria: 'daily', aro: 17.5, roda: { des: 'daily', furos: 6, janelas: 10, tam: [0.05, 0.075] }, corRoda: '#b4b8ba', cor: '#dfe2e2', preco: 260000, gr: 2,
@@ -272,14 +272,14 @@ export const JIPES = [
     desc: 'A picape da roça: motor de trator turbinado, Dana 44 na frente, Dana 60 atrás e caçamba de verdade. Pede espaço para virar.',
     massa: 2280, entre: 3.1, bitola: 1.67, larg: 1.99, comp: 5.18, livre: 0.5, raio0: 0.4, mola: 50000, boca: 0.95, alto: 0.03, esterco: 1.1, teto: 0.1, olho: [0.75, 0.42],
     orig: { motor: 'mwm229t', cambio: 'clark2615o', caixa: 'bw1356', dianteiro: 'dana44hd', traseiro: 'dana60', relacao: 3.73, pneu: 'mis31', bloqT: 'bl1', embreagem: 'emb0' },
-    vao: { c: 90, max: 104, kg: 480, larg: 84, cambio: 135 }, semRel: 34, pneuMax: 35, pneuCorte: 38, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['mwm410', 'ford49', 'mwm229', 'c4btaa'], cambio: ['clark240', 'zf542', 'clark2615'] },
+    vao: { c: 90, max: 104, kg: 480, larg: 84, cambio: 135 }, semRel: 34, pneuMax: 35, monstro: 44, pneuCorte: 38, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['mwm410', 'ford49', 'mwm229', 'c4btaa'], cambio: ['clark240', 'zf542', 'clark2615'] },
   },
   {
     id: 'd20', nome: 'D-20', base: 'Chevrolet D-20 Custom 4x4 cabine simples, Maxion S4T, 1994', tipo: 'longo', carroceria: 'd20', aro: 15, roda: { furos: 6, janelas: 8, tam: [0.026, 0.07], des: 'd20', cubo: '#3a3c3d' }, corRoda: '#adb1b2', cor: '#d9d9d3', preco: 65000, gr: 1,
     desc: 'A rival da F-1000. Mais macia e mais comprida, com o Maxion que sobe a serra carregado. A 4x4 é rara, e o câmbio de primeira curta salva na lama.',
     massa: 2240, entre: 3.226, bitola: 1.65, larg: 1.98, comp: 5.24, livre: 0.46, raio0: 0.3683, mola: 49000, boca: 0.92, alto: 0.02, esterco: 1.12, teto: 0.07, olho: [0.72, 0.44],
     orig: { motor: 's4t', cambio: 'zf542', caixa: 'bw1356', dianteiro: 'dana44hd', traseiro: 'dana60', relacao: 3.73, pneu: 'at29', bloqT: 'bl1', embreagem: 'emb0' },
-    vao: { c: 90, max: 104, kg: 480, larg: 84, cambio: 135 }, semRel: 33, pneuMax: 35, pneuCorte: 38, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['s4tp', 'q20b', 'gm41', 'gm250s'], cambio: ['clark2615o', 'clark240', 'clark2615'] },
+    vao: { c: 90, max: 104, kg: 480, larg: 84, cambio: 135 }, semRel: 33, pneuMax: 35, monstro: 44, pneuCorte: 38, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['s4tp', 'q20b', 'gm41', 'gm250s'], cambio: ['clark2615o', 'clark240', 'clark2615'] },
   },
   // gaiola: 1 = não tem lataria. Aceita quase tudo, porque foi feita para ser cortada e soldada
   {
@@ -287,6 +287,6 @@ export const JIPES = [
     desc: 'Só tubo, motor e roda. Passa onde nenhum jipe passa, mas é frágil: na pressa quebra semieixo, coilover e braço, e o radiador fica exposto. Leva pouca carga, e no rio fundo a água entra direto no motor.',
     massa: 1080, entre: 2.65, bitola: 1.65, larg: 1.98, comp: 3.65, livre: 0.62, raio0: 0.508, mola: 24500, boca: 0.95, alto: -0.1,
     orig: { motor: 'apt', cambio: 'clark2615o', caixa: 'tera', dianteiro: 'dana60', traseiro: 'dana60', relacao: 4.88, pneu: 'm8060d-40', rodas: 'ro3', altura: 'al0', amortecedor: 'am3', direcao: 'di2', semieixo: 'se1', bloqD: 'bl2', bloqT: 'bl4', compressor: 'co1', embreagem: 'emb2', guincho: 'gu2', assoalho: 'as1' },
-    vao: { c: 90, max: 104, kg: 460, larg: 90, cambio: 130 }, semRel: 41, pneuMax: 42, pneuCorte: 44, capota: 'te1', tetos: ['te0', 'te1'], direto: { motor: ['v643', 'v8302', 'gm41'] },
+    vao: { c: 90, max: 104, kg: 460, larg: 90, cambio: 130 }, semRel: 41, pneuMax: 42, monstro: 46, pneuCorte: 44, capota: 'te1', tetos: ['te0', 'te1'], direto: { motor: ['v643', 'v8302', 'gm41'] },
   },
 ];

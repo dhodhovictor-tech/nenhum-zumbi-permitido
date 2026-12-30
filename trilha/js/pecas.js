@@ -459,7 +459,8 @@ export function monta(j, mt) {
   const egt = cv.M.comb !== 'd' ? 0 : 1 + P('bomba').calor - (cv.kit && m.bomba === 'bo1' ? 0.13 : 0) - (m.intercooler === 'ic1' ? 0.1 : 0) - (P('escape').solto ? 0.05 : 0);
   if (egt > 1.12) avisos.push(['bomba', 'Escape muito quente com o pé embaixo: turbina e intercooler dão ar para queimar esse diesel.']);
   // quanto cada eixo aguenta de pneu (tabela de limites) e que relação esse pneu pede
-  const forte = e => m.semieixo === 'se1' && e.hd ? e.hd : e.pn, capDe = e => e.cap * (1 + (forte(e) - e.pn) * 0.12) * Math.min(1, (forte(e) + 0.6) / pn.d) ** 2;
+  const gigante = j.gaiola && pn.d > j.pneuMax + 0.6 && pn.d <= j.monstro + 0.1; // a obra do pneu gigante na gaiola já vem com semieixo de 40 estrias: fica tão frágil quanto era com o pneu 40
+  const forte = e => gigante ? pn.d : m.semieixo === 'se1' && e.hd ? e.hd : e.pn, capDe = e => gigante ? e.cap * 1.24 * (pn.d / 40) ** 3 : e.cap * (1 + (forte(e) - e.pn) * 0.12) * Math.min(1, (forte(e) + 0.6) / pn.d) ** 2;
   for (const [c, e] of [['dianteiro', ed], ['traseiro', et]]) if (pn.d > forte(e) + 0.6) avisos.push([c, `${e.nome} ${c} vai bem até pneu de ${forte(e)}": com ${Math.round(pn.d)}" quebra semieixo.` + (e.hd && forte(e) < e.hd ? ' Cromo-moly ajuda.' : '')]);
   const pede = +o.relacao * (pn.d - 0.6) / j.semRel * Math.sqrt(O('motor').kgfm / Math.max(cv.kgfm, 1)); if (pn.d > O('pneu').d && rel < pede - 0.06) { const boa = PECAS.relacao.find(q => q.id >= pede - 0.06); avisos.push(['relacao', `Pneu de ${Math.round(pn.d)}" pede relação mais curta${boa ? ', ' + boa.nome + ' ou perto disso' : ''}: o motor vai ficar amarrado.`]); }
   // torque que chega em cada eixo na primeira reduzida, limitado pelo que o pneu agarra

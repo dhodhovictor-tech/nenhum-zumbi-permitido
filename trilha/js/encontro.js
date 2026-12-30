@@ -50,7 +50,7 @@ export function agenda(d, T) { const E = d.enc ||= { ed: {}, foi: {}, tro: {}, r
 export const jaFoi = (d, p, c) => !d.livre && d.enc.foi[p + ':' + c] === d.enc.ed[p].ed;
 
 // ---- arenas: a prova de barro e a rampa são pistas montadas na terra do estado que recebe o encontro
-export const POCO = { original: [0.1, 0.6, 70], preparado: [0.16, 0.8, 80], monstro: [0.2, 1.05, 90], caminhao: [0.16, 0.85, 80] }; // fundo na entrada, no fim, e comprimento
+export const POCO = { original: [0.1, 0.6, 70], preparado: [0.18, 0.95, 95], monstro: [0.3, 1.6, 130], caminhao: [0.2, 1.05, 100] }; // fundo na entrada, no fim, e comprimento
 export const RAMPA = { original: [54, 32, 2.2], preparado: [56, 36, 2.2], monstro: [60, 42, 2.2], caminhao: [58, 32, 2.2] }; // comprimento, altura e quanto a inclinação cresce
 export function arena(tipo, cat, e) {
   const b = TRILHAS.find(t => t.id === e.base), livre = (len, x) => ({ t: 'livre', len, sobe: 0, ...x }); let secoes;
@@ -66,10 +66,12 @@ export function rivais(tipo, cat, e, N = 7) {
   const r = dado(e.ed * 31 + PROVAS.indexOf(tipo) * 7 + CATS.indexOf(cat) * 3 + 77), A = APELIDOS.slice(), C = CARROS[cat]; return Array.from({ length: N }, (_, k) => ({ nome: A.splice(r() * A.length | 0, 1)[0], jipe: C[r() * C.length | 0], q: lim((k + r() * 0.9) / N, 0, 1), s: r() * 1e6 | 0 }));
 }
 // quanto cada um fez. trilhao: segundos da etapa; raid: pontos perdidos; atoleiro e subida: metros
-export const NIVEL = { atoleiro: { original: [46, 20], preparado: [58, 24], monstro: [62, 22], caminhao: [47, 20] }, subida: { original: [11, 5.5], preparado: [11.5, 5.5], monstro: [12.5, 5.5], caminhao: [9, 3.5] } };
+export const NIVEL = { atoleiro: { original: [46, 20], preparado: [60, 26], monstro: [97, 40], caminhao: [58, 25] }, subida: { original: [11, 5.5], preparado: [11.5, 5.5], monstro: [18.5, 7.5], caminhao: [9, 3.5] } };
+// ritmo do trilhão, em partes da medalha de ouro: [quem anda melhor, quem anda pior]. Medido com o piloto automático em cada categoria: carro monstro bem tocado faz metade do ouro
+export const RITMO = { original: [0.82, 1.4], preparado: [0.66, 1.25], monstro: [0.47, 1.05], caminhao: [0.85, 1.5] };
 export function resultado(tipo, cat, rv, op = {}) {
   const r = dado(rv.s + (op.etapa || 0) * 101), x = (r() - 0.5) * 0.14;
-  if (tipo === 'trilhao') { const [o, , b] = op.medalhas, q = lim(rv.q + x * 2, 0, 1.1), K = cat === 'caminhao' ? 1.18 : cat === 'monstro' ? 0.98 : cat === 'original' ? 1.08 : 1; return Math.round(K * (o * 1.0 + (b * 1.12 - o) * q) + (r() < 0.12 ? 60 : 0)); }
+  if (tipo === 'trilhao') { const [a, b] = RITMO[cat]; return Math.round(op.medalhas[0] * (a + (b - a) * lim(rv.q + x * 2, 0, 1.1)) + (r() < 0.12 ? 60 : 0)); }
   if (tipo === 'raid') return Math.max(3, Math.round((op.pcs || 8) * (0.9 + 5.2 * rv.q ** 1.3 + x * 4)));
   const [m, p] = NIVEL[tipo][cat]; return +(m + (p - m) * lim(rv.q + x, 0, 1.05)).toFixed(1);
 }

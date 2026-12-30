@@ -50,8 +50,7 @@ function tatra813(k, e) {
     macaneta(k, hx, 1.83, 1.68); macaneta(k, hx, 1.83, 3.02); k.placa('preto', 0.13, 0.07, 0.012, 0.012, hx + 0.002, 1.6, 2.6, PI / 2); for (const z of [2.44, 3.78]) for (const y of [1.87, 1.62]) k.tubo('lata', [hx + 0.012, y - 0.05, z], [hx + 0.012, y + 0.05, z], 0.016, 8); retro8(k, hx - 0.06, 2.34, 3.72, hx + 0.17, 0.19, 0.38);
     k.fio('preto', [[1.0, 1.2, 1.7], [1.08, 0.78, 1.7], [1.08, 0.78, 1.98], [1.0, 1.2, 1.98]], 0.014, 6); k.caixa('preto', 0.2, 0.025, 0.3, 1.08, 0.78, 1.84, 0.006); k.fio('preto', [[1.1, 0.92, 3.6], [1.1, 0.68, 3.62], [1.1, 0.68, 3.9], [1.1, 0.88, 3.95]], 0.014, 6); });
   painel(k, hx, cint - 0.1, zn - 0.3); k.caixa('grafite', 0.8, 0.62, 1.5, 0, 1.76, 2.35, 0.08); // capô do V12 entre os bancos
-  // longarinas falsas da carroceria sobre o tubo, bateria e ar
-  k.par(() => { k.caixa('preto', 0.07, 0.16, 5.2, 0.42, 1.18, -1.25, 0.008); for (const z of [-3.3, -1.9, -0.2, 0.85]) k.tubo('preto', [0.44, 1.14, z], [0.95, 1.33, z - 0.1], 0.024, 8); });
+  // tanque, bateria e ar
   tanque(k, -0.5, 0.28, 0.64, 1.14, 0.56, 1.12, -1); k.caixa('lata', 0.5, 0.4, 0.62, 0.84, 0.93, -0.1, 0.02); for (const z of [-0.34, 0.14]) k.caixa('preto', 0.52, 0.42, 0.03, 0.84, 0.93, z, 0.01); k.tubo('lata', [-1.14, 1.52, 1.13], [-0.5, 1.52, 1.13], 0.165, 28); k.domo('lata', -1.14, 1.52, 1.13, 0.165, 0.02); k.tubo('preto', [0.2, 1.3, 1.1], [0.9, 1.3, 1.1], 0.1, 20); k.caixa('preto', 2.0, 0.08, 0.4, 0, 1.3, 1.08, 0.01);
   // carroceria de tábua em dois panos, com a lona dobrada na beirada e a corda em ziguezague
   const z0 = -3.92, z1 = 0.84, zm = (z0 + z1) / 2, y0 = 1.4, y1 = 2.1, hw = 1.22, novo = feito('interior');

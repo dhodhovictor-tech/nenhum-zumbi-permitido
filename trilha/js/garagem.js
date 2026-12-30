@@ -7,13 +7,13 @@ import { JIPES } from './jipes.js';
 import { PNEU_ANTIGO } from './pneus.js';
 import { encaixa } from './encaixe.js';
 import { AJUDAS, INICIO, LEI } from './carreira.js';
-import { etapasDe, manco, crua, desconto, anda, temMotor, falta, foraDaPlaca, antigo, VISTORIA, valePlaca } from './antigos.js';
+import { etapasDe, naOficina, manco, crua, desconto, anda, temMotor, falta, foraDaPlaca, antigo, VISTORIA, valePlaca } from './antigos.js';
 const CAMPOS = GRUPOS.flatMap(g => g.campos.map(c => c[0])), cem = v => Math.round(v / 10) * 10;
 
 export class Garagem {
   constructor(guarda) {
     this.g = guarda; const s = guarda.le('oficina', null), d = s || {};
-    this.d = { livre: !!s && d.livre !== false, din: Number.isFinite(d.din) ? d.din : INICIO, meus: d.meus, galpao: d.galpao, est: d.est || {}, n: d.n || 0, feitas: d.feitas || {}, m: { livre: d.m?.livre || {}, carreira: d.m?.carreira || {} }, tem: d.tem || {}, ajuda: d.ajuda || 0, quadro: d.quadro || null, serie: d.serie || 0, enc: d.enc || null, rest: d.rest || {}, placa: d.placa || {}, ritmo: d.ritmo || {}, achado: d.achado || null, perdidos: d.perdidos || {}, trouxe: d.trouxe || {}, achadoEm: d.achadoEm || 0, exped: d.exped || {}, selos: d.selos || {}, turma: d.turma || {}, rival: d.rival || null, rivalEm: d.rivalEm || 0, rivalUlt: d.rivalUlt || '', defesa: d.defesa || null, defesaEm: d.defesaEm || 0, salvos: d.salvos || null };
+    this.d = { livre: !!s && d.livre !== false, din: Number.isFinite(d.din) ? d.din : INICIO, meus: d.meus, galpao: d.galpao, est: d.est || {}, n: d.n || 0, feitas: d.feitas || {}, m: { livre: d.m?.livre || {}, carreira: d.m?.carreira || {} }, tem: d.tem || {}, ajuda: d.ajuda || 0, quadro: d.quadro || null, serie: d.serie || 0, enc: d.enc || null, rest: d.rest || {}, obra: d.obra || {}, placa: d.placa || {}, ritmo: d.ritmo || {}, achado: d.achado || null, perdidos: d.perdidos || {}, trouxe: d.trouxe || {}, achadoEm: d.achadoEm || 0, exped: d.exped || {}, selos: d.selos || {}, turma: d.turma || {}, rival: d.rival || null, rivalEm: d.rivalEm || 0, rivalUlt: d.rivalUlt || '', defesa: d.defesa || null, defesaEm: d.defesaEm || 0, salvos: d.salvos || null };
     this.confereSalvos(); this.migra(!!s);
     // reforço de caixa, uma vez só, para quem já vinha jogando (garagem nova começa com o INICIO de sempre)
     if (this.d.ajuda < AJUDAS.length) { if (s && (this.d.meus.length || this.d.n)) this.d.din += this.ganhou = AJUDAS.slice(this.d.ajuda).reduce((a, b) => a + b, 0); this.d.ajuda = AJUDAS.length; if (s) this.salva(); }
@@ -60,7 +60,7 @@ export class Garagem {
   montagem(j = this.j) { return acerta(j, (this.meu(j) && this.d.m[this.modo][j.id]) || this.original(j)); }
   recebe(v) { this.d.din = Math.max(0, this.d.din + Math.round(v)); this.salva(); }
   compraJipe(j) { if (j.resgate || this.meu(j) || this.d.din < j.preco) return false; this.d.din -= j.preco; this.d.meus.push(j.id); this.#limpa(j); this.salva(); return true; }
-  #limpa(j) { for (const o of [this.d.m.carreira, this.d.tem, this.d.rest, this.d.placa, this.d.trouxe]) delete o[j.id]; }
+  #limpa(j) { for (const o of [this.d.m.carreira, this.d.tem, this.d.rest, this.d.obra, this.d.placa, this.d.trouxe]) delete o[j.id]; }
   // o jipe vai embora com o que estiver montado: peça melhor que a de fábrica soma, pior desconta
   valeJipe(j) { const m = this.montagem(j), o = this.original(j); return Math.max(0, Math.round((j.preco * LEI.revendeJipe * (this.placaPreta(j) ? 1 + valePlaca(j) : 1) - desconto(this.d, j) + CAMPOS.reduce((s, c) => s + (this.preco(c, m[c]) - this.preco(c, o[c])) * LEI.revendePeca, 0)) / 50) * 50); }
   podeVender(j) { return !this.d.livre && this.meu(j) && this.d.meus.some(i => i !== j.id && anda(this.d, i)); } // sempre sobra um que ande
@@ -75,13 +75,23 @@ export class Garagem {
   // o que o desenho do carro precisa saber
   estado(j) { const r = this.d.livre ? null : this.d.rest[j.id] || null; return { velho: r, placaP: this.placaPreta(j), ...manco(j, r), nome: this.nome(j) }; }
   nome(j) { return j.resgate?.antes && !this.d.livre && this.d.rest[j.id] ? j.resgate.antes : j.nome; } // o Brucutu só ganha o nome quando a obra acaba
+  naOficina(j) { return naOficina(this.d, j.id); }
+  // paga e começa a etapa: ela só fica pronta quando passam os dias de oficina
   restaura(j, et) {
+    const o = this.naOficina(j); if (o) return { ok: false, t: `A oficina faz uma etapa por vez: esta espera ${o.falta > 1 ? o.falta + ' dias' : '1 dia'}.` };
     const r = this.d.rest[j.id], E = etapasDe(j), q = E.find(q => q.id === et); if (!r || r[et] || !q) return { ok: false }; const c = q.custo - (q.busca?.preco || 0); if (q.busca && !trouxe(this.d, j.id, et)) return { ok: false, t: `Falta a peça: ${q.busca.peca}. Ela só existe a ${q.busca.dias} dias daqui.` };
     if (q.depois && !r[q.depois]) return { ok: false, t: q.depois === 'lataria' ? 'Primeiro a lataria: tinta em cima de ferrugem não dura um inverno.' : `Primeiro: ${E.find(e => e.id === q.depois).nome.toLowerCase()}.` }; if (this.d.din < c) return { ok: false, t: `Faltam R$ ${(c - this.d.din).toLocaleString('pt-BR')}.` };
-    this.d.din -= c; r[et] = 1; if (q.busca) delete this.d.trouxe[j.id][et];
+    this.d.din -= c; if (q.busca) delete this.d.trouxe[j.id][et]; this.d.obra[j.id] = { et, falta: q.dias }; this.salva(); return { ok: true, dias: q.dias, nome: q.nome };
+  }
+  // mais uma volta para casa: a oficina trabalhou n dias em cada carro. Devolve o que ficou pronto
+  passaDia(n = 1) {
+    this.d.n++; const L = []; for (const [i, o] of Object.entries(this.d.obra)) { const j = JIPES.find(q => q.id === i); if (!j || !this.d.rest[i]) { delete this.d.obra[i]; continue; } o.falta -= n; if (o.falta <= 0) { delete this.d.obra[i]; L.push({ j, ...this.termina(j, o.et) }); } } this.salva(); return L;
+  }
+  termina(j, et) {
+    const r = this.d.rest[j.id], q = etapasDe(j).find(q => q.id === et); r[et] = 1;
     // a obra já vem com as peças: elas entram no lugar das que estavam no mato, e o que você tinha posto por conta própria vai para a prateleira
     if (q.poe) { const m = this.montagem(j), o = montagemOriginal(j), c0 = crua(j); for (const k of q.poe) { if (listaDe(k) && m[k] !== c0[k]) this.guardaPeca(this.chave(k, m[k]), 1); m[k] = o[k]; } this.d.m.carreira[j.id] = m; }
-    const fim = !falta(r).length; if (fim) delete this.d.rest[j.id]; this.salva(); return { ok: true, fim, nome: q.nome };
+    const fim = !falta(r).length; if (fim) delete this.d.rest[j.id]; this.salva(); return { fim, nome: q.nome };
   }
   // vistoria da placa preta: o que ainda impede, ou nada
   impede(j) { return !antigo(j) ? ['não tem 30 anos'] : [...(this.porFazer(j).length ? ['falta restaurar ' + this.porFazer(j).map(e => etapasDe(j).find(q => q.id === e).nome.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' e $1')] : []), ...foraDaPlaca(j, this.montagem(j))]; }

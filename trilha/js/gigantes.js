@@ -91,8 +91,6 @@ function tatra805(k, e) {
   vidraca(k, { wb: 0.9, wt: 0.78, y0: 1.72, y1: 2.23, z0: 2.03, z1: 1.77, b: 0.05, bc: 0.06, meio: 0.05, d: 0.16, r: 0.12, limpa: 'cima' });
   k.par(() => { porta(k, hx, [[0.98, cint], [0.98, 1.12], [1.04, 1.06]]); porta(k, hx, [[1.78, cint], [1.8, 1.02]]); macaneta(k, hx, 1.56, 1.66); for (const y of [1.64, 1.24]) k.tubo('lata', [hx + 0.012, y - 0.04, 0.96], [hx + 0.012, y + 0.04, 0.96], 0.014, 8); espelho(k, [hx - 0.1, 1.84, 1.86], [hx + 0.13, 1.92, 1.92], 0.13, 0.19); });
   painel(k, hx - 0.06, 1.66, 1.8);
-  // o tubo que faz as vezes de chassi, com as travessas da carroceria em cima
-  k.tubo('preto', [0, 0.74, -1.5], [0, 0.74, 1.5], 0.085, 22); for (const z of [-1.95, -0.75, 0.3]) { k.caixa('preto', 1.2, 0.08, 0.07, 0, 0.98, z, 0.008); k.par(() => k.tubo('preto', [0, 0.78, z], [0.5, 0.96, z], 0.025, 8)); } k.par(() => k.caixa('preto', 0.06, 0.11, 4.2, 0.38, 0.97, -0.3, 0.006));
   const z0 = -2.42, z1 = 0.4, y0 = 1.1, y1 = 1.63, hw = 0.98, novo = feito('interior');
   carroceria(k, { z0, z1, y0, y1: novo ? y1 : 1.5, hw, tab: novo ? 4 : 3, col: [0.04, 0.27, 0.5, 0.73, 0.96], m: 'madeira', ferro: 'lata' }); berco(k, z0 + 0.03, z1, y0 - 0.03, 0.96, hw, 5);
   if (novo && !e.frete) k.par(() => { k.caixa('madeira', 0.3, 0.03, z1 - z0 - 0.3, 0.74, 1.42, (z0 + z1) / 2, 0.006); for (const z of [-2.1, -1.0, 0.05]) k.tubo('preto', [0.62, 1.15, z], [0.62, 1.41, z], 0.014, 6); });

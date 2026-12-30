@@ -7,6 +7,7 @@ import { EIXO, bola, bolaPresa } from './eixos.js';
 import { turbos } from './turbos.js';
 import { peca } from './pecas.js';
 import { tandem } from './tandem.js';
+import { temEspinha } from './espinha.js';
 
 const V = Math.PI * 2, X = [1, 0, 0], Z = [0, 0, 1], cima = new THREE.Vector3(0, 1, 0);
 const ALUMINIO = ['suz5', 'r72', 'eaton2405', 'eaton2305a', 'eaton2305c', 'eaton2305m', 'r380', 'g52', 'v5mt1', 'mt82', 'v5m31', 'r151f', 'fs6r31', 'r5m21', '6r80', '6l50', 'v4a5a', 'v6awh', 'a750f', 're5r05', 're7r01', 'zf420', 'zf542', 'ba75', 'aw4', 'ax15', 're48', 'rfe68', 'zf6s400', 'zf850', 'vaz5'];
@@ -16,7 +17,7 @@ export class PorBaixo {
     Object.assign(this, d); this.mod = mod; this.e = mod.e; this.lixo = mod.lixo; this.elos = []; this.molas = []; const e = this.e, m = e.m;
     this.Y = y => y - this.cgm; this.bw = e.bitola / 2; this.heli = [0, 1].map(k => e.molas === 'heli' || (e.molas === 'mista' && !k)); this.cl = m.amortecedor === 'am3';
     this.ids = [m.dianteiro, m.traseiro]; this.aro = Math.min((e.pn.aro || 16) * 0.0127, e.raio * 0.62); this.sobe = [0, 1].map(k => EIXO[this.ids[k]]?.portal ? peca(k ? 'traseiro' : 'dianteiro', this.ids[k]).sobe : 0);
-    if (e.eixos) return void tandem(this); // 8x8: tudo desenhado à parte
+    if (e.eixos || temEspinha(e)) return void tandem(this); // 8x8 e Tatra: tudo desenhado à parte
     this.ind = [!!e.ifs, !!e.irs]; this.fixo(); this.eixos = [0, 1].map(k => { const g = this.ind[k] ? this.miolo(k) : this.carcaca(k), q = this.malha(g); return q; }); this.freios(); this.suspensao(); for (const k of [0, 1]) if (this.ind[k]) this.independente(k); this.direcao(); this.cardas();
   }
   malha(g, onde = this.mod.corpo, mat = this.mod.mKit) { this.lixo.push(g); const m = new THREE.Mesh(g, mat); m.receiveShadow = m.userData.fina = true; onde.add(m); return m; }

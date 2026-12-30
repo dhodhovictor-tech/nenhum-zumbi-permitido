@@ -2,6 +2,7 @@
 //   d.achado = { v: carro, t: trilha, ate: corrida em que some, s: semente, pago: já é seu mas ficou na trilha }   um por vez
 //   d.rest[carro] = { motor, lataria, pintura, interior }: 1 = pronto. Quem não está aqui está inteiro
 //   d.perdidos[caminhão] = 1: já pagou por ele, mas ainda está no mato (os de j.resgate, que não se compram)
+//   d.obra[carro] = { et: etapa que a oficina está fazendo, falta: dias } : uma etapa por vez em cada carro. Cada volta para casa conta um dia; viagem conta os dias dela
 //   d.placa[carro] = 1: passou na vistoria e está de placa preta
 import { buscaDe, trouxe } from './buscas.js';
 import { JIPES, ANO } from './jipes.js';
@@ -34,21 +35,23 @@ export function deEpoca(j, m) {
   if (['bloqD', 'bloqT'].some(c => m[c] !== o[c] && peca(c, m[c]).liga)) return false; return Object.entries(PODE).every(([c, l]) => m[c] === o[c] || l.includes(m[c]));
 }
 
-// ---- restauração: quanto cada etapa custa do preço do carro. Lataria vem antes da pintura
-export const ETAPAS = [['motor', 'Motor', 'Desmonta, retifica e volta a andar', 0.14], ['lataria', 'Lataria', 'Solda, lanterna e deixa no primer', 0.12], ['pintura', 'Pintura', 'Tinta nova, na cor que você escolher', 0.08], ['interior', 'Interior', 'Bancos, painel e forração', 0.06]];
-// os de resgate têm a própria lista de obra em jipes.js. Aqui tudo vira { id, nome, diz, custo, depois, poe, forca, freio }
-export const etapasDe = j => j.resgate ? j.resgate.obra.map(([id, nome, diz, custo, x]) => ({ id, nome, diz, custo, busca: buscaDe(j.id, id), ...x })) : ETAPAS.map(([id, nome, diz, k]) => ({ id, nome, diz, custo: a50(j.preco * k), depois: id === 'pintura' ? 'lataria' : undefined }));
+// ---- restauração: quanto cada etapa custa do preço do carro e quantos dias de oficina leva (caminhão leva um a mais). Lataria vem antes da pintura
+export const ETAPAS = [['motor', 'Motor', 'Desmonta, retifica e volta a andar', 0.14, 3], ['lataria', 'Lataria', 'Solda, lanterna e deixa no primer', 0.12, 3], ['pintura', 'Pintura', 'Tinta nova, na cor que você escolher', 0.08, 2], ['interior', 'Interior', 'Bancos, painel e forração', 0.06, 1]];
+// os de resgate têm a própria lista de obra em jipes.js. Aqui tudo vira { id, nome, diz, custo, dias, depois, poe, forca, freio }
+export const etapasDe = j => j.resgate ? j.resgate.obra.map(([id, nome, diz, custo, x]) => ({ id, nome, diz, custo, busca: buscaDe(j.id, id), ...x })) : ETAPAS.map(([id, nome, diz, k, n]) => ({ id, nome, diz, custo: a50(j.preco * k), dias: n + (j.cam ? 1 : 0), depois: id === 'pintura' ? 'lataria' : undefined }));
 export const custoEtapa = (j, e) => etapasDe(j).find(q => q.id === e).custo, precoAchado = j => a50(j.preco * (j.cam ? 0.22 : 0.18)), VISTORIA = 900, PLACA = 0.3;
 export const cru = j => j?.resgate ? Object.fromEntries(etapasDe(j).map(e => [e.id, 0])) : { motor: 0, lataria: 0, pintura: 0, interior: 0 };
 export const falta = r => r ? Object.keys(r).filter(e => !r[e]) : [];
 // o que falta na obra pesa no volante: motor cansado, câmbio patinando, freio fraco
 export const manco = (j, r) => { let cansado = 1, freia = 1; if (r && j.resgate) for (const e of etapasDe(j)) if (!r[e.id]) { cansado *= e.forca || (e.id === 'motor' ? 0.5 : 1); freia = Math.min(freia, e.freio || 1); } return { cansado: Math.max(0.45, cansado), freia }; };
 export const temMotor = (d, id) => d.livre || !d.rest?.[id] || !!d.rest[id].motor;
-// sai da oficina? Achado de rancho anda com o motor feito; caminhão de resgate só com a obra inteira. Se não sobrou outro carro que ande, o motor basta: senão não há como juntar o dinheiro da obra
-const inteiro = (d, id) => temMotor(d, id) && !(d.rest?.[id] && !d.livre && JIPES.find(j => j.id === id)?.resgate);
+// a etapa que a oficina está fazendo neste carro, ou nada
+export const naOficina = (d, id) => d.livre ? null : d.obra?.[id] || null;
+// sai da oficina? Carro com etapa em andamento está desmontado e fica. Achado de rancho anda com o motor feito; caminhão de resgate só com a obra inteira. Se não sobrou outro carro que ande, o motor basta: senão não há como juntar o dinheiro da obra
+const inteiro = (d, id) => temMotor(d, id) && !naOficina(d, id) && !(d.rest?.[id] && !d.livre && JIPES.find(j => j.id === id)?.resgate);
 export const anda = (d, id) => inteiro(d, id) || temMotor(d, id) && !d.meus.some(i => inteiro(d, i));
-// quanto a restauração por fazer tira do valor de venda
-export const desconto = (d, j) => d.livre ? 0 : falta(d.rest?.[j.id]).reduce((s, e) => s + (custoEtapa(j, e) - (trouxe(d, j.id, e) ? buscaDe(j.id, e).preco : 0)) * 1.34, 0);
+// quanto a restauração por fazer tira do valor de venda (a etapa em andamento já está paga)
+export const desconto = (d, j) => d.livre ? 0 : falta(d.rest?.[j.id]).filter(e => naOficina(d, j.id)?.et !== e).reduce((s, e) => s + (custoEtapa(j, e) - (trouxe(d, j.id, e) ? buscaDe(j.id, e).preco : 0)) * 1.34, 0);
 // quanto a placa preta aumenta o valor de venda: caminhão de coleção é mais difícil de vender
 export const valePlaca = j => j.cam ? 0.1 : 0.25;
 

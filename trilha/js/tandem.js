@@ -1,13 +1,14 @@
-// A parte de baixo dos 8x8. O Tatra tem um tubo no lugar do chassi e oito meios-eixos que balançam presos nele; o HEMTT tem longarinas e quatro eixos rígidos, ligados de dois em dois por uma gangorra.
+// A parte de baixo dos caminhões sem chassi comum. Os Tatras têm a espinha dorsal de espinha.js; o HEMTT tem longarinas e quatro eixos rígidos, ligados de dois em dois por uma gangorra.
 // Medidas em metros; x = esquerda, z = frente, altura contada do centro de gravidade.
 import * as THREE from 'three';
 import { Kit } from './kit.js';
 import { EIXO, bola } from './eixos.js';
+import { espinha, temEspinha } from './espinha.js';
 
 const V = Math.PI * 2, X = [1, 0, 0], Z = [0, 0, 1], tras = [0, 0, -1], P3 = (x, y, z) => new THREE.Vector3(x, y, z);
 export function tandem(b) {
-  const { e } = b; b.eixos = []; b.ind = []; b.coil = []; b.cd = []; b.heli = [false, false]; b.EZ = e.eixos;
-  if (e.tubo8 ?? e.carroceria === 'tatra813') tubo(b); else longarina(b);
+  const { e } = b; b.eixos = []; b.ind = []; b.coil = []; b.cd = []; b.heli = [false, false]; b.EZ = e.eixos || [e.entre / 2, -e.entre / 2];
+  if (temEspinha(e)) espinha(b); else longarina(b);
   b.freios(); barras(b);
 }
 // barra que liga a roda esquerda à direita em cada eixo que esterça. desce: quanto ela passa por baixo do diferencial
@@ -15,38 +16,12 @@ function barras(b, desce = b.e.carroceria === 'hemtt' ? 0.2 : 0.05) {
   const e = b.e, R = b.mod.rodas, x = Math.min(e.pn.larg * 0.08 - 0.035, 0.02), L = 2 * (b.bw + x - 0.11), K = new Kit(); K.tubo([[0, 0, 0], [-desce * 0.9, L * 0.16, 0], [-desce, L * 0.3, 0], [-desce, L * 0.7, 0], [-desce * 0.9, L * 0.84, 0], [0, L, 0]], 0.021, 'acoE', 12); for (const y of [0, L]) K.esf([0, y, 0], 0.03, 'acoE', [1, 1, 1], 12);
   const g = K.fim(), H = new Kit(); H.cil([0, 0, 0], [0, 0.42, 0], 0.036, 'preto', 18); H.cil([0, 0.42, 0], [0, 0.44, 0], 0.03, 'acoE', 14); H.cil([0, 0.44, 0], [0, 0.72, 0], 0.017, 'cromo', 12); for (const y of [0, 0.72]) H.esf([0, y, 0], 0.028, 'acoE', [1, 1, 1], 12); const gh = H.fim();
   const ponta = i => () => { const g = R[i], s = i % 2 ? -1 : 1, c = Math.cos(g.rotation.y), n = Math.sin(g.rotation.y), lx = s * (x - 0.11), lz = -0.16; return P3(g.position.x + lx * c + lz * n, g.position.y - 0.035, g.position.z - lx * n + lz * c); };
-  e.eixos.forEach((z, k) => { if (z < 0) return; const p = ponta(k * 2), q = ponta(k * 2 + 1); b.elos.push({ m: b.malha(g), a: p, b: q, escala: L }); b.elos.push({ m: b.malha(gh), a: b.liso(0.4, b.Y(0.98), z - 0.34), b: () => { const u = q(); return P3(u.x + 0.42, u.y - desce * 0.6 + 0.03, u.z + 0.02); }, escala: 0.72 }); });
+  b.EZ.forEach((z, k) => { if (z < 0) return; const p = ponta(k * 2), q = ponta(k * 2 + 1); b.elos.push({ m: b.malha(g), a: p, b: q, escala: L }); b.elos.push({ m: b.malha(gh), a: b.liso(0.4, b.Y(0.98), z - 0.34), b: () => { const u = q(); return P3(u.x + 0.42, u.y - desce * 0.6 + 0.03, u.z + 0.02); }, escala: 0.72 }); });
 }
-const roda = (b, k, s) => b.mod.rodas[k * 2 + (s > 0 ? 0 : 1)].position;
 // amortecedor grosso de caminhão entre dois pontos
 function amort(b, a, c, L = 0.6, cor = 'preto') { const C = new Kit(), H = new Kit(); C.cil([0, 0.03, 0], [0, L * 0.55, 0], 0.042, cor, 18); C.torno([[-0.03, 0], [-0.03, 0.03], [0.03, 0.03], [0.03, 0]], [0, 0, 0], Z, 'acoE', 14); H.cil([0, 0.03, 0], [0, L * 0.62, 0], 0.016, 'cromo', 12); H.torno([[0.02, 0.03], [0.03, 0.05], [0.24, 0.05], [0.24, 0.045]], [0, 0, 0], [0, 1, 0], 'preto', 18); H.torno([[-0.03, 0], [-0.03, 0.03], [0.03, 0.03], [0.03, 0]], [0, 0, 0], Z, 'acoE', 14); b.elos.push({ m: b.malha(C.fim()), a, b: c }); b.elos.push({ m: b.malha(H.fim()), a: c, b: a }); }
 // feixe de molas deitado ao longo de y, com as pontas viradas para +z (para cima, quando vai de um eixo para o de trás)
 function feixe(K, L, n, w, arco, base = 0) { for (let i = 0; i < n; i++) { const l = L * (1 - i * 0.72 / n), g = new THREE.BoxGeometry(w, l, 0.014, 1, 16, 1), p = g.attributes.position; for (let k = 0; k < p.count; k++) { const t = p.getY(k) / (L / 2); p.setZ(k, p.getZ(k) + base - i * 0.0158 + arco * t * t); p.setY(k, p.getY(k) + L / 2); } K.p(g, 'acoE'); } }
-
-// ---------------------------------------------------------------- tubo central
-function tubo(b) {
-  const { e } = b, K = new Kit(), Y = b.Y, EZ = e.eixos, y = Y(0.8), bd = e.bolaBD, zA = EZ[0] + 0.42, zB = EZ.at(-1) - 0.4;
-  K.cil([0, y, zB], [0, y, zA], 0.135, 'chassi', 30); for (const z of [zA, (EZ[0] + EZ[1]) / 2, EZ[1] - 0.5, 0.35, -0.25, EZ[2] + 0.5, (EZ[2] + EZ[3]) / 2, zB]) { K.cil([0, y, z - 0.028], [0, y, z + 0.028], 0.185, 'chassi', 30); K.coroa([0, y, z + 0.028], Z, 0.162, 12, 0.01); K.coroa([0, y, z - 0.028], tras, 0.162, 12, 0.01); }
-  // caixa do diferencial de cada eixo: os dois lados saem desencontrados, porque cada meio-eixo tem a sua coroa
-  for (const z of EZ) { K.esf([0, y - 0.02, z], bd, 'chassi', [1, 1, 1.35], 28); K.torno([[0, bd * 0.9], [0.02, bd * 0.94], [0.03, bd * 0.5], [0.03, 0]], [0, y - bd * 0.82, z], [0, -1, 0], 'chassi', 24); K.coroa([0, y - bd * 0.84, z], [0, -1, 0], bd * 0.76, 10, 0.01, e.m.bloqD === 'bl0' ? 'aco' : 'zinco'); K.paraf([0, y - bd * 0.98, z], [0, -1, 0], 0.014, 'latao'); for (let i = 0; i < 5; i++) { const g = (i - 2) * 0.42; K.cx([0, y - 0.02 - Math.cos(g) * bd * 0.98, z + Math.sin(g) * bd * 1.32], [bd * 1.1, 0.03, 0.013], 'chassi', 0.003, [-g, 0, 0]); }
-    K.par(() => { const q = z + 0.05; K.torno([[0, 0.17], [0.05, 0.175], [0.1, 0.15], [0.12, 0.12], [0.12, 0]], [0.12, y - 0.01, q], X, 'chassi', 26); K.coroa([0.17, y - 0.01, q], X, 0.16, 10, 0.009); }); }
-  // caixa de transferência no meio, câmbio e o fundo do V12 lá na frente
-  K.cx([0, y + 0.16, 0.05], [0.5, 0.36, 0.52], 'fundidoE', 0.05); K.coroa([0, y + 0.18, 0.31], Z, 0.15, 10, 0.011); for (let i = 0; i < 5; i++) K.cx([0, y + 0.16, -0.16 + i * 0.105], [0.52, 0.37, 0.014], 'fundidoE', 0.003); K.cil([0, y + 0.3, 0.3], [0, y + 0.36, 1.0], 0.05, 'acoE', 16);
-  K.cx([0, Y(1.2), 1.72], [0.46, 0.34, 0.95], 'aluminio', 0.05); for (let i = 0; i < 7; i++) K.cx([0, Y(1.2), 1.36 + i * 0.12], [0.475, 0.35, 0.014], 'aluminio', 0.003); K.torno([[0, 0.2], [0.05, 0.26], [0.12, 0.3], [0.2, 0.3], [0.2, 0]], [0, Y(1.24), 2.18], Z, 'aluminio', 30); K.cx([0, Y(1.2), 2.98], [0.4, 0.3, 1.2], 'fundidoE', 0.06); for (let i = 0; i < 6; i++) K.cx([0, Y(1.09), 2.5 + i * 0.19], [0.42, 0.1, 0.02], 'aluminio', 0.004);
-  K.par(() => { for (let i = 0; i < 6; i++) { K.torno([...Array(15)].map((_, k) => [k * 0.012, 0.075 + (k % 2) * 0.018]), [0.22, Y(1.3), 2.5 + i * 0.19], [0.72, 0.7, 0], 'aluminio', 18, 1.4); K.cil([0.3, Y(1.24), 2.5 + i * 0.19], [0.46, Y(1.2), 2.5 + i * 0.19], 0.028, 'ferrugem', 12); } K.cil([0.46, Y(1.2), 2.42], [0.46, Y(1.2), 3.5], 0.05, 'escape', 16); K.tubo([[0.46, Y(1.2), 2.42], [0.5, Y(1.14), 2.0], [0.56, Y(1.08), 1.3], [0.62, Y(1.0), 0.75]], 0.045, 'escape', 14); K.cil([0.62, Y(0.98), 0.72], [0.62, Y(0.98), 0.4], 0.1, 'escape', 20); });
-  // barras de torção na frente e mancal do feixe atrás
-  const zm = (EZ[2] + EZ[3]) / 2; K.par(() => { for (const [z, u] of [[EZ[0], -1], [EZ[1], -1]]) { K.cil([0.33, y + 0.14, z + 0.05], [0.33, y + 0.14, z + u * 0.78], 0.03, e.m.mola > 1.1 ? 'amarelo' : 'acoE', 16); K.cx([0.24, y + 0.12, z + u * 0.74], [0.28, 0.12, 0.09], 'chassi', 0.015); K.torno([[-0.06, 0.055], [0.06, 0.055]], [0.33, y + 0.14, z + 0.05], Z, 'chassi', 18); K.cx([0.42, y + 0.36, z - 0.2], [0.16, 0.06, 0.08], 'chassi', 0.01); }
-    K.cil([0, y + 0.02, zm], [0.6, y + 0.02, zm], 0.065, 'chassi', 20); K.cx([0.52, y + 0.05, zm], [0.16, 0.2, 0.22], 'chassi', 0.02); K.coroa([0.61, y + 0.02, zm], X, 0.05, 6, 0.01); for (const z of [-0.07, 0.07]) K.tubo([[0.47, y - 0.02, zm + z], [0.47, y + 0.24, zm + z], [0.57, y + 0.24, zm + z], [0.57, y - 0.02, zm + z]], 0.011, 'zinco', 8);
-    for (const z of [0.86, -0.2, zm, zB + 0.05]) { K.tubo([[0.08, y + 0.1, z], [0.25, y + 0.26, z], [0.42, Y(1.12), z]], 0.045, 'chassi', 12); } });
-  K.tubo([[0.05, y + 0.14, EZ[0]], [0.07, y + 0.145, 1.4], [0.07, y + 0.15, -1], [0.05, y + 0.145, EZ[3]]], 0.006, 'aco', 6);
-  b.malha(K.fim()); b.fixoGeo = b.lixo.at(-1);
-  // meio-eixo: trombeta de ferro que gira no tubo e termina no cubo
-  const bw = b.bw - 0.12, x0 = 0.2, L = bw - x0, T = new Kit(); T.torno([[-0.05, 0.05], [-0.04, 0.12], [0, 0.135], [0.06, 0.13], [0.14, 0.095], [L * 0.5, 0.08], [L - 0.12, 0.085], [L - 0.09, 0.12], [L - 0.05, 0.125], [L - 0.05, 0]], [0, 0, 0], [0, 1, 0], 'chassi', 26); for (let i = 0; i < 6; i++) { const a = i / 6 * V; T.cx([Math.cos(a) * 0.105, 0.17, Math.sin(a) * 0.105], [0.05, 0.2, 0.012], 'chassi', 0.003, [0, -a, 0]); } T.coroa([0, L - 0.09, 0], [0, -1, 0], 0.103, 10, 0.009); T.torno([...Array(9)].map((_, i) => [-0.09 + i * 0.012, 0.128 + (i % 2) * 0.014]), [0, 0, 0], [0, 1, 0], 'borracha', 24, 1.4); T.cil([0.0, L - 0.06, 0], [0, L + 0.03, 0], 0.05, 'fundidoE', 16); T.tubo([[0.09, 0.1, 0.03], [0.1, L * 0.5, 0.03], [0.12, L - 0.08, 0.03]], 0.005, 'aco', 6);
-  const gT = T.fim(), dz = 0.05, no = (k, s, f, dy, d = 0) => () => { const r = roda(b, k, s); return P3(s * (x0 + (bw - x0) * f), y + (r.y - y) * f + dy, r.z + d); };
-  for (let k = 0; k < 4; k++) for (const s of [1, -1]) { b.elos.push({ m: b.malha(gT), a: () => P3(s * x0, y - 0.01, EZ[k] + dz * (1 - 0.4)), b: () => { const r = roda(b, k, s); return P3(s * bw, r.y, r.z); }, escala: L });
-    if (k < 2) { const Q = new Kit(); Q.cil([0, 0, 0], [0, 0.34, 0], 0.03, 'fundidoE', 14); Q.cx([0, 0.02, 0], [0.06, 0.13, 0.1], 'fundidoE', 0.02); b.elos.push({ m: b.malha(Q.fim()), a: b.liso(s * 0.33, y + 0.14, EZ[k] + 0.05), b: no(k, s, 0.62, 0.09), escala: 0.34 }); amort(b, no(k, s, 0.66, 0.1, -0.16), b.liso(s * 0.5, y + 0.42, EZ[k] - 0.2), 0.42, e.m.amortecedor === 'am0' ? 'preto' : 'amarelo'); } }
-  for (const s of [1, -1]) { const Q = new Kit(), D = EZ[2] - EZ[3]; feixe(Q, D + 0.12, 9, 0.09, 0.0, 0.1); Q.g.forEach(g => g.translate(0, -0.06, 0)); for (const u of [0, D]) Q.cx([0, u, 0.05], [0.13, 0.13, 0.09], 'fundidoE', 0.02); for (const u of [D * 0.44, D * 0.56]) Q.cx([0, u, 0.05], [0.11, 0.03, 0.17], 'acoE', 0.006); b.elos.push({ m: b.malha(Q.fim()), a: no(2, s, 0.5, 0.08), b: no(3, s, 0.5, 0.08), escala: D }); }
-}
 
 // ---------------------------------------------------------------- longarinas, quatro eixos rígidos e gangorras
 function longarina(b) {

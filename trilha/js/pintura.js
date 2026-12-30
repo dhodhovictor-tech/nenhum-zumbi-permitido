@@ -42,11 +42,13 @@ export function reflexo(render, ceu, { mato = '#28331c', chao = '#4d3a28', alto 
 }
 
 // u = { suj, uPo, uInv, tAO, uA0, uA1, uAc } compartilhados pelo jipe. modo: roda (suja por inteiro), kit (metal por vértice), lente (friso do plástico)
-export function acaba(m, u, suj, { roda = false, kit = false, lente = false, vidro = false, tinta = false } = {}) {
+export function acaba(m, u, suj, { roda = false, kit = false, lente = false, vidro = false, tinta = false, amassa = null } = {}) {
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, { uSuj: suj, uPo: u.uPo, uInv: u.uInv, tAO: u.tAO, uA0: u.uA0, uA1: u.uA1, uAc: u.uAc, tRu: { value: ruido() } });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vL, vLn, vA, vAn; uniform mat4 uInv;${kit ? ' attribute vec2 mr; varying vec2 vMr;' : ''}`)
-      .replace('#include <project_vertex>', `vL=transformed; vLn=objectNormal; vA=(uInv*modelMatrix*vec4(transformed,1.)).xyz; vAn=mat3(uInv)*(mat3(modelMatrix)*objectNormal);${kit ? ' vMr=mr;' : ''}\n#include <project_vertex>`);
+      .replace('#include <project_vertex>', `vL=${amassa ? 'position' : 'transformed'}; vLn=objectNormal; vA=(uInv*modelMatrix*vec4(transformed,1.)).xyz; vAn=mat3(uInv)*(mat3(modelMatrix)*objectNormal);${kit ? ' vMr=mr;' : ''}\n#include <project_vertex>`);
+    // pneu amassado: dn = para onde fica o chão no giro da roda, dn.z = distância do eixo ao chão, dn.w = quanto cedeu. O que passaria do chão fica plano e a lateral estufa
+    if (amassa) { s.uniforms.uAm = amassa; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec4 uAm;').replace('#include <begin_vertex>', '#include <begin_vertex>\n{ float bx=dot(transformed.yz,uAm.xy), pas=max(0.,bx-uAm.z); transformed.yz-=uAm.xy*pas; float ra=length(position.yz)/(uAm.z+uAm.w), es=smoothstep(.25,.95,bx/uAm.z)*smoothstep(.52,.72,ra)*(1.-.55*smoothstep(.86,1.,ra)); transformed.x+=sign(position.x)*es*uAm.w*.95; }'); }
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vL, vLn, vA, vAn; uniform float uSuj, uPo, uAc; uniform sampler2D tRu; uniform highp sampler3D tAO; uniform vec3 uA0, uA1; float lama; vec3 dL;${kit ? ' varying vec2 vMr;' : ''}
       vec4 tri(vec3 p, vec3 w){ return texture2D(tRu,p.zy)*w.x+texture2D(tRu,p.xz)*w.y+texture2D(tRu,p.xy)*w.z; }`)
@@ -54,7 +56,7 @@ export function acaba(m, u, suj, { roda = false, kit = false, lente = false, vid
       vec3 pw=pow(abs(normalize(vLn)),vec3(4.)); pw/=pw.x+pw.y+pw.z; vec4 n1=tri(vL*1.3,pw), n2=tri(vL*4.1+.37,pw); float nl=n1.r*.6+n2.r*.4, seca=smoothstep(.35,.7,n1.r); lama=0.; dL=vec3(0.);
       if(uSuj>.001){ ${roda ? 'lama=smoothstep(.0,.16,uSuj*1.15-nl*.95);' : 'float alt=max(vA.y+.35,0.); lama=smoothstep(0.,.09,uSuj*1.9-alt*1.15-nl*.95); lama=max(lama,smoothstep(.0,.12,uSuj*1.25-alt*.45-1.0+n2.g*.62));'}
         vec2 gx=(texture2D(tRu,vL.zy*4.1+.37).ba-.5)*pw.x, gy=(texture2D(tRu,vL.xz*4.1+.37).ba-.5)*pw.y, gz=(texture2D(tRu,vL.xy*4.1+.37).ba-.5)*pw.z; dL=vec3(gy.x+gz.x,gx.y+gz.y,gx.x+gy.y); }
-      float po=uPo*${roda ? '.06' : 'smoothstep(.6,.0,vA.y+.4)*.12'}*(.4+n1.r);
+      float po=uPo*${roda ? (amassa ? 'uPo*.04' : '.06') : 'smoothstep(.6,.0,vA.y+.4)*.12'}*(.4+n1.r);
       ${lente ? `vec3 vo=normalize(transpose(mat3(viewMatrix)*mat3(1.))*-vViewPosition); vec2 ql=vec2(dot(vL,pw.x>.5?vec3(0.,0.,1.):vec3(1.,0.,0.)),vL.y)*74.-vo.xy*.55; vec2 cl=abs(fract(ql)-.5); float fk=1.-smoothstep(.2,.7,max(fwidth(ql.x),fwidth(ql.y))), pr=max(cl.x,cl.y); diffuseColor.rgb*=mix(1.,.62+.85*smoothstep(.5,.05,pr)*(.82+.36*step(.5,fract(floor(ql.x)*.5+floor(ql.y)*.5)))-.35*smoothstep(.44,.49,pr),fk);` : ''}
       ${tinta ? 'float vz=abs(dot(normalize(vNormal),normalize(vViewPosition))); diffuseColor.rgb*=mix(1.,.62+.5*vz,metalness*1.6);' : ''}
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.3,.17,.1),po);
@@ -71,5 +73,5 @@ export function acaba(m, u, suj, { roda = false, kit = false, lente = false, vid
       }`).replace('uniform vec3 uA0, uA1;', 'uniform vec3 uA0, uA1; uniform mat4 uInv;').replace('uInvF', 'uInv');
     if (vidro) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'float br=max(max(totalSpecular.r,totalSpecular.g),totalSpecular.b), al=clamp(diffuseColor.a+br*(1.-diffuseColor.a),0.,1.); gl_FragColor=vec4((totalDiffuse*diffuseColor.a+totalSpecular)/max(al,.001),al);');
   };
-  m.customProgramCacheKey = () => 'acaba3' + roda + kit + lente + vidro + tinta; return m;
+  m.customProgramCacheKey = () => 'acaba3' + roda + kit + lente + vidro + tinta + !!amassa; return m;
 }

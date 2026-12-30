@@ -2,7 +2,7 @@
 export const AJUDAS = [100000, 30000]; // reforços de caixa: cada um entra uma vez só nas garagens já começadas
 export const INICIO = 25000; // com quanto se começa, para comprar o primeiro jipe
 export const LEI = { litro: 6.2, furo: 180, trator: 220, kit: 3500, guincho: 1900, revendeJipe: 0.7, revendePeca: 0.6 };
-const CONSERTO = [[/amortecedor/, 380], [/molas?/, 520], [/direção/, 450], [/ponta de eixo/, 950], [/radiador/, 600], [/cárter/, 700], [/homocin/, 650], [/semieixo/, 550], [/biela|pist/, 1800], [/junta/, 900], [/marcha/, 700]];
+const CONSERTO = [[/coilover/, 1400], [/braço/, 900], [/amortecedor/, 380], [/molas?/, 520], [/direção/, 450], [/ponta de eixo/, 950], [/radiador/, 600], [/cárter/, 700], [/homocin/, 650], [/semieixo/, 550], [/biela|pist/, 1800], [/junta/, 900], [/marcha/, 700]];
 export const conserto = q => (CONSERTO.find(c => c[0].test(q)) || [0, 450])[1];
 const BONUS = { ouro: 0.5, prata: 0.25, bronze: 0.1 }, a50 = v => Math.round(v / 50) * 50;
 

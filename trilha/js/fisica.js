@@ -125,7 +125,7 @@ export class Jipe {
   // Pancada com o carro andando cansa amortecedor, mola e direção, nessa ordem; devagar a mesma pedra não faz mal
   #surra(r, k, seco) { // seco = batida de frente: o amortecedor ajuda menos, e a trilha de entrada perdoa mais
     const ei = r.frente ? 0 : 1, D = this.dano; if ((D[ei] += seco ? k * BATE * (this.t.def.preparo || this.t.def.monstro ? 1 : 0.6) / Math.sqrt(this.e.aguenta || 1) : k * SURRA / (this.e.aguenta || 1)) < this.cedeu[ei] + 1) return; const n = ++this.cedeu[ei], lado = ei ? 'traseir' : 'dianteir';
-    if (n === 1) this.quebras.push(`o amortecedor ${lado}o`); else if (n === 2) this.quebras.push(this.e.ifs && !ei ? 'a mola dianteira' : `o feixe de molas ${lado}o`); else if (n === 3 && !ei) { this.torta = r.x > 0 ? 0.3 : -0.3; this.quebras.push('a barra de direção: entortou e o jipe puxa de lado'); }
+    if (n === 1) this.quebras.push(`o ${this.e.gaiola ? 'coilover' : 'amortecedor'} ${lado}o`); else if (n === 2) this.quebras.push(this.e.gaiola ? `o braço da suspensão ${lado}a: soltou o terminal` : this.e.ifs && !ei ? 'a mola dianteira' : `o feixe de molas ${lado}o`); else if (n === 3 && !ei) { this.torta = r.x > 0 ? 0.3 : -0.3; this.quebras.push('a barra de direção: entortou e o jipe puxa de lado'); }
     else if (n === 4 && !this.caiu) { this.caiu = r; this.quebras.push(`a ponta de eixo: a roda ${lado}a arrancou e o jipe não anda mais`); }
   }
   #passo(dt, c) {

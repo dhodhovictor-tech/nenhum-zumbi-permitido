@@ -284,7 +284,7 @@ export const JIPES = [
   // gaiola: 1 = não tem lataria. Aceita quase tudo, porque foi feita para ser cortada e soldada
   {
     id: 'gaiola', nome: 'Gaiola tubular', base: 'Gaiola tubular 4x4 artesanal, AP 2.0 turbo e Dana 60', tipo: 'medio', carroceria: 'gaiola', aro: 17, roda: { furos: 8, liga: 8 }, corRoda: '#c9cdce', cor: '#8b8f90', molas: 'heli', preco: 290000, gaiola: 1,
-    desc: 'Só tubo, motor e roda. Passa onde nenhum jipe passa, mas é cara, larga, leva pouca carga, e no rio fundo a água entra direto no motor.',
+    desc: 'Só tubo, motor e roda. Passa onde nenhum jipe passa, mas é frágil: na pressa quebra semieixo, coilover e braço, e o radiador fica exposto. Leva pouca carga, e no rio fundo a água entra direto no motor.',
     massa: 1080, entre: 2.65, bitola: 1.65, larg: 1.98, comp: 3.65, livre: 0.62, raio0: 0.508, mola: 24500, boca: 0.95, alto: -0.1,
     orig: { motor: 'apt', cambio: 'clark2615o', caixa: 'tera', dianteiro: 'dana60', traseiro: 'dana60', relacao: 4.88, pneu: 'm8060d-40', rodas: 'ro3', altura: 'al0', amortecedor: 'am3', direcao: 'di2', semieixo: 'se1', bloqD: 'bl2', bloqT: 'bl4', compressor: 'co1', embreagem: 'emb2', guincho: 'gu2', assoalho: 'as1' },
     vao: { c: 90, max: 104, kg: 460, larg: 90, cambio: 130 }, semRel: 41, pneuMax: 42, pneuCorte: 44, capota: 'te1', tetos: ['te0', 'te1'], direto: { motor: ['v643', 'v8302', 'gm41'] },

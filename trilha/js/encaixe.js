@@ -21,8 +21,8 @@ export function confere(j, m) {
   if (j.tras) { for (const c of ['cambio', 'caixa', 'dianteiro', 'traseiro']) if (m[c] !== O[c]) nao([c], T4); if (m.bloqD !== 'bl0') nao(['bloqD'], 'A frente não tem diferencial para travar.'); if (!['bl0', 'bl6'].includes(m.bloqT)) nao(['bloqT'], 'Não existe bloqueio para o transeixo VW: o que ele tem é o Selectraction.'); }
   else { for (const c of ['cambio', 'caixa', 'dianteiro', 'traseiro']) if (peca(c, m[c]).tras) nao([c], 'Esta peça é do Gurgel, que é 4x2 com câmbio atrás: não serve em 4x4.'); for (const c of ['bloqD', 'bloqT']) if (m[c] === 'bl6') nao([c], 'O Selectraction é do Gurgel: são duas alavancas de freio, uma para cada roda de trás.'); }
   if (C.auto && m.embreagem !== 'emb0') nao(['embreagem', 'cambio'], 'Câmbio automático não tem embreagem: quem liga o motor às rodas é o conversor de torque.');
-  if (C.auto && ['gu6', 'gu9'].includes(m.guincho)) nao(['guincho', 'cambio'], 'Câmbio automático não tem tomada de força para o guincho mecânico.');
-  if (C.auto && ['gu6', 'gu9'].includes(m.guinchoT)) nao(['guinchoT', 'cambio'], 'Câmbio automático não tem tomada de força para o guincho mecânico.');
+  if (C.auto && ['gu6', 'gu9', 'gu10'].includes(m.guincho)) nao(['guincho', 'cambio'], 'Câmbio automático não tem tomada de força para o guincho mecânico.');
+  if (C.auto && ['gu6', 'gu9', 'gu10'].includes(m.guinchoT)) nao(['guinchoT', 'cambio'], 'Câmbio automático não tem tomada de força para o guincho mecânico.');
   if (C.auto && !dir('cambio', C.id)) ad('modulo:' + C.id, 'cambio', 'módulo eletrônico e radiador de óleo para o automático', 3800, 5);
   // caminhão e jipe não trocam peça de ferro: o tamanho é outro
   for (const c of ['motor', 'cambio', 'caixa', 'dianteiro', 'traseiro', 'relacao', 'bloqD', 'bloqT', 'guincho', 'guinchoT']) { const p = peca(c, m[c]); if (dir(c, p.id)) continue;
@@ -119,23 +119,24 @@ export function confere(j, m) {
   else if (r > folga(j, m, 0.028)) { const a = PECAS.altura.find(q => r <= folga(j, { ...m, altura: q.id }, 0.028)); nao(['pneu', 'altura'], a ? `Pneu de ${Math.round(pn.d)}" raspa no para-lama: precisa de lift de ${a.sobe}" ou mais.` : 'Não cabe no para-lama nem com o maior lift.'); }
   else if (r > folga(j, m)) ad('corta:' + pn.id, 'pneu', 'cortar a borda do para-lama', 900);
   // miudezas
-  if (['gu2', 'gu3', 'gu5', 'gu6', 'gu7', 'gu8', 'gu9'].includes(m.guincho) && !dir('guincho', m.guincho) && !j.gaiola) if (m.parachoque === 'pc0') ad('base', 'guincho', 'base reforçada: o para-choque original não segura', 900, 9);
-  if (['gu6', 'gu9'].includes(m.guincho)) ad('tdf:' + C.id, 'guincho', `tomada de força no ${curto(C)} e cardã até a frente`, 1900, 12); if (['gu5', 'gu7'].includes(m.guincho) && !dir('guincho', m.guincho)) ad('bomba', 'guincho', 'bomba e mangueiras de alta pressão', 1300, 6);
+  if (['gu2', 'gu3', 'gu5', 'gu6', 'gu7', 'gu8', 'gu9', 'gu10'].includes(m.guincho) && !dir('guincho', m.guincho) && !j.gaiola) if (['pc0', 'pc3'].includes(m.parachoque)) ad('base', 'guincho', 'base reforçada: o para-choque original não segura', 900, 9);
+  if (['gu6', 'gu9', 'gu10'].includes(m.guincho)) ad('tdf:' + C.id, 'guincho', `tomada de força no ${curto(C)} e cardã até a frente`, 1900, 12); if (['gu5', 'gu7'].includes(m.guincho) && !dir('guincho', m.guincho)) ad('bomba', 'guincho', 'bomba e mangueiras de alta pressão', 1300, 6);
   if (m.guinchoT !== 'gu0') { // atrás todo guincho pede base própria, presa nas longarinas
     if (!j.gaiola) ad('baseT', 'guinchoT', 'para-choque traseiro de aço com base, preso nas longarinas', 1200, 16);
-    if (['gu6', 'gu9'].includes(m.guinchoT)) ad('tdfT:' + C.id, 'guinchoT', `tomada de força no ${curto(C)} e cardã até a traseira`, 2200, 15); if (['gu5', 'gu7'].includes(m.guinchoT)) ad('bombaT', 'guinchoT', 'mangueiras de alta pressão até a traseira', 1500, 8); }
+    if (['gu6', 'gu9', 'gu10'].includes(m.guinchoT)) ad('tdfT:' + C.id, 'guinchoT', `tomada de força no ${curto(C)} e cardã até a traseira`, 2200, 15); if (['gu5', 'gu7'].includes(m.guinchoT)) ad('bombaT', 'guinchoT', 'mangueiras de alta pressão até a traseira', 1500, 8); }
   if (m.amortecedor === 'am3' && !dir('amortecedor', 'am3')) ad('4link', 'amortecedor', ifs ? `torre de coilover ${j.molas ? 'reforçada na frente' : 'no lugar da barra de torção'} e 4-link atrás` : j.molas === 'heli' ? 'torres e braços longos' : 'trocar feixe de mola por 4-link, com torres novas', j.molas === 'heli' ? 3200 : 6500, 15);
   if (m.direcao !== 'di0' && !j.gaiola && peca('altura', m.altura).sobe < 2) ad('pistao', 'direcao', 'reposicionar o pistão: com altura original ele pega no cárter', 800, 2);
   if (m.amortecedor === 'am2' && peca('altura', m.altura).sobe < 4) ad('torre', 'amortecedor', 'torre nova para caber o curso maior', 1100, 5);
   const teto = m.teto === 'te0' ? j.capota : m.teto; if (j.tetos && !j.tetos.includes(m.teto)) nao(['teto'], j.gaiola ? 'Gaiola não tem capota: é tubo e vento.' : 'A cabine é fechada de fábrica: o teto faz parte da lataria.');
-  if (!ANO[j.id] || j.cam) { if (m.galao === 'gl1') nao(['galao'], 'O galão na lateral é só para jipe e caminhonete com mais de 30 anos.'); if (m.rodas === 'ro4') nao(['rodas'], 'Calota de época é só para jipe e caminhonete com mais de 30 anos.'); }
+  if (!ANO[j.id] || j.cam) for (const [c, id, t] of [['galao', 'gl1', 'O galão na lateral'], ['rodas', 'ro4', 'A calota de época'], ['parachoque', 'pc3', 'A lâmina cromada'], ['quebra', 'qm1', 'Este quebra-mato'], ['quebra', 'qm2', 'Este quebra-mato'], ['faixaP', 'fb1', 'A faixa branca'], ['retro', 're1', 'O retrovisor redondo'], ['volante', 'vo1', 'Este volante'], ['volante', 'vo2', 'Este volante'], ['banco', 'bc1', 'O banco xadrez'], ['banco', 'bc2', 'O banco caramelo'], ['guincho', 'gu10', 'Este guincho'], ['guinchoT', 'gu10', 'Este guincho']]) if (m[c] === id) nao([c], t + ' é só para jipe e caminhonete com mais de 30 anos.');
+  if (m.quebra !== 'qm0' && m.parachoque === 'pc2') nao(['quebra', 'parachoque'], 'O para-choque tubular já tem quebra-mato.'); if (j.gaiola && m.adesivo !== 'ad0') nao(['adesivo'], 'A gaiola não tem vidro.');
   if (m.bagageiro !== 'ba0' && teto !== 'te3') nao(['bagageiro'], 'Bagageiro precisa de teto rígido.');
   return L;
 }
 // Peça que obriga outra a ir junto. Devolve o nome do que mudou.
 export function ajusta(j, m, campo) {
   const foi = [], o = campo && montagemOriginal(j);
-  if (campo === 'cambio' && peca('cambio', m.cambio).auto) { if (m.embreagem !== 'emb0') { m.embreagem = 'emb0'; foi.push('conversor de torque'); } for (const g of ['guincho', 'guinchoT']) if (m[g] === 'gu6') { m[g] = 'gu2'; foi.push('guincho elétrico'); } }
+  if (campo === 'cambio' && peca('cambio', m.cambio).auto) { if (m.embreagem !== 'emb0') { m.embreagem = 'emb0'; foi.push('conversor de torque'); } for (const g of ['guincho', 'guinchoT']) if (['gu6', 'gu10'].includes(m[g])) { m[g] = 'gu2'; foi.push('guincho elétrico'); } }
   if (campo === 'dianteiro' || campo === 'traseiro') {
     const outro = campo === 'dianteiro' ? 'traseiro' : 'dianteiro', a = peca(campo, m[campo]), b = peca(outro, m[outro]);
     if (!!a.sobe !== !!b.sobe || (a.sobe && a.id !== b.id && [a.id, b.id].includes('portalv'))) { m[outro] = a.sobe ? a.id : peca(outro, o[outro]).sobe ? (a.so ? 'dana60' : a.id) : o[outro]; foi.push(outro); }
@@ -153,6 +154,7 @@ export function ajusta(j, m, campo) {
   }
   if (campo === 'escape' && m.escape === 'es0' && m.bomba === 'bo3') zera('bomba', 'bo2');
   if (campo === 'teto' && m.bagageiro !== 'ba0' && (m.teto === 'te0' ? j.capota : m.teto) !== 'te3') { m.bagageiro = 'ba0'; foi.push('bagageiro'); }
+  if (campo === 'parachoque' && m.parachoque === 'pc2' && m.quebra !== 'qm0') { m.quebra = 'qm0'; foi.push('quebra'); }
   return foi;
 }
 // Montagem salva que não existe na vida real: volta para a original só o que não cabe

@@ -85,7 +85,7 @@ function bandeirante(k, e) {
     k.placa('lata', 0.56, 0.62, 0.03, 0.02, 0.3, 1.02, zt - 0.006); for (const y of [0.85, 1.2]) k.tubo('lata', [0.59, y - 0.04, zt - 0.02], [0.59, y + 0.04, zt - 0.02], 0.013, 8);
     k.caixa('preto', 0.1, 0.18, 0.02, hx - 0.12, 0.8, zt - 0.012, 0.012); k.caixa('freio', 0.075, 0.075, 0.03, hx - 0.12, 0.845, zt - 0.02, 0.012); k.caixa('ambar', 0.075, 0.04, 0.03, hx - 0.12, 0.782, zt - 0.02, 0.01); k.caixa('branco', 0.075, 0.03, 0.03, hx - 0.12, 0.742, zt - 0.02, 0.008);
     k.caixa('preto', 0.42, 0.12, 0.06, 0.56, 0.6, zt - 0.13, 0.015); k.caixa('preto', 0.07, 0.08, 0.14, 0.42, 0.6, zt - 0.05, 0.01);
-    k.caixa('cromo', 0.03, 0.06, 0.04, hx + 0.012, 1.31, 0.28, 0.008); k.fio('cromo', [[hx + 0.02, 1.3, 0.28], [hx + 0.05, 1.37, 0.29], [hx + 0.16, 1.39, 0.31], [hx + 0.17, 1.47, 0.31]], 0.007); k.placa('creme', 0.13, 0.19, 0.045, 0.03, hx + 0.17, 1.52, 0.31); k.placa('cromo', 0.11, 0.17, 0.04, 0.006, hx + 0.17, 1.52, 0.293);
+    if (e.m.retro === 're1') k.espelhoR([hx, 1.3, 0.28], [hx + 0.16, 1.49, 0.31]); else { k.caixa('cromo', 0.03, 0.06, 0.04, hx + 0.012, 1.31, 0.28, 0.008); k.fio('cromo', [[hx + 0.02, 1.3, 0.28], [hx + 0.05, 1.37, 0.29], [hx + 0.16, 1.39, 0.31], [hx + 0.17, 1.47, 0.31]], 0.007); k.placa('creme', 0.13, 0.19, 0.045, 0.03, hx + 0.17, 1.52, 0.31); k.placa('cromo', 0.11, 0.17, 0.04, 0.006, hx + 0.17, 1.52, 0.293); }
     if (quad) k.farolQ(0.42, 1.0, zg + 0.055, 0.2, 0.14); else { k.farolR(0.405, 1.0, zg + 0.05, 0.09); for (const y of [0.9, 1.1]) k.tubo('cromo', [0.27, y, zg + 0.05], [0.27, y, zg + 0.058], 0.007, 6); }
   });
   // cofre fixo embaixo, tampa em cima
@@ -130,7 +130,7 @@ function samurai(k, e) {
     for (const y of [1.03, 1.052]) k.caixa('radiador', 0.012, 0.01, 0.13, 0.604 - (y - 1.03) * 0.7, y, 0.7, 0.002); // respiro na beira do capô
     // frente
     k.farolR(0.47, 0.8, zg + 0.028, 0.088, 'preto'); k.placa('ambar', 0.07, 0.085, 0.03, 0.03, 0.612, 0.8, zg + 0.034); k.canto('lata', hx - 0.045, zg - 0.045, piso + 0.08, 0.9, 0.045, 0);
-    k.caixa('plastico', 0.05, 0.14, 0.2, hx + 0.0, 0.535, F - 0.11, 0.02); k.canto('plastico', hx - 0.035, F - 0.03, 0.465, 0.605, 0.06, 0); k.caixa('ambar', 0.11, 0.05, 0.02, 0.6, 0.54, F + 0.026, 0.006); k.caixa('ferro', 0.06, 0.07, 0.16, 0.36, 0.5, F - 0.14, 0.01); k.gancho(0.36, 0.43, F);
+    if (e.m.parachoque !== 'pc3') { k.caixa('plastico', 0.05, 0.14, 0.2, hx + 0.0, 0.535, F - 0.11, 0.02); k.canto('plastico', hx - 0.035, F - 0.03, 0.465, 0.605, 0.06, 0); k.caixa('ambar', 0.11, 0.05, 0.02, 0.6, 0.54, F + 0.026, 0.006); } k.caixa('ferro', 0.06, 0.07, 0.16, 0.36, 0.5, F - 0.14, 0.01); k.gancho(0.36, 0.43, F);
     // lanterna traseira de três cores
     k.caixa('preto', 0.1, 0.23, 0.02, hx - 0.08, 0.8, zt - 0.006, 0.01); k.caixa('freio', 0.082, 0.1, 0.03, hx - 0.08, 0.855, zt - 0.014, 0.008); k.caixa('ambar', 0.082, 0.055, 0.03, hx - 0.08, 0.772, zt - 0.014, 0.008); k.caixa('branco', 0.082, 0.04, 0.03, hx - 0.08, 0.72, zt - 0.014, 0.008);
     k.caixa('plastico', 0.42, 0.13, 0.09, 0.5, 0.56, zt - 0.08, 0.02); k.caixa('plastico', 0.04, 0.13, 0.17, hx - 0.005, 0.56, zt - 0.03, 0.015); k.espelho([hx, 1.16, 0.36], [hx + 0.14, 1.25, 0.37], 2);
@@ -143,7 +143,7 @@ function samurai(k, e) {
   k.loft('lata', [[0.36, 1.4], [0.512, 1.36]].map(([z, w]) => ({ z, p: secao(w, 0.9, 1.142, 0.05, 0.006) })), 0.5); k.caixa('plastico', 1.12, 0.012, 0.06, 0, 1.146, 0.48, 0.004);
   // painel preto de fora a fora com faróis, grade de colmeia e o S
   k.placa('lata', 1.36, 0.38, 0.03, 0.03, 0, 0.77, zg - 0.012); k.placa('grafite', 1.35, 0.235, 0.035, 0.022, 0, 0.8, zg + 0.012); k.moldura('lata', 0.66, 0.205, 0.03, 0.016, 0.02, 0, 0.8, zg + 0.034); k.placa('radiador', 0.62, 0.17, 0.02, 0.006, 0, 0.8, zg + 0.026); for (let i = 0; i < 5; i++) k.caixa('grafite', 0.62, 0.012, 0.016, 0, 0.735 + i * 0.0325, zg + 0.036, 0.004); for (let i = 0; i < 17; i++) k.caixa('grafite', 0.006, 0.16, 0.01, (i - 8) * 0.036, 0.8, zg + 0.034, 0); k.placa('grafite', 0.13, 0.12, 0.02, 0.01, 0, 0.8, zg + 0.046); k.decal('emblemaS', 0.105, 0.105, 0, 0.8, zg + 0.054);
-  k.caixa('plastico', 1.36, 0.14, 0.12, 0, 0.535, F - 0.03, 0.025); for (const y of [0.51, 0.56]) k.caixa('preto', 1.0, 0.008, 0.01, 0, y, F + 0.032, 0); k.placa('lata', 1.2, 0.08, 0.01, 0.02, 0, 0.62, zg); k.decal('placa', 0.38, 0.12, 0, 0.535, F + 0.04);
+  if (e.m.parachoque !== 'pc3') { k.caixa('plastico', 1.36, 0.14, 0.12, 0, 0.535, F - 0.03, 0.025); for (const y of [0.51, 0.56]) k.caixa('preto', 1.0, 0.008, 0.01, 0, y, F + 0.032, 0); } k.placa('lata', 1.2, 0.08, 0.01, 0.02, 0, 0.62, zg); k.decal('placa', 0.38, 0.12, 0, 0.535, F + 0.04);
   // traseira
   k.placa('lata', 1.35, cint - piso, 0.01, 0.02, 0, (cint + piso) / 2, zt + 0.01); k.placa('lata', 1.02, 0.46, 0.03, 0.02, 0, 0.87, zt - 0.008); k.decal('placa', 0.4, 0.13, 0.36, 0.73, zt - 0.03, Math.PI); k.decal('suzukiP', 0.26, 0.04, 0.38, 1.05, zt - 0.022, Math.PI); k.caixa('plastico', 0.09, 0.04, 0.02, 0.44, 0.94, zt - 0.02, 0.006);
   k.vidraca({ w: 1.3, y0: 1.15, y1: 1.62, z0: 0.47, z1: 0.24, mat: 'lata', borda: 0.045, limpa: 'baixo', raio: 0.07 });

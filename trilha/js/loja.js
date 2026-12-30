@@ -1,5 +1,5 @@
 // Loja: jipes de um lado, peças e acessórios do outro. O que se compra vai para o galpão, sem dono.
-import { GRUPOS, listaDe, nomeLista, camposDe } from './pecas.js';
+import { GRUPOS, listaDe, nomeLista, camposDe, temCampo } from './pecas.js';
 import { JIPES } from './jipes.js';
 import { MODELOS, TIPOS } from './pneus.js';
 import { nomeDe, NOTAS } from './oficina.js';
@@ -27,7 +27,7 @@ export class Loja {
   }
   // melhor lugar para a peça neste jipe
   serve(j, q) {
-    let r = null; for (const c of camposDe(q.l)) { const g = GRUPOS.flatMap(g => g.campos).find(f => f[0] === c); if ((q.p.so && q.p.so !== c) || (g[3] && g[3] !== j.carroceria)) continue; const x = this.of.montagem(j)[c] === q.id ? { n: -1, m: this.of.montagem(j) } : this.of.plano(j, c, q.id); if (!r || x.n < r.x.n) r = { c, x }; }
+    let r = null; for (const c of camposDe(q.l)) { const g = GRUPOS.flatMap(g => g.campos).find(f => f[0] === c); if ((q.p.so && q.p.so !== c) || !temCampo(g, j)) continue; const x = this.of.montagem(j)[c] === q.id ? { n: -1, m: this.of.montagem(j) } : this.of.plano(j, c, q.id); if (!r || x.n < r.x.n) r = { c, x }; }
     return r;
   }
   clique(b) {

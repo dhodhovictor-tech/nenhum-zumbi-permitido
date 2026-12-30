@@ -18,7 +18,7 @@ export const FAIXAS = [['fx0', 'Lisa'], ['fx1', 'Saia e blusa'], ['fx2', 'Saia b
 
 // ---- o que é de época
 const CAMPOS = GRUPOS.flatMap(g => g.campos.map(c => c[0]));
-const SOLTO = ['cinta', 'patesca', 'prancha', 'hilift', 'bateria', 'vedacao', 'bagageiro', 'galao', 'compressor'], TOLERA = { rodas: ['ro4'], guincho: ['gu0', 'gu1', 'gu6'], guinchoT: ['gu0'], luz: ['lu0', 'lu1', 'lu3'], teto: ['te0', 'te2'], frente: ['fr0', 'fr1'] };
+const SOLTO = ['cinta', 'patesca', 'prancha', 'hilift', 'bateria', 'vedacao', 'bagageiro', 'galao', 'compressor', 'quebra', 'faixaP', 'retro', 'volante', 'banco', 'adesivo'], TOLERA = { parachoque: ['pc3'], rodas: ['ro4'], guincho: ['gu0', 'gu1', 'gu6', 'gu10'], guinchoT: ['gu0', 'gu10'], luz: ['lu0', 'lu1', 'lu3'], teto: ['te0', 'te2'], frente: ['fr0', 'fr1'] };
 // placa preta: o que tira a originalidade. Devolve os nomes do que está fora
 export function foraDaPlaca(j, m) {
   const o = montagemOriginal(j), l = CAMPOS.filter(c => m[c] !== o[c] && !SOLTO.includes(c) && !TOLERA[c]?.includes(m[c])).map(c => peca(c, m[c]).nome);

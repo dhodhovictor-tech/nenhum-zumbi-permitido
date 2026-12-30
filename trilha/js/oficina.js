@@ -1,5 +1,5 @@
 // Tela da oficina: galpão, montagem, regulagem, ficha e dinamômetro. As regras do que é seu ficam em garagem.js.
-import { vista, GRUPOS, CORES, NOMES_COR, listaDe, nomeLista, peca, monta, curva } from './pecas.js';
+import { vista, GRUPOS, CORES, NOMES_COR, listaDe, nomeLista, peca, monta, curva, temCampo } from './pecas.js';
 import { JIPES } from './jipes.js';
 import { MODELOS, TIPOS } from './pneus.js';
 import { carda } from './encaixe.js';
@@ -97,7 +97,7 @@ export class Oficina extends Garagem {
     return jipes + venda + `<h3>Prateleiras</h3>` + (pr.length ? listas.map(l => { const q = pr.filter(p => p.l === l); return q.length ? `<h4>${nomeDe(l)}</h4>` + q.map(p => `<div class="solta"><span><b>${p.n > 1 ? p.n + ' × ' : ''}${p.p.nome}</b>${this.dado(l === 'eixo' ? 'dianteiro' : p.c, p.p)}</span><button data-monta="${p.k}" aria-label="Montar ${p.p.nome}">Montar</button><button data-vende="${p.k}" aria-label="Vender ${p.p.nome}">Vender ${real(this.vale(p.k))}</button></div>`).join('') : ''; }).join('') : '<p class="nota">Vazias. O que você comprar na loja chega aqui, e a peça que sair de um jipe também. Tudo serve para qualquer jipe em que caiba.</p>') + '<div class="linha"><button data-loja="pecas">Ir à loja</button></div>';
   }
   pecas(g, m, e, av) {
-    const linhas = g.campos.filter(c => !c[3] || c[3] === this.j.carroceria).map(([campo, nome]) => {
+    const linhas = g.campos.filter(c => temCampo(c, this.j)).map(([campo, nome]) => {
       const at = vista(campo, peca(campo, m[campo]), m.motor, peca('cambio', m.cambio).auto), ab = this.aberto === campo, L = this.d.livre;
       const linha = q => {
         const p = vista(campo, q, m.motor, peca('cambio', m.cambio).auto);

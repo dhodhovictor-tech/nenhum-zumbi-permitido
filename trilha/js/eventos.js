@@ -48,7 +48,7 @@ export function doDesenho(def) {
   if (!def.canion && !def.aterro && !def.taipa && !def.asfalto && !def.arenal && def.solo !== 'areia' && L.some(CABE.bifurca)) r.push('bifurca'); if (L.some(CABE.caminhao)) r.push('caminhao'); if (def.secoes.some((s, k) => k > 1 && s.t === 'rio' && !s.varia) && !def.aterro) r.push('enchente'); if (tem.includes('barreira') && L.some(CABE.rolando)) r.push('rolando');
   return r;
 }
-export const AJUDA = 45, SOCORRO = 120; // só para quem para e puxa o outro
+export const AJUDA = 90, SOCORRO = 210; // só para quem para e puxa o outro
 
 // devolve [{ t, z, l, bicho? }], cada um num trecho livre diferente, em ordem
 export function sorteia(def, { sorte = Math.random, calouro = false, forca = null, chamado = null } = {}) {

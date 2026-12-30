@@ -12,13 +12,13 @@ const escolhe = (l, sorte) => l[Math.min(l.length - 1, sorte() * l.length | 0)];
 
 // ---- resgate: quem atolou, quanto está preso e quanto paga
 const MEDIDA = Object.fromEntries(JIPES.map(j => { const e = monta(j, montagemOriginal(j)); return [j.id, { massa: Math.round(e.massa), comp: e.comp, larg: e.larg }]; })), PESO = Object.fromEntries(JIPES.map(j => [j.id, MEDIDA[j.id].massa]));
-export const agarra = (t, kg) => kg * G * Math.min(0.95, 0.5 + (t.estrelas || 0) * 0.018); // força (N) para tirar do lugar
+export const agarra = (t, kg) => kg * G * Math.min(1.45, 0.85 + (t.estrelas || 0) * 0.03); // força (N) para tirar do lugar: atolado até o eixo segura perto do peso do carro, e na trilha pesada bem mais
 export const puxada = e => Math.min(e.guincho.forca * (e.patesca ? 1.9 : 1), e.massa * 19) || 0; // o que o guincho deste jipe faz
-// no tranco da cinta um carro tira quem pesa até perto do peso dele; mais que isso, só no guincho
-export const daConta = (t, r, e) => puxada(e) >= r.forca * 1.06 ? 'guincho' : e.massa * 6.2 >= r.forca ? 'cinta' : '';
+// 'guincho' tira direto; 'cava' só depois de cavar as rodas; no tranco da cinta um carro tira quem pesa até perto do peso dele
+export const daConta = (t, r, e) => puxada(e) >= r.forca * 1.06 ? 'guincho' : puxada(e) >= r.forca * 0.66 ? 'cava' : e.massa * 11 >= r.forca ? 'cinta' : '';
 export function resgateDe(t, item) {
   const j = JIPES.find(q => q.id === item.v), kg = PESO[item.v], forca = agarra(t, kg);
-  return { q: 'resgate', chave: 'q' + item.k, v: item.v, nome: j.nome, kg, forca, urgente: !!item.p, valor: a50(t.premio * (0.45 + 0.42 * (kg / 1000) ** 0.85) * (item.p ? 1.4 : 1)) };
+  return { q: 'resgate', chave: 'q' + item.k, v: item.v, nome: j.nome, kg, forca, urgente: !!item.p, valor: a50(t.premio * (0.56 + 0.53 * (kg / 1000) ** 0.85) * (item.p ? 1.4 : 1)) };
 }
 // trilha leve chama por carro leve; caminhão atolado é para quem já tem estrada
 const vitimas = t => JIPES.filter(j => PESO[j.id] < ((t.estrelas || 0) < 4 ? 2000 : (t.estrelas || 0) < 8 ? 3000 : 9e9));

@@ -97,7 +97,7 @@ const servicoDoDia = (t, q) => ofertas(t).find(s => s.chave === escolha.serv && 
 const prazo = n => n <= 1 ? 'some depois da próxima corrida' : `fica mais ${n} corridas`;
 const tons = N => (N / 9810).toFixed(1).replace('.', ',');
 const detalhe = s => s.q === 'frete' ? [s.tipo === 'pessoas' ? '' : peso(s.kg), ...exige(s)].filter(Boolean).join(', ') : `${peso(s.kg)}, pede ${tons(s.forca)} t de puxada`;
-const seuGuincho = (t, s) => { const k = daConta(t, s, esp); return k === 'guincho' ? 'O seu guincho dá conta.' : k === 'cinta' ? 'O seu tira na cinta, com jeito.' : esp.guincho.forca ? `O seu guincho não chega lá${esp.patesca ? '.' : ': patesca dobra a força.'}` : 'O seu está sem guincho para isso.'; };
+const seuGuincho = (t, s) => { const k = daConta(t, s, esp); return k === 'guincho' ? 'O seu guincho dá conta.' : k === 'cava' ? 'O seu guincho só tira se você cavar antes.' : k === 'cinta' ? 'O seu tira na cinta, com jeito.' : esp.guincho.forca ? `O seu guincho não chega lá${esp.patesca ? '.' : ': patesca dobra a força.'}` : 'O seu está sem guincho para isso.'; };
 const cartaoServicos = t => {
   if (!oficina.meu(base)) return ''; const l = ofertas(t), sel = escolhido(t), fora = doQuadro(t);
   if (!l.length) return fora ? `<div class="fretes"><h3>Frete só de ${CLASSE[fora.classe]}</h3><p>${bonito(fora.nome)}, ${real(fora.valor)}. ${quemFaz(oficina.d, fora, oficina.d.meus).length ? `Você tem ${CLASSE[fora.classe]} na garagem: troque de veículo no menu.` : `${bonito(prazo(fora.dias))}.`}</p></div>` : '';
@@ -170,7 +170,7 @@ function comeca() {
   camModo = camModo === 2 ? 0 : camModo; posiciona(); modelo.suj.value = modelo.sujRoda.value = 0;
   corrida = { t: 0, multa: 0, guinchos: 0, resgates: 0, quebras: 0, partes: [], extras: [], furos: 0, tombo: 0, carga: esp.frete ? new Carga(esp.frete) : null, nq: jipe.quebras.length, np: 0, arvores: 0, volta: terreno.largada - 1, preso: 0, dito: {}, ocupado: 0, valendo: false };
   $('cargaP').hidden = !corrida.carga;
-  cenas = new Cenas(mundo, terreno, { jipe: () => jipe, esp: () => esp, corrida: () => corrida, part: () => part, livre: () => oficina.d.livre, toque: () => ehToque, fala, ocupa, som, semGPS: on => document.body.classList.toggle('semgps', on), farol: k => { modelo.farol.intensity = Math.max(modelo.farol.intensity, 2.2 * 60 * esp.luz * k * k); modelo.M.farol.emissiveIntensity = Math.max(modelo.M.farol.emissiveIntensity, 2.5 * k); modelo.M.lente.emissiveIntensity = Math.max(modelo.M.lente.emissiveIntensity, 1.6 * k); } }); $('bEvento').hidden = true;
+  cenas = new Cenas(mundo, terreno, { jipe: () => jipe, esp: () => esp, corrida: () => corrida, ctrl: () => ctrl, part: () => part, livre: () => oficina.d.livre, toque: () => ehToque, fala, ocupa, som, semGPS: on => document.body.classList.toggle('semgps', on), farol: k => { modelo.farol.intensity = Math.max(modelo.farol.intensity, 2.2 * 60 * esp.luz * k * k); modelo.M.farol.emissiveIntensity = Math.max(modelo.M.farol.emissiveIntensity, 2.5 * k); modelo.M.lente.emissiveIntensity = Math.max(modelo.M.lente.emissiveIntensity, 1.6 * k); } }); $('bEvento').hidden = $('bEvento2').hidden = $('puxao').hidden = true;
   $('mapa').hidden = $('encontros').hidden = true; document.body.className = 'jogo' + (ehToque ? ' toque' : '') + (jipe.manual ? ' manual' : ''); $('bTrava').hidden = !(esp.blD.liga || esp.blT.liga); $('bPrancha').hidden = !esp.prancha; $('bHilift').hidden = !esp.hilift; tiraPranchas(); mais(false); estado = 'jogo'; solta(); atualizaFerr();
   fala((ehToque ? 'Bora! Arraste o volante e pise no gás.' : 'Bora! W acelera, A e D viram.') + (esp.frete ? ` Vai ${esp.frete.nome}${esp.frete.tipo === 'pessoas' ? '' : ': ' + peso(esp.frete.kg)}.` : '') + (def.chamado ? ' Tem gente atolada esperando você no caminho.' : '') + (def.monstro ? ' Aqui não tem trator: atolou, acabou.' : degrau(def) ? ` O trator só volta ${trator()} vezes.` : ''), esp.frete || def.chamado || degrau(def) ? 7 : 5); if (prova) comecaProva(); else $('prova').hidden = true;
 }
@@ -240,7 +240,7 @@ function tocaProva() {
   if (p.dentro && corrida.t - p.quando > 3.5) fimDaTentativa(alto ? 'Parou de subir.' : 'Parou no barro, acabou a tentativa.'); else if (alto && p.dentro && p.ult - q > 2.5) fimDaTentativa('Voltou de ré.');
 }
 function abreFim(tit, txt, linhas, seguir, sair) {
-  estado = 'fim'; jipe.guincho = null; $('bEvento').hidden = true; $('fTit').textContent = tit; $('fMed').textContent = txt; $('fNum').innerHTML = ''; $('fConta').innerHTML = linhas; $('fFrete').hidden = $('fDe').hidden = true; $('fProx').hidden = !seguir; $('fProx').textContent = seguir || ''; $('fMenu').textContent = sair; setTimeout(() => { if (estado === 'fim') { solta(); $('fim').showModal(); $('fim').scrollTop = 0; } }, 1200);
+  estado = 'fim'; jipe.guincho = null; $('bEvento').hidden = $('bEvento2').hidden = $('puxao').hidden = true; $('fTit').textContent = tit; $('fMed').textContent = txt; $('fNum').innerHTML = ''; $('fConta').innerHTML = linhas; $('fFrete').hidden = $('fDe').hidden = true; $('fProx').hidden = !seguir; $('fProx').textContent = seguir || ''; $('fMenu').textContent = sair; setTimeout(() => { if (estado === 'fim') { solta(); $('fim').showModal(); $('fim').scrollTop = 0; } }, 1200);
 }
 // tabela da classificação; f mostra o resultado de cada um
 const tabela = (l, f) => `<tbody>${l.map((q, i) => `<tr${q.eu ? ' class="eu"' : ''}><th scope="row">${posto(i + 1)} ${q.eu ? 'Você' : q.nome}, ${nomeJ(q.jipe)}</th><td>${f(q.v)}</td></tr>`).join('')}</tbody>`;
@@ -305,7 +305,7 @@ function perdeu() {
   $('fTit').textContent = 'Ficou no barro'; $('fMed').textContent = `${def.nome} segurou o ${esp.nome} em ${foi}% do caminho. Sem chegada não tem prêmio nem estrela.`; $('fAbriu').textContent = f.length ? `Para passar aqui falta ${junta(f)}.` : 'O jipe dá conta. Escolhe melhor a linha e entra com embalo.';
   $('fNum').innerHTML = [['Tempo', relogio(corrida.t + corrida.multa)], ['Guinchadas', corrida.guinchos], ['Resgates', corrida.resgates], ['Quebras', corrida.quebras]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
   $('fConta').innerHTML = d.livre ? '' : `<tbody><tr class="gasto"><th scope="row">Reboque para casa</th><td>− ${real(conta)}</td></tr></tbody><tfoot><tr class="cx"><th scope="row">Em caixa</th><td>${real(d.din)}</td></tr></tfoot>`;
-  $('fProx').hidden = true; $('fMenu').textContent = 'Menu'; $('bEvento').hidden = true; som.nota([392, 330, 262]); setTimeout(() => { if (estado === 'fim') { solta(); $('fim').showModal(); $('fim').scrollTop = 0; } }, 900);
+  $('fProx').hidden = true; $('fMenu').textContent = 'Menu'; $('bEvento').hidden = $('bEvento2').hidden = $('puxao').hidden = true; som.nota([392, 330, 262]); setTimeout(() => { if (estado === 'fim') { solta(); $('fim').showModal(); $('fim').scrollTop = 0; } }, 900);
 }
 function resgate() {
   if (estado !== 'jogo') return; if (prova && def.arena) return fimDaTentativa(jipe.capotado ? 'Capotou.' : 'Você encerrou a tentativa.');
@@ -319,8 +319,12 @@ function resgate() {
 }
 const buzina = () => { som.buzina(); cenas?.buzina(); };
 // botão grande que só aparece quando há o que fazer num evento
-let fazer = null; const evento = () => { if (estado === 'jogo' && !corrida.ocupado) fazer?.[1](); }; $('bEvento').onclick = e => { evento(); e.currentTarget.blur(); };
-function verEvento() { fazer = corrida.ocupado || estado !== 'jogo' ? null : cenas.acao(); const b = $('bEvento'); b.hidden = !fazer; if (fazer && b.dataset.t !== fazer[0]) { b.dataset.t = fazer[0]; b.querySelector('b').textContent = fazer[0]; } }
+let fazer = null; const evento = () => { if (estado === 'jogo' && !corrida.ocupado) fazer?.[1](); }; $('bEvento').onclick = e => { evento(); e.currentTarget.blur(); }; const evento2 = () => { if (estado === 'jogo' && !corrida.ocupado) fazer?.[3]?.(); }; $('bEvento2').onclick = e => { evento2(); e.currentTarget.blur(); };
+function verEvento() { fazer = corrida.ocupado || estado !== 'jogo' ? null : cenas.acao(); const b = $('bEvento'); b.hidden = !fazer; if (fazer && b.dataset.t !== fazer[0]) { b.dataset.t = fazer[0]; b.querySelector('b').textContent = fazer[0]; } const c = $('bEvento2'), t2 = fazer?.[2] || ''; c.hidden = !t2; if (t2 && c.dataset.t !== t2) { c.dataset.t = t2; c.querySelector('b').textContent = t2; } }
+function puxao() { // medidor de quem está puxando um atolado
+  const p = $('puxao'), m = estado === 'jogo' ? cenas.medida() : null; p.hidden = !m; if (!m) return; p.firstElementChild.textContent = `Faltam ${m.falta.toFixed(1).replace('.', ',')} m`;
+  for (const [k, q] of [...p.querySelectorAll('div')].entries()) { const l = m.l[k]; q.hidden = !l; if (!l) continue; const [n, i] = q.children, [u, bar] = i.children; n.textContent = l[0]; bar.style.width = Math.min(100, l[1] * 100) + '%'; bar.className = l[2]; u.hidden = !l[3]; if (l[3]) { u.style.left = l[3][0] * 100 + '%'; u.style.width = (l[3][1] - l[3][0]) * 100 + '%'; } }
+}
 function camera() { camModo = (camModo + 1) % 3; orb.a = orb.b = 0; cola(); atualizaFerr(); }
 function atualizaFerr() {
   const sobra = trator() - corrida.resgates; $('bVolta').lastElementChild.textContent = sobra === Infinity ? '+1 min' : sobra > 0 ? `restam ${sobra}` : 'não tem';
@@ -371,7 +375,7 @@ function zequinha(dt) {
   if (jipe.fritou > 0.3 && !c.dito.fritou) return uma('fritou', 'Cheiro de embreagem! Essa não segura o motor.', 4);
   if (jipe.capotado && Math.hypot(...jipe.v) < 1) { if (!c.cap) { c.cap = 1; fala(corrida.resgates < trator() ? `Capotou! Pede resgate${ehToque ? '' : ' (R)'}.` : `Capotou, e aqui não tem mais trator. Resgate${ehToque ? '' : ' (R)'} duas vezes para desistir.`, 5); } } else c.cap = 0;
   if (!jipe.motor && !c.afo) { c.afo = 1; fala(jipe.calco ? (corrida.resgates < trator() ? 'Calço hidráulico: entrou água no motor. Só resgate.' : 'Calço hidráulico: entrou água no motor, e não tem mais trator. Acabou.') : 'Molhou o distribuidor! Espera secar fora da água ou puxa no guincho.', 5); } else if (jipe.motor) c.afo = 0;
-  if (k > 1.6 && !jipe.guincho) { c.preso = -4; const T = ehToque ? '' : ' (G)', F = (terreno.fofa ? (jipe.libras > 18 ? [`Está enterrando! Murcha o pneu${ehToque ? '' : ' (E)'} e sai devagar, sem patinar.`] : ['Alivia o gás: patinar só enterra. Dá uma ré e pega embalo.', `Desce de ré, reto, e tenta com mais embalo. Prancha também ajuda${ehToque ? '' : ' (F)'}.`]) : !esp.guincho.forca && jipe.marcha === 'baixa' && jipe.libras < 30 ? ['Sem guincho o jeito é balançar: ré, embalo e tenta de novo.', `Dá uma ré e escolhe outro lado. ${corrida.resgates < trator() ? `Se não sair, pede resgate${ehToque ? '' : ' (R)'}.` : 'Trator não tem mais.'}`] : jipe.pancou > 0.25 ? ['Pançou! O assoalho sentou no barro. Guincho' + T + '.'] : jipe.marcha === 'alta' ? [`Engata a reduzida${ehToque ? '' : ' (Q)'}!`] : jipe.libras > 30 ? [`Murcha o pneu${ehToque ? '' : ' (E)'}, ele agarra mais.`] : ['Só está cavando. Dá uma ré ou usa o guincho' + T + '.', 'Mira numa árvore e chama o guincho' + T + '.']); fala(F[Math.random() * F.length | 0], 4); }
+  if (k > 1.6 && !jipe.guincho && !c.puxando) { c.preso = -4; const T = ehToque ? '' : ' (G)', F = (terreno.fofa ? (jipe.libras > 18 ? [`Está enterrando! Murcha o pneu${ehToque ? '' : ' (E)'} e sai devagar, sem patinar.`] : ['Alivia o gás: patinar só enterra. Dá uma ré e pega embalo.', `Desce de ré, reto, e tenta com mais embalo. Prancha também ajuda${ehToque ? '' : ' (F)'}.`]) : !esp.guincho.forca && jipe.marcha === 'baixa' && jipe.libras < 30 ? ['Sem guincho o jeito é balançar: ré, embalo e tenta de novo.', `Dá uma ré e escolhe outro lado. ${corrida.resgates < trator() ? `Se não sair, pede resgate${ehToque ? '' : ' (R)'}.` : 'Trator não tem mais.'}`] : jipe.pancou > 0.25 ? ['Pançou! O assoalho sentou no barro. Guincho' + T + '.'] : jipe.marcha === 'alta' ? [`Engata a reduzida${ehToque ? '' : ' (Q)'}!`] : jipe.libras > 30 ? [`Murcha o pneu${ehToque ? '' : ' (E)'}, ele agarra mais.`] : ['Só está cavando. Dá uma ré ou usa o guincho' + T + '.', 'Mira numa árvore e chama o guincho' + T + '.']); fala(F[Math.random() * F.length | 0], 4); }
   else if (Math.abs(rolagem) > 27 && !jipe.capotado && performance.now() - (c.tomba || 0) > 6000) { c.tomba = performance.now(); fala('Olha o tombo! Vira para o lado de baixo.', 2.5); }
 }
 
@@ -380,7 +384,7 @@ const ctrl = { gas: 0, re: 0, vira: 0, mao: false }, tecla = {}, dedo = { gas: 0
 function solta() { for (const k in tecla) tecla[k] = 0; dedo.gas = dedo.re = dedo.vira = 0; $('volante').firstElementChild.style.transform = ''; $('pGas').classList.remove('on'); $('pRe').classList.remove('on'); }
 addEventListener('keydown', e => {
   if (estado !== 'jogo' || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.code; if (/^(Arrow|Space)/.test(k)) e.preventDefault(); tecla[k] = 1; if (e.repeat) return;
-  ({ KeyG: guincho, KeyQ: marcha, KeyE: pneu, KeyF: prancha, KeyV: hilift, KeyR: resgate, KeyC: camera, KeyB: trava, KeyT: manual, KeyX: sobe, KeyZ: desce, KeyH: buzina, Enter: evento, KeyM: () => som.alterna(), Escape: () => { e.preventDefault(); pausa(); }, KeyP: pausa })[k]?.();
+  ({ KeyG: guincho, KeyQ: marcha, KeyE: pneu, KeyF: prancha, KeyV: hilift, KeyR: resgate, KeyC: camera, KeyB: trava, KeyT: manual, KeyX: sobe, KeyZ: desce, KeyH: buzina, Enter: evento, KeyJ: evento2, KeyM: () => som.alterna(), Escape: () => { e.preventDefault(); pausa(); }, KeyP: pausa })[k]?.();
 });
 addEventListener('keyup', e => { tecla[e.code] = 0; }); addEventListener('blur', solta);
 addEventListener('pointerdown', e => { som.liga(); if (e.pointerType === 'touch' && !ehToque) { ehToque = true; if (estado === 'jogo') document.body.classList.add('toque'); } }, true);
@@ -489,7 +493,7 @@ function quadro(agora) {
   }
   if (leveza) { vez = !vez; if (vez) render.shadowMap.needsUpdate = true; }
   if (estado === 'jogo' || estado === 'fim') {
-    leControles(); jipe.anda(dt, ctrl); efeitos(dt); cenas.anda(dt); verEvento();
+    leControles(); jipe.anda(dt, ctrl); efeitos(dt); cenas.anda(dt); verEvento(); puxao();
     if (corrida.ocupado) { corrida.ocupado = Math.max(0, corrida.ocupado - dt); if (!corrida.ocupado) { const f = corrida.aoFim; corrida.aoFim = null; f?.(); atualizaFerr(); } }
     if (!!corrida.puxando?.cabo !== !!corrida.olhou) { corrida.olhou = !corrida.olhou; orb.a = corrida.olhou ? Math.PI * 0.84 : 0; orb.b = corrida.olhou ? 0.12 : 0; orb.t = 0.6; if (camModo === 2) camModo = 0; } // guincho para trás: a câmera vai ver
     if (!!jipe.guincho !== tinhaGuincho) { tinhaGuincho = !!jipe.guincho; atualizaFerr(); }

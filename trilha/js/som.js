@@ -14,7 +14,7 @@ export class Som {
     const chiado = (tipo, fr, q) => { const s = x.createBufferSource(); s.buffer = b; s.loop = true; const k = x.createBiquadFilter(); k.type = tipo; k.frequency.value = fr; k.Q.value = q; const v = g(0, cp); s.connect(k); k.connect(v); s.start(0, Math.random()); return { v: v.gain, f: k.frequency }; };
     this.barro = chiado('bandpass', 420, 1.1); this.agua = chiado('bandpass', 900, 0.6); this.chuva = chiado('highpass', 2600, 0.3); this.chao = chiado('lowpass', 190, 0.5);
     this.ralo = chiado('bandpass', 1150, 1.6); this.ralo2 = chiado('bandpass', 2700, 2.2);
-    this.gt = g(0, cp); this.ot = x.createOscillator(); this.ot.type = 'sine'; this.ot.connect(this.gt); this.ot.start(); this.tAnt = 0; this.sopro = chiado('bandpass', 3000, 3);
+    this.gt = g(0, cp); this.ot = x.createOscillator(); this.ot.type = 'sine'; this.ot.connect(this.gt); this.ot.start(); this.gt2 = g(0, cp); this.ot2 = x.createOscillator(); this.ot2.type = 'sine'; this.ot2.connect(this.gt2); this.ot2.start(); this.tAnt = 0; this.sopro = chiado('bandpass', 3000, 3);
     this.gg = g(0, cp); const w = this.og = x.createOscillator(); w.type = 'sawtooth'; w.frequency.value = 310; const wf = x.createBiquadFilter(); wf.type = 'bandpass'; wf.frequency.value = 900; w.connect(wf); wf.connect(this.gg); w.start();
   }
   alterna() { this.mudo = !this.mudo; try { localStorage.setItem('barro.mudo', this.mudo ? '1' : '0'); } catch {} if (this.geral) this.geral.gain.value = this.mudo ? 0 : 0.8; return this.mudo; }
@@ -48,6 +48,8 @@ export class Som {
     }
     // turbina: assobio que sobe com a pressão e o sopro do ar junto
     const [fT, vT] = R?.p.turbo || [2000, 0], pr = vivo ? Math.min(1.6, turbo) : 0; S(this.gt.gain, Math.min(0.011, pr * 0.007) * vT * (0.3 + 0.7 * acel)); S(this.ot.frequency, fT * (1 + pr * 1.7) + giro * 0.12, 0.09); S(this.sopro.v, Math.min(0.05, pr * 0.028) * vT * (0.35 + 0.65 * acel)); S(this.sopro.f, fT * (0.9 + pr * 0.9), 0.09);
+    // biturbo: a segunda turbina só canta quando o motor passa do meio do giro
+    { const meio = R?.p.bi && e.curva.bi ? Math.min(1, Math.max(0, (giro / e.curva.corte - 0.3) / 0.2)) : 0; S(this.gt2.gain, Math.min(0.01, pr * 0.0065) * vT * meio * (0.3 + 0.7 * acel)); S(this.ot2.frequency, fT * 0.56 * (1 + pr * 1.3 * meio) + giro * 0.1, 0.14); }
     // gasolina turbinada espirra na válvula de alívio; diesel não tem borboleta, então só solta um sopro curto
     if (vivo && this.tAnt - turbo > 0.02 && turbo > 0.35 && acel < 0.35 && t - (this.ue || 0) > 1.2) { this.ue = t; M.comb === 'd' ? this.espirra(0.05, 1500, 0.22) : this.espirra(); } this.tAnt = turbo;
   }

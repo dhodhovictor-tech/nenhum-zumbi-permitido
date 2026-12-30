@@ -37,6 +37,8 @@ export class Kit {
     for (let i = 0; i < an.length - 1; i++) for (let k = 0; k < 8; k++) { const q = (k + 1) % 8, a = an[i][k], b = an[i][q], d = an[i + 1][k], e = an[i + 1][q]; pos.push(...a, ...b, ...d, ...b, ...e, ...d); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); return this.p(toCreasedNormals(g, 0.5), pal);
   }
+  // triângulos soltos (nove números cada) viram peça com quina marcada
+  solta(pos, pal, vinco = 0.6) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); return this.p(toCreasedNormals(g, vinco), pal); }
   paraf(c, d, r, pal = 'aco') { const D = v3(d).normalize(), C = v3(c); this.cil(C, C.clone().addScaledVector(D, r * 0.3), r * 1.45, pal, 10); this.torno([[r * 0.3, 0], [r * 0.3, r], [r * 1.1, r], [r * 1.3, r * 0.8], [r * 1.3, 0]], C, D, pal, 6, 0.3); }
   // coroa de parafusos em volta do eixo d
   coroa(c, d, R, n, r, pal = 'aco', ini = 0) { const D = v3(d).normalize(), a = Math.abs(D.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : Y.clone(), u = a.cross(D).normalize(), w = D.clone().cross(u); for (let i = 0; i < n; i++) { const q = ini + i / n * Math.PI * 2; this.paraf(v3(c).addScaledVector(u, Math.cos(q) * R).addScaledVector(w, Math.sin(q) * R), d, r, pal); } }

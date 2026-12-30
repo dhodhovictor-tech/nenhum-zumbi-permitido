@@ -86,9 +86,9 @@ export class Jipe {
   get capotado() { return this.Y[1] < 0.35; }
 
   // árvore mais jeitosa na frente do para-choque
-  achaArvore(alcance = 30) {
-    const P = this.mundo(0, 0, this.e.comp / 2); let melhor = null, nota = 0;
-    const n = Math.hypot(this.Z[0], this.Z[2]) || 1, fx = this.Z[0] / n, fz = this.Z[2] / n;
+  achaArvore(alcance = 30, tras = false) {
+    const s = tras ? -1 : 1, P = this.mundo(0, 0, s * this.e.comp / 2); let melhor = null, nota = 0;
+    const n = Math.hypot(this.Z[0], this.Z[2]) || 1, fx = s * this.Z[0] / n, fz = s * this.Z[2] / n;
     for (const a of this.t.arvores) {
       if (a.z < P[2] - alcance || a.z > P[2] + alcance || a.tipo === 'xaxim') continue;
       const dx = a.x - P[0], dz = a.z - P[2], d = Math.hypot(dx, dz); if (d < 4 || d > alcance) continue;
@@ -98,12 +98,13 @@ export class Jipe {
     }
     return melhor;
   }
-  engata() {
-    if (!this.e.guincho.forca) return 0;
+  engata(tras = false) {
+    if (!(tras ? this.e.guinchoT : this.e.guincho).forca) return 0;
+    if (this.guincho && !!this.guincho.tras !== tras) this.guincho = null; // um de cada vez
     if (this.guincho) { if (this.e.patesca && !this.guincho.dupla) { this.guincho.dupla = true; return 'dupla'; } this.guincho = null; return false; }
-    const a = this.achaArvore(); if (!a) return null;
-    const P = this.mundo(0, -0.1, this.e.comp / 2 + 0.1), A = [a.x, a.y + 0.9, a.z];
-    this.guincho = { A, L: Math.hypot(A[0] - P[0], A[1] - P[1], A[2] - P[2]) + 0.05, tensao: 0, raio: a.r * 1.12 }; return true;
+    const a = this.achaArvore(30, tras); if (!a) return null;
+    const P = this.mundo(0, -0.1, (this.e.comp / 2 + 0.1) * (tras ? -1 : 1)), A = [a.x, a.y + 0.9, a.z];
+    this.guincho = { A, L: Math.hypot(A[0] - P[0], A[1] - P[1], A[2] - P[2]) + 0.05, tensao: 0, raio: a.r * 1.12, tras }; return true;
   }
 
   // uma prancha de desatolar na frente de cada roda; devolve onde ficaram
@@ -374,17 +375,17 @@ export class Jipe {
     if (this.amassou > 1 && !this.furouRad) { this.furouRad = true; this.quebras.push('o radiador: furou e o motor vai ferver'); }
 
     // guincho
-    const eletrico = e.guincho.tipo === 'e', puxa = this.guincho ? (this.guincho.tensao || 0) / (e.guincho.forca || 1) : 0;
+    const W = this.guincho?.tras ? e.guinchoT : e.guincho, eletrico = W.tipo === 'e', puxa = this.guincho ? (this.guincho.tensao || 0) / (W.forca || 1) : 0;
     this.bat = lim(this.bat + dt * ((this.motor ? 0.004 + 0.03 * lim((this.giro - cv.lenta) / (cv.corte - cv.lenta), 0, 1) : 0) - (this.guincho && eletrico && !this.semBat ? (0.014 + 0.034 * puxa) : 0) / e.carga), 0, 1);
     if (this.bat <= 0.02) this.semBat = true; else if (this.bat > 0.2) this.semBat = false;
     if (this.guincho) {
-      const g = this.guincho, P = this.mundo(0, -0.1, e.comp / 2 + 0.1);
+      const g = this.guincho, P = this.mundo(0, -0.1, (e.comp / 2 + 0.1) * (g.tras ? -1 : 1));
       const dx = g.A[0] - P[0], dy = g.A[1] - P[1], dz = g.A[2] - P[2], d = Math.hypot(dx, dy, dz);
       if (d < 2.6) this.guincho = null;
       else {
-        g.L = Math.max(d - 0.35, Math.min(d, g.L - e.guincho.vel * 1.5 * dt * (g.dupla ? 0.5 : 1) * ((eletrico ? this.semBat : !this.motor) ? 0 : 1)));
+        g.L = Math.max(d - 0.35, Math.min(d, g.L - W.vel * 1.5 * dt * (g.dupla ? 0.5 : 1) * ((eletrico ? this.semBat : !this.motor) ? 0 : 1)));
         const V = this.velEm(P), vn = (V[0] * dx + V[1] * dy + V[2] * dz) / d;
-        const f = g.tensao = lim((d - g.L) * e.massa * 38 - vn * e.massa * 1.2, 0, (g.dupla ? Math.min(e.guincho.forca * 1.9, e.massa * 19) : Math.min(e.guincho.forca, e.massa * 13)) * lim((Y[1] - 0.6) / 0.2, 0.15, 1) * lim((1.3 - vn) / 0.7, 0, 1)); // o cabo não puxa mais depressa que o tambor enrola: não chicoteia a frente quando ela solta; tombando de lado, quem está no guincho alivia o cabo
+        const f = g.tensao = lim((d - g.L) * e.massa * 38 - vn * e.massa * 1.2, 0, (g.dupla ? Math.min(W.forca * 1.9, e.massa * 19) : Math.min(W.forca, e.massa * 13)) * lim((Y[1] - 0.6) / 0.2, 0.15, 1) * lim((1.3 - vn) / 0.7, 0, 1)); // o cabo não puxa mais depressa que o tambor enrola: não chicoteia a frente quando ela solta; tombando de lado, quem está no guincho alivia o cabo
         this.forca(P, dx / d * f, dy / d * f, dz / d * f);
       }
     }

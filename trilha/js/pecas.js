@@ -52,7 +52,7 @@ export const PECAS = {
     { id: '4g94', nome: 'Mitsubishi 4G94 2.0 16V', info: '4 cilindros, gasolina (Pajero TR4)', comb: 'g', cil: 4, cv: 131, rCv: 5500, kgfm: 18, rT: 4500, corte: 6300, lenta: 750, massa: 128, preco: 9500, ok: 1, c: 50, casa: ['r5m21'] },
     { id: 'ap18', nome: 'VW AP-1800', info: '4 cilindros, etanol (Gurgel Carajás)', comb: 'g', cil: 4, cv: 94, rCv: 5200, kgfm: 15.3, rT: 3000, corte: 6100, lenta: 850, massa: 126, preco: 4800, ok: 1, c: 52, carb: 1, casa: ['tork5'] },
     { id: 'yd25', elet: 1, nome: 'Nissan YD25 2.5 dCi', info: '4 cilindros, turbodiesel (Frontier 2012 a 2016)', comb: 'd', cil: 4, cv: 190, rCv: 3600, kgfm: 45.8, rT: 2000, pl: 2500, corte: 4300, lenta: 750, massa: 224, preco: 33000, fab: { bar: 1.7, a: 750, b: 1600, ic: 1 }, ok: 1, c: 70, casa: ['re5r05', 'fs6r31'] },
-    { id: 'ys23', elet: 1, nome: 'Nissan YS23 2.3 biturbo', info: '4 cilindros, duas turbinas (Frontier 2017 em diante)', comb: 'd', cil: 4, cv: 190, rCv: 3750, kgfm: 45.9, rT: 1500, pl: 2500, corte: 4500, lenta: 750, massa: 196, preco: 42000, fab: { bar: 2, a: 550, b: 1200, ic: 1 }, ok: 1, c: 68, casa: ['re7r01'] },
+    { id: 'ys23', elet: 1, nome: 'Nissan YS23 2.3 biturbo', info: '4 cilindros, duas turbinas (Frontier 2017 em diante)', comb: 'd', cil: 4, cv: 190, rCv: 3750, kgfm: 45.9, rT: 1500, pl: 2500, corte: 4500, lenta: 750, massa: 196, preco: 42000, fab: { bar: 2, a: 550, b: 1200, ic: 1, bi: 1 }, ok: 1, c: 68, casa: ['re7r01'] },
     { id: 'cum4bt', nome: 'Cummins 4BT 3.9', info: '4 cilindros, turbodiesel', comb: 'd', cil: 4, cv: 105, rCv: 2500, kgfm: 36.6, rT: 1600, corte: 2900, lenta: 700, massa: 340, preco: 28000, fab: { bar: 0.9, a: 700, b: 1350, ic: 0 }, c: 78, casa: ['nv4500', 'eaton4405'] },
     // caminhonete pesada
     { id: 'c4btaa', nome: 'Cummins 4BTAA 3.9', info: '4 cilindros, turbodiesel com intercooler (F-4000)', comb: 'd', cil: 4, cv: 120, rCv: 2400, kgfm: 45, rT: 1500, corte: 2850, lenta: 700, massa: 345, preco: 36000, fab: { bar: 1.1, a: 650, b: 1350, ic: 1 }, ok: 1, c: 80, casa: ['fs4205', 'nv4500', 'eaton4405'] },
@@ -73,6 +73,9 @@ export const PECAS = {
     { id: 'tb1', nome: 'Turbina pequena', info: 'Enche cedo, até 1,0 bar', bar: 1.0, a: 0.28, b: 0.5, massa: 14, preco: 4800 },
     { id: 'tb2', nome: 'Turbina média', info: 'Equilibrada, até 1,6 bar', bar: 1.6, a: 0.28, b: 0.55, massa: 18, preco: 7500 },
     { id: 'tb3', nome: 'Turbina grande', info: 'Só acorda em alta, até 2,4 bar', bar: 2.4, a: 0.42, b: 0.76, massa: 23, preco: 12500 },
+    // dois estágios: a pequena enche logo acima da lenta, a grande assume no meio. ar = cavalos que o conjunto consegue alimentar
+    { id: 'tb4', nome: 'Biturbo da Nissan 2.3', info: 'Duas turbinas, da Frontier de 190 cv: a pequena enche quase na lenta e a grande assume. Até 2,0 bar e uns 215 cv', bar: 2.0, a: 0.13, b: 0.27, c: 0.44, bi: 1, ar: 215, massa: 27, preco: 15800 },
+    { id: 'tb5', nome: 'Biturbo da Iveco Daily 3.0', info: 'Duas turbinas, da Daily de 205 cv: demora um pouco mais que a da Nissan e respira melhor em alta. Até 2,3 bar e uns 265 cv', bar: 2.3, a: 0.15, b: 0.32, c: 0.52, bi: 1, ar: 265, massa: 34, preco: 21500 },
   ],
   bomba: [
     { id: 'bo0', nome: 'De fábrica', info: 'Injeção como saiu da concessionária', forca: 1, baixo: 1, calor: 0, preco: 0 },
@@ -362,7 +365,7 @@ export const GRUPOS = [
   { nome: 'Câmbio', campos: [['cambio', 'Câmbio'], ['embreagem', 'Embreagem'], ['caixa', 'Caixa de transferência']] },
   { nome: 'Diferencial', campos: [['dianteiro', 'Eixo dianteiro', 'eixo'], ['traseiro', 'Eixo traseiro', 'eixo'], ['relacao', 'Coroa e pinhão'], ['semieixo', 'Semieixos'], ['bloqD', 'Bloqueio dianteiro', 'bloqueio'], ['bloqT', 'Bloqueio traseiro', 'bloqueio']] },
   { nome: 'Rodas e suspensão', campos: [['pneu', 'Pneu'], ['rodas', 'Roda'], ['compressor', 'Compressor'], ['altura', 'Altura'], ['amortecedor', 'Amortecedor'], ['direcao', 'Direção']] },
-  { nome: 'Auto-resgate', campos: [['guincho', 'Guincho'], ['cinta', 'Cinta de árvore'], ['patesca', 'Patesca'], ['bateria', 'Bateria'], ['prancha', 'Pranchas'], ['hilift', 'Macaco']] },
+  { nome: 'Auto-resgate', campos: [['guincho', 'Guincho dianteiro'], ['guinchoT', 'Guincho traseiro', 'guincho'], ['cinta', 'Cinta de árvore'], ['patesca', 'Patesca'], ['bateria', 'Bateria'], ['prancha', 'Pranchas'], ['hilift', 'Macaco']] },
   { nome: 'Trilha', campos: [['snorkel', 'Snorkel'], ['vedacao', 'Ignição'], ['assoalho', 'Proteção de assoalho'], ['parachoque', 'Para-choque'], ['luz', 'Luz']] },
   { nome: 'Visual', campos: [['teto', 'Teto'], ['bagageiro', 'Bagageiro'], ['frente', 'Frente', 'frente', 'bandeirante']] },
 ];
@@ -396,7 +399,7 @@ export function acerta(j, m) {
 const v1 = v => v.toFixed(1).replace('.', ',');
 export function vista(campo, p, motor, auto) {
   const f = peca('motor', motor).fab;
-  if (campo === 'turbo' && !p.bar && f) return { ...p, nome: 'Turbina de fábrica', info: `Já vem no motor: ${v1(f.bar)} bar, cheia a ${f.b.toLocaleString('pt-BR')} rpm` };
+  if (campo === 'turbo' && !p.bar && f) return { ...p, nome: f.bi ? 'Biturbo de fábrica' : 'Turbina de fábrica', info: `Já vem no motor: ${v1(f.bar)} bar, cheia a ${f.b.toLocaleString('pt-BR')} rpm` };
   if (campo === 'embreagem' && p.id === 'emb0' && auto) return { ...p, nome: 'Conversor de torque', info: 'Vem com o câmbio automático: não frita e multiplica a força na arrancada' };
   if (campo === 'intercooler' && p.id === 'ic0' && f?.ic) return { ...p, nome: 'Intercooler de fábrica', info: 'Já vem com o motor turbo' };
   return p;
@@ -410,24 +413,24 @@ export function curva(m) {
   const M = peca('motor', m.motor), tb = peca('turbo', m.turbo), pr = peca('preparo', m.preparo), bc = peca('bicos', m.bicos), ic = m.intercooler === 'ic1', bo = peca('bomba', m.bomba), livre = m.escape === 'es1' ? 1.03 : 1, F = M.fab;
   const rCv = M.rCv * (pr.giro || 1), corte = M.corte * (pr.giro || 1), fim = M.pl || M.rT, cvM = M.cv * (pr.giro || 1), cvF = M.kgfm * fim / 716.2, k = M.kgfm / 716.2 * (rCv - fim) / (cvM - cvF);
   const rende = ic ? 0.78 : F?.ic ? 0.74 : 0.66, rendeF = F?.ic ? 0.74 : 0.66, pFab = F ? enche(F.bar, F.a, F.b) : () => 0;
-  const kit = tb.bar ? Math.min(m.pressao, tb.bar) : 0, pressao = kit ? enche(kit, tb.a * corte, tb.b * corte) : pFab, bar = kit || F?.bar || 0;
+  const kit = tb.bar ? Math.min(m.pressao, tb.bar) : 0, pressao = kit ? tb.bi ? (p => n => p[0](n) + p[1](n))([enche(kit * 0.68, tb.a * corte, tb.b * corte), enche(kit * 0.32, tb.b * corte, tb.c * corte)]) : enche(kit, tb.a * corte, tb.b * corte) : pFab, bar = kit || F?.bar || 0;
   const original = n => {
     if (n > fim) return 716.2 * (cvM - (cvM - cvF) * Math.abs(1 - (n - fim) / (rCv - fim)) ** k) / n;
     if (n >= M.rT) return M.kgfm; const x = ((M.rT - n) / M.rT) ** 1.7;
     return F ? M.kgfm * (1 - 0.25 * x) * (1 + pFab(n) * rendeF) / (1 + F.bar * rendeF) : M.kgfm * (1 - (M.comb === 'd' ? 0.42 : 0.5) * x);
   };
-  const teto = n => 716.2 * M.cv * bc.vaz * (bo.vaz || 1) / Math.max(n, M.rT * 0.9); // combustível disponível
+  const teto = n => 716.2 * M.cv * bc.vaz * (bo.vaz || 1) / Math.max(n, M.rT * 0.9), folego = n => kit && tb.ar ? 716.2 * tb.ar / n : Infinity; // combustível disponível, e o ar que cabe nas turbinas
   const T = n => {
     if (n >= corte * 1.03) return 0;
     const f = suave(M.rT * 0.6, rCv, n); let t = original(n) * (pr.baixo + (pr.pico - pr.baixo) * f) * (bo.baixo + (bo.forca - bo.baixo) * f) * livre; if (kit && !F) t *= 0.97; // contrapressão da turbina
     t *= (1 + pressao(n) * rende) / (1 + pFab(n) * rendeF); // no motor que já é turbo, a turbina nova entra no lugar da antiga
-    t = Math.min(t, teto(n)); if (n > corte) t *= Math.max(0, 1 - (n - corte) / (corte * 0.03));
+    t = Math.min(t, teto(n), folego(n)); if (n > corte) t *= Math.max(0, 1 - (n - corte) / (corte * 0.03));
     return Math.max(0, t);
   };
   let cv = 0, rcv = 0, kg = 0, rkg = 0, falta = false;
   for (let n = M.lenta; n <= corte; n += 25) { const t = T(n), c = t * n / 716.2; if (c > cv + 1e-6) { cv = c; rcv = n; } if (t > kg + 1e-6) { kg = t; rkg = n; } if (t >= teto(n) - 1e-6) falta = true; }
   let acorda = 0; if (bar) { acorda = M.lenta; while (T(acorda) < kg * 0.85) acorda += 25; acorda = Math.min(acorda, rkg * 0.85); } // giro em que a turbina já empurra: é onde o piloto segura a embreagem
-  return { T, pressao, acorda, M, rCvRef: rCv, corte, lenta: M.lenta, cv, rcv, kgfm: kg, rkg, falta, bar, kit, fraca: !!(kit && F && kit * rende <= F.bar * rendeF), limite: M.kgfm * peca('miolo', m.miolo).forca };
+  return { T, pressao, acorda, M, rCvRef: rCv, corte, lenta: M.lenta, cv, rcv, kgfm: kg, rkg, falta, bar, kit, bi: !!(kit ? tb.bi : F?.bi), curta: !!(kit && tb.ar && cv >= tb.ar * 0.985), fraca: !!(kit && F && kit * rende <= F.bar * rendeF), limite: M.kgfm * peca('miolo', m.miolo).forca };
 }
 
 // Gaiola é leve e forte de motor, mas tudo fica exposto e no limite: quanto sobra de resistência na suspensão, nos eixos e no radiador do bico
@@ -449,6 +452,7 @@ export function monta(j, mt) {
   if (cv.kgfm > segEmb) avisos.push(['embreagem', `Embreagem segura ${segEmb.toFixed(0)} kgfm: vai patinar.`]);
   if (cv.kgfm > cx.seg) avisos.push(['cambio', `Câmbio aguenta ${cx.seg} kgfm: risco de quebrar.`]);
   if (cv.fraca) avisos.push(['turbo', `Este motor já trabalha com ${v1(cv.M.fab.bar)} bar de fábrica: com ${v1(cv.kit)} bar nesta turbina ele perde força.`]);
+  if (cv.curta) avisos.push(['turbo', `Este motor já pede mais ar do que o conjunto passa: ele amarra em ${Math.round(cv.cv)} cv. Para mais que isso, só a turbina grande.`]);
   if (cv.kit && cv.falta) avisos.push(['bicos', 'Falta combustível para a pressão do turbo: bico de maior vazão libera mais.']);
   if (ct.seg < cv.kgfm * 9.81 * marchas[0] * 1.02) avisos.push(['caixa', 'Caixa de transferência no limite com essa primeira marcha.']);
   // gases do escape: diesel aberto esquenta, turbina e intercooler dão ar e esfriam
@@ -465,7 +469,7 @@ export function monta(j, mt) {
     ...j, r0, cg: 0.76 + (j.raio0 - 0.39) + dy * 0.9 + (j.alto || 0), bitola: (portal && !portal0 ? Math.max(j.bitola, 1.63) : j.bitola) + (pn.larg - O('pneu').larg) * 0.9, m, massa: Math.round(massa), raio, dy, boca: j.boca + dy + sn.boca, esterco: P('direcao').esterco * (j.esterco || 1), bead: !!P('rodas').bead, compressor: m.compressor === 'co1', roda: P('rodas').id === 'ro0' ? j.roda : { ...j.roda, des: undefined, calota: undefined, liga: P('rodas').liga, bead: P('rodas').bead, janelas: 8, tam: [0.075, 0.13] }, molas: m.amortecedor === 'am3' ? 'heli' : j.molas, livreEixo: raio + portal - Math.max(ed.bola - alto, et.bola - altoT), ifs, irs, alto, corta: P('direcao').corta, livre: j.livre + dy,
     mola: j.mola * m.mola * (0.5 + 0.5 * massa / j.massa) * (P('altura').sobe > 3 ? 0.94 : 1), curso: amo.curso, cursoD: ifs ? 0.13 + amo.curso * 0.38 : amo.curso, cursoT: irs ? 0.15 + amo.curso * 0.4 : amo.curso, barra: ifs ? 9000 : 0, amort: amo.amort, aguenta: amo.amort ** 1.4 * amo.curso / 0.34 * (j.gaiola ? FRAGIL.susp : 1), aguentaFrente: j.gaiola ? FRAGIL.bico : P('parachoque').quina ? 2.5 : 1, curva: cv, marchas, auto: cx.auto, so2: ct.tras, re: cx.re, alta: ct.alta, baixa, rel,
     capD: capDe(ed) * (j.gaiola ? FRAGIL.eixo : 1), capT: capDe(et) * (j.gaiola ? FRAGIL.eixo : 1), bolaBD: ed.bola, bolaBT: et.bola, bolaD: ed.bola - (ed.sobe || 0), bolaT: et.bola - (et.sobe || 0), blD: P('bloqD'), blT: P('bloqT'), pn, segEmb, segCambio: cx.seg, segCaixa: ct.seg, frio: P('radiador').frio, ic: m.intercooler === 'ic1',
-    guincho: P('guincho'), atrito: P('assoalho').atrito, quina: P('parachoque').quina || 0, egt, fumaca: m.bomba === 'bo1' ? 1 : m.bomba === 'bo3' ? 0.35 : 0, turboRapido: P('escape').solto ? 1.6 : 1, pedal: P('pedal').rapido ? 3.2 : 1.1, carga: P('bateria').carga, cinta: m.cinta === 'ci1', patesca: m.patesca === 'pt1', prancha: m.prancha === 'pa1', hilift: m.hilift === 'hi1', distribuidor: cv.M.carb && m.vedacao === 'vd0' ? j.boca + dy - 0.2 : 0, luz: P('luz').forca, avisos, adapta,
+    guincho: P('guincho'), guinchoT: P('guinchoT'), guinchado: !!(P('guincho').forca || P('guinchoT').forca), atrito: P('assoalho').atrito, quina: P('parachoque').quina || 0, egt, fumaca: m.bomba === 'bo1' ? 1 : m.bomba === 'bo3' ? 0.35 : 0, turboRapido: P('escape').solto ? 1.6 : 1, pedal: P('pedal').rapido ? 3.2 : 1.1, carga: P('bateria').carga, cinta: m.cinta === 'ci1', patesca: m.patesca === 'pt1', prancha: m.prancha === 'pa1', hilift: m.hilift === 'hi1', distribuidor: cv.M.carb && m.vedacao === 'vd0' ? j.boca + dy - 0.2 : 0, luz: P('luz').forca, avisos, adapta,
     numeros: { cv: cv.cv, kgfm: cv.kgfm, massa, crawl: marchas[0] * baixa * rel, final: finalReal, vel: marchas.map(k => [final(k, ct.alta), final(k, baixa)]), forca: trator / raio / 9.81, livre: raio + portal - Math.max(ed.bola - alto, et.bola - altoT) },
   };
 }

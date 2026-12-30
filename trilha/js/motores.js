@@ -46,7 +46,7 @@ export const RONCO = {
   '4g94': { tubo: 84, abafa: 760, rouco: 0.14, manco: 0.05, valv: 0.2, helice: [0, 0], adm: [270, 0.5], vol: 0.76 },
   ap18: { tubo: 98, abafa: 1050, rouco: 0.5, manco: 0.18, valv: 0.2, helice: [0, 0], adm: [260, 0.4], vol: 0.9 },
   yd25: { inj: 'rail', voz: ['van', 1.07], bate: 0.95, bloco: 1580, tubo: 63, abafa: 640, rouco: 0.18, manco: 0.09, valv: 0.42, helice: [8, 0.12], adm: [195, 0.3], turbo: [2450, 1.3], vol: 0.93 }, // corrente de comando chiando
-  ys23: { inj: 'rail', voz: ['van', 1.26], bate: 0.56, bloco: 1950, tubo: 80, abafa: 430, rouco: 0.14, manco: 0.05, valv: 0.18, helice: [9, 0.08], adm: [220, 0.3], turbo: [2950, 1.9], vol: 0.86 }, // duas turbinas assobiando
+  ys23: { inj: 'rail', voz: ['van', 1.26], bate: 0.56, bloco: 1950, tubo: 80, abafa: 430, rouco: 0.14, manco: 0.05, valv: 0.18, helice: [9, 0.08], adm: [220, 0.3], turbo: [2950, 1.9], bi: 1, vol: 0.86 }, // duas turbinas assobiando
   '4d56': { inj: 'indireta', voz: ['furgao', 1.1], bate: 0.72, bloco: 1600, tubo: 70, abafa: 600, rouco: 0.17, manco: 0.1, valv: 0.28, helice: [7, 0.12], adm: [200, 0.3], turbo: [2500, 1.2], vol: 0.9 },
   // clássicos: Javali de três panelas, Peugeot de furgão, picapes dos anos 90 e o AP soprado da gaiola
   cbt301: { inj: 'direta', voz: ['onibus', 0.94], bate: 1.3, bloco: 700, tubo: 47, abafa: 640, rouco: 0.3, manco: 0.26, valv: 0.3, engr: [27, 0.12], helice: [6, 0.18], adm: [118, 0.4], turbo: [1500, 0.9], vol: 1.05 }, // três explosões: o galope de trator
@@ -78,6 +78,7 @@ const CARRO = { f75: { tubo: 0.76, abafa: 0.8, rouco: 1.5, manco: 1.5 }, cinquen
 // O que a oficina muda no som
 export function ajusta(id, { carro = '', turbina = 0, solto = 0, bomba = 1, brabo = 0 } = {}) {
   const p = { ...(RONCO[id] || RONCO.gm151) }; for (const k in CARRO[carro]) p[k] *= CARRO[carro][k];
+  if (turbina > 3) { p.bi = 1; turbina = turbina > 4 ? 1.2 : 0.6; } // dois estágios: a pequena assobia fina, a grande entra por baixo
   if (turbina && !p.turbo) { p.abafa *= 0.85; p.rouco *= 0.8; p.turbo = [2000, 1]; } if (turbina) p.turbo = [p.turbo[0] * (1.25 - 0.18 * turbina), p.turbo[1] + 0.3 * turbina];
   if (solto) { p.abafa *= 2; p.rouco += 0.2; p.vol *= 1.15; p.aberto = 1; if (p.turbo) p.turbo = [p.turbo[0], p.turbo[1] * 1.3]; }
   if (p.inj) p.bate *= 1 + (bomba - 1) * 1.6; else if (brabo > 1) { p.manco += 0.16; p.abafa *= 1.25; p.adm = [p.adm[0], p.adm[1] * 1.3]; }

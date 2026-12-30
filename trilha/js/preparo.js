@@ -14,7 +14,7 @@ export function falta(t, e) {
   if (e.pn.d < p.pneu - 0.6) l.push(`pneu de ${p.pneu}" (está com ${Math.round(e.pn.d)}")`); else if (t.areia ? e.pn.barro > 1.2 : e.pn.barro < 1.25) l.push(t.areia ? 'pneu todo-terreno no lugar do lameiro, que cava a duna' : 'pneu lameiro');
   if (peca('altura', e.m.altura).sobe < p.sobe && !((e.cam && e.livreEixo > 0.3) || e.gaiola)) l.push(`suspensão de ${p.sobe}"`);
   const tr = [e.blD, e.blT].filter(b => (b?.trava || 0) >= 0.7).length; if (tr < p.trava && !(e.so2 && tr)) l.push(p.trava > 1 ? 'bloqueio nos dois eixos' : 'bloqueio');
-  if (p.guincho && !e.guincho.forca) l.push('guincho');
+  if (p.guincho && !e.guinchado) l.push('guincho');
   if (p.kgfm && e.curva.kgfm < p.kgfm) l.push('motor mais forte');
   if (p.eixo && Math.min(peca('dianteiro', e.m.dianteiro).pn, peca('traseiro', e.m.traseiro).pn) < p.eixo) l.push('eixo pesado');
   return l;

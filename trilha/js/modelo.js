@@ -108,6 +108,18 @@ export class ModeloJipe {
       if (!oc) cx('ferro', 0.6, 0.012, 0.2, 0, y - G.base, z, 0.004); if (av) this.par(() => cx('ferro', 0.02, 0.07, 0.16, 0.2, y - G.base - 0.035, z - 0.02, 0.004)); this.gancha = [G.corpo, G.ponta].map(g => { g.translate(0, y - cgm, z); this.lixo.push(g); const m = new THREE.Mesh(g, this.mKit); m.castShadow = m.receiveShadow = m.userData.ao = true; this.corpo.add(m); return m; }); this.ganchoY = y - cgm; this.ganchoZ = z + G.boca;
     }
 
+    // guincho de trás: para-choque de chapa com uma bandeja no meio, encostado no que a carroceria tiver de mais para trás
+    this.ganchoTY = y0 + 0.02 - cgm; this.ganchoTZ = -e.comp / 2 - 0.05;
+    if (e.guinchoT.forca) {
+      const G = guincho(mt0.guinchoT, false), pega = (a, b, lx) => { let m = 0; for (const k in this.P) for (const g of this.P[k]) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) if (Math.abs(p.getX(i)) < lx && p.getY(i) > a && p.getY(i) < b) m = Math.min(m, p.getZ(i)); } return m; };
+      const solto = !A.estL && !A.estDeit && !A.estCima && !A.estBaixo && !A.gaiola, re = Math.min(e.raio, 0.45), pe = Math.max(A.est[1], A.piso + re - 0.12) - re, ze = (A.ze ?? zt - 0.07) - e.pn.larg; // estepe pendurado: o guincho fica embaixo dele
+      let y = A.gaiola ? 1.0 : Math.max(y0 - 0.05, A.cam ? yb - 0.12 : y0 + 0.02); if (solto) y = Math.max(y0 - 0.07, Math.min(y, pe - 0.17));
+      let z = Math.min(pega(y - 0.05, y + 0.16, 0.36), zt) - 0.015; const topo = solto && y + 0.17 > pe + 0.02; if (topo) z = Math.min(z, ze - 0.01); const zc = z - 0.115, lg = A.gaiola ? 0.42 : Math.min(hx - 0.02, 0.8), zp = Math.min(pega(y - 0.05, y + 0.09, lg), zt) - 0.012;
+      cx('ferro', 0.62, 0.012, 0.25, 0, y, zc, 0.004); cx('preto', 0.62, 0.06, 0.02, 0, y - 0.028, zc - 0.12, 0.004); this.par(() => { cx('preto', 0.014, 0.1, 0.25, 0.312, y + 0.04, zc, 0.004); cx('ferro', 0.06, 0.07, 0.62, 0.35, y - 0.04, zc + 0.3, 0.006); });
+      if (!A.gaiola) this.par(() => { cx('preto', lg - 0.31, 0.11, Math.max(0.09, zp - zc + 0.12) , 0.315 + (lg - 0.31) / 2, y + 0.045, (zp + zc - 0.12) / 2, 0.012); cx('xadrez', 0.036, 0.08, 0.07, 0.42, y + 0.03, zc - 0.15, 0.014); this.fio('xadrez', [[0.42, y + 0.07, zc - 0.17], [0.42, y + 0.03, zc - 0.225], [0.42, y - 0.03, zc - 0.19]], 0.013); for (const x of [0.36, lg - 0.04]) tb('ferro', [x, y + 0.075, zc - 0.115], [x, y + 0.075, zc - 0.132], 0.011, 6); });
+      this.ganchaT = [G.corpo, G.ponta].map(g => { g.rotateY(Math.PI); g.translate(0, y + 0.006 + G.base - cgm, zc); this.lixo.push(g); const m = new THREE.Mesh(g, this.mKit); m.castShadow = m.receiveShadow = m.userData.ao = true; this.corpo.add(m); return m; }); this.ganchoTY = y + 0.006 + G.base - cgm; this.ganchoTZ = zc - G.boca;
+    }
+
     // ---- teto
     if (mt0.luz === 'lu2') { cx('preto', lb * 0.84, 0.085, 0.07, 0, yt + 0.1, zs + 0.08, 0.015); for (let i = 0; i < 18; i++) this.placa('farol', lb * 0.84 / 20, 0.05, 0.006, 0.006, (i - 8.5) * lb * 0.82 / 18, yt + 0.1, zs + 0.117); this.par(() => tb('preto', [lb * 0.4, yt - 0.03, zs + 0.04], [lb * 0.4, yt + 0.1, zs + 0.07], 0.012)); }
     if (mt0.snorkel === 'sn1' && A.snork) A.snork(); else if (mt0.snorkel === 'sn1') { const x = -A.xs - 0.02, xt = -(lb / 2 + 0.055); this.fio('plastico', [[x + 0.06, A.ys, zp + 0.42], [x - 0.02, A.ys + 0.02, zp + 0.3], [x - 0.02, A.ys + 0.09, zp + 0.12], [xt, A.ys + 0.3, zp + 0.06], [xt, yt - 0.05, zs + 0.06], [xt, yt + 0.08, zs + 0.06]], e.tipo === 'leve' ? 0.048 : 0.036, 10); cx('plastico', 0.1, 0.12, 0.15, xt, yt + 0.13, zs + 0.08, 0.025); for (let i = 0; i < 4; i++) cx('preto', 0.08, 0.008, 0.01, xt, yt + 0.1 + i * 0.02, zs + 0.156, 0); }
@@ -282,7 +294,7 @@ torno3(m, L, N = 40, ang = 0.7) { const p = []; for (let i = 0; i < L.length - 1
     this.baixo.mostra(); this.grupo.updateMatrixWorld(); this.u.uInv.value.copy(this.corpo.matrixWorld).invert();
     this.carga?.anda(j, dt);
     const rol = -j.X[1]; this.zeca.rotation.z += (rol * 0.8 - this.zeca.rotation.z) * Math.min(1, dt * 5); this.zeca.rotation.x += (-j.Z[1] * 0.35 - this.zeca.rotation.x) * Math.min(1, dt * 5);
-    const g = j.guincho; this.cabo.visible = this.cinta.visible = !!g; if (this.gancha) this.gancha[1].visible = !g;
-    if (g) { const P = new THREE.Vector3(...j.mundo(0, this.ganchoY, this.ganchoZ)), A = new THREE.Vector3(...g.A), d = A.clone().sub(P), l = d.length(); this.cabo.position.copy(P).addScaledVector(d, 0.5); this.cabo.scale.y = l; this.cabo.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); this.cinta.position.copy(A); this.cinta.scale.set(g.raio || 0.33, 1, g.raio || 0.33); }
+    const g = j.guincho; this.cabo.visible = this.cinta.visible = !!g; if (this.gancha) this.gancha[1].visible = !g || g.tras; if (this.ganchaT) this.ganchaT[1].visible = !(g?.tras || j.puxaTras);
+    if (g) { const P = new THREE.Vector3(...(g.tras ? j.mundo(0, this.ganchoTY, this.ganchoTZ) : j.mundo(0, this.ganchoY, this.ganchoZ))), A = new THREE.Vector3(...g.A), d = A.clone().sub(P), l = d.length(); this.cabo.position.copy(P).addScaledVector(d, 0.5); this.cabo.scale.y = l; this.cabo.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); this.cinta.position.copy(A); this.cinta.scale.set(g.raio || 0.33, 1, g.raio || 0.33); }
   }
 }

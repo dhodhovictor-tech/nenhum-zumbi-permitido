@@ -7,7 +7,7 @@ import { LEI } from './carreira.js';
 import { Garagem } from './garagem.js';
 const $ = i => document.getElementById(i), nf = (v, d = 0) => v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }), real = v => 'R$ ' + nf(v);
 export const NOTAS = q => ['Barro', 'pedra', 'areia', 'asfalto', 'contra furo', 'inércia'].map((n, i) => `${n} ${q.notas[i]}`).join(', ');
-export const PRATELEIRA = { eixo: 'Eixo', bloqueio: 'Bloqueio' }, nomeDe = l => PRATELEIRA[l] || NOME[l];
+export const PRATELEIRA = { eixo: 'Eixo', bloqueio: 'Bloqueio', guincho: 'Guincho' }, nomeDe = l => PRATELEIRA[l] || NOME[l];
 const NOME = Object.fromEntries(GRUPOS.flatMap(g => g.campos.map(c => [c[0], c[1]])));
 const KIT = LEI.kit; // engrenagem sob medida na carreira
 const RODAS = [['#d9d0b4', 'creme'], ['#f0eee6', 'branca'], ['#1c1c1a', 'preta'], ['#9aa0a2', 'cinza'], ['#a5281e', 'vermelha'], ['#c9a227', 'dourada']];

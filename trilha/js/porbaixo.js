@@ -3,17 +3,11 @@
 import * as THREE from 'three';
 import { mergeGeometries } from '../lib/BufferGeometryUtils.js';
 import { Kit } from './kit.js';
+import { EIXO, bola, bolaPresa } from './eixos.js';
+import { turbos } from './turbos.js';
 import { peca } from './pecas.js';
 
 const V = Math.PI * 2, X = [1, 0, 0], Z = [0, 0, 1], cima = new THREE.Vector3(0, 1, 0);
-// forma da carcaça de cada eixo: salisbury (tampa parafusada atrás) ou banjo (miolo removível e costas lisas)
-const EIXO = {
-  aam86: { t: 10, r: 0.038, freio: 'tambor' }, ford88: { t: 10, r: 0.04 }, m226: { t: 12, r: 0.039, nerv: 3 }, emit95: { banjo: 10, r: 0.041 }, emit8: { banjo: 8, r: 0.035 }, etoy82: { banjo: 10, r: 0.038 }, tvw: { t: 8, r: 0.02, freio: 'tambor' },
-  dana27: { t: 10, r: 0.033, freio: 'tambor' }, dana30: { t: 10, r: 0.034 }, dana40: { t: 10, r: 0.036 }, dana44: { t: 10, r: 0.038 }, dana60: { t: 10, r: 0.043, nerv: 4, livre: 1 }, dana70: { t: 10, r: 0.047, nerv: 6, livre: 1 }, dana80: { t: 10, r: 0.05, nerv: 6, livre: 1, freio: 'tambor' }, aam925: { t: 12, r: 0.043, nerv: 3 }, aam115: { t: 14, r: 0.05, nerv: 5 }, carraro: { fab: 1, t: 12, r: 0.05, nerv: 4, livre: 1 }, portalv: { t: 10, r: 0.042, nerv: 2, cor: 'chassi', portal: 1, freio: 'tambor' }, ef1000: { t: 10, r: 0.045, nerv: 2, livre: 1 },
-  dana44hd: { t: 10, r: 0.041, nerv: 3, livre: 1 }, chr825: { t: 10, r: 0.037, freio: 'tambor' }, ecbt: { banjo: 10, r: 0.043, bola: 1 }, jpxt: { freio: 'tambor' }, jpxd: {},
-  esuz: { banjo: 8, r: 0.031, bola: 1 }, ejim: { banjo: 8, r: 0.032, bola: 1 }, rover: { banjo: 10, r: 0.037, bola: 2 }, etoy8: { banjo: 10, r: 0.037, bola: 1 }, eband: { banjo: 10, r: 0.041, bola: 1 }, emit9: { banjo: 10, r: 0.04 }, eengesa: { t: 12, r: 0.042, nerv: 3, cor: 'oliva' }, portal: { t: 12, r: 0.045, nerv: 4, cor: 'oliva', portal: 1, freio: 'tambor' },
-  portal406: { t: 12, r: 0.052, nerv: 3, cor: 'chassi', portal: 1, freio: 'tambor' }, portal435: { t: 12, r: 0.058, nerv: 4, cor: 'chassi', portal: 1 }, eal3: { banjo: 12, r: 0.05, cor: 'chassi', freio: 'tambor' }, ehl4: { banjo: 14, r: 0.062, cor: 'chassi', freio: 'tambor' }, ee15: { banjo: 12, r: 0.054, cor: 'oliva', freio: 'tambor' },
-};
 const ALUMINIO = ['suz5', 'r72', 'eaton2405', 'eaton2305a', 'eaton2305c', 'eaton2305m', 'r380', 'g52', 'v5mt1', 'mt82', 'v5m31', 'r151f', 'fs6r31', 'r5m21', '6r80', '6l50', 'v4a5a', 'v6awh', 'a750f', 're5r05', 're7r01', 'zf420', 'zf542', 'ba75', 'aw4', 'ax15', 're48', 'rfe68', 'zf6s400'];
 
 export class PorBaixo {
@@ -62,6 +56,7 @@ export class PorBaixo {
   }
   escape(K, yc) {
     const { ez, zt, e } = this, solto = e.m.escape === 'es1' || e.turboRapido > 1, r = solto ? 0.036 : 0.024, cor = solto ? 'aco' : 'escape', y = this.Y(this.y0 - 0.03), P = [[-0.2, y + 0.12, ez - 0.25], [-0.24, y + 0.02, ez - 0.45], [-0.245, y, 0.2], [-0.245, y, -0.42], [-0.25, y + 0.12, -ez + 0.22], [-0.26, y + 0.16, -ez], [-0.36, y + 0.08, zt + 0.34], [-0.47, y + 0.03, zt + 0.12], [-0.5, y + 0.02, zt - 0.06]];
+    if (!this.A.gaiola && e.curva.bar) turbos(K, e.m.turbo, e.curva.bi, P[0]);
     K.tubo(P, r, cor, 14, 60); if (solto) { for (const z of [0.3, -0.05, -0.4]) K.cil([-0.245, y, z - 0.012], [-0.245, y, z + 0.012], r * 1.18, 'zinco', 18); K.torno([[0, r * 1.15], [0.07, r * 1.35], [0.07, r * 1.25], [0.01, r]], P.at(-1), [-0.12, -0.02, -1], 'cromo', 20); }
     else { K.torno([[0, 0.024], [0.03, 0.07], [0.04, 0.078], [0.4, 0.078], [0.41, 0.07], [0.44, 0.024]], [-0.245, y, 0.06], [0, 0, -1], cor, 20); K.torno([[0, 0.024], [0.02, 0.045], [0.2, 0.045], [0.22, 0.024]], [-0.244, y, 0.42], [0, 0, -1], 'aco', 16); for (const z of [-0.02, -0.28]) K.torno([[0, 0.079], [0.004, 0.081], [0.014, 0.081], [0.018, 0.079]], [-0.245, y, z], Z, 'acoE', 20); }
     for (const z of [0.0, -0.44]) { K.cx([-0.3, y + 0.05, z], [0.05, 0.02, 0.02], 'borracha', 0.006); K.cil([-0.25, y + 0.02, z], [-0.3, y + 0.05, z], 0.005, 'acoE', 6); }
@@ -69,23 +64,13 @@ export class PorBaixo {
 
   // ---- eixo rígido
   carcaca(k) {
-    const K = new Kit(), e = this.e, id = this.ids[k], T = EIXO[id] || EIXO.dana44, fr = !k, s = fr ? 1 : -1, b = k ? e.bolaBT || 0.14 : e.bolaBD || 0.13, up = this.sobe[k], dx = -0.14, w = this.bw - 0.12, cor = T.cor || 'fundido', tubo = T.cor || 'chassi', y = up, bl = fr ? e.m.bloqD : e.m.bloqT, forte = e.m.semieixo === 'se1';
-    // canos com solda e reforço
-    for (const q of [-1, 1]) { const x0 = dx + q * b * 0.75; K.cil([x0, y, 0], [q * w, y, 0], T.r, tubo, 18); K.torno([[0, T.r * 1.5], [0.05, T.r * 1.35], [0.1, T.r * 1.08], [0.105, T.r * 1.0]], [x0 - q * 0.01, y, 0], [q, 0, 0], cor, 18); K.torno([[0, T.r], [0.004, T.r + 0.006], [0.01, T.r]], [q * (w - 0.03), y, 0], X, 'acoE', 18); }
-    if (T.banjo) { // costas lisas e abauladas, miolo parafusado do lado do pinhão
-      K.esf([dx, y, s * b * 0.05], b, cor, [0.98, 1, 0.62], 28); K.cil([dx, y, -s * b * 0.3], [dx, y, -s * b * 0.45], b * 0.99, cor, 30); K.coroa([dx, y, -s * b * 0.45], [0, 0, -s], b * 0.88, T.banjo, 0.0075); K.torno([[0, b * 0.8], [b * 0.35, b * 0.62], [b * 0.75, b * 0.36], [b * 1.0, b * 0.34], [b * 1.0, 0]], [dx, y, -s * b * 0.45], [0, 0, -s], 'fundidoE', 22); for (let i = 0; i < 6; i++) { const a = i / 6 * V; K.cx([dx + Math.cos(a) * b * 0.46, y + Math.sin(a) * b * 0.46, -s * b * 0.82], [0.009, b * 0.36, b * 0.5], 'fundidoE', 0.002, [0, 0, a - Math.PI / 2]); }
-    } else { // caixa quadrada com tampa atrás e nervuras
-      K.esf([dx, y, 0], b, cor, [0.9, 0.98, 0.74], 24); K.torno([[0, b * 0.72], [b * 0.55, b * 0.4], [b * 1.05, b * 0.34], [b * 1.05, 0]], [dx, y, -s * b * 0.4], [0, 0, -s], cor, 20); K.cil([dx, y, s * b * 0.42], [dx, y, s * b * 0.62], b * 0.99, cor, 12); for (let i = 0; i < (T.nerv || 2); i++) for (const q of [-1, 1]) K.cx([dx + q * b * 0.55, y + (i - ((T.nerv || 2) - 1) / 2) * b * 0.36, -s * b * 0.3], [b * 0.9, 0.009, b * 0.7], cor, 0.002, [0, q * s * 0.4, 0]);
-    }
-    // a tampa conta o que tem dentro
-    const zt = s * (T.banjo ? b * 0.58 : b * 0.62), Rt = b * (T.banjo ? 0.5 : 0.94), tampa = T.fab ? 'acoE' : { bl1: 'acoE', bl2: 'vermelho', bl3: 'aluminio', bl4: 'ferrugem', bl5: 'azul', bl8: 'acoE', bl7: 'chassi' }[bl] || (T.banjo ? cor : 'preto');
-    if (!T.banjo || bl !== 'bl0') { const z0 = T.banjo ? s * b * 0.56 : zt; K.torno([[0, Rt], [0.012, Rt], [0.014, Rt * 0.97], [0.014, Rt * 0.8], [b * 0.2, Rt * 0.66], [b * 0.32, Rt * 0.42], [b * 0.34, 0]], [dx, y, z0], [0, 0, s], tampa, 28, 0.6); K.coroa([dx, y, z0 + s * 0.012], [0, 0, s], Rt * 0.89, T.banjo ? 8 : T.t, 0.0068, bl === 'bl2' ? 'cromo' : 'aco'); if (['bl2', 'bl3', 'bl5'].includes(bl)) for (let i = -3; i <= 3; i++) { const h = Rt * 1.1 * Math.sqrt(1 - (i / 4.4) ** 2); K.cx([dx + i * Rt * 0.17, y, z0 + s * b * 0.2], [0.006, h, b * 0.36], tampa, 0.002); } K.paraf([dx, y + Rt * 0.45, z0 + s * b * 0.24], [0, 0, s], 0.01, 'latao'); }
+    const K = new Kit(), e = this.e, id = this.ids[k], T = EIXO[id] || EIXO.dana44, fr = !k, s = fr ? 1 : -1, b = k ? e.bolaBT || 0.14 : e.bolaBD || 0.13, up = this.sobe[k], dx = -0.14, w = this.bw - 0.12, cor = T.cor || 'fundido', y = up, bl = fr ? e.m.bloqD : e.m.bloqT, forte = e.m.semieixo === 'se1';
+    for (const q of [-1, 1]) K.torno([[0, T.r], [0.004, T.r + 0.006], [0.01, T.r]], [q * (w - 0.03), y, 0], X, 'acoE', 18);
+    const zp = bola(K, id, T, dx, y, b, s, bl, w); // a cara de cada diferencial mora em eixos.js
     if (bl === 'bl2') { K.tubo([[dx + 0.06, y + b * 0.72, 0], [dx + 0.1, y + b * 0.98, -s * 0.02], [dx + 0.26, y + T.r + 0.012, 0.02], [w * 0.62, y + T.r + 0.01, 0.01], [0.36, y + T.r + 0.12, -s * 0.08]], 0.0055, 'azul', 8); K.cil([dx + 0.05, y + b * 0.66, 0], [dx + 0.065, y + b * 0.8, 0], 0.011, 'latao', 10); }
     if (bl === 'bl5') { K.tubo([[dx + 0.05, y + b * 0.7, 0], [dx + 0.09, y + b * 1.0, -s * 0.02], [0.3, y + T.r + 0.02, 0], [0.36, y + T.r + 0.12, -s * 0.08]], 0.007, 'preto', 8); K.cx([dx + 0.055, y + b * 0.86, 0], [0.034, 0.045, 0.034], 'preto', 0.006); K.cx([dx + 0.055, y + b * 0.93, 0], [0.028, 0.012, 0.028], 'laranja', 0.003); }
-    if (bl === 'bl4') for (let i = 0; i < 16; i++) { const a = i / 16 * V; K.esf([dx + Math.cos(a) * Rt * 0.62, y + Math.sin(a) * Rt * 0.62, zt + s * b * 0.22], 0.0095, 'acoE', [1, 1, 0.6], 8); }
-    if (bl === 'bl3') K.cx([dx, y - Rt * 0.42, zt + s * b * 0.33], [0.06, 0.026, 0.006], 'amarelo', 0.002);
     // flange do pinhão, bujão e respiro
-    const zp = -s * (T.banjo ? b * 1.45 : b * 1.45); K.cil([dx, y, zp + s * 0.02], [dx, y, zp], b * 0.4, 'acoE', 18); K.cil([dx - 0.05, y + b * 0.75, 0], [dx - 0.05, y + b * 1.02, 0], 0.006, 'aco', 8); K.paraf([dx, y - b * 0.7, s * b * 0.5], [0, -0.8, s * 0.6], 0.009, 'latao'); this.bico ||= []; this.bico[k] = [dx, y, zp];
+    K.cil([dx, y, zp + s * 0.02], [dx, y, zp], b * 0.4, 'acoE', 18); K.cil([dx - 0.05, y + b * 0.75, 0], [dx - 0.05, y + b * 1.02, 0], 0.006, 'aco', 8); K.paraf([dx, y - b * 0.7, s * b * 0.5], [0, -0.8, s * 0.6], 0.009, 'latao'); this.bico ||= []; this.bico[k] = [dx, y, zp];
     // berço da mola, grampos e batente
     const xs = this.heli[k] ? 0.42 : 0.42; if (this.heli[k]) K.par(() => { K.cil([xs, y + T.r - 0.008, 0], [xs, y + T.r + 0.012, 0], 0.078, 'chassi', 22); K.cx([xs, y - 0.004, 0], [0.09, 0.05, 0.1], 'chassi', 0.008); if (e.m.altura === 'al2') K.cil([xs, y + T.r + 0.012, 0], [xs, y + T.r + 0.05, 0], 0.07, 'amarelo', 22); });
     else K.par(() => { const bx = -0.055; K.cx([xs, y + T.r * 0.2 + 0.024, 0], [0.085, 0.022, 0.13], 'chassi', 0.004); if (e.m.altura === 'al2') K.cx([xs, y - T.r - 0.012, 0], [0.066, 0.045, 0.12], 'aluminio', 0.004); K.cx([xs, y - T.r + bx - 0.012, 0], [0.13, 0.012, 0.15], 'acoE', 0.003); for (const z of [-0.052, 0.052]) { K.tubo([[xs - 0.045, y - T.r + bx - 0.05, z], [xs - 0.045, y + T.r * 0.6, z], [xs - 0.02, y + T.r + 0.012, z], [xs + 0.02, y + T.r + 0.012, z], [xs + 0.045, y + T.r * 0.6, z], [xs + 0.045, y - T.r + bx - 0.05, z]], 0.0065, 'zinco', 8); for (const x of [-0.045, 0.045]) K.paraf([xs + x, y - T.r + bx - 0.018, z], [0, -1, 0], 0.0095, 'aco'); } });
@@ -100,9 +85,8 @@ export class PorBaixo {
   }
   // miolo da frente independente, preso no chassi
   miolo(k) {
-    const K = new Kit(), b = k ? this.e.bolaBT : this.e.bolaBD, al = ['ifsmit', 'ifsmit7', 'aam725', 'dana44i', 'r180'].includes(this.ids[k]) ? 'aluminio' : 'fundido', bl = k ? this.e.m.bloqT : this.e.m.bloqD, x = k ? 0.1 : -0.1; if (this.e.so2) { for (const y of [0.02, 0.13]) K.cil([-0.36, y, 0], [0.36, y, 0], 0.036, 'preto', 18); K.par(() => K.cx([0.34, 0.075, 0], [0.05, 0.2, 0.1], 'chassi', 0.012)); K.cx([0, 0.075, 0], [0.16, 0.17, 0.05], 'chassi', 0.01); this.bico ||= []; this.bico[0] = [0, 0, 0]; return K.fim(); }
-    K.esf([x, 0, 0], b, al, [0.85, 0.95, 0.95], 24); K.cil([x, 0, b * 0.55], [x, 0, b * 0.78], b * 0.92, al, 26); K.torno([[0, b * 0.92], [0.012, b * 0.92], [0.012, b * 0.75], [b * 0.2, b * 0.6], [b * 0.26, 0]], [x, 0, b * 0.78], Z, { bl2: 'vermelho', bl5: 'azul', bl3: 'aluminio', bl4: 'ferrugem' }[bl] || al, 26); K.coroa([x, 0, b * 0.79], Z, b * 0.84, 10, 0.0065);
-    K.torno([[0, b * 0.7], [b * 0.5, 0.055], [b * 0.9, 0.05], [b * 0.9, 0]], [x, 0, -b * 0.5], [0, 0, -1], al, 18); K.cil([x, 0, 0], [0.2, 0, 0], 0.046, al, 18); for (const [a, c] of [[-0.21, -0.17], [0.19, 0.23]]) K.cil([a, 0, 0], [c, 0, 0], 0.062, 'acoE', 20); for (let i = 0; i < 6; i++) K.cx([x + 0.02 + i * 0.03, 0, 0], [0.006, b * 1.5 * (1 - i * 0.1), 0.05], al, 0.002);
+    const K = new Kit(), b = k ? this.e.bolaBT : this.e.bolaBD, bl = k ? this.e.m.bloqT : this.e.m.bloqD, x = k ? 0.1 : -0.1; if (this.e.so2) { for (const y of [0.02, 0.13]) K.cil([-0.36, y, 0], [0.36, y, 0], 0.036, 'preto', 18); K.par(() => K.cx([0.34, 0.075, 0], [0.05, 0.2, 0.1], 'chassi', 0.012)); K.cx([0, 0.075, 0], [0.16, 0.17, 0.05], 'chassi', 0.01); this.bico ||= []; this.bico[0] = [0, 0, 0]; return K.fim(); }
+    bolaPresa(K, this.ids[k], x, b, bl);
     for (const z of [0.14, -0.18]) { K.cx([0, 0.1, z], [0.62, 0.05, 0.06], 'chassi', 0.01); K.par(() => K.cil([0.13, 0.03, z], [0.13, 0.08, z], 0.03, 'borracha', 14)); } this.bico ||= []; this.bico[k] = k ? [-0.06, 0, b * 1.4] : [x - 0.04, 0, -b * 1.4]; if (bl === 'bl2') K.tubo([[x, b * 0.9, 0], [x + 0.1, b * 1.1, -0.05], [0.3, b * 1.2, -0.1]], 0.0055, 'azul', 8); const g = K.fim(); if (k) g.rotateY(Math.PI); return g;
   }
 

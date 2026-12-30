@@ -21,9 +21,10 @@ export function confere(j, m) {
   else { for (const c of ['cambio', 'caixa', 'dianteiro', 'traseiro']) if (peca(c, m[c]).tras) nao([c], 'Esta peça é do Gurgel, que é 4x2 com câmbio atrás: não serve em 4x4.'); for (const c of ['bloqD', 'bloqT']) if (m[c] === 'bl6') nao([c], 'O Selectraction é do Gurgel: são duas alavancas de freio, uma para cada roda de trás.'); }
   if (C.auto && m.embreagem !== 'emb0') nao(['embreagem', 'cambio'], 'Câmbio automático não tem embreagem: quem liga o motor às rodas é o conversor de torque.');
   if (C.auto && ['gu6', 'gu9'].includes(m.guincho)) nao(['guincho', 'cambio'], 'Câmbio automático não tem tomada de força para o guincho mecânico.');
+  if (C.auto && ['gu6', 'gu9'].includes(m.guinchoT)) nao(['guinchoT', 'cambio'], 'Câmbio automático não tem tomada de força para o guincho mecânico.');
   if (C.auto && !dir('cambio', C.id)) ad('modulo:' + C.id, 'cambio', 'módulo eletrônico e radiador de óleo para o automático', 3800, 5);
   // caminhão e jipe não trocam peça de ferro: o tamanho é outro
-  for (const c of ['motor', 'cambio', 'caixa', 'dianteiro', 'traseiro', 'relacao', 'bloqD', 'bloqT', 'guincho']) { const p = peca(c, m[c]); if (dir(c, p.id)) continue;
+  for (const c of ['motor', 'cambio', 'caixa', 'dianteiro', 'traseiro', 'relacao', 'bloqD', 'bloqT', 'guincho', 'guinchoT']) { const p = peca(c, m[c]); if (dir(c, p.id)) continue;
     if (p.porte > j.massa) nao([c], `${p.nome}: peça de caminhonete grande, não cabe embaixo de um carro de ${j.massa.toLocaleString('pt-BR')} kg.`);
     if (p.cam && !j.cam && !(j.gr && p.id === 'gu7')) nao([c], c === 'relacao' ? 'Coroa e pinhão de eixo de caminhão.' : c.startsWith('bloq') ? 'Só existe para o eixo de pórtico do Unimog.' : `Peça de caminhão${p.massa ? `, ${p.massa} kg` : ''}: o chassi deste jipe não carrega.`);
     if (j.cam && !p.cam && ['caixa', 'dianteiro', 'traseiro'].includes(c)) nao([c], `Peça de jipe: não aguenta ${j.massa.toLocaleString('pt-BR')} kg de caminhão.`);
@@ -50,6 +51,10 @@ export function confere(j, m) {
     else { ad('coxim:' + M.id, 'motor', 'coxim, escape e linha de combustível feitos sob medida', 3200, 10); if (M.c > V.c) ad('cofre:' + M.id, 'motor', `recuar parede corta-fogo e radiador para ganhar ${M.c - V.c} cm`, 2600, 6); }
   }
   if (m.turbo !== 'tb0' && M.carb) ad('injecao:' + M.id, 'turbo', 'trocar carburador por injeção programável', 2800, 3);
+  { const T = peca('turbo', m.turbo); if (T.bi) { // conjunto de dois estágios é de diesel
+    if (M.comb !== 'd') nao(['turbo', 'motor'], 'Biturbo de diesel: o escape de motor a gasolina passa de 900 graus e trava a válvula que troca de uma turbina para a outra.');
+    else if (M.cv > T.ar) nao(['turbo', 'motor'], `Este motor original já passa dos ${T.ar} cv que essas duas turbinas alimentam.`);
+    else ad('bitb:' + T.id + M.id, 'turbo', `coletor sob medida, canos entre as duas turbinas e comando ${M.elet ? 'da válvula no módulo' : 'a vácuo da válvula'}`, M.elet ? 2600 : 3400, 5); } }
   if (m.intercooler === 'ic1' && m.turbo === 'tb0' && !M.fab) nao(['intercooler'], 'Sem turbo não há ar quente para esfriar.');
   // preparação: bomba mecânica se abre na chave, motor eletrônico se remapeia
   if (m.bomba === 'bo1' && (M.comb !== 'd' || M.elet)) nao(['bomba', 'motor'], M.elet ? 'Este motor é eletrônico: não tem bomba para abrir, o caminho é o remap.' : 'Só motor a diesel com bomba injetora mecânica.');
@@ -109,6 +114,9 @@ export function confere(j, m) {
   // miudezas
   if (['gu2', 'gu3', 'gu5', 'gu6', 'gu7', 'gu8', 'gu9'].includes(m.guincho) && !dir('guincho', m.guincho) && !j.gaiola) if (m.parachoque === 'pc0') ad('base', 'guincho', 'base reforçada: o para-choque original não segura', 900, 9);
   if (['gu6', 'gu9'].includes(m.guincho)) ad('tdf:' + C.id, 'guincho', `tomada de força no ${curto(C)} e cardã até a frente`, 1900, 12); if (['gu5', 'gu7'].includes(m.guincho) && !dir('guincho', m.guincho)) ad('bomba', 'guincho', 'bomba e mangueiras de alta pressão', 1300, 6);
+  if (m.guinchoT !== 'gu0') { // atrás todo guincho pede base própria, presa nas longarinas
+    if (!j.gaiola) ad('baseT', 'guinchoT', 'para-choque traseiro de aço com base, preso nas longarinas', 1200, 16);
+    if (['gu6', 'gu9'].includes(m.guinchoT)) ad('tdfT:' + C.id, 'guinchoT', `tomada de força no ${curto(C)} e cardã até a traseira`, 2200, 15); if (['gu5', 'gu7'].includes(m.guinchoT)) ad('bombaT', 'guinchoT', 'mangueiras de alta pressão até a traseira', 1500, 8); }
   if (m.amortecedor === 'am3' && !dir('amortecedor', 'am3')) ad('4link', 'amortecedor', ifs ? `torre de coilover ${j.molas ? 'reforçada na frente' : 'no lugar da barra de torção'} e 4-link atrás` : j.molas === 'heli' ? 'torres e braços longos' : 'trocar feixe de mola por 4-link, com torres novas', j.molas === 'heli' ? 3200 : 6500, 15);
   if (m.direcao !== 'di0' && !j.gaiola && peca('altura', m.altura).sobe < 2) ad('pistao', 'direcao', 'reposicionar o pistão: com altura original ele pega no cárter', 800, 2);
   if (m.amortecedor === 'am2' && peca('altura', m.altura).sobe < 4) ad('torre', 'amortecedor', 'torre nova para caber o curso maior', 1100, 5);
@@ -119,7 +127,7 @@ export function confere(j, m) {
 // Peça que obriga outra a ir junto. Devolve o nome do que mudou.
 export function ajusta(j, m, campo) {
   const foi = [], o = campo && montagemOriginal(j);
-  if (campo === 'cambio' && peca('cambio', m.cambio).auto) { if (m.embreagem !== 'emb0') { m.embreagem = 'emb0'; foi.push('conversor de torque'); } if (m.guincho === 'gu6') { m.guincho = 'gu2'; foi.push('guincho elétrico'); } }
+  if (campo === 'cambio' && peca('cambio', m.cambio).auto) { if (m.embreagem !== 'emb0') { m.embreagem = 'emb0'; foi.push('conversor de torque'); } for (const g of ['guincho', 'guinchoT']) if (m[g] === 'gu6') { m[g] = 'gu2'; foi.push('guincho elétrico'); } }
   if (campo === 'dianteiro' || campo === 'traseiro') {
     const outro = campo === 'dianteiro' ? 'traseiro' : 'dianteiro', a = peca(campo, m[campo]), b = peca(outro, m[outro]);
     if (!!a.sobe !== !!b.sobe || (a.sobe && a.id !== b.id && [a.id, b.id].includes('portalv'))) { m[outro] = a.sobe ? a.id : peca(outro, o[outro]).sobe ? (a.so ? 'dana60' : a.id) : o[outro]; foi.push(outro); }
@@ -127,6 +135,7 @@ export function ajusta(j, m, campo) {
     const [x, y] = relacoes(m), r = +m.relacao, vo = m.dianteiro === 'portalv', serve = q => q >= x && q <= y && [5.99, 7.1].includes(q) === vo; if (x <= y && !serve(r)) { m.relacao = PECAS.relacao.filter(q => j.cam || !q.cam).map(q => q.id).filter(serve).sort((p, q) => Math.abs(p - r) - Math.abs(q - r))[0]; foi.push('relacao'); }
     if (m.semieixo === 'se1' && ![m.dianteiro, m.traseiro].some(id => peca('dianteiro', id).hd)) { m.semieixo = 'se0'; foi.push('semieixo'); }
   }
+  { const T = peca('turbo', m.turbo), Q = peca('motor', m.motor); if (campo === 'motor' && T.bi && (Q.comb !== 'd' || Q.cv > T.ar)) { m.turbo = 'tb0'; foi.push('turbo'); } }
   if ((campo === 'turbo' || campo === 'motor') && m.turbo === 'tb0' && m.intercooler === 'ic1' && !peca('motor', m.motor).fab) { m.intercooler = 'ic0'; foi.push('intercooler'); }
   const M = peca('motor', m.motor), zera = (c, v) => { if (m[c] !== v) { m[c] = v; foi.push(c); } };
   if (campo === 'bomba' && m.bomba === 'bo3' && m.escape !== 'es1' && (m.turbo !== 'tb0' || M.fab)) { m.escape = 'es1'; foi.push('escape'); }

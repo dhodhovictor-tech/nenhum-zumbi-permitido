@@ -13,7 +13,9 @@ const escolhe = (l, sorte) => l[Math.min(l.length - 1, sorte() * l.length | 0)];
 // ---- resgate: quem atolou, quanto está preso e quanto paga
 const MEDIDA = Object.fromEntries(JIPES.map(j => { const e = monta(j, montagemOriginal(j)); return [j.id, { massa: Math.round(e.massa), comp: e.comp, larg: e.larg }]; })), PESO = Object.fromEntries(JIPES.map(j => [j.id, MEDIDA[j.id].massa]));
 export const agarra = (t, kg) => kg * G * Math.min(1.45, 0.85 + (t.estrelas || 0) * 0.03); // força (N) para tirar do lugar: atolado até o eixo segura perto do peso do carro, e na trilha pesada bem mais
-export const puxada = e => Math.min(e.guincho.forca * (e.patesca ? 1.9 : 1), e.massa * 19) || 0; // o que o guincho deste jipe faz
+// guincho que puxa um carro atolado: o de trás, se tiver e não for bem mais fraco que o da frente (o cabo sai reto, sem passar por baixo)
+export const doResgate = e => e.guinchoT?.forca && e.guinchoT.forca >= e.guincho.forca * 0.6 ? e.guinchoT : e.guincho;
+export const puxada = e => Math.min(doResgate(e).forca * (e.patesca ? 1.9 : 1), e.massa * 19) || 0; // o que o guincho deste jipe faz
 // 'guincho' tira direto; 'cava' só depois de cavar as rodas; no tranco da cinta um carro tira quem pesa até perto do peso dele
 export const daConta = (t, r, e) => puxada(e) >= r.forca * 1.06 ? 'guincho' : puxada(e) >= r.forca * 0.66 ? 'cava' : e.massa * 11 >= r.forca ? 'cinta' : '';
 export function resgateDe(t, item) {

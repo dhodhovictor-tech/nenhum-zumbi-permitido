@@ -1,7 +1,7 @@
 // Puxar quem está atolado: a cinta entre os dois carros, ou o cabo do guincho passado para trás. Sem tela: só física, para dar para testar fora do navegador.
 //   e = evento 'atolado' ou 'socorro' (e.j = o carro atolado, com física própria); J = o carro do jogador
 //   A lama segura com e.forca (N). Cavar em volta das rodas, dar tranco na cinta e puxar o cabo em pulsos vão soltando (e.solto); forçar errado arrebenta, desarma ou arranca a âncora.
-import { puxada } from './servicos.js';
+import { puxada, doResgate } from './servicos.js';
 const lim = (v, a, b) => Math.min(b, Math.max(a, v)), G = 9.81;
 export const TRANCO = [1.2, 4.2]; // m/s com que a cinta estica: menos não solta nada, mais arrebenta (4 a 15 km/h)
 const CAVA = [0.13, 0.21], PAS = 3; // quanto cada cavada solta, e a primeira com prancha debaixo da roda
@@ -9,6 +9,7 @@ export const LONGE = 6.5; // m que o atolado precisa andar para estar salvo
 const ESQUENTA = { e: 1, h: 0.35, m: 0.2 }; // motor elétrico não aguenta puxar direto
 const ganchos = (e, J) => [J.mundo(0, -0.15, -J.e.comp / 2 - 0.05), e.j.mundo(0, -0.15, e.j.e.comp / 2 + 0.05)];
 export const PERTO = 8.5; // m entre os carros para o cabo ter espaço de trabalhar
+export const perto = e => doResgate(e) === e.guinchoT ? 5 : PERTO; // com guincho atrás sobra cabo solto: dá para parar mais perto
 export const vao = (e, J) => J.p[2] - e.j.p[2] - J.e.comp / 2 - e.j.e.comp / 2;
 export function amarra(e, J, cabo = false) {
   const [A, B] = ganchos(e, J), d = Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]); e.presa = true; e.cabo = cabo; e.L = cabo ? d + 0.05 : Math.max(7, d + 0.15); e.ancora = null; e.talo = e.escorregou = 0; e.frouxa = true;
@@ -24,7 +25,7 @@ export function puxa(e, J, dt, gas = 0) {
   const j = e.j, [A, B] = ganchos(e, J), D = [A[0] - B[0], A[1] - B[1], A[2] - B[2]], d = Math.hypot(...D) || 1, vr = ((J.v[0] - j.v[0]) * D[0] + (J.v[1] - j.v[1]) * D[1] + (J.v[2] - j.v[2]) * D[2]) / d, preso = gruda(e); let F = 0, aviso = ''; e.solto ||= 0; e.calor ||= 0; e.puxoes ||= 0;
   const solta = (k, max) => { const q = Math.min(k, max - e.puxoes); if (q > 0) { e.puxoes += q; e.solto += q; } };
   if (e.cabo) {
-    const g = J.e.guincho, el = g.tipo === 'e', dupla = J.e.patesca, max = puxada(J.e), liga = gas > 0.15 && !e.desarme && (el ? !J.semBat : J.motor); e.liga = liga;
+    const g = doResgate(J.e), el = g.tipo === 'e', dupla = J.e.patesca, max = puxada(J.e), liga = gas > 0.15 && !e.desarme && (el ? !J.semBat : J.motor); e.liga = liga;
     e.L = liga ? Math.max(d - 0.3, Math.min(d, e.L - g.vel * 0.7 * dt * (dupla ? 0.5 : 1))) : Math.min(d, e.L + 0.22 * dt); F = max * lim((d - e.L) / 0.3, 0, 1) * lim((1.4 + vr) / 0.7, 0, 1);
     if (F > e.segura) { if (!e.escorregou) aviso = 'escorrega'; F = e.segura; const n = Math.hypot(D[0], D[2]) || 1, s = 0.3 * dt; e.ancora[0] -= D[0] / n * s; e.ancora[1] -= D[2] / n * s; if ((e.escorregou += s) > 1.6) aviso = 'ancora'; } else if (F < e.segura * 0.6) e.escorregou = Math.max(0, e.escorregou - 0.15 * dt); // aliviou, o estepe assenta de novo
     const f = F / max; if (liga) e.calor += dt * (0.02 + 0.085 * f * f) * ESQUENTA[g.tipo]; else e.calor = Math.max(0, e.calor - 0.07 * dt); if (e.calor >= 1) { e.desarme = true; aviso ||= 'desarme'; } else if (e.calor < 0.45) e.desarme = false;

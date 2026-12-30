@@ -4,7 +4,7 @@
 //   subida    rampa que vai ficando em pé: três tentativas, vale a maior altura
 //   raid      regularidade: em cada ponto escondido perde 1 ponto por segundo atrasado e 2 por segundo adiantado
 // Na carreira cada prova abre por 4 corridas e fecha por outras 4, sempre com duas abertas. Cada categoria corre uma vez por edição.
-import { TRILHAS } from './trilhas.js';
+import { ANDA } from './alonga.js'; import { TRILHAS } from './trilhas.js';
 import { montagemOriginal } from './pecas.js';
 import { deEpoca, antigo } from './antigos.js';
 
@@ -93,7 +93,7 @@ export function segueTentativa(p, q, t) {
 }
 
 // ---- raid: tempo certo em cada ponto da trilha, e onde ficam os pontos escondidos
-export const ANDA = { livre: 6.5, atoleiro: 5.5, rio: 3.2, pedras: 2.4, valeta: 3.4, lateral: 4, troncos: 3, pinguela: 3, ovos: 2.2, gelo: 2.6, concreto: 6, degraus: 2.2, melado: 3.6, lajedo: 3.4, matacoes: 1.8, laje: 2.6, leito: 2.6, banhado: 5.5, cascalho: 4.2, vocoroca: 2.6, calcada: 3.2, tocos: 2.4, cava: 4, facao: 3.6, lamacal: 5, ponte: 2.6, asfalto: 5, costela: 3, areiao: 6, duna: 9, lagoa: 4 };
+export { ANDA };
 export function livroDeBordo(T, cat) { // T = Terreno montado
   const a = T.largada + 3, passo = 2, L = [0]; for (let z = a; z < T.chegada; z += passo) L.push(L.at(-1) + passo / (ANDA[T.trecho(z).t] || 3.5)); const k = (T.def.medalhas[0] * 0.45 + T.def.medalhas[1] * 0.55) * { original: 1.05, preparado: 0.98, monstro: 0.94, caminhao: 1.2, classico: 1.04 }[cat] / L.at(-1);
   const certo = z => { const q = lim((z - a) / passo, 0, L.length - 1), i = Math.min(L.length - 2, q | 0); return k * (L[i] + (L[i + 1] - L[i]) * (q - i)); }, n = lim(Math.round((T.chegada - a) / 55), 5, 9), r = dado(T.def.semente), pcs = Array.from({ length: n }, (_, i) => i === n - 1 ? T.chegada - 0.5 : a + (T.chegada - a) * (i + 0.75 + (r() - 0.5) * 0.4) / n); return { certo, pcs };

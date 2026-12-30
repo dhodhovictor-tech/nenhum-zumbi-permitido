@@ -56,6 +56,7 @@
 // farolMar: farol tombado dentro do mar. lago: represa no fundo do cânion. torreDigital: a torre de Brasília no horizonte. forte: a muralha depois da chegada. trilhos: dormente e trilho velho. seringa: seringueira riscada. lavoura: 'arroz' precisa de aterro. fauna: 'bufalo'.
 // granito: true espalha lajedo e pedra grande pela beira. salinas, farol, dromedarios e pico são enfeites.
 import { PICADAS } from './picadas.js'; // as trilhas fechadas e duras, duas por estado
+import { alonga } from './alonga.js'; // cada trilha é escrita aqui curta e cresce metade a mais lá
 import { LARGAS } from './largas.js'; // as estradas de obra, onde caminhão 8x8 cabe
 export const TRILHAS = [
   {
@@ -122,7 +123,7 @@ export const TRILHAS = [
   },
   {
     uf: 'SC', id: 'cascata', nome: 'Trilha da Cascata', nivel: 'Leve', semente: 19, premio: 2300, km: 26, estrelas: 3,
-    desc: 'Mata fechada, samambaia e três passagens de água. Raiz molhada escorrega: sobe devagar.',
+    desc: 'Mata fechada, samambaia e uma passagem de água atrás da outra. Raiz molhada escorrega: sobe devagar.',
     clima: 'neblina', molhado: 0.2, regos: 0.9, fundoRego: 0.19, curva: 0.65, mata: { araucaria: 0.12, folhosa: 0.58, xaxim: 0.3 }, pocas: 0.9, fundoPoca: 0.09, raizes: 0.8, pedra: 0.6, capim: 0.5,
     lados: [0.44, -0.1], medalhas: [145, 195, 265],
     secoes: [
@@ -327,7 +328,7 @@ export const TRILHAS = [
   },
   {
     uf: 'RN', id: 'galinhos', nome: 'Praia de Galinhos', nivel: 'Leve', semente: 33, premio: 2400, km: 28, estrelas: 3, fim: 'Farol',
-    desc: 'Praia aberta entre o mar e as salinas, até o farol. Três braços de maré para atravessar e areia fofa no meio.',
+    desc: 'Praia aberta entre o mar e as salinas, até o farol. Braços de maré para atravessar e areia fofa no meio.',
     areia: true, praia: true, fofo: 0.45, largura: 6.5, coqueiros: 0.18, eolicas: 9, salinas: 11, farol: true, clima: 'praia', molhado: 0.05, curva: 0.3, lados: [0, 0], medalhas: [95, 125, 170],
     secoes: [
       { t: 'livre', len: 50 }, { t: 'rio', len: 24, fundo: 0.3 }, { t: 'livre', len: 40 }, { t: 'areiao', len: 48, w: 0.8 }, { t: 'livre', len: 30 }, { t: 'rio', len: 30, fundo: 0.42 }, { t: 'livre', len: 40 },
@@ -536,7 +537,7 @@ export const TRILHAS = [
   },
   {
     uf: 'AM', id: 'tupana', nome: 'Ponte do Tupanã', preparo: 2, nivel: 'Pesada', semente: 179, premio: 6800, km: 170, estrelas: 13, fim: 'Balsa',
-    desc: 'Duas pontes que a cheia não perdoa. Se caiu, o desvio é por dentro do igarapé. Tronco no chão e barro amarelo.',
+    desc: 'Pontes que a cheia não perdoa. Se caiu, o desvio é por dentro do igarapé. Tronco no chão e barro amarelo.',
     amazonia: true, troca: { araucaria: 'castanheira', folhosa: 'alta', xaxim: 'acai' }, mata: { araucaria: 0.03, folhosa: 0.8, xaxim: 0.17 }, asfalto: true, plano: true, rodovia: ['BR-319', 'km 170'], torre: true, fauna: ['arara', 'jacare'], raizes: 0.7, pedra: 0, clima: 'amazonia', molhado: 0.34, regos: 0.8, fundoRego: 0.18, curva: 0.4, pocas: 1.8, fundoPoca: 0.16, capim: 0.4, lados: [0.06, -0.04], medalhas: [230, 305, 415],
     secoes: [
       { t: 'livre', len: 34, sobe: 0 }, { t: 'ponte', len: 24, furo: 0.7, desvio: -1, vau: 0.5, lama: 0.2 }, { t: 'livre', len: 30, sobe: 0.5 }, { t: 'atoleiro', len: 32, fundo: 0.56, w: 0.92, larg: 5.8, lado: 0.5 }, { t: 'livre', len: 24, sobe: 0.5 }, { t: 'asfalto', len: 30, buraco: 0.38, falta: 0.5 }, { t: 'livre', len: 22, sobe: -1.5 }, { t: 'rio', len: 26, fundo: 0.78, varia: [0.5, 1.05] }, { t: 'livre', len: 30, sobe: 2 }, { t: 'troncos', len: 14, raio: 0.13 }, { t: 'livre', len: 20, sobe: 0 }, { t: 'atoleiro', len: 28, fundo: 0.74, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 24, sobe: 0.5 }, { t: 'ponte', len: 26, furo: 0.8, desvio: 1, vau: 0.55, lama: 0.24 }, { t: 'livre', len: 30, sobe: 0.5 }, { t: 'ovos', len: 26, fundo: 0.9, sobe: 0 }, { t: 'livre', len: 44, sobe: 0 },
@@ -653,7 +654,7 @@ export const TRILHAS = [
   },
   {
     uf: 'AM', id: 'perdida', nome: 'Estrada Perdida', nivel: 'Só Monstro', monstro: true, semente: 277, premio: 28000, km: 420, estrelas: 30, fim: 'Flutuante',
-    desc: 'O pedaço da BR que a floresta engoliu. Três poços de mais de um metro, igarapé fundo e ninguém para resgatar.',
+    desc: 'O pedaço da BR que a floresta engoliu. Poço atrás de poço de mais de um metro, igarapé fundo e ninguém para resgatar.',
     amazonia: true, troca: { araucaria: 'castanheira', folhosa: 'alta', xaxim: 'acai' }, mata: { araucaria: 0.05, folhosa: 0.75, xaxim: 0.2 }, plano: true, fauna: ['arara', 'preguica'], raizes: 0.8, pedra: 0, solo: 'amarela', clima: 'neblina', molhado: 0.5, regos: 0.7, fundoRego: 0.17, curva: 0.35, pocas: 1.6, fundoPoca: 0.18, capim: 0.4, lados: [0, 0], medalhas: [135, 175, 245],
     secoes: [
       { t: 'livre', len: 34, sobe: 0 }, { t: 'atoleiro', len: 28, fundo: 0.98, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true }, { t: 'livre', len: 26, sobe: 0 }, { t: 'ovos', len: 26, fundo: 0.92, sobe: 0 }, { t: 'livre', len: 22, sobe: 0 }, { t: 'rio', len: 34, fundo: 1.05 }, { t: 'livre', len: 26, sobe: 0 }, { t: 'atoleiro', len: 32, fundo: 1.02, w: 0.9, larg: 18.5, caldeirao: 0.08, clareira: true },
@@ -1124,6 +1125,7 @@ export const TRILHAS = [
   },
 ];
 for (const p of [...PICADAS, ...LARGAS]) TRILHAS.splice(TRILHAS.findLastIndex(t => t.uf === p.uf) + 1, 0, p); // cada uma entra depois das do seu estado
+TRILHAS.forEach(t => alonga(t));
 
 export const NOMES = {
   atoleiro: 'Atoleiro', melado: 'Ladeira de barro', rio: 'Rio', pedras: 'Pedras', valeta: 'Valeta',

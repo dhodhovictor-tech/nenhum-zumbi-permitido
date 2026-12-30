@@ -1,0 +1,9 @@
+// Toda trilha cresce metade, sem obstáculo mais fundo que os que ela já tinha:  node trilha/teste/alonga.mjs
+import { alonga, tempoDe } from '../js/alonga.js'; import { TRILHAS } from '../js/trilhas.js';
+let ruins = 0; const ok = (n, v, x = '') => { if (!v) ruins++; console.log(v ? 'ok   ' : 'FALHA', n, v ? '' : x); }, L = t => t.secoes.reduce((s, q) => s + q.len, 0);
+const curta = { id: 'x', semente: 5, medalhas: [100, 140, 200], secoes: [{ t: 'livre', len: 30, sobe: 2 }, { t: 'atoleiro', len: 20, fundo: 0.5, lado: 1 }, { t: 'livre', len: 26, sobe: 4 }, { t: 'rio', len: 18, fundo: 0.4 }, { t: 'livre', len: 28, sobe: -3 }, { t: 'pedras', len: 22, alt: 0.2, sobe: 1 }, { t: 'livre', len: 24 }, { t: 'valeta', len: 20, fundo: 0.3, sobe: 2 }, { t: 'livre', len: 40 }] };
+const a = alonga(structuredClone(curta)), b = alonga(structuredClone(curta));
+ok('metade a mais', Math.abs(L(a) / L(curta) - 1.5) < 0.01, L(a)); ok('sai sempre igual', JSON.stringify(a) === JSON.stringify(b)); ok('começo e fim no lugar', JSON.stringify(a.secoes.slice(0, 2)) === JSON.stringify(curta.secoes.slice(0, 2)) && JSON.stringify(a.secoes.slice(-3)) === JSON.stringify(curta.secoes.slice(-3)));
+ok('nada mais fundo que o original', a.secoes.every(s => !s.fundo || s.fundo <= Math.max(...curta.secoes.filter(q => q.t === s.t).map(q => q.fundo)))); ok('medalha acompanha o tempo', Math.abs(a.medalhas[0] / 100 - tempoDe(a.secoes) / tempoDe(curta.secoes)) < 0.03, a.medalhas);
+const l = TRILHAS.map(L).sort((x, y) => x - y); ok('nenhuma trilha curta', l[0] >= 450, l[0]); ok('trechos inteiros', TRILHAS.every(t => t.secoes.every(s => s.len > 3 && Number.isInteger(s.len)))); ok('medalhas em ordem', TRILHAS.every(t => t.medalhas[0] < t.medalhas[1] && t.medalhas[1] < t.medalhas[2]));
+console.log('      comprimento: menor', l[0], '| do meio', l[l.length >> 1], '| maior', l.at(-1)); console.log(ruins ? ruins + ' falhas' : 'tudo certo'); process.exitCode = ruins ? 1 : 0;

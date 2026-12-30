@@ -33,7 +33,7 @@ export const porLitro = e => Math.max(3.5, 11 - e.numeros.massa / 500 - e.numero
 const kmReal = km => km > 100 ? 100 + (km - 100) * 0.3 : km; // estradão comprido da Amazônia tem balsa e posto no meio
 export const daTrilha = (t, e) => kmReal(t.km) / (porLitro(e) * 0.75), daLigacao = (km, e) => km / porLitro(e);
 export const patinando = (e, acel, dt) => dt / 60 * (0.25 + 1.5 * acel * (e.numeros.cv / 100) ** 0.8); // por fora do caminho: gás que não virou estrada
-export const preve = (op, e) => { const t = TRILHAS.find(q => q.id === op.t); return { lig: daLigacao(op.km, e), tri: daTrilha(t, e) + 3 * patinando(e, 0.5, 60) }; };
+export const preve = (op, e) => { const t = TRILHAS.find(q => q.id === op.t); return { lig: daLigacao(op.km, e), tri: daTrilha(t, e) + 4.5 * patinando(e, 0.5, 60) }; };
 export const litros = x => x.tanque + x.galoes * GALAO.l;
 // tira do tanque; quando seca, na estrada boa o galão entra sozinho (na trilha quem vira é o jogador)
 export function gasta(x, l, vira) { x.tanque -= l; while (vira && x.tanque < 0 && x.galoes > 0) { x.galoes--; x.tanque += GALAO.l; } const falta = Math.max(0, -x.tanque); x.tanque = Math.max(0, x.tanque); return falta; }

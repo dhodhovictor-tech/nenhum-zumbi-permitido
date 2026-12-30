@@ -187,7 +187,7 @@ export class Mundo {
     const ix = []; for (let i = 0; i < LIN; i++) for (let j = 0; j < m - 1; j++) { const a = i * m + j; ix.push(a, a + m, a + 1, a + 1, a + m, a + m + 1); }
     const indice = new THREE.BufferAttribute(new Uint16Array(ix), 1);
     const pula = s => { const o = []; for (let i = 0; i < LIN; i += s) for (let j = 0; j < m - 1; j++) { const a = i * m + j, b = a + s * m; o.push(a, b, a + 1, a + 1, b, b + 1); } return new THREE.BufferAttribute(new Uint16Array(o), 1); };
-    this.indices = this.leve ? [indice, pula(2), pula(3)] : null;
+    this.indices = [indice, pula(2), pula(3), pula(6)]; this.longes = this.leve ? [45, 85, 170] : [110, 180, 260]; // a partir de quantos metros o chão pula linhas
     for (let i0 = 0; i0 < n - 1; i0 += LIN) {
       const nl = Math.min(LIN, n - 1 - i0) + 1, N = nl * m, g = this.guarda(new THREE.BufferGeometry());
       const p = new Float32Array(N * 3);
@@ -619,7 +619,7 @@ export class Mundo {
     if (this.relva) { const dx = alvo.x - cam.position.x, dz = alvo.z - cam.position.z, l = Math.hypot(dx, dz) || 1; this.relva.anda(alvo.x + dx / l * 3.5, alvo.z + dz / l * 3.5); }
     const L = this.clima.longe + 30; for (const m of this.moitas) m.im.visible = Math.abs(m.z - cam.position.z) < (m.baixo ? Math.min(L, 70) : L);
     for (const m of this.rochas) m.im.visible = Math.abs(m.z - cam.position.z) < (m.miuda ? 45 : L);
-    if (this.indices) for (const q of this.pedacos) if (q.nl === this.LIN + 1) { const d = Math.abs(q.meio - cam.position.z), k = d < 45 ? 0 : d < 85 ? 1 : 2; if (k !== q.nivel) { q.nivel = k; q.g.setIndex(this.indices[k]); } }
+    for (const q of this.pedacos) if (q.nl === this.LIN + 1) { const d = Math.abs(q.meio - cam.position.z), k = this.longes.filter(l => d >= l).length; if (k !== q.nivel) { q.nivel = k; q.g.setIndex(this.indices[k]); } }
     if (this.araras) this.#voa(dt, alvo); this.atualizaChao();
   }
 }

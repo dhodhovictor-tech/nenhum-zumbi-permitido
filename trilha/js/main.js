@@ -48,7 +48,7 @@ const som = new Som(), part = new Particulas();
 
 let escolha = guarda.le('escolha', { trilha: 'rancho', jipe: 'cinquentao' });
 if (!TRILHAS.some(t => t.id === escolha.trilha)) escolha.trilha = 'rancho'; if (!JIPES.some(t => t.id === escolha.jipe)) escolha.jipe = 'cinquentao'; 
-nit.troca(guarda.le('imagem', 'auto')); let recordes = guarda.le('recordes3', {}); // 2: a física mudou, tempo antigo não compara
+nit.troca(guarda.le('imagem', 'auto')); let recordes = guarda.le('recordes4', {}); // 4: as trilhas cresceram metade, tempo antigo não compara
 const oficina = new Oficina(guarda, () => { abreJipe(); posiciona(); desenhaMenu(); if (naOficina()) { estudio.poe(modelo, jipe, esp); verBotoes(); } }, som);
 if (!oficina.jipes.some(j => j.id === escolha.jipe) && oficina.jipes.length) escolha.jipe = oficina.jipes[0].id;
 // ---- galpão da oficina: a câmera vai até a peça aberta
@@ -246,7 +246,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { pau
 function termina() {
   if (viagem) return fimDaPerna(false); if (prova) return fimDaEtapa(); fimDuelo(true); fimDefesa(true);
   estado = 'fim'; const t = corrida.t + corrida.multa, m = medalhaDe(def, t, corrida.resgates, corrida.quebras), ant = recordes[def.id], fr = corrida.carga && !defesa && acerto(esp.frete, corrida.carga.vida, t <= def.medalhas[1]);
-  if (!corrida.assumiu && (!ant || t < ant.t)) { recordes[def.id] = { t, jipe: esp.id, m }; guarda.poe('recordes3', recordes); }
+  if (!corrida.assumiu && (!ant || t < ant.t)) { recordes[def.id] = { t, jipe: esp.id, m }; guarda.poe('recordes4', recordes); }
   if (!defesa && !def.monstro && !corrida.assumiu) { for (const c of categorias(base, esp)) TU.anotaRitmo(oficina.d, c, def, t); oficina.salva(); }
   const d = oficina.d; let abriu = [], conta = null, achou = '';
   if (!d.livre) {
@@ -347,7 +347,7 @@ function fimDaPerna(reb) {
   if (!reb && cenas.achado?.oficina && !corrida.peca) { corrida.multa += 120; jipe.poe(cenas.achado.z - 14); cola(); return fala('Você passou direto pela mecânica! Volta lá e compra a peça. Mais 2 minutos.', 6); }
   if (corrida.peca) viagem.busca.tem = 1; const bs = viagem.busca, mec0 = bs && EX.ehMec(viagem);
   const x = viagem, d = oficina.d, t = corrida.t + corrida.multa, m = reb ? null : medalhaDe(def, t, corrida.resgates, corrida.quebras), soma = corrida.extras.reduce((s, q) => s + q[1], 0), id = def.id, q0 = [...new Set(jipe.quebras)]; if (reb) x.caixa -= REBOQUE; if (!bs) x.caixa += soma;
-  if (!reb) { const a = recordes[id]; if (!a || t < a.t) { recordes[id] = { t, jipe: esp.id, m }; guarda.poe('recordes3', recordes); } if (!d.livre) { if (!d.feitas[id]) x.novas.push(id); d.feitas[id] = (d.feitas[id] || 0) + 1; d.est[id] = Math.max(d.est[id] || 0, estrelasDe(m)); } }
+  if (!reb) { const a = recordes[id]; if (!a || t < a.t) { recordes[id] = { t, jipe: esp.id, m }; guarda.poe('recordes4', recordes); } if (!d.livre) { if (!d.feitas[id]) x.novas.push(id); d.feitas[id] = (d.feitas[id] || 0) + 1; d.est[id] = Math.max(d.est[id] || 0, estrelasDe(m)); } }
   const pg = EX.chega(x, { tempo: t, medalha: m, resgates: corrida.resgates, furos: corrida.furos, rebocado: reb }, jipe.estrago()); guardaExp(x); if (x.acabou) return fechaExp(x);
   som.nota(reb ? [392, 330] : [523, 659, 784]); const N = EX.NOITE[x.onde]; $('fAbriu').textContent = (bs && mec0 ? 'A peça está na caçamba, amarrada. ' : '') + (q0.length ? `Quebrado: ${junta(q0.map(a => a.replace(/^[oa] |[,:].*$/g, '')))}.` : 'O carro chegou inteiro.'); segueV = vaiPouso;
   abreFim(reb ? 'Chegou no reboque' : `${bs ? 'Dia' : 'Etapa'} ${x.etapa} de ${x.n} ${bs ? 'feito' : 'feita'}`, `${reb ? `${def.nome} segurou o ${esp.nome}. ${bs ? 'O' : 'A etapa não paga, e o'} reboque custou ${real(REBOQUE)} do envelope.` : `${def.nome} em ${relogio(t)}${m ? `, medalha de ${m}` : ''}.`} ${N.nome}, com ${N.horas} horas até o sol.`, `<tbody>${[...(bs ? [] : [[reb ? 'Etapa' : 'Esta etapa paga, no fim da viagem', pg], ['O que ganhou ajudando no caminho', soma]]), ['Trator', -LEI.trator * corrida.resgates]].filter((q, i) => !i && !bs || q[1]).map(([a, b]) => `<tr${b < 0 ? ' class="gasto"' : ''}><th scope="row">${a}</th><td>${b < 0 ? '− ' : ''}${real(Math.abs(b))}</td></tr>`).join('')}</tbody><tfoot><tr class="cx"><th scope="row">${x.caixa < 0 ? 'Fiado, desconta no fim' : 'No envelope'}</th><td>${real(Math.abs(Math.round(x.caixa)))}</td></tr></tfoot>`, { vila: 'Entrar na vila', rancho: 'Pedir pouso', mato: 'Montar o acampamento' }[x.onde], 'Guardar e sair');

@@ -17,7 +17,7 @@ export const PROVA = {
 };
 export const CAT = { original: 'Original', preparado: 'Preparado', monstro: 'Monstro', caminhao: 'Caminhão', classico: 'Clássicos' }, DIZCAT = { original: 'peças de fábrica', preparado: 'mexido, com pneu menor que 37"', monstro: 'pneu de 37" ou mais', caminhao: 'todos os caminhões', classico: 'mais de 30 anos, preparo de época e pneu até 33" ou o de fábrica' };
 const JANELA = 4, CICLO = 8, a50 = v => Math.round(v / 50) * 50, lim = (v, a, b) => Math.max(a, Math.min(b, v));
-const dado = s => { let x = (s * 2654435761 ^ 0x9e3779b9) >>> 0; return () => { x = (x + 0x6d2b79f5) >>> 0; let t = Math.imul(x ^ x >>> 15, 1 | x); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+export const dado = s => { let x = (s * 2654435761 ^ 0x9e3779b9) >>> 0; return () => { x = (x + 0x6d2b79f5) >>> 0; let t = Math.imul(x ^ x >>> 15, 1 | x); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 
 // ---- categoria sai do veículo montado: acessório, guincho e cor não tiram ninguém da original
 const LIVRES = ['guincho', 'guinchoT', 'cinta', 'patesca', 'bateria', 'prancha', 'hilift', 'compressor', 'luz', 'teto', 'bagageiro', 'frente', 'rodas', 'parachoque', 'marchas', 'reduzida', 'pressao', 'mola', 'v', 'cor', 'corRoda', 'galao', 'faixa', 'corF', 'quebra', 'faixaP', 'retro', 'volante', 'banco', 'adesivo'];
@@ -30,7 +30,7 @@ export const categorias = (j, esp) => [categoria(j, esp), ...(antigo(j) && deEpo
 const FASE = { trilhao: 0, atoleiro: 2, subida: 4, raid: 6 }; // meio ciclo de diferença entre trilhao e subida, e entre atoleiro e raid
 export function data(tipo, n) { const k = n + CICLO - FASE[tipo] + (tipo === 'atoleiro' ? 4 : tipo === 'raid' ? 4 : 0), f = k % CICLO; return { ed: Math.floor(k / CICLO), aberta: f < JANELA, faltam: f < JANELA ? JANELA - f : CICLO - f }; }
 // que trilhas servem para cada categoria, conforme as estrelas que a pessoa já tem
-const serve = { original: (t, T) => !t.preparo && !t.monstro && !t.areia && t.estrelas <= lim(T, 4, 14), preparado: (t, T) => (t.preparo || 0) < 2 && !t.monstro && t.estrelas <= lim(T, 6, 30), monstro: (t, T) => !t.monstro && t.estrelas >= Math.min(8, T) && t.estrelas <= Math.max(12, T), caminhao: (t, T) => !t.preparo && !t.monstro && !t.areia && (t.fechada || 0) < 0.6 && t.estrelas <= lim(T, 4, 16), classico: (t, T) => (t.preparo || 0) < 1 && !t.monstro && !t.areia && t.estrelas <= lim(T, 4, 18) };
+export const serve = { original: (t, T) => !t.preparo && !t.monstro && !t.areia && t.estrelas <= lim(T, 4, 14), preparado: (t, T) => (t.preparo || 0) < 2 && !t.monstro && t.estrelas <= lim(T, 6, 30), monstro: (t, T) => !t.monstro && t.estrelas >= Math.min(8, T) && t.estrelas <= Math.max(12, T), caminhao: (t, T) => !t.preparo && !t.monstro && !t.areia && (t.fechada || 0) < 0.6 && t.estrelas <= lim(T, 4, 16), classico: (t, T) => (t.preparo || 0) < 1 && !t.monstro && !t.areia && t.estrelas <= lim(T, 4, 18) };
 export const poolDe = (cat, T) => TRILHAS.filter(t => serve[cat](t, T));
 const BASES = TRILHAS.filter(t => !t.areia && !t.canion && !t.paredao && !t.aterro && !t.taipa && !t.concreto && !t.asfalto && !t.amazonia && !t.arenal && !t.varzea && t.clima !== 'noite' && !t.gelo && !t.costao && !t.tepui);
 // uma edição: onde é, quais trilhas e quanto paga, por categoria. Guarda no save para não mudar no meio
@@ -65,7 +65,7 @@ export function arena(tipo, cat, e) {
 }
 
 // ---- adversários: apelido, carro da categoria e quanto anda bem (0 = o melhor)
-const APELIDOS = ['Barriga', 'Tatu', 'Polaco', 'Cabeça', 'Mineiro', 'Ferrugem', 'Pastel', 'Gordo', 'Canela', 'Toco', 'Pardal', 'Bigode', 'Jacaré', 'Carcará', 'Coruja', 'Bagre', 'Graxa', 'Formiga', 'Trovão', 'Sabiá', 'Cascudo', 'Marreta', 'Chimarrão', 'Pinhão', 'Biela', 'Capivara'];
+const APELIDOS = ['Barriga', 'Teco', 'Alemão', 'Cabeça', 'Mineiro', 'Parafuso', 'Pastel', 'Gordo', 'Canela', 'Toco', 'Pardal', 'Bigode', 'Jacaré', 'Gavião', 'Coruja', 'Bagre', 'Graxa', 'Formiga', 'Trovão', 'Sabiá', 'Cascudo', 'Bigorna', 'Chimarrão', 'Pinhão', 'Biela', 'Capivara'];
 const CARROS = { original: ['cinquentao', 'bandeira', 'samuca', 'troller', 'defender', 'jimny', 'f75', 'hilux', 'l200', 'tr4', 'ranger', 'triton', 'javali', 'montez', 'cherokee', 'd20', 'rural', 'bandpic', 'niva', 'rubicon'], preparado: ['troller', 'samuca', 'bandeira', 'defender', 'l200', 'hilux30', 'engesa', 'troller32', 'frontier40', 'carajas', 'cherokee', 'montez', 'f1000', 'rubicon', 'bandpic'], monstro: ['troller', 'bandeira', 'marrua', 'f75', 'engesa', 'c303', 'f250', 'defender', 'troller32', 'gaiola', 'gaiola'], caminhao: ['u406', 'u1300', 'la1113', 'ee15'], classico: ['cinquentao', 'cinquentao', 'f75', 'f75', 'bandeira', 'bandeira', 'samuca', 'engesa', 'javali', 'carajas', 'f1000', 'd20', 'defender', 'c303', 'rural', 'rural', 'bandpic', 'niva', 'baja'] };
 export function rivais(tipo, cat, e, N = 7) {
   const r = dado(e.ed * 31 + PROVAS.indexOf(tipo) * 7 + CATS.indexOf(cat) * 3 + 77), A = APELIDOS.slice(), C = CARROS[cat]; return Array.from({ length: N }, (_, k) => ({ nome: A.splice(r() * A.length | 0, 1)[0], jipe: C[r() * C.length | 0], q: lim((k + r() * 0.9) / N, 0, 1), s: r() * 1e6 | 0 }));
@@ -93,7 +93,7 @@ export function segueTentativa(p, q, t) {
 }
 
 // ---- raid: tempo certo em cada ponto da trilha, e onde ficam os pontos escondidos
-const ANDA = { livre: 6.5, atoleiro: 5.5, rio: 3.2, pedras: 2.4, valeta: 3.4, lateral: 4, troncos: 3, pinguela: 3, ovos: 2.2, gelo: 2.6, concreto: 6, degraus: 2.2, melado: 3.6, lajedo: 3.4, matacoes: 1.8, laje: 2.6, leito: 2.6, banhado: 5.5, cascalho: 4.2, vocoroca: 2.6, calcada: 3.2, tocos: 2.4, cava: 4, facao: 3.6, lamacal: 5, ponte: 2.6, asfalto: 5, costela: 3, areiao: 6, duna: 9, lagoa: 4 };
+export const ANDA = { livre: 6.5, atoleiro: 5.5, rio: 3.2, pedras: 2.4, valeta: 3.4, lateral: 4, troncos: 3, pinguela: 3, ovos: 2.2, gelo: 2.6, concreto: 6, degraus: 2.2, melado: 3.6, lajedo: 3.4, matacoes: 1.8, laje: 2.6, leito: 2.6, banhado: 5.5, cascalho: 4.2, vocoroca: 2.6, calcada: 3.2, tocos: 2.4, cava: 4, facao: 3.6, lamacal: 5, ponte: 2.6, asfalto: 5, costela: 3, areiao: 6, duna: 9, lagoa: 4 };
 export function livroDeBordo(T, cat) { // T = Terreno montado
   const a = T.largada + 3, passo = 2, L = [0]; for (let z = a; z < T.chegada; z += passo) L.push(L.at(-1) + passo / (ANDA[T.trecho(z).t] || 3.5)); const k = (T.def.medalhas[0] * 0.45 + T.def.medalhas[1] * 0.55) * { original: 1.05, preparado: 0.98, monstro: 0.94, caminhao: 1.2, classico: 1.04 }[cat] / L.at(-1);
   const certo = z => { const q = lim((z - a) / passo, 0, L.length - 1), i = Math.min(L.length - 2, q | 0); return k * (L[i] + (L[i + 1] - L[i]) * (q - i)); }, n = lim(Math.round((T.chegada - a) / 55), 5, 9), r = dado(T.def.semente), pcs = Array.from({ length: n }, (_, i) => i === n - 1 ? T.chegada - 0.5 : a + (T.chegada - a) * (i + 0.75 + (r() - 0.5) * 0.4) / n); return { certo, pcs };

@@ -8,6 +8,19 @@ import { Garagem } from './garagem.js';
 import { ANO, ETAPAS, custoEtapa, coresDe, FAIXAS, CORES_FAIXA, VISTORIA, valePlaca } from './antigos.js';
 const $ = i => document.getElementById(i), nf = (v, d = 0) => v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }), real = v => 'R$ ' + nf(v);
 export const NOTAS = q => ['Barro', 'pedra', 'areia', 'asfalto', 'contra furo', 'inércia'].map((n, i) => `${n} ${q.notas[i]}`).join(', ');
+// altura do pneu em polegadas cheias, como se fala na trilha: 265/75 R16 é um "32" e o 38,5 fica com os 38. Os de fábrica têm a medida na descrição
+export const alturaDe = p => Math.ceil(p.d - 0.5), nomePneu = p => p.medida ? MODELOS.find(q => q.id === p.mod).nome : p.nome;
+const medidaDe = p => p.medida || (p.mod === 'fabrica' && p.info.match(/^[\dx,./-]+( R[\d.]+)?/)?.[0]) || p.nome;
+export function dadoPneu(p) { const q = MODELOS.find(q => q.id === p.mod), n = v => v.toLocaleString('pt-BR', { maximumFractionDigits: 1 }); return `${(TIPOS.find(t => t[0] === p.tipo) || TIPOS.at(-1))[1]}. ${q ? q.info + '. ' : ''}${n(p.d)}" de altura por ${nf(p.larg * 100)} cm de largura, ${n(p.massa)} kg cada${q?.notas ? '. ' + NOTAS(q) : ''}`; }
+// pneus, na loja e na oficina: primeiro as alturas, e ao tocar numa vêm todos os pneus dela, separados pela medida exata. usa = o que está no carro, cabe = diz se um pneu serve (nulo quando não há carro)
+export function pneusPorMedida(ps, med, nome, usa, cabe, item) {
+  if (!med) {
+    const g = {}; for (const p of ps) (g[alturaDe(p)] ||= []).push(p);
+    return `<p class="nota">Escolha a medida.${cabe ? ` As mais claras cabem no ${nome} do jeito que ele está.` : ''}</p><div class="alturas">${Object.keys(g).map(Number).sort((a, b) => a - b).map(a => { const l = g[a]; return `<button data-med="${a}"${!cabe || l.some(cabe) ? ' class="da"' : ''}><b>${a}"</b><span>${usa && alturaDe(usa) === a ? 'no carro' : l.length + (l.length > 1 ? ' pneus' : ' pneu')}</span></button>`; }).join('')}</div>`;
+  }
+  const g = new Map(); for (const p of ps.filter(p => alturaDe(p) === med).sort((a, b) => a.d - b.d || a.larg - b.larg || a.preco - b.preco)) { const m = medidaDe(p); if (!g.has(m)) g.set(m, []); g.get(m).push(p); }
+  return `<button class="outra" data-med="0"><b>Pneus de ${med}"</b><i>Ver outra medida</i></button>` + [...g].map(([m, q]) => `<h4>${m}</h4>` + q.map(item).join('')).join('');
+}
 export const PRATELEIRA = { eixo: 'Eixo', bloqueio: 'Bloqueio', guincho: 'Guincho' }, nomeDe = l => PRATELEIRA[l] || NOME[l];
 const NOME = Object.fromEntries(GRUPOS.flatMap(g => g.campos.map(c => [c[0], c[1]])));
 const KIT = LEI.kit; // engrenagem sob medida na carreira
@@ -16,7 +29,7 @@ const RODAS = [['#d9d0b4', 'creme'], ['#f0eee6', 'branca'], ['#1c1c1a', 'preta']
 export class Oficina extends Garagem {
   // guarda: {le, poe}; aoMudar(): remonta o jipe na cena
   constructor(guarda, aoMudar, som) {
-    super(guarda); this.aoMudar = aoMudar; this.som = som; this.grupo = 'Galpão'; this.aberto = null;
+    super(guarda); this.aoMudar = aoMudar; this.som = som; this.grupo = 'Galpão'; this.aberto = null; this.med = 0;
     $('oficina').addEventListener('click', e => { const b = e.target.closest('button'); if (b) this.clique(b); });
     $('oficina').addEventListener('input', e => this.regula(e.target)); $('oficina').addEventListener('change', e => { if (e.target.type === 'range') { this.salva(); this.aoMudar(); } });
   }
@@ -31,8 +44,8 @@ export class Oficina extends Garagem {
   clique(b) {
     const d = b.dataset;
     if (d.g) { this.grupo = d.g; this.aberto = null; this.desenha(); $('ofCorpo').scrollTop = 0; document.querySelector(`#ofAbas [data-g="${d.g}"]`)?.focus({ preventScroll: true }); return; }
-    if (d.mod) { this.mod = this.mod === d.mod ? null : d.mod; this.desenha(); document.querySelector(`#ofCorpo [data-mod="${d.mod}"]`)?.focus({ preventScroll: true }); return; }
-    if (d.campo && !d.p) { this.mod = d.campo === 'pneu' ? peca('pneu', this.montagem().pneu).mod : null; this.aberto = this.aberto === d.campo ? null : d.campo; this.desenha(); if (this.aberto) this.aoVer?.(d.campo); document.querySelector(`#ofCorpo [data-campo="${d.campo}"]:not([data-p])`)?.focus({ preventScroll: true }); return; }
+    if (d.med) { this.med = +d.med; this.desenha(); const v = document.querySelector('#ofCorpo .outra') || document.querySelector('#ofCorpo [data-med]'); v?.focus({ preventScroll: true }); v?.closest('.campo').scrollIntoView({ block: 'start' }); return; }
+    if (d.campo && !d.p) { this.med = 0; this.aberto = this.aberto === d.campo ? null : d.campo; this.desenha(); if (this.aberto) this.aoVer?.(d.campo); document.querySelector(`#ofCorpo [data-campo="${d.campo}"]:not([data-p])`)?.focus({ preventScroll: true }); return; }
     if (d.p) {
       const c = d.campo, id = c === 'relacao' ? +d.p : d.p, p = peca(c, id); if (this.montagem()[c] === id) return;
       if (!this.anda(this.j)) return this.recado('Este ainda é achado de rancho: primeiro faça o motor, na aba Antigo.', 6000);
@@ -53,7 +66,7 @@ export class Oficina extends Garagem {
     if (d.a === 'vistoria') { if (this.vistoria(this.j)) { this.som.x && this.som.nota([523, 659, 784, 1047]); this.aoMudar(); this.desenha(); this.recado(`Aprovado! O ${this.j.nome} agora roda de placa preta.`, 6000); } return; }
     if (d.loja) { this.aoLoja?.(d.loja); return; }
     if (d.jipe) { this.vendendo = null; const j = JIPES.find(q => q.id === d.jipe); if (j !== this.j) this.aoTrocar(j); this.desenha(); document.querySelector(`#ofCorpo [data-jipe="${d.jipe}"]`)?.focus({ preventScroll: true }); return; }
-    if (d.monta) { const q = this.abreChave(d.monta), cs = GRUPOS.flatMap(g => g.campos.map(c => [g.nome, c[0]])).filter(c => nomeLista(c[1]) === q.l && (!q.p.so || q.p.so === c[1])), c = cs.find(c => this.plano(this.j, c[1], q.id).n < 2) || cs[0]; this.grupo = c[0]; this.aberto = c[1]; this.desenha(); this.aoVer?.(c[1]); document.querySelector(`#ofCorpo [data-p="${q.id}"]`)?.scrollIntoView({ block: 'center' }); return; }
+    if (d.monta) { const q = this.abreChave(d.monta), cs = GRUPOS.flatMap(g => g.campos.map(c => [g.nome, c[0]])).filter(c => nomeLista(c[1]) === q.l && (!q.p.so || q.p.so === c[1])), c = cs.find(c => this.plano(this.j, c[1], q.id).n < 2) || cs[0]; this.grupo = c[0]; this.aberto = c[1]; this.med = q.l === 'pneu' ? alturaDe(q.p) : 0; this.desenha(); this.aoVer?.(c[1]); document.querySelector(`#ofCorpo [data-p="${q.id}"]`)?.scrollIntoView({ block: 'center' }); return; }
     if (d.vende) { const q = this.abreChave(d.vende), v = this.vendePeca(d.vende); if (v) { this.desenha(); this.recado(`Vendeu ${q.p.nome} por ${real(v)}.`); } return; }
     if (d.a === 'vendeJipe') { if (this.vendendo !== this.j.id) { this.vendendo = this.j.id; this.desenha(); return; } this.vendendo = null; const n = this.j.nome, v = this.vendeJipe(this.j); this.aoTrocar(this.jipes[0]); this.desenha(); this.recado(`Vendeu o ${n} por ${real(v)}.`); return; }
     if (d.a === 'original') { if (!this.anda(this.j)) return this.recado('Primeiro o motor, na aba Antigo.'); const f = this.volta(this.j); if (f.length) return this.recado(`Não dá para voltar tudo: ${f.map(q => q.p.nome).join(', ')} não está no galpão.`, 7000); this.aoMudar(); this.desenha(); this.recado('Voltou tudo para o original de fábrica.'); }
@@ -103,11 +116,13 @@ export class Oficina extends Garagem {
         const p = vista(campo, q, m.motor, peca('cambio', m.cambio).auto);
         const x = this.plano(this.j, campo, p.id), usa = p.id === m[campo], orig = this.original()[campo] === p.id, nao = x.n === 2 && !usa, k = this.chave(campo, p.id), n = this.d.galpao[k] || 0, fora = !L && !usa && !n && this.preco(campo, p.id) ? this.quemUsa(k).find(u => u.j !== this.j) : null, outras = !L && !nao && !usa ? x.faltam.filter(q => q.k !== k || (n && q.n)) : [];
         const nota = nao ? `<em class="nao">Não cabe. ${x.t}</em>` : x.n === 1 && !usa ? `<em class="ad">Com adaptação: ${x.itens.map(a => a.t).join('; ')}.</em>` : '', junto = !nao && !usa && x.foi.length ? `<em class="ad">Vai junto: ${x.foi.map(c => vista(c, peca(c, x.m[c]), x.m.motor, peca('cambio', x.m.cambio).auto).nome).join(', ')}.</em>` : '', falta = outras.length ? `<em class="nao">Falta no galpão: ${outras.map(q => q.p.nome).join(', ')}.</em>` : '';
-        return [nao, `<button data-campo="${campo}" data-p="${p.id}" aria-pressed="${usa}"${nao ? ' aria-disabled="true"' : ''}><b>${L || campo !== 'pneu' ? p.medida || p.nome : p.nome}</b><span>${this.dado(campo, p)}</span>${nota}${junto}${falta}<i>${usa ? 'Montado' : nao ? 'Não cabe' : fora ? 'No ' + fora.j.nome : x.custo ? 'Adaptar ' + real(x.custo) : 'Montar'}${n > 1 ? `, tem ${n}` : ''}${orig ? ', original' : ''}</i></button>`];
+        return [nao, `<button data-campo="${campo}" data-p="${p.id}" aria-pressed="${usa}"${nao ? ' aria-disabled="true"' : ''}><b>${campo === 'pneu' && muitos ? nomePneu(p) : p.nome}</b><span>${campo === 'pneu' && muitos ? dadoPneu(p) : this.dado(campo, p)}</span>${nota}${junto}${falta}<i>${usa ? 'Montado' : nao ? 'Não cabe' : fora ? 'No ' + fora.j.nome : x.custo ? 'Adaptar ' + real(x.custo) : 'Montar'}${n > 1 ? `, tem ${n}` : ''}${orig ? ', original' : ''}</i></button>`];
       };
       // na carreira só aparece o que é seu: na prateleira, neste jipe ou em outro
       const meu = p => L || p.id === m[campo] || !this.preco(campo, p.id) || this.d.galpao[this.chave(campo, p.id)] || this.quemUsa(this.chave(campo, p.id)).length;
-      const li = ab && !(L && campo === 'pneu') ? listaDe(campo).filter(p => (!p.so || p.so === campo) && (!p.tras || this.j.tras) && meu(p)).map(linha) : [], lista = !ab ? '' : L && campo === 'pneu' ? this.pneus(m, linha) : `<div class="lista">${li.filter(q => !q[0]).map(q => q[1]).join('')}${li.filter(q => q[0]).map(q => q[1]).join('')}${L ? '' : `<button class="ir" data-loja="${nomeLista(campo)}">Ver ${nomeDe(nomeLista(campo)).toLowerCase()} na loja</button>`}</div>`;
+      const ps = ab ? listaDe(campo).filter(p => (!p.so || p.so === campo) && (!p.tras || this.j.tras) && meu(p)) : [], muitos = campo === 'pneu' && ps.length > 8, li = muitos ? [] : ps.map(linha);
+      const itens = muitos ? pneusPorMedida(ps, this.med, this.j.nome, peca('pneu', m.pneu), p => p.id === m.pneu || this.plano(this.j, 'pneu', p.id).n < 2, p => linha(p)[1]) : li.filter(q => !q[0]).map(q => q[1]).join('') + li.filter(q => q[0]).map(q => q[1]).join('');
+      const lista = ab ? `<div class="lista">${itens}${L ? '' : `<button class="ir" data-loja="${nomeLista(campo)}">Ver ${nomeDe(nomeLista(campo)).toLowerCase()} na loja</button>`}</div>` : '';
       return `<div class="campo"><button class="cab" data-campo="${campo}" aria-expanded="${ab}"><span>${nome}</span><b>${at.nome}</b></button>${av[campo] ? `<p class="aviso">${av[campo]}</p>` : ''}${lista}</div>`;
     }).join('');
     let extra = ''; const kit = this.d.livre || this.d.tem[this.j.id]?.kit;
@@ -116,14 +131,6 @@ export class Oficina extends Garagem {
     if (g.nome === 'Rodas e suspensão') extra = `<h3>Regulagem</h3>` + this.barra('mola', 'Dureza da mola', m.mola, 0.75, 1.35, 0.05, e);
     if (g.nome === 'Diferencial' && av.eixo) extra = `<p class="aviso">${av.eixo}</p>`;
     return linhas + extra;
-  }
-  // pneus: por tipo, depois marca e modelo, e só então as medidas
-  pneus(m, linha) {
-    const usa = peca('pneu', m.pneu), nota = NOTAS;
-    return '<div class="lista">' + TIPOS.map(([tipo, nome]) => `<h4>${nome}</h4>` + (tipo === 'fabrica' ? [{ id: 'fabrica', nome: 'Medidas originais', info: 'Os pneus que vieram de fábrica' }] : MODELOS.filter(q => q.tipo === tipo)).map(q => {
-      const ps = listaDe('pneu').filter(p => p.mod === q.id), ab = this.mod === q.id, li = ab ? ps.map(linha) : [], cabe = ps.some(p => p.id === m.pneu || this.plano(this.j, 'pneu', p.id).n < 2);
-      return `<button class="mod" data-mod="${q.id}" aria-expanded="${ab}"><b>${q.nome}</b><span>${q.info}${q.barro ? '. ' + nota(q) : ''}</span><i>${usa.mod === q.id ? 'Montado' : cabe ? ps.length + (ps.length > 1 ? ' medidas' : ' medida') : 'Não cabe agora'}</i></button>` + (ab ? `<div class="medidas">${li.map(x => x[1]).join('')}</div>` : '');
-    }).join('')).join('') + '</div>';
   }
   dado(c, p) {
     const ap = 'ok' in p || !['motor', 'cambio', 'caixa'].includes(c) ? '' : ', aproximado';

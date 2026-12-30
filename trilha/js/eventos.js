@@ -1,6 +1,7 @@
 // Eventos de trilha: o que pode acontecer em cada lugar, sorteado a cada largada. Sem tela: só regras, para dar para testar fora do navegador.
 //   árvore caída (ou gigante, na Amazônia), barreira (deslizamento), porteira fechada, bicho na pista, areia nova na estrada, queimada, alguém atolado pedindo ajuda, chuvarada, cerração e vento de lado
 //   estes saem do desenho da trilha, sem precisar estar em LUGAR: caminhão atravessado, enchente no rio, bifurcação sem GPS, pedra rolando do barranco e noite caindo
+import { aplica } from './estrada.js';
 export const LUGAR = {
   rancho: 'porteira boi atolado chuvarada', nono: 'porteira boi arvore atolado chuvarada', cascata: 'arvore barreira atolado chuvarada', rio: 'arvore barreira atolado chuvarada', pedreira: 'arvore barreira atolado cerracao', serra: 'arvore barreira atolado cerracao', banhado: 'arvore atolado cerracao',
   corvo: 'boi barreira atolado cerracao', rastro: 'arvore atolado vento', rocinha: 'arvore barreira atolado',
@@ -53,7 +54,7 @@ export const AJUDA = 90, SOCORRO = 210; // só para quem para e puxa o outro
 
 // devolve [{ t, z, l, bicho? }], cada um num trecho livre diferente, em ordem
 export function sorteia(def, { sorte = Math.random, calouro = false, forca = null, chamado = null, achado = null } = {}) {
-  const pode = [...(LUGAR[def.id] || '').split(' ').filter(Boolean), ...doDesenho(def)], PRE = def.areia ? 130 : 24; let z = PRE; const vagas = [];
+  const pode = [...(LUGAR[def.id] || '').split(' ').filter(t => t && !(def.estrada?.hoje && (t === 'chuvarada' || t === 'queimada' || t === 'cerracao'))), ...doDesenho(def)], PRE = def.areia ? 130 : 24; let z = PRE; const vagas = [];
   for (const s of def.secoes) { if (s.t === 'livre' && s.len >= 18 && !s.curvas && !s.corte && Math.abs(s.sobe || 0) < s.len * 0.2 && z > PRE + 10) vagas.push([z, s.len, s]); z += s.len; } vagas.pop(); // a última é a chegada
   if (achado) { const k = vagas.findIndex(v => achado.z >= v[0] && achado.z <= v[0] + v[1]); if (k >= 0) vagas.splice(k, 1); }
   let quais = forca || (calouro ? pode.filter(t => t === 'porteira') : null);
@@ -75,6 +76,7 @@ export function sorteia(def, { sorte = Math.random, calouro = false, forca = nul
 }
 // a trilha do dia: mesma trilha, com os eventos dentro e a meta ajustada
 // Igarapé (rio com varia: [de, até]) amanhece com outra fundura e outro lado raso; ponte com desvio pode ter caído na cheia.
-export const doRio = (def, { sorte = Math.random, forca = null } = {}) => def.secoes.map(s => s.varia ? { ...s, fundo: +(s.varia[0] + sorte() * (s.varia[1] - s.varia[0])).toFixed(2), raso: sorte() < 0.5 ? -1 : 1 } : s.desvio ? { ...s, caida: forca ? forca.includes('caida') : sorte() < 0.4 } : s);
-export const doDia = (def, op = {}) => { const eventos = sorteia(def, { ...op, forca: op.forca && op.forca.filter(t => t !== 'caida') }), secoes = doRio(def, op), f = eventos.reduce((s, e) => s + (FOLGA[e.t] || 0), 0) + secoes.reduce((s, q) => s + (q.caida ? 8 : q.varia ? 5 : 0), 0); return { ...def, secoes, eventos, medalhas: def.medalhas.map(m => m + f) }; };
+export const doRio = (def, { sorte = Math.random, forca = null } = {}) => def.secoes.map(s => s.varia ? { ...s, fundo: +(s.varia[0] + ((def.cheia || 0) * 0.45 + (1 - (def.cheia || 0) * 0.45) * sorte()) * (s.varia[1] - s.varia[0])).toFixed(2), raso: sorte() < 0.5 ? -1 : 1 } : s.desvio ? { ...s, caida: forca ? forca.includes('caida') : def.ponteCaida ?? sorte() < 0.4 } : s);
+// op.estrada = como a trilha amanheceu (estrada.js); sem isso vale o desenho original
+export const doDia = (def0, op = {}) => { const def = aplica(def0, op.estrada), eventos = sorteia(def, { ...op, forca: op.forca && op.forca.filter(t => t !== 'caida') }), secoes = doRio(def, op), f = eventos.reduce((s, e) => s + (FOLGA[e.t] || 0), 0) + secoes.reduce((s, q) => s + (q.caida ? 8 : q.varia ? 5 : 0), 0); return { ...def, secoes, eventos, medalhas: def.medalhas.map(m => m + f) }; };
 export const recompensa = def => Math.max(150, Math.round(def.premio * 0.2 / 50) * 50);

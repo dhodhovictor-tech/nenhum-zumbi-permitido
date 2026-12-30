@@ -1,7 +1,7 @@
 {
   "name": "Ricochete",
   "short_name": "Ricochete",
-  "description": "Tiro ao alvo com física: campanha, puzzles, duelos e 29 armas.",
+  "description": "Tiro ao alvo com física: campanha, puzzles, duelos e 39 armas.",
   "lang": "pt-BR",
   "id": "./?app=ricochete",
   "start_url": "./jogo.html",

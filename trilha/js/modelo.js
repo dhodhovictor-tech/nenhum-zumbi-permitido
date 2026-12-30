@@ -18,6 +18,7 @@ const LATARIA = { ...CARROCERIAS, ...PICAPES, ...CAMINHOES, ...GIGANTES, ...PESA
 import { peca } from './pecas.js';
 import { CargaVista } from './cargas.js';
 import { guincho, CABO, APOIO } from './guinchos.js';
+import { achaCapo } from './cofre.js';
 
 const V3 = p => new THREE.Vector3(...p);
 const COMUV = new Set(['decal', 'lente', 'assento']);
@@ -115,7 +116,7 @@ export class ModeloJipe {
       pele: mt({ color: '#b98460', roughness: 0.75 }, null), xadrez: mt({ color: '#a63a24', roughness: 0.95 }, null), jeans: mt({ color: '#3b4d63', roughness: 0.95 }, null), verde: mt({ color: '#33583a', roughness: 0.92 }, null), palha: mt({ color: '#cfae6c', roughness: 0.95 }, null),
     };
     this.mKit = mt({ vertexColors: true, roughness: 0.5, metalness: 0.5 }, this.suj, THREE.MeshStandardMaterial, { kit: 1 });
-    const P = this.P = {}; for (const k in M) P[k] = []; this.alvo = null;
+    M.cofre = M.radiador; const P = this.P = {}; for (const k in M) P[k] = []; this.alvo = null;
     this.cg = cg; const cgm = cg - e.dy, mt0 = e.m, cx = this.caixa.bind(this), tb = this.tubo.bind(this);
     const y0 = e.livre - e.dy + 0.02, ez = e.entre / 2, R = e.r0, ya = R;
     const A = this.A = LATARIA[e.carroceria || 'willys'](this, e), { hx, cint, zt, F, yb, zp, yt, zs, lb, zg } = A, zc = A.zc ?? zt,  longo = A.teto === 'rigido';
@@ -126,7 +127,7 @@ export class ModeloJipe {
     const rack = tetoT === 'rigido' && mt0.bagageiro !== 'ba0';
 
     // cofre do motor e caixas de roda por dentro
-    if (!A.gaiola) { { const t = A.cofre || cint - 0.06; cx('radiador', 0.84, t - A.piso, zg - zp - 0.14, 0, (t + A.piso) / 2, (zg + zp) / 2 - 0.02, 0.02); } cx('radiador', hx * 2 - (A.moderna ? 0.5 : 0.08), cint - A.piso - 0.08, 0.02, 0, (cint + A.piso) / 2, zp + 0.06, 0);
+    if (!A.gaiola) { { const t = A.cofre || cint - 0.06; cx('cofre', 0.84, t - A.piso, zg - zp - 0.14, 0, (t + A.piso) / 2, (zg + zp) / 2 - 0.02, 0.02); } cx('radiador', hx * 2 - (A.moderna ? 0.5 : 0.08), cint - A.piso - 0.08, 0.02, 0, (cint + A.piso) / 2, zp + 0.06, 0);
     if (!A.cam && !A.ifsT) this.par(() => { const g = new THREE.CylinderGeometry(A.arco + 0.01, A.arco + 0.01, 0.26, 18, 1, true, Math.PI * 0.07, Math.PI * 0.86); g.rotateZ(Math.PI / 2); g.translate(hx - 0.17, ya + 0.0, -ez); this.bota('preto', g); });
     cx('plastico', hx * 2 - 0.06, 0.03, zp - zc - 0.04, 0, A.piso + 0.015, (zp + zc) / 2, 0); for (let i = 0; i < 9; i++) cx('plastico', hx * 1.1, 0.012, 0.03, 0, A.piso + 0.033, zc + 0.15 + i * 0.09, 0.004); }
 
@@ -180,7 +181,9 @@ export class ModeloJipe {
     for (const x of [xb - 0.1, xb, xb + 0.1]) cx('ferro', 0.05, 0.06, 0.012, x, A.piso + 0.14, zp - 0.04, 0.004);
     if (novoBanco) { P.assento.push(...P.couro.filter(g => { g.computeBoundingBox(); return g.boundingBox.max.z < zp; })); P.couro = P.couro.filter(g => !P.assento.includes(g)); P.assento = P.assento.map(cose); }
     if (mt0.adesivo === 'ad1') this.#colados(A);
-    for (const k in P) if (P[k].length) { const g = this.#junta(P[k], COMUV.has(k)); g.translate(0, -cgm, 0); const m = new THREE.Mesh(g, M[k]); m.castShadow = m.userData.ao = !/^(vidro[FPVA]?|decal|lente)$/.test(k); m.receiveShadow = true; if (/^vidro[FPVA]?$/.test(k)) m.renderOrder = 3; this.corpo.add(m); P[k] = []; }
+    // o que é da tampa do motor fica anotado, para a oficina poder abrir
+    const tampa = this.tampa = achaCapo(P, A, e); this.tampas = [];
+    for (const k in P) if (P[k].length) { const faixas = []; if (tampa) { let i = 0; for (const x of P[k]) { const n = x.index ? x.index.count : x.attributes.position.count; if (tampa.G.has(x)) faixas.push([i, i + n, k === 'lata']); i += n; } } const g = this.#junta(P[k], COMUV.has(k)); g.translate(0, -cgm, 0); const m = new THREE.Mesh(g, M[k]); m.castShadow = m.userData.ao = !/^(vidro[FPVA]?|decal|lente)$/.test(k); m.receiveShadow = true; if (/^vidro[FPVA]?$/.test(k)) m.renderOrder = 3; this.corpo.add(m); P[k] = []; if (faixas.length) this.tampas.push({ m, faixas }); if (k === 'cofre') this.caixaMotor = m; } if (tampa) tampa.G = null;
     // o Zequinha é separado para se segurar no balanço
     this.zeca = new THREE.Group(); this.zeca.position.set(-xb, ys + 0.34 - cgm, zp - 0.66); this.corpo.add(this.zeca); this.#gente(0, 0, 0, 'verde', 'palha', false); this.#fecha(this.zeca);
     this.piloto = new THREE.Group(); this.piloto.position.set(xb, ys + 0.34 - cgm, zp - 0.66); this.corpo.add(this.piloto); this.#gente(0, 0, 0, 'xadrez', 'verde', true); this.#fecha(this.piloto);

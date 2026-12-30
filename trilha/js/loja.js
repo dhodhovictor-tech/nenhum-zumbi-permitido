@@ -25,7 +25,7 @@ export class Loja {
   mostra() {
     if (this.ala === 'jipes') { const j = JIPES.find(q => q.id === this.jipe); if (j) this.prova(j, this.of.meu(j) ? this.of.montagem(j) : this.of.original(j), null); else this.prova(this.j, this.of.montagem(this.j), null); return; }
     if (!this.item) return this.prova(this.j, this.of.montagem(this.j), this.lista && camposDe(this.lista)[0]);
-    const q = this.of.abreChave(this.item), a = this.of.meu(this.j) && this.serve(this.j, q); this.prova(this.j, a && a.x.n < 2 ? a.x.m : this.of.montagem(this.j), a && a.x.n < 2 ? a.c : null);
+    const q = this.of.abreChave(this.item), a = this.of.meu(this.j) && this.serve(this.j, q); const cabe = a && a.x.n < 2; this.prova(this.j, cabe ? a.x.m : this.of.montagem(this.j), cabe ? a.c : q.l === 'motor' ? 'motor' : null, cabe || q.l !== 'motor' ? null : q.id); // motor que não cabe neste carro aparece no cavalete do mesmo jeito
   }
   // melhor lugar para a peça neste jipe
   serve(j, q) {

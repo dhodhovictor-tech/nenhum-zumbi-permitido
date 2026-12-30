@@ -141,6 +141,7 @@ export class ModeloJipe {
     if (e.guincho.forca) { // parafusado em cima do para-choque; o básico cabe escondido atrás do original
       const pc = mt0.parachoque, fino = pc === 'pc0' || pc === 'pc3', oc = fino && mt0.guincho === 'gu1' && !A.cam, G = guincho(mt0.guincho, oc), [sb, av] = !oc && fino && APOIO[e.carroceria] || [0, 0], y = oc ? yb - 0.09 : yb + (pc === 'pc1' ? 0.137 : pc === 'pc2' ? 0.18 : 0.08 + sb) + G.base, z = F + (oc ? 0.03 : pc === 'pc2' ? -0.04 : av - 0.05);
       if (!oc) cx('ferro', 0.6, 0.012, 0.2, 0, y - G.base, z, 0.004); if (av) this.par(() => cx('ferro', 0.02, 0.07, 0.16, 0.2, y - G.base - 0.035, z - 0.02, 0.004)); this.gancha = [G.corpo, G.ponta].map(g => { g.translate(0, y - cgm, z); this.lixo.push(g); const m = new THREE.Mesh(g, this.mKit); m.castShadow = m.receiveShadow = m.userData.ao = true; this.corpo.add(m); return m; }); this.ganchoY = y - cgm; this.ganchoZ = z + G.boca;
+      if (!oc) { const p = G.corpo.attributes.position; let m = F - ({ daily: 0.4, javali: 0.36, montez: 0.38 }[e.carroceria] || 0.3); for (let i = 0; i < p.count; i++) if (Math.abs(p.getX(i)) < 0.45 && Math.abs(p.getY(i) + cgm - yb - 0.24) < 0.11) m = Math.min(m, p.getZ(i) - 0.045); this.icZ = m; } // com guincho na frente o intercooler vai para trás da grade, atrás do tambor
     }
 
     // guincho de trás: para-choque de chapa com uma bandeja no meio, encostado no que a carroceria tiver de mais para trás

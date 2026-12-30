@@ -97,7 +97,7 @@ export const PECAS = {
   ],
   intercooler: [
     { id: 'ic0', nome: 'Sem intercooler', info: 'Só faz falta com turbo', preco: 0 },
-    { id: 'ic1', nome: 'Intercooler frontal', info: 'Turbo rende 12% mais e esquenta menos', massa: 9, preco: 2600 },
+    { id: 'ic1', nome: 'Intercooler frontal', info: 'Turbo rende 12% mais e esquenta menos. Com guincho na frente, fica atrás da grade', massa: 9, preco: 2600 },
   ],
   bicos: [
     { id: 'bc0', nome: 'Bicos originais', info: 'Combustível para 15% além do original', vaz: 1.15, preco: 0 },

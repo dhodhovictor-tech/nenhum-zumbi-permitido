@@ -6,7 +6,7 @@ import { monta, montagemOriginal } from '../js/pecas.js';
 import { Terreno } from '../js/terreno.js';
 import { Jipe } from '../js/fisica.js';
 
-export function pilota(def, esp, { marcha = 'baixa', murcho = true, guincho = true, embalo = 1, log = false, umavez = false, trator = 0 } = {}) { // trator: quantos resgates valem, e o trator devolve para antes do obstáculo
+export function pilota(def, esp, { marcha = 'baixa', murcho = true, guincho = true, embalo = 1, log = false, umavez = false, trator = 0, marca = null } = {}) { // trator: quantos resgates valem, e o trator devolve para antes do obstáculo
   const emb0 = embalo;
   const t = new Terreno(def), j = new Jipe(esp, t); j.poe(t.largada - 6);
   for (let k = 0; k < 200; k++) j.anda(1 / 60, { gas: 0, re: 0, vira: 0 });
@@ -22,6 +22,7 @@ export function pilota(def, esp, { marcha = 'baixa', murcho = true, guincho = tr
     // cotovelo apertado para caminhão: ré com o volante ao contrário e tenta de novo
     if (esp.cam && cot && preso > 1.2 && !re && manobras < 24) { re = 2.6; manobras++; } if (re > 0) { re -= 1 / 60; j.anda(1 / 60, { gas: 0, re: j.frente < -1.6 ? 0 : 0.8, vira: Math.atan2(l, f) > 0 ? -1 : 1 }); T += 1 / 60; if (re <= 0) { re = 0; preso = -4; } continue; }
     j.anda(1 / 60, { gas, re: j.frente > vq + 1.2 && (!t.areia || tr === 'rio' || tr === 'lagoa') ? 0.6 : 0, vira: Math.max(-1, Math.min(1, Math.atan2(l, f) * 2.2)) }); T += 1 / 60;
+    if (marca && j.p[2] > (marca.at(-1)?.[0] ?? 0) + 1) marca.push([j.p[2], T]);
     if (!j.p.every(Number.isFinite)) throw Error('NaN em ' + T);
     if (j.p[2] > zmax + 0.4) { zmax = j.p[2]; preso = 0; } else preso += 1 / 60;
     if (j.pneuFora) { onde.push('P' + j.pneus.at(-1)[0]); j.arrumaPneu(); T += 8; } if (!j.motor) parou = (parou || 0) + 1 / 60;

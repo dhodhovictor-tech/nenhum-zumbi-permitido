@@ -74,6 +74,11 @@ export class Jipe {
   arrumaPneu() { for (const r of this.rodas) { r.fora = ''; r.talao = r.corte = r.calor = 0; } this.pneus = []; }
   get pneuFora() { return this.rodas.some(r => r.fora); }
   conserta() { this.arrumaPneu(); this.calco = false; this.molhou = 0; this.egt = Math.min(this.egt, 400); this.bat = Math.max(this.bat, 0.5); this.semBat = false; this.quebras = []; this.torta = 0; this.furouRad = this.furouOleo = false; this.amassou = this.raspou = 0; this.dano = [0, 0]; this.cedeu = [0, 0]; this.caiu = null; this.junta = 0; this.fritou = 0; this.temp = Math.min(this.temp, 88); for (const r of this.rodas) { r.quebrou = false; r.cansa = 0; } }
+  // estrago que segue de uma trilha para a outra (encontro.js)
+  estrago() { const { quebras, torta, furouRad, furouOleo, amassou, raspou, dano, cedeu, junta, fritou } = this; return structuredClone({ quebras, torta, furouRad, furouOleo, amassou, raspou, dano, cedeu, junta, fritou, rodas: this.rodas.map(r => [r.quebrou, r.cansa]) }); }
+  leva(s) { const { rodas, ...o } = structuredClone(s); Object.assign(this, o); this.rodas.forEach((r, i) => { [r.quebrou, r.cansa] = rodas[i]; }); }
+  // remendo de beira de estrada: anda de novo, mas só o motor e o pneu voltam; o resto fica quebrado
+  remenda() { const s = this.estrago(); this.conserta(); Object.assign(s, { furouRad: false, furouOleo: false, junta: 0, dano: s.dano.map(v => v * 0.6) }); this.leva(s); }
   sobe() { if (this.troca <= 0 && this.g > 0 && this.g < this.e.marchas.length) this.engrena(this.g + 1); }
   desce() { if (this.troca <= 0 && this.g > 1) this.engrena(this.g - 1); }
   engrena(g) { this.g = g; this.troca = 0.9; this.espera = 1.4; }

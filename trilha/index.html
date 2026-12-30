@@ -27,6 +27,7 @@
   <nav id="portas" aria-label="Onde ir">
     <button id="abreMapa"><b>Mapa</b><span></span></button>
     <button id="abreServ"><b>Serviços</b><span></span></button>
+    <button id="abreEnc"><b>Encontros</b><span></span></button>
     <button id="abreLoja"><b>Loja</b><span></span></button>
     <button id="abreOf"><b>Oficina</b><span></span></button>
   </nav>
@@ -44,10 +45,15 @@
   </div>
 </section>
 
-<section id="servicos" aria-label="Quadro de serviços" hidden>
+<section id="servicos" class="folha" aria-label="Quadro de serviços" hidden>
   <header><div><h2>Serviços</h2><p id="svDiz"></p></div><button id="svSai" class="forte">Voltar</button></header>
   <div id="svFiltro" role="group" aria-label="Quais mostrar"><button data-q="meus">Para os meus veículos <span></span></button><button data-q="todos">Todos <span></span></button></div>
   <div id="svLista"></div>
+</section>
+
+<section id="encontros" class="folha" aria-label="Encontros de jipeiros" hidden>
+  <header><div><h2>Encontros</h2><p id="enDiz"></p></div><button id="enSai" class="forte">Voltar</button></header>
+  <div id="enLista"></div>
 </section>
 
 <section id="loja" class="bancada" aria-label="Loja" hidden>
@@ -76,6 +82,7 @@
     <output id="tempo">0:00</output>
     <button data-cheia class="mini" aria-label="Tela cheia" hidden><svg viewBox="0 0 24 24"><path d="M4 4h6v2.500H6.500V10H4zM14 4h6v6h-2.500V6.500H14zM4 14h2.500v3.500H10V20H4zM17.500 14H20v6h-6v-2.500h3.500z"/></svg></button>
   </div>
+  <p id="prova" hidden></p>
   <p id="fala" aria-live="polite"></p>
   <button id="bEvento" hidden><kbd>Enter</kbd><b></b></button>
   <div id="painel">

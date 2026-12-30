@@ -428,7 +428,7 @@ export class Mundo {
       if (!t.areia) { const q = ch(hw, 0.2) + 0.25, L = 2.7, d = w => [hw + 0.25 + 0.35 * w, 0.2 + w * L]; for (let k = 0; k < 5; k++) { const [a0, b0] = d(0), [a1, b1] = d(1), o = new THREE.Mesh(cubo, tabua); o.scale.set(0.035, 0.11, L); o.position.set((a0 + a1) / 2, q + k * 0.24, (b0 + b1) / 2); o.rotation.y = Math.atan2(a1 - a0, b1 - b0); o.castShadow = true; G.add(o); } entre(G, tabua, [d(0)[0], q, d(0)[1]], [d(1)[0], q + 0.96, d(1)[1]], 0.04); entre(G, tabua, [d(1)[0], q - 0.05, d(1)[1]], [d(1)[0], q + 1.02, d(1)[1]], 0.045); } else entre(G, casca, [-hw, ch(-hw) + 1.6, 0], [-hw - 1.9, ch(-hw - 1.9) + 1.6, 0], 0.05);
       placa(G, texto, -hw - 0.95, ch(-hw - 0.95) + 1.55, -0.1); this.cena.add(G);
     };
-    porteira(t.largada + 13, t.def.nome); porteira(t.chegada, t.def.fim || 'Rancho');
+    if (!t.def.arena) porteira(t.largada + 13, t.def.nome); porteira(t.chegada, t.def.fim || 'Rancho');
     { // rancho de tábua no fim da picada
       const R = t.rancho, x = t.centro(R.z) + R.u, y = Math.max(...[[-2, -2], [2, -2], [-2, 2], [2, 2]].map(q => t.altura(x + q[0], R.z + q[1]))), G = new THREE.Group(); G.position.set(x, y, R.z); G.rotation.y = R.u > 0 ? -0.35 : 0.35; const zinco = this.guarda(new THREE.MeshStandardMaterial(t.areia ? { color: '#9a7f4e', roughness: 1, map: texturas().chao.cor } : { color: '#8f8579', roughness: 0.55, metalness: 0.5 })), escuro = this.guarda(new THREE.MeshStandardMaterial({ color: '#17120d', roughness: 1 }));
       const cx = (m, p, s, rz = 0) => { const o = new THREE.Mesh(cubo, m); o.position.set(...p); o.scale.set(...s); o.rotation.z = rz; o.castShadow = o.receiveShadow = true; G.add(o); }; for (const a of [-2, 2]) for (const b of [-1.7, 1.7]) cx(casca, [a, -0.8, b], [0.25, 2.2, 0.25]);

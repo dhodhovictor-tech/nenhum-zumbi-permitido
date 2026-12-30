@@ -523,7 +523,7 @@ function quadro(agora) {
     }
   }
   if (performance.now() > falaFim) $('fala').classList.remove('on');
-  if (estado !== 'pausa') { modelo.mostra(jipe, dt); part.anda(dt, terreno); moveCamera(dt); mundo.anda(dt, modelo.grupo.position, cam); modelo.ambiente(mundo.refl, mundo.cena.environmentIntensity); if (mundo.virando) { render.toneMappingExposure = mundo.exp; part.limpa(null, mundo.cena.fog.near, mundo.cena.fog.far, mundo.cena.fog.color); } }
+  if (estado !== 'pausa') { modelo.mostra(jipe, dt); modelo.lanternas(jipe.freando > 0.05 || jipe.freioMao, !claro()); part.anda(dt, terreno); moveCamera(dt); mundo.anda(dt, modelo.grupo.position, cam); modelo.ambiente(mundo.refl, mundo.cena.environmentIntensity); if (mundo.virando) { render.toneMappingExposure = mundo.exp; part.limpa(null, mundo.cena.fog.near, mundo.cena.fog.far, mundo.cena.fog.color); } }
   som.tique(jipe, corrida?.clima || def.clima, estado === 'jogo' || estado === 'fim');
   render.render(mundo.cena, cam);
 }

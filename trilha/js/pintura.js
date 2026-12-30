@@ -83,7 +83,7 @@ export function acaba(m, u, suj, { roda = false, kit = false, lente = false, vid
         clearcoatSpecularIndirect*=ao;
         #endif
       }`).replace('uniform vec3 uA0, uA1;', 'uniform vec3 uA0, uA1; uniform mat4 uInv;').replace('uInvF', 'uInv');
-    if (vidro) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'float br=max(max(totalSpecular.r,totalSpecular.g),totalSpecular.b), al=clamp(diffuseColor.a+br*(1.-diffuseColor.a),0.,1.); gl_FragColor=vec4((totalDiffuse*diffuseColor.a+totalSpecular)/max(al,.001),al);');
+    if (vidro) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'float br=max(max(totalSpecular.r,totalSpecular.g),totalSpecular.b), al=clamp(diffuseColor.a+br*(1.-diffuseColor.a),0.,1.); gl_FragColor=vec4((totalDiffuse*diffuseColor.a+totalSpecular+totalEmissiveRadiance*diffuseColor.a)/max(al,.001),al);');
   };
-  m.customProgramCacheKey = () => 'acaba4' + velho + roda + kit + lente + vidro + tinta + !!amassa; return m;
+  m.customProgramCacheKey = () => 'acaba5' + velho + roda + kit + lente + vidro + tinta + !!amassa; return m;
 }

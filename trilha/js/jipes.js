@@ -82,7 +82,7 @@ export const JIPES = [
     vao: { c: 70, max: 78, kg: 300, larg: 66, cambio: 95 }, semRel: 32, pneuMax: 35, capota: 'te3', tetos: ['te0', 'te3'],
   },
   {
-    id: 'ranger', nome: 'Ranger 3.2', base: 'Ford Ranger Limited 3.2 cabine dupla 4x4 automática, 2017', tipo: 'longo', carroceria: 'ranger', aro: 18, roda: { furos: 6, liga: 6, des: 'ranger', calota: 1, cubo: '#1d1f20' }, corRoda: '#cfd3d4', cor: '#7d8a92', molas: 'mista', preco: 110000, ifs: 1,
+    id: 'ranger', nome: 'Ranger 3.2', base: 'Ford Ranger Limited 3.2 cabine dupla 4x4 automática, 2017', tipo: 'longo', carroceria: 'ranger', aro: 18, roda: { furos: 6, liga: 6, des: 'ranger', calota: 1, cubo: '#1d1f20' }, corRoda: '#cfd3d4', cor: '#535b61', molas: 'mista', preco: 110000, ifs: 1,
     desc: 'Cinco cilindros, 47,9 kgfm e bloqueio atrás de fábrica. O automático arranca macio no barro. Pesa mais de duas toneladas e é comprida: olho na barriga.',
     massa: 2161, entre: 3.22, bitola: 1.56, larg: 1.86, comp: 5.35, livre: 0.48, raio0: 0.387, mola: 47500, boca: 1.12,
     orig: { motor: 'p5at', cambio: '6r80', caixa: 'bw447', dianteiro: 'dana44i', traseiro: 'ford88', relacao: 3.73, pneu: 'at31g', embreagem: 'emb0', bloqT: 'bl5' },
@@ -181,7 +181,7 @@ export const JIPES = [
     vao: { c: 92, max: 104, kg: 470, larg: 84, cambio: 160 }, semRel: 38.5, pneuMax: 38.5, pneuCorte: 42, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['isf28', 'cum4bt'], cambio: ['eaton4405'] },
   },
   {
-    id: 'f250', nome: 'F-250', base: 'Ford F-250 XLT 4x4 cabine simples, Cummins MaxPower, 2009', tipo: 'longo', carroceria: 'f250', aro: 16, roda: { furos: 8, liga: 8, des: 'f250', calota: 1, cubo: '#232526' }, corRoda: '#2b2d2e', cor: '#82878a', molas: 'mista', preco: 118000, gr: 1,
+    id: 'f250', nome: 'F-250', base: 'Ford F-250 XLT 4x4 cabine simples, Cummins MaxPower, 2009', tipo: 'longo', carroceria: 'f250', aro: 16, roda: { furos: 8, liga: 8, des: 'f250', calota: 1, cubo: '#232526' }, corRoda: '#2b2d2e', cor: '#b9bec1', molas: 'mista', preco: 118000, gr: 1,
     desc: '203 cavalos em quatro cilindros de caminhão e dois eixos rígidos de Dana. Anda como picape e puxa como trator; na trilha estreita o tamanho cobra.',
     massa: 2900, entre: 3.48, bitola: 1.72, larg: 2.03, comp: 5.8, livre: 0.52, raio0: 0.4013, mola: 63500, boca: 1.0, alto: 0.05, esterco: 1.16, teto: 0.15, olho: [0.77, 0.58], folgaR: 0.012,
     orig: { motor: 'isbe39', cambio: 'zf420', caixa: 'bw1356', dianteiro: 'dana60', traseiro: 'dana70', relacao: 3.73, pneu: 'at31f', bloqT: 'bl1', embreagem: 'emb0' },

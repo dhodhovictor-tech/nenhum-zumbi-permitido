@@ -1,7 +1,7 @@
 // Utilitários clássicos: F-1000, D-20, Cherokee XJ, CBT Javali, JPX Montez e a gaiola tubular.
 // Medidas em metros a partir do chão, tiradas dos desenhos de frente e de lado; +z é a frente, +x a esquerda.
 import * as THREE from 'three';
-import { picape, jipao, meio, mole, molda, fachada, topoDe, fundo, aro, barras, tampa, quina } from './picapes.js';
+import { picape, jipao, meio, mole, molda, fachada, topoDe, fundo, aro, barras, tampa, quina, lanterna } from './picapes.js';
 import { caminho, secao, poli } from './carrocerias.js';
 import { aco, lado, antena, lampadas, espelhao, leito } from './pesadas.js';
 
@@ -29,11 +29,11 @@ function f1000(k, e) {
       fachada(x, { furos: [L, Q], doMeio: [G] });
       if (!pc0) return simples();
       // para-choque cromado com a faixa de borracha em cima
-      const u = C.uq + 0.2; C.pel('cromo', mole(meio([[u, 0.835], [u, 0.6], [C.uq - 0.02, 0.565], [0.5, 0.56]]), 0.02), -0.05, 0.105, { ch: 0.018 }); C.pel('plastico', mole(meio([[u + 0.004, 0.842], [u + 0.004, 0.755]]), 0.012), 0.06, 0.122, { ch: 0.01 }); for (const y of [0.822, 0.775]) C.fio('grafite', [[-u, y], [u, y]], 0.004, 0.122); C.adesivo('placa', 0, 0.655, 0.38, 0.12, 0.108); k.par(() => k.caixa('preto', 0.05, 0.1, 0.26, 0.42, 0.68, C.zq + 0.05, 0.01));
+      const u = C.uq + 0.15; C.pel('cromo', mole(meio([[u, 0.835], [u, 0.6], [C.uq - 0.02, 0.565], [0.5, 0.56]]), 0.02), -0.05, 0.105, { ch: 0.018 }); C.pel('plastico', mole(meio([[u + 0.004, 0.842], [u + 0.004, 0.755]]), 0.012), 0.06, 0.122, { ch: 0.01 }); for (const y of [0.822, 0.775]) C.fio('grafite', [[-u, y], [u, y]], 0.004, 0.122); C.adesivo('placa', e.m.guincho === 'gu0' ? 0 : -0.5, 0.665, 0.38, 0.12, 0.125); k.par(() => k.caixa('preto', 0.05, 0.1, 0.26, 0.42, 0.68, C.zq + 0.05, 0.01));
     },
     tras(x) {
-      const { B } = x, a = B.ux(0.855), f = B.uq + 0.07; tampa(x, { y0: 0.66, u: B.ux(0.82), degrau: 'cromo' }); quina(x, mole([[a, 1.225], [f, 1.225], [f, 0.885], [a, 0.885]], 0.014), { y0: 0.66, u: B.ux(0.82) + 0.008, re: mole([[a + 0.012, 0.965], [f - 0.012, 0.965], [f - 0.012, 0.9], [a + 0.012, 0.9]], 0.006) }); B.pel('lata', mole(meio([[0.72, 1.14], [0.72, 0.86]]), 0.03), 0, 0.01, { ch: 0.008 }); k.decal('ford', 0.62, 0.17, 0, 0.99, -2.695, PI);
-      lado(k, 'f1000', 0.26, 0.073, hx + 0.014, 1.16, 1.06); friso(k, hx + 0.012, 0.815, 0.05, [[1.0, 0.82], [0.78, -0.33], [-0.36, -0.44], [-0.5, -0.98], [-2.02, -2.55]]);
+      const { B } = x, a = B.ux(0.855), f = B.uq + 0.07; tampa(x, { y0: 0.66, u: B.ux(0.82), degrau: 'cromo' }); { const m = B.ux(0.915); lanterna(x, mole([[a, 1.225], [f, 1.225], [f, 0.885], [a, 0.885]], 0.016), [[m, 1.135, 0.1, 0.12, 0.044, 'V'], [m, 1.02, 0.1, 0.08, 0.034, 'V'], [m, 0.928, 0.1, 0.06, 0.026, 'B']], { y0: 0.66, u: B.ux(0.82) + 0.008 }); } B.pel('lata', mole(meio([[0.72, 1.14], [0.72, 0.86]]), 0.03), 0, 0.01, { ch: 0.008 }); k.decal('fordE', 0.62, 0.17, 0, 0.99, -2.695, PI);
+      lado(k, 'f1000E', 0.26, 0.073, hx + 0.014, 1.16, 1.06); friso(k, hx + 0.012, 0.815, 0.05, [[1.0, 0.82], [0.78, -0.33], [-0.36, -0.44], [-0.5, -0.98], [-2.02, -2.55]]);
       travessa(k, { hx, cint: 1.345, ombro: 0.045, tomba: 0.2 }, 0.37, 0.33, 1.365, 1.79); antena(k, -0.84, 1.34, 0.98, 0.8); leito(k, hx - 0.05, -0.55, -2.62, 0.79);
       k.par(() => { k.caixa('plastico', 0.09, 0.018, 2.12, hx - 0.05, 1.375, -1.57, 0.008);
         // espelho cromado no braço de ferro

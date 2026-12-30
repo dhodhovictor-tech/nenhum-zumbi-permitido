@@ -10,10 +10,10 @@ const interp = (L, x) => { if (x <= L[0][0]) return L[0][1]; for (let i = 1; i <
 export const fatia = (P, f, v, lado) => { const R = []; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], fa = (f(a) - v) * lado, fb = (f(b) - v) * lado; if (fa >= 0) R.push(a); if ((fa > 0 && fb < 0) || (fa < 0 && fb > 0)) { const t = fa / (fa - fb); R.push(a.map((q, k) => q + (b[k] - q) * t)); } } return R; };
 
 // campo da lateral: barriga da porta, cava embaixo, vincos em quina viva (ombro suave em cima, sombra embaixo) e para-lama que nasce da porta
-export const campo = ({ cint, piso, ez, yR, rx, ry, bojo = 0.035, largo = 0.85, barriga = 1, vincos = [], quina = 0.35, tras = 1 }) => {
+export const campo = ({ cint, piso, ez, yR, rx, ry, bojo = 0.035, largo = 0.85, barriga = 1, vincos = [], quina = 0.35, tras = 1, aro1 = 1.1, aro2 = 1.19 }) => {
   const h = cint - piso, perfil = [[piso - 0.05, -0.036], [piso + 0.05, -0.024], [piso + h * 0.3, -0.017], [piso + h * 0.52, -0.004], [cint - 0.1, 0.004], [cint - 0.01, 0], [cint + 0.02, 0], [cint + 0.3, -0.012]];
   return (y, z) => {
-    let b = 0; const perto = [ez, -ez].map((c, i) => { const r = Math.hypot((z - c) / rx, (y - yR) / ry); const f = r < 1.1 ? 1 : r < 1.19 ? 1 - quina * suave((r - 1.1) / 0.09) : (1 - quina) * (1 - suave((r - 1.19) / largo)); b += bojo * (i ? tras : 1) * f; return 1 - suave((r - 1.05) / 0.5); });
+    let b = 0; const perto = [ez, -ez].map((c, i) => { const r = Math.hypot((z - c) / rx, (y - yR) / ry); const f = r < aro1 ? 1 : r < aro2 ? 1 - quina * suave((r - aro1) / (aro2 - aro1)) : (1 - quina) * (1 - suave((r - aro2) / largo)); b += bojo * (i ? tras : 1) * f; return 1 - suave((r - 1.05) / 0.5); });
     const longe = 1 - Math.max(...perto), sobe = 1 - suave((y - cint + 0.1) / 0.1);
     let d = interp(perfil, y) * barriga * (y < cint - 0.12 ? longe : 1) + b * sobe;
     for (const [yv, amp, a = 0, larg = 0.05] of vincos) { const t = (y - yv - a * z) / larg, f = t >= 0 ? Math.exp(-t * 1.15) : Math.exp(t * 3) - 0.6 * (1 - Math.exp(t * 6)) * Math.exp(-(((t + 0.8) / 0.6) ** 2)); d += amp * f * (0.25 + 0.75 * longe) * sobe; }

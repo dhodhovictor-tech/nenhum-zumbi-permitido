@@ -17,6 +17,8 @@ export class Estudio {
     this.render = render; const c = this.cena = new THREE.Scene(); this.lixo = []; this.cam = new THREE.PerspectiveCamera(36, 1, 0.05, 60); this.ant = '';
     // ambiente: caixa escura com painéis de luz, para o verniz ter o que refletir
     const E = new THREE.Scene(), cx = (w, h, d, x, y, z, cor, k = 1) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: new THREE.Color(cor).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); E.add(m); }; cx(14, 7, 18, 0, 3.4, 0, '#59625d', 0.42); cx(13.8, 0.1, 17.8, 0, -0.05, 0, '#777a76', 0.55); for (const x of [-2.6, 0, 2.6]) cx(0.75, 0.05, 11, x, 5.6, 0, '#fff6e6', x ? 9 : 6); cx(0.05, 2.6, 7, -6.8, 2.6, 1, '#dfeaff', 4); cx(0.05, 1.6, 9, 6.8, 2.2, -1, '#fff0d8', 2.6); cx(6, 2.4, 0.05, 0, 2.4, 8.8, '#eef4ff', 2.6); cx(5, 1.4, 0.05, 0, 2.6, -8.8, '#fff2df', 2);
+    // faixa clara na altura do carro, dos quatro lados: é ela que risca a lataria e acende o cromado visto de frente
+    for (const [y, h, k] of [[0.6, 0.55, 0.75], [1.35, 0.5, 1], [1.95, 0.7, 1.5], [3.3, 1.2, 0.8]]) for (const [w, d, x, z] of [[13, 0.04, 0, 8.6], [13, 0.04, 0, -8.6], [0.04, 16, 6.6, 0], [0.04, 16, -6.6, 0]]) cx(w, h, d, x, y, z, '#e9efee', k);
     const pm = new THREE.PMREMGenerator(render), rt = pm.fromScene(E, 0.015, 0.1, 50); pm.dispose(); c.environment = rt.texture; c.environmentIntensity = 0.62; E.traverse(m => { m.geometry?.dispose(); m.material?.dispose(); });
     c.background = new THREE.Color('#1b2420'); c.fog = new THREE.Fog('#1b2420', 9, 19);
     // piso de concreto queimado

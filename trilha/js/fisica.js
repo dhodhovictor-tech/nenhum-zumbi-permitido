@@ -142,6 +142,7 @@ export class Jipe {
     this.cortando = !!e.corta && Math.abs(c.vira) > 0.85 && Math.abs(vf) < 4 && c.gas > 0.1 && this.g > 0; // freio direcional: trava a roda de trás do lado de dentro
     if (c.re > 0.05) { if (vf > 0.6 && this.g > 0) { freio = c.re; gas = 0; } else { gas = c.re * 0.8; if (this.g > 0) this.engrena(-1); } }
     else if (c.gas > 0.05 && this.g < 0) { if (vf < -0.6) { freio = c.gas; gas = 0; } else this.engrena(this.saida); }
+    this.freando = freio; // acende a luz de freio
     const parado = c.gas < 0.05 && c.re < 0.05 && !c.livre, cv = e.curva;
     this.acel += lim(gas - this.acel, -6 * dt, (cv.M.elet ? e.pedal : 1.4) * dt); // o pé e o motor não respondem na hora
     this.troca = Math.max(0, this.troca - dt); this.espera = Math.max(0, this.espera - dt);

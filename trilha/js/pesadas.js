@@ -1,6 +1,6 @@
 // Caminhonetes pesadas: F-4000, F-250, Marruá AM300 e Ram 2500. Medidas em metros a partir do chão; +z é a frente e +x a esquerda.
 import * as THREE from 'three';
-import { picape, meio, mole, molda, fachada, topoDe, fundo, aro, barras, tampa, quina, placaF } from './picapes.js';
+import { picape, meio, mole, molda, fachada, topoDe, fundo, aro, barras, tampa, quina, lanterna, placaF } from './picapes.js';
 import { CARROCERIAS, poli } from './carrocerias.js';
 import { carroceria, berco, cauda } from './caminhoes.js';
 
@@ -27,25 +27,32 @@ export const antena = (k, x, y, z, h = 0.75) => { k.domo('plastico', x, y, z, 0.
 // assoalho de caçamba alto, com nervuras: cobre as torres dos amortecedores
 export const leito = (k, w, z0, z1, y = 0.84) => { k.caixa('ferro', w * 2, 0.03, z0 - z1, 0, y, (z0 + z1) / 2, 0.006); for (let i = 0; i < 11; i++) k.caixa('ferro', 0.05, 0.014, z0 - z1 - 0.04, (i - 5) * w * 0.17, y + 0.02, (z0 + z1) / 2, 0.004); };
 
+const aroVao = (w, y, h) => mole(meio([[w, y + h], [w, y - h]]), 0.018); // vão comprido da grade
 // ---------------------------------------------------------------- Ford F-250 Super Duty (2006 a 2011), cabine simples e caçamba comprida
 function f250(k, e) {
   const hx = 0.965;
-  return picape(k, e, { hx, xo: 1.0, cs: 1, piso: 0.57, cint: 1.34, teto: 1.965, zt: -3.02, zc: -0.6, zs: 0.6, zp0: 1.32, porta: 1.06, meio: -0.36, maca: 1.16, puxa: 'preto', borda: 1.36, lb: 1.62, F: 2.74, yb: 0.7, yf: 0.72, yp: 0.68, rx: e.r0 + 0.11, ry: e.r0 + 0.1, rec: 0.03, junta: 0.9, estribo: 0, bojo: 0.05, escultura: { quina: 0.5, largo: 0.7 }, antena: 0, espelho: 0,
-    pk: 0.0, dh: 0.05, dr: 0.015, ombro: 0.055, tomba: 0.2, rr: 0.09, jr: 0.045, jt: 0.06, jan: [[-0.37, 1.04, 0.01, 'A']], vela: 0.09, colA2: 0.09, vig: [0.82, 0.14, 0.82], janelaT: 1.3,
+  return picape(k, e, { hx, xo: 1.0, cs: 1, piso: 0.57, cint: 1.34, teto: 1.965, zt: -3.02, zc: -0.34, zs: 0.6, zp0: 1.32, porta: 1.08, meio: -0.14, maca: 1.16, puxa: 'preto', borda: 1.36, lb: 1.62, F: 2.74, yb: 0.7, yf: 0.72, yp: 0.68, rx: e.r0 + 0.11, ry: e.r0 + 0.1, rec: 0.03, junta: 0.9, estribo: 0, bojo: 0.066, escultura: { quina: 0.62, largo: 0.5, aro1: 1.17, aro2: 1.31, barriga: 1.2 }, antena: 0, espelho: 0,
+    pk: 0.0, dh: 0.05, dr: 0.015, ombro: 0.055, tomba: 0.2, rr: 0.09, jr: 0.045, jt: 0.06, jan: [[-0.15, 1.05, 0.01, 'A']], vela: 0.09, colA2: 0.09, vig: [0.82, 0.14, 0.82], janelaT: 1.3,
     nariz: { z: 2.62, bow: 0.05, R: 0.16, Rz: 0.18, perfil: [[0.5, -0.03], [0.78, 0], [1.1, 0.01], [1.2, 0], [1.28, -0.03]] },
-    capo: { base: [[0, 1.375], [0.5, 1.365], [0.8, 1.335], [0.965, 1.3]], topo: [[0, 1.26], [0.46, 1.255], [0.66, 1.225], [0.8, 1.185], [0.965, 1.15]], cai: 4.2, res: (t, v) => 0.03 * Math.exp(-(((t - 0.5) / 0.09) ** 2)) * (1 - v ** 6) + (t < 0.4 ? 0.012 * (1 - v ** 6) : 0) }, vincos: [[1.27, 0.012, 0.0, 0.05], [0.8, 0.01, 0, 0.05]],
+    capo: { base: [[0, 1.375], [0.5, 1.365], [0.8, 1.335], [0.965, 1.3]], topo: [[0, 1.285], [0.5, 1.28], [0.64, 1.262], [0.74, 1.205], [0.965, 1.165]], cai: 1.9, res: (t, v) => 0.034 * Math.exp(-(((t - 0.6) / 0.075) ** 2)) * (1 - v ** 5) * (0.35 + 0.65 * Math.min(1, v * 3)) - (t > 0.72 ? 0.02 * (1 - v ** 6) * Math.min(1, v * 3) : 0) }, vincos: [[1.235, 0.014, 0.0, 0.05], [0.8, 0.014, 0, 0.06]],
     frente(x) {
-      const { C, pc0, simples } = x, fr = C.uq, T = topoDe(x), a = 0.7, L = molda(x, [[a, 1.135], [fr + 0.07, T(fr + 0.05) - 0.02], [fr + 0.07, 0.865], [a + 0.01, 0.855]], 0.02), G = molda(x, meio([[0.62, 1.225], [0.665, 1.185], [0.655, 0.845], [0.615, 0.81]]), 0.03);
-      k.par(() => { C.farol(L, { fundo: 'refletor', olhos: [[0.79, 1.065, 0.05]], peças: () => { const f = fr + 0.055; C.pel('refletor', mole([[a + 0.02, 0.985], [f, 0.985], [f, 0.972], [a + 0.02, 0.972]], 0.002), -0.04, -0.01, { ch: 0.002 }); C.pel('ambar', mole([[a + 0.02, 0.962], [f, 0.962], [f, 0.925], [a + 0.02, 0.92]], 0.006), -0.044, -0.024); C.pel('refletor', mole([[a + 0.02, 0.91], [f, 0.915], [f, 0.88], [a + 0.025, 0.875]], 0.006), -0.044, -0.03); } }); });
-      fundo(C, G, 1); aro(C, 'cromo', G, 0.036, -0.05, 0.03, 0.013); C.pel('lata', mole(meio([[0.63, 0.808], [0.6, 0.785]]), 0.006), -0.05, 0.012, { ch: 0.004 });
-      k.par(() => C.pel('cromo', mole([[0.505, 1.2], [0.535, 1.2], [0.53, 0.835], [0.5, 0.835]], 0.006), -0.06, 0.022, { ch: 0.008 })); // divisa com as entradas laterais
-      for (const y of [1.108, 0.995, 0.882]) { C.pel('cromo', mole(meio([[0.51, y + 0.024], [0.508, y - 0.024]]), 0.008), -0.06, 0.018, { ch: 0.01 }); C.pel('radiador', mole(meio([[0.47, y + 0.004], [0.47, y - 0.004]]), 0.002), 0.01, 0.0195, { ch: 0.001 }); } for (const y of [1.17, 1.05, 0.94]) barras(C, 'plastico', [[y, 0.5]], 0.008, -0.068, -0.03); k.par(() => { for (let i = 0; i < 8; i++) C.pel('plastico', [[0.545, 1.16 - i * 0.042], [0.625, 1.16 - i * 0.042], [0.625, 1.148 - i * 0.042], [0.545, 1.148 - i * 0.042]], -0.065, -0.025, { ch: 0.002 }); });
-      C.adesivo('fordOval', 0, 0.998, 0.27, 0.108, 0.026);
+      const { C, pc0, simples } = x, fr = C.uq, T = topoDe(x), a = 0.712, f1 = fr + 0.075, L = molda(x, [[a, 1.165], [fr, 1.16], [f1, 1.13], [f1, 0.9], [fr, 0.872], [a + 0.006, 0.868]], 0.018), G = molda(x, meio([[0.625, 1.25], [0.682, 1.205], [0.675, 0.87], [0.628, 0.81]]), 0.03);
+      // farol em dois andares: refletor largo em cima, pisca e luz de posição embaixo, tudo atrás de uma lente lisa
+      k.par(() => { C.farol(L, { fundo: 'refletor', borda: 'cromo', peças: () => { const m = (a + fr) / 2 - 0.004, div = 0.99, y2 = 1.077, y3 = 0.93;
+        C.pel('cromo', mole([[a + 0.006, div + 0.012], [f1 - 0.006, div + 0.012], [f1 - 0.006, div - 0.01], [a + 0.006, div - 0.01]], 0.003), -0.046, -0.01, { ch: 0.006 });
+        for (const [u, y, w, h, r] of [[m, y2, 0.2, 0.135, 0.062], [m + 0.05, y3, 0.12, 0.082, 0.036]]) { C.em3(u, y, -0.043, () => { for (let i = 0; i < 5; i++) { const p = r * (0.3 + i * 0.16), q = p + r * 0.16; k.torno3('refletor', [[p, i * 0.003], [q - 0.002, 0.003 + i * 0.0042], [q, i * 0.003 + 0.002]], 30, 0.3); } k.domo('led', 0, 0, 0.004, r * 0.2, 0.014, 1); k.torno3('cromo', [[r * 0.2, 0.004], [r * 0.29, 0.007], [r * 0.3, 0.0]], 22, 0.8); }); for (let i = 0; i < 9; i++) { const v = u - w / 2 + (i + 0.5) * w / 9; if (Math.abs(v - u) > r * 0.75) C.pel('refletor', [[v - 0.004, y + h / 2 - 0.006], [v + 0.004, y + h / 2 - 0.006], [v + 0.004, y - h / 2 + 0.006], [v - 0.004, y - h / 2 + 0.006]], -0.044, -0.034, { ch: 0.0035 }); } }
+        C.pel('vidroA', mole([[a + 0.014, 0.972], [a + 0.092, 0.972], [a + 0.092, 0.888], [a + 0.02, 0.888]], 0.01), -0.04, -0.024, { ch: 0.006 }); C.pel('vidroA', mole([[fr + 0.012, 1.11], [f1 - 0.012, 1.1], [f1 - 0.012, 1.015], [fr + 0.012, 1.015]], 0.01), -0.04, -0.024, { ch: 0.006 }); } }); });
+      // moldura cromada larga, dois travessões e três vãos de colmeia; os vãos de pé ficam nas pontas
+      fundo(C, G, 1); aro(C, 'cromo', G, 0.05, -0.05, 0.036, 0.016); C.pel('lata', mole(meio([[0.66, 0.806], [0.62, 0.785]]), 0.006), -0.05, 0.012, { ch: 0.004 });
+      k.par(() => C.pel('cromo', mole([[0.505, 1.205], [0.56, 1.205], [0.555, 0.855], [0.5, 0.855]], 0.012), -0.06, 0.026, { ch: 0.014 }));
+      for (const y of [1.098, 0.968]) C.pel('cromo', mole(meio([[0.52, y + 0.03], [0.52, y - 0.03]]), 0.012), -0.06, 0.024, { ch: 0.014 }); for (const y of [1.165, 1.033, 0.903]) C.pel('radiador', aroVao(0.5, y, 0.036), -0.06, 0.004, { ch: 0.004, furos: [aroVao(0.488, y, 0.026)] });
+      k.par(() => { for (let i = 0; i < 9; i++) C.pel('plastico', [[0.562, 1.185 - i * 0.038], [0.628, 1.185 - i * 0.038], [0.628, 1.174 - i * 0.038], [0.562, 1.174 - i * 0.038]], -0.065, -0.02, { ch: 0.002 }); });
+      C.pel('cromo', [...Array(40)].map((_, i) => [Math.cos(i / 40 * 6.2832) * 0.158, 1.033 + Math.sin(i / 40 * 6.2832) * 0.066]), -0.05, 0.03, { ch: 0.008 }); C.adesivo('fordOval', 0, 1.033, 0.29, 0.116, 0.0315);
       fachada(x, { furos: [L], doMeio: [G] }); if (!pc0) return simples(); aco(k, { X: 1.0, F: 2.76, y0: 0.55, y1: 0.8, fundo: 0.5, reto: 0.52, arco: 0.13, arcoX: 0.5 });
     },
-    tras(x) { const { B } = x, a = B.ux(0.83), f = B.uq + 0.06; tampa(x, { y0: 0.66, u: B.ux(0.8), degrau: 'cromo' }); quina(x, mole([[a, 1.27], [f, 1.27], [f + 0.012, 1.1], [f, 0.9], [a + 0.005, 0.9]], 0.03), { y0: 0.66, u: B.ux(0.8) + 0.008, re: mole([[a + 0.025, 0.985], [f - 0.015, 0.985], [f - 0.015, 0.935], [a + 0.03, 0.935]], 0.008) }); B.adesivo('fordOval', 0, 1.1, 0.24, 0.096, 0.01); B.adesivo('f250', -0.52, 0.8, 0.22, 0.073, 0.008);
-      lado(k, 'f250', 0.24, 0.08, hx + 0.014, 1.2, 1.27); for (const s of [1, -1]) k.placa('preto', 0.11, 0.16, 0.02, 0.006, s * (hx + 0.012), 1.15, -0.22, s * PI / 2);
-      espelhao(k, hx - 0.02, 1.52, 0.98); tubos(k, hx - 0.02, 0.5, -0.95, 1.02, [0.42]); k.par(() => k.caixa('plastico', 0.09, 0.02, 2.36, hx - 0.05, 1.382, -1.82, 0.008)); antena(k, -0.86, 1.33, 1.38); lampadas(k, 1.945, 0.55, 0.55); leito(k, hx - 0.05, -0.66, -2.96);
+    tras(x) { const { B } = x, a = B.ux(0.83), f = B.uq + 0.06; tampa(x, { y0: 0.66, u: B.ux(0.8), degrau: 'cromo' }); { const m = B.ux(0.905), g = B.uq + 0.11; lanterna(x, mole([[a, 1.275], [B.uq, 1.285], [g - 0.02, 1.25], [g, 1.12], [g - 0.012, 0.93], [a + 0.006, 0.895]], [0.02, 0.05, 0.06, 0.08, 0.05, 0.02]), [[m, 1.165, 0.125, 0.15, 0.056, 'V'], [m, 1.03, 0.12, 0.09, 0.034, 'V'], [m + 0.002, 0.94, 0.118, 0.06, 0.022, 'B']], { y0: 0.66, u: B.ux(0.8) + 0.008 }); } B.adesivo('fordOval', 0, 1.1, 0.24, 0.096, 0.01); B.adesivo('f250', -0.52, 0.8, 0.22, 0.073, 0.008);
+      lado(k, 'f250', 0.24, 0.08, hx + 0.014, 1.2, 1.27); for (const s of [1, -1]) k.placa('preto', 0.11, 0.16, 0.02, 0.006, s * (hx + 0.012), 1.15, 0, s * PI / 2);
+      espelhao(k, hx - 0.02, 1.52, 0.98); tubos(k, hx - 0.02, 0.5, -0.62, 1.02, [0.46]); k.par(() => k.caixa('plastico', 0.09, 0.02, 2.62, hx - 0.05, 1.382, -1.69, 0.008)); antena(k, -0.86, 1.33, 1.38); lampadas(k, 1.945, 0.55, 0.55); leito(k, hx - 0.05, -0.4, -2.96);
       k.caixa('preto', 0.1, 0.1, 0.2, 0, 0.56, -3.08, 0.01); k.tubo('ferro', [0, 0.6, -3.2], [0, 0.66, -3.2], 0.02, 10); k.domo('cromo', 0, 0.66, -3.2, 0.028, 0.03); k.tubo('prata', [-0.7, 0.5, -2.35], [-0.74, 0.47, -2.62], 0.045, 18); },
     mais: { largo: 1, banco: 0.11 }, corTeto: 'lata',
   });

@@ -6,7 +6,7 @@ import { TRILHAS } from './trilhas.js';
 import { JIPES } from './jipes.js';
 import { listaDe, nomeLista, montagemOriginal } from './pecas.js';
 import { encaixa } from './encaixe.js';
-import { ANDA, CAT, RITMO, categorias, dado, poolDe } from './encontro.js';
+import { ANDA, CAT, categorias, dado, poolDe } from './encontro.js';
 const a50 = v => Math.round(v / 50) * 50, lim = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // forte e fraco: tipos de trecho em que a pessoa anda mais ou menos que os outros. prova = a prova de encontro em que ela é boa
@@ -55,7 +55,7 @@ export function comTurma(rv, tipo, cat, ed) {
 export function comenta(l) { const eu = l.findIndex(q => q.eu), p = l.map((q, i) => ({ q, i })).filter(x => x.q.id).sort((a, b) => Math.abs(a.i - eu) - Math.abs(b.i - eu))[0]; if (!p) return ''; const r = quem(p.q.id); return `${r.nome}: “${p.i < eu ? r.f.enc : r.f.encP}”`; }
 
 // ---- desafios. Cada vitória sua deixa a pessoa mais rápida; depois da quarta, ela põe o carro na mesa
-export const LEVA = 4, DURA = 5, NIVEIS = [0.72, 0.56, 0.42, 0.3, 0.2], valeCarro = r => { const p = JIPES.find(j => j.id === r.jipe).preco; return { preco: p, casa: a50(p * 0.2) }; };
+export const LEVA = 4, DURA = 5, valeCarro = r => { const p = JIPES.find(j => j.id === r.jipe).preco; return { preco: p, casa: a50(p * 0.2) }; };
 export const servemPara = (cat, T) => poolDe(cat, T).filter(t => !t.canion && !t.paredao && !t.aterro && !t.taipa && !t.arenal && !t.amazonia && !t.costao && !t.tepui && t.clima !== 'noite' && !t.monstro);
 const DAPECA = ['guincho', 'amortecedor', 'bloqT', 'bloqD', 'altura', 'compressor', 'snorkel', 'assoalho', 'luz', 'hilift', 'prancha', 'parachoque', 'bateria', 'direcao'];
 const ROTULO = { guincho: 'Guincho ', amortecedor: 'Amortecedor ', bloqT: 'Bloqueio ', bloqD: 'Bloqueio ', parachoque: 'Para-choque ', direcao: 'Direção ' }, nomeCheio = (c, n) => ROTULO[c] && !n.toLowerCase().startsWith(ROTULO[c].slice(0, 5).toLowerCase()) ? ROTULO[c] + n[0].toLowerCase() + n.slice(1) : n;
@@ -91,8 +91,18 @@ export function acertaDuelo(d, D, ganhou, g) {
 }
 export const oQueVale = D => D.final ? `o ${JIPES.find(j => j.id === quem(D.id).jipe).nome} de ${quem(D.id).nome}` : D.peca ? D.nome : '';
 
-// ---- o ritmo da pessoa no duelo: tempo total pela categoria e pelo quanto você já ganhou dela, dividido pelos trechos conforme no que ela é boa
-export const tempoDele = (t, cat, v, final) => { const [a, b] = RITMO[cat]; return t.medalhas[0] * (a + (b - a) * (final ? 0.1 : NIVEIS[Math.min(NIVEIS.length - 1, v)])); };
+// ---- quanto a pessoa do duelo demora. A conta sai dos trechos da trilha (o tempo de ouro tem folga demais numas e de menos noutras) e do ritmo que você mostra em cada categoria:
+// quem te desafia sabe como você anda e vem com o carro à altura. O tempo fica marcado antes da largada e não muda no caminho: errou, perdeu
+export const BASE = { original: 0.95, preparado: 0.92, monstro: 0.85, caminhao: 1.3, classico: 0.98 }, APERTO = [1.1, 1.07, 1.045, 1.025, 1.005]; // BASE: ritmo de quem dirige bem, para quando ainda não se conhece o seu; APERTO: por vitórias contra a pessoa
+export const referencia = t => t.secoes.reduce((s, q) => s + q.len / (ANDA[q.t] || 3.5), 0) ** 0.65 * (0.66 * t.medalhas[0]) ** 0.35;
+const crua = t => TRILHAS.find(q => q.id === t.id) || t, atraso = t => Math.max(0, t.medalhas[0] - crua(t).medalhas[0]) * 0.7; // o que os eventos do dia comem de tempo
+// guarda as seis últimas corridas da categoria; vale a média das três melhores, para ninguém andar devagar de propósito e ganhar aposta
+export function anotaRitmo(d, cat, t, s) { const q = (s - atraso(t)) / referencia(crua(t)); if (q > 0.3 && q < 4) (d.ritmo ||= {})[cat] = [...(d.ritmo[cat] || []), +q.toFixed(3)].slice(-6); }
+export function seuRitmo(d, cat, recordes = {}) { // sem corrida na categoria, olha os recordes que já existem
+  const b = BASE[cat], R = Object.entries(recordes).map(([id, r]) => [TRILHAS.find(t => t.id === id), r?.t]).filter(([t, s]) => t && !t.monstro && s > 0).map(([t, s]) => s / referencia(t)).sort((x, y) => x - y), p0 = R.length > 2 ? lim(R[R.length >> 2] / BASE.preparado, 0.65, 1.15) * b : b;
+  const L = (d.ritmo?.[cat] || []).slice().sort((x, y) => x - y).slice(0, 3), n = L.length; return lim((L.reduce((x, y) => x + y, 0) + p0 * 0.4) / (n + 0.4), b * 0.55, b * 1.6);
+}
+export const tempoDele = (t, cat, v, final, p = BASE[cat]) => referencia(crua(t)) * p * (final ? APERTO.at(-1) : APERTO[Math.min(APERTO.length - 1, v)]) + atraso(t);
 export function ritmo(T, r, total) { // T = Terreno montado
   const a = T.largada + 3, passo = 1, L = [0]; for (let z = a; z < T.chegada + 14; z += passo) { const t = T.trecho(z).t; L.push(L.at(-1) + passo / ((ANDA[t] || 3.5) * (r.forte.includes(t) ? 1.35 : r.fraco.includes(t) ? 0.68 : 1))); }
   const f = Math.min(L.length - 1, (T.chegada - a) / passo), i0 = Math.min(L.length - 2, f | 0), k = total / (L[i0] + (L[i0 + 1] - L[i0]) * (f - i0));

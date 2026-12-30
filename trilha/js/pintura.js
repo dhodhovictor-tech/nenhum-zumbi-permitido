@@ -61,7 +61,7 @@ export function acaba(m, u, suj, { roda = false, kit = false, lente = false, vid
       ${lente ? `vec3 vo=normalize(transpose(mat3(viewMatrix)*mat3(1.))*-vViewPosition); vec2 ql=vec2(dot(vL,pw.x>.5?vec3(0.,0.,1.):vec3(1.,0.,0.)),vL.y)*74.-vo.xy*.55; vec2 cl=abs(fract(ql)-.5); float fk=1.-smoothstep(.2,.7,max(fwidth(ql.x),fwidth(ql.y))), pr=max(cl.x,cl.y); diffuseColor.rgb*=mix(1.,.62+.85*smoothstep(.5,.05,pr)*(.82+.36*step(.5,fract(floor(ql.x)*.5+floor(ql.y)*.5)))-.35*smoothstep(.44,.49,pr),fk);` : ''}
       gasto=0.;
       ${tinta ? `if(uFx>.5){ float yf=vA.y, lt=smoothstep(.45,.75,abs(normalize(vAn).x)), aa=max(fwidth(yf),.0012), q=0., b=uFy.x; // faixa de época, medida da linha da cintura para baixo
-        if(uFx<1.5) q=smoothstep(-aa,aa,yf-(b-.13)); else if(uFx<2.5) q=1.-smoothstep(-aa,aa,yf-(b-uFy.y*.62)); else if(uFx<3.5) q=lt*smoothstep(-aa,aa,yf-(b-.31))*(1.-smoothstep(-aa,aa,yf-(b-.13)));
+        if(uFx<1.5) q=smoothstep(-aa,aa,yf-(b-.13)); else if(uFx<2.5) q=1.-smoothstep(-aa,aa,yf-(b-uFy.y*.62)); else if(uFx>4.5){ q=1.-smoothstep(-aa,aa,yf-(b-uFy.z)); float w=.046+.075*clamp((yf-b+.445)/.21,0.,1.)+.22*pow(clamp((yf-b+.24)/.045,0.,1.),2.); if(vA.z>uFy.w) q*=smoothstep(-aa,aa,abs(vA.x)-w); } else if(uFx<3.5) q=lt*smoothstep(-aa,aa,yf-(b-.31))*(1.-smoothstep(-aa,aa,yf-(b-.13)));
         else q=lt*max(smoothstep(-aa,aa,yf-(b-.18))*(1.-smoothstep(-aa,aa,yf-(b-.12))),smoothstep(-aa,aa,yf-(b-.235))*(1.-smoothstep(-aa,aa,yf-(b-.21))));
         diffuseColor.rgb=mix(diffuseColor.rgb,uFc,q); }` : ''}
       ${tinta || velho ? `if(uVe.x+uVe.y>.001){ // x = ferrugem, y = primer, z = desbotado

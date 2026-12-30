@@ -52,6 +52,9 @@ export const PECAS = {
     { id: '1kd', elet: 1, nome: 'Toyota 1KD-FTV 3.0', info: '4 cilindros, turbodiesel (Hilux 2005 a 2015)', comb: 'd', cil: 4, cv: 171, rCv: 3600, kgfm: 36.7, rT: 1400, pl: 3200, corte: 4300, lenta: 700, massa: 238, preco: 34000, fab: { bar: 1.4, a: 550, b: 1200, ic: 1 }, ok: 1, c: 72, casa: ['a750f', 'r151f'] },
     { id: '4g94', nome: 'Mitsubishi 4G94 2.0 16V', info: '4 cilindros, gasolina (Pajero TR4)', comb: 'g', cil: 4, cv: 131, rCv: 5500, kgfm: 18, rT: 4500, corte: 6300, lenta: 750, massa: 128, preco: 9500, ok: 1, c: 50, casa: ['r5m21'] },
     { id: 'ap18', nome: 'VW AP-1800', info: '4 cilindros, etanol (Gurgel Carajás)', comb: 'g', cil: 4, cv: 94, rCv: 5200, kgfm: 15.3, rT: 3000, corte: 6100, lenta: 850, massa: 126, preco: 4800, ok: 1, c: 52, carb: 1, casa: ['tork5'] },
+    { id: 'vaz16', nome: 'Lada 1.6', info: '4 cilindros, gasolina (Niva)', comb: 'g', cil: 4, cv: 73, rCv: 5400, kgfm: 12, rT: 3000, corte: 6000, lenta: 850, massa: 114, preco: 3600, ok: 1, c: 50, carb: 1, casa: ['vaz5'] },
+    { id: 'vw16', nome: 'VW 1600 a ar', info: '4 cilindros contrapostos, sem água nem radiador (Fusca)', comb: 'g', cil: 4, cv: 65, rCv: 4600, kgfm: 12, rT: 3200, corte: 5400, lenta: 850, massa: 108, preco: 3800, ok: 1, c: 44, carb: 1, casa: ['tork4', 'tork5'] },
+    { id: 'gme20', elet: 1, nome: 'Jeep 2.0 turbo', info: '4 cilindros de alumínio, injeção direta de gasolina (Wrangler)', comb: 'g', cil: 4, cv: 272, rCv: 5250, kgfm: 40.8, rT: 3000, pl: 4500, corte: 6200, lenta: 750, massa: 152, preco: 46000, fab: { bar: 1.5, a: 1300, b: 2500, ic: 1 }, ok: 1, c: 56, casa: ['zf850'] },
     { id: 'yd25', elet: 1, nome: 'Nissan YD25 2.5 dCi', info: '4 cilindros, turbodiesel (Frontier 2012 a 2016)', comb: 'd', cil: 4, cv: 190, rCv: 3600, kgfm: 45.8, rT: 2000, pl: 2500, corte: 4300, lenta: 750, massa: 224, preco: 33000, fab: { bar: 1.7, a: 750, b: 1600, ic: 1 }, ok: 1, c: 70, casa: ['re5r05', 'fs6r31'] },
     { id: 'ys23', elet: 1, nome: 'Nissan YS23 2.3 biturbo', info: '4 cilindros, duas turbinas (Frontier 2017 em diante)', comb: 'd', cil: 4, cv: 190, rCv: 3750, kgfm: 45.9, rT: 1500, pl: 2500, corte: 4500, lenta: 750, massa: 196, preco: 42000, fab: { bar: 2, a: 550, b: 1200, ic: 1, bi: 1 }, ok: 1, c: 68, casa: ['re7r01'] },
     { id: 'cum4bt', nome: 'Cummins 4BT 3.9', info: '4 cilindros, turbodiesel', comb: 'd', cil: 4, cv: 105, rCv: 2500, kgfm: 36.6, rT: 1600, corte: 2900, lenta: 700, massa: 340, preco: 28000, fab: { bar: 0.9, a: 700, b: 1350, ic: 0 }, c: 78, casa: ['nv4500', 'eaton4405'] },
@@ -152,10 +155,13 @@ export const PECAS = {
     { id: 'fs6r31', nome: 'Nissan FS6R31A, 6 marchas', info: 'Frontier manual', m: [4.691, 2.704, 1.746, 1.291, 1, 0.834], re: 4.264, seg: 50, massa: 68, preco: 9800, ok: 1, c: 62, casa: ['tx15b', 'tx15c'] },
     { id: 'r5m21', nome: 'Mitsubishi R5M21, 5 marchas', info: 'Original Pajero TR4', m: [3.967, 2.136, 1.36, 1, 0.856], re: 3.578, seg: 25, massa: 44, preco: 4200, ok: 1, c: 54, casa: ['ss4i'] },
     { id: 'tork5', nome: 'Transeixo VW, 5 marchas', info: 'Gurgel Carajás: câmbio e diferencial juntos, lá atrás', m: [3.45, 1.94, 1.29, 0.97, 0.8], re: 3.17, seg: 22, massa: 42, preco: 2600, ok: 1, c: 40, tras: 1, casa: ['semcx'] },
+    { id: 'tork4', nome: 'Transeixo VW, 4 marchas', info: 'Fusca: câmbio e diferencial juntos, na frente do motor', m: [3.8, 2.06, 1.26, 0.89], re: 3.88, seg: 19, massa: 36, preco: 1900, ok: 1, c: 38, tras: 1, casa: ['semcx'] },
+    { id: 'vaz5', nome: 'Lada, 5 marchas', info: 'Original Niva', m: [3.67, 2.1, 1.36, 1, 0.82], re: 3.53, seg: 19, massa: 29, preco: 2100, ok: 1, c: 46, casa: ['cxniva'] },
     // automáticos: no lugar da embreagem vai o conversor de torque, que não frita e multiplica a força na arrancada
     { id: '6r80', auto: 1, nome: 'Ford 6R80, automático de 6', info: 'Ranger 3.2: arranca macio e não tem embreagem para fritar', m: [4.171, 2.34, 1.521, 1.143, 0.867, 0.691], re: 3.403, seg: 62, massa: 96, preco: 15500, ok: 1, c: 72, casa: ['bw447'] },
     { id: '6l50', auto: 1, nome: 'GM 6L50, automático de 6', info: 'S10 e Trailblazer', m: [4.03, 2.36, 1.53, 1.15, 0.85, 0.67], re: 3.2, seg: 60, massa: 92, preco: 15000, ok: 1, c: 70, casa: ['bw4484'] },
     { id: 'aw4', auto: 1, nome: 'Aisin AW4, automático de 4', info: 'Cherokee: poucas marchas, mas não quebra', m: [2.8, 1.53, 1, 0.75], re: 2.39, seg: 48, massa: 82, preco: 8800, ok: 1, c: 68, casa: ['np231'] },
+    { id: 'zf850', auto: 1, nome: 'ZF 850RE, automático de 8', info: 'Wrangler: primeira de trator e marcha certa para tudo', m: [4.71, 3.13, 2.1, 1.67, 1.28, 1, 0.84, 0.67], re: 3.3, seg: 66, massa: 87, preco: 24000, ok: 1, c: 72, casa: ['rocktrac'] },
     { id: 'v4a5a', auto: 1, nome: 'Mitsubishi V4A5A, automático de 4', info: 'Triton 3.2 HPE: poucas marchas e primeira longa', m: [2.842, 1.495, 1, 0.731], re: 2.72, seg: 44, massa: 84, preco: 9800, ok: 1, c: 68, casa: ['easy32'] },
     { id: 'v6awh', auto: 1, nome: 'Aisin V6AWH, automático de 6', info: 'L200 Savana', m: [3.52, 2.042, 1.4, 1, 0.716, 0.586], re: 3.224, seg: 52, massa: 88, preco: 15000, ok: 1, c: 68, casa: ['ss2'] },
     { id: 'a750f', auto: 1, nome: 'Aisin A750F, automático de 5', info: 'Hilux SRV 3.0', m: [3.52, 2.042, 1.4, 1, 0.716], re: 3.224, seg: 50, massa: 90, preco: 13500, ok: 1, c: 70, casa: ['vf2a'] },
@@ -187,6 +193,7 @@ export const PECAS = {
     { id: 'cxband', nome: 'Toyota Bandeirante', info: 'Original Bandeirante', alta: 1, baixa: 1.96, seg: 2700, massa: 48, preco: 3800, ok: 1, c: 22 },
     { id: 'cxsuz', nome: 'Suzuki Samurai', info: 'Original, separada do câmbio', alta: 1.409, baixa: 2.268, seg: 650, massa: 22, preco: 1500, ok: 1, c: 32, solta: 1 },
     { id: 'cxjim', nome: 'Suzuki Jimny', info: 'Original Jimny, separada do câmbio', alta: 1.32, baixa: 2.643, seg: 750, massa: 24, preco: 2200, ok: 1, c: 32, solta: 1 },
+    { id: 'cxniva', nome: 'Lada Niva', info: 'Original, separada do câmbio: as quatro puxam o tempo todo, com bloqueio central', alta: 1.2, baixa: 2.135, seg: 800, massa: 26, preco: 1900, ok: 1, c: 32, solta: 1 },
     { id: 'suz416', nome: 'Samurai com kit 4,16', info: 'Engrenagem de rock crawler dentro da caixa Samurai', alta: 1.409, baixa: 4.16, seg: 1100, massa: 25, preco: 6200, ok: 1, c: 32, solta: 1 },
     { id: 'np205', nome: 'NP205', info: 'Engrenagem pura, quase não quebra', alta: 1, baixa: 1.96, seg: 4500, massa: 64, preco: 5800, c: 26 },
     { id: 'bw1354', nome: 'BorgWarner 1354', info: 'Troller, Ranger e Marruá', alta: 1, baixa: 2.48, seg: 2500, massa: 36, preco: 3900, ok: 1, c: 30 },
@@ -203,6 +210,7 @@ export const PECAS = {
     { id: 'tx15c', nome: 'Nissan TX15B da D23', info: 'Frontier 2017 em diante, reduz um pouco mais', alta: 1, baixa: 2.717, seg: 2900, massa: 38, preco: 5400, ok: 1, c: 30 },
     { id: 'semcx', nome: 'Sem caixa: 4x2', info: 'Tração só atrás e sem reduzida', alta: 1, baixa: 1, seg: 9999, massa: 0, preco: 0, ok: 1, c: 0, tras: 1 },
     { id: 'atlas38', nome: 'Atlas 3.8', info: 'Alumínio, redução funda', alta: 1, baixa: 3.8, seg: 4200, massa: 45, preco: 21000, c: 24 },
+    { id: 'rocktrac', nome: 'NV241 Rock-Trac', info: 'Wrangler Rubicon: a reduzida mais curta que já saiu de fábrica num jipe', alta: 1, baixa: 4, seg: 4300, massa: 42, preco: 23000, ok: 1, c: 30 },
     { id: 'bw1356', nome: 'BorgWarner 1356', info: 'F-250, F-4000 e Marruá AM300: por alavanca', alta: 1, baixa: 2.69, porte: 1250, seg: 4700, massa: 42, preco: 8800, ok: 1, c: 30 },
     { id: 'nv271', nome: 'New Venture NV271', info: 'Ram 2500: engate elétrico, corrente larga', alta: 1, baixa: 2.72, porte: 1700, seg: 6200, massa: 58, preco: 14500, ok: 1, c: 32 },
     { id: 'bremach', nome: 'Iveco Daily 4x4, três velocidades', info: 'Super-reduzida de 3,86 e tração nas quatro o tempo todo', alta: 1, baixa: 3.86, porte: 1700, seg: 5600, massa: 74, preco: 21000, ok: 1, c: 34 },
@@ -222,6 +230,7 @@ export const PECAS = {
     { id: 'dana30', nome: 'Dana 30', info: 'Coroa 7,2", semieixo 27 estrias', cap: 6800, coroa: 7.2, bola: 0.13, massa: 70, preco: 2600, larg: 132, pn: 33, hd: 35, rel: [3.07, 5.38] },
     { id: 'dana40', nome: 'Dana 40', info: 'Meio-termo entre o 30 e o 44; medidas aproximadas', cap: 8400, coroa: 7.9, bola: 0.136, massa: 78, preco: 3600, larg: 142, pn: 33, rel: [3.54, 5.38] },
     { id: 'dana44', nome: 'Dana 44', info: 'Coroa 8,5", semieixo 30 estrias', cap: 10500, coroa: 8.5, bola: 0.142, massa: 88, preco: 4800, larg: 150, pn: 35, hd: 38, rel: [3.07, 5.86] },
+    { id: 'dana44r', nome: 'Dana 44 Rubicon', info: 'Wrangler Rubicon: carcaça grossa, com bloqueio elétrico de fábrica', cap: 12200, coroa: 8.6, bola: 0.142, massa: 96, preco: 8800, ok: 1, larg: 161, pn: 37, hd: 40, rel: [3.73, 5.38] },
     { id: 'dana44hd', nome: 'Dana 44 HD', info: 'F-1000 e D-20 4x4: munhão pesado de oito furos', so: 'dianteiro', cap: 12600, coroa: 8.5, bola: 0.144, massa: 102, preco: 7800, larg: 160, pn: 37, hd: 41, ok: 1, rel: [3.54, 5.86] },
     { id: 'chr825', nome: 'Chrysler 8,25"', info: 'Traseiro da Cherokee, 29 estrias', so: 'traseiro', cap: 9200, coroa: 8.25, bola: 0.138, massa: 84, preco: 4200, larg: 145, pn: 33, hd: 35, ok: 1, rel: [3.07, 4.88] },
     { id: 'ecbt', nome: 'CBT / Engesa', info: 'Javali: eixo agrícola, com semieixo grosso', cap: 14200, coroa: 9.2, bola: 0.15, massa: 108, preco: 6200, larg: 145, pn: 38.5, hd: 40, ok: 1, rel: [4.11, 5.38] },
@@ -237,14 +246,16 @@ export const PECAS = {
     { id: 'dana44i', nome: 'Dana 44-4 independente', info: 'Dianteiro da Ranger 3.2: um dos mais fortes entre as picapes médias', so: 'dianteiro', ifs: 1, cap: 8600, coroa: 8.5, bola: 0.13, massa: 80, preco: 6800, larg: 156, pn: 33, hd: 35, rel: [3.55, 4.56] },
     { id: 'r180', nome: 'Nissan R180A independente', info: 'Dianteiro da Frontier: coroa de só 7,1" em carcaça de alumínio', so: 'dianteiro', ifs: 1, cap: 6400, coroa: 7.1, bola: 0.118, massa: 64, preco: 4800, larg: 157, pn: 33, rel: [3.54, 4.56] },
     { id: 'ifsmit7', nome: 'Mitsubishi 7,25" independente', info: 'Dianteiro da TR4, com torre McPherson: não gosta de pneu acima de 31"', so: 'dianteiro', ifs: 1, cap: 5600, coroa: 7.25, bola: 0.115, massa: 56, preco: 3200, larg: 143, pn: 31, rel: [4.64, 5.29] },
-    { id: 'evw', nome: 'Eixo livre VW', info: 'Gurgel: barra de torção e roda solta, sem diferencial', so: 'dianteiro', ifs: 1, livre: 1, cap: 30000, coroa: 0, bola: 0.04, massa: 42, preco: 1200, larg: 140, pn: 31, rel: [3.42, 5.38] },
+    { id: 'eivaz', nome: 'Lada 6,5" independente', info: 'Dianteiro do Niva: carcaça pequena de alumínio presa no motor', so: 'dianteiro', ifs: 1, cap: 4300, coroa: 6.5, bola: 0.105, massa: 44, preco: 1500, ok: 1, larg: 143, pn: 30, hd: 31, rel: [3.92, 5.13] },
+    { id: 'evw', nome: 'Eixo livre VW', info: 'Gurgel e Fusca: barra de torção e roda solta, sem diferencial', so: 'dianteiro', ifs: 1, livre: 1, cap: 30000, coroa: 0, bola: 0.04, massa: 42, preco: 1200, larg: 140, pn: 31, rel: [3.42, 5.38] },
     { id: 'aam86', nome: 'AAM 8,6"', info: 'Traseiro da S10 de 2012 em diante', so: 'traseiro', cap: 10800, coroa: 8.6, bola: 0.143, massa: 92, preco: 5200, larg: 156, pn: 33, hd: 35, rel: [3.42, 4.56] },
     { id: 'etoy82', nome: 'Toyota 8,2"', info: 'Traseiro da Hilux de 2005 a 2015', so: 'traseiro', cap: 10600, coroa: 8.2, bola: 0.136, massa: 90, preco: 5600, larg: 154, pn: 35, hd: 37, rel: [3.58, 5.29] },
     { id: 'emit95', nome: 'Mitsubishi 9,5"', info: 'Traseiro da Triton: praticamente não quebra', so: 'traseiro', cap: 13200, coroa: 9.5, bola: 0.152, massa: 102, preco: 6400, larg: 152, pn: 37, hd: 38, rel: [3.69, 5.29] },
     { id: 'emit8', nome: 'Mitsubishi 8"', info: 'Traseiro da TR4, com molas helicoidais', so: 'traseiro', cap: 7600, coroa: 8, bola: 0.13, massa: 72, preco: 3800, larg: 143, pn: 31, hd: 33, rel: [4.64, 5.29] },
+    { id: 'evaz', nome: 'Lada 6,5"', info: 'Traseiro rígido do Niva, com mola helicoidal e cinco braços', so: 'traseiro', cap: 4900, coroa: 6.5, bola: 0.115, massa: 52, preco: 1500, ok: 1, larg: 141, pn: 30, hd: 32, rel: [3.92, 5.13] },
     { id: 'ford88', nome: 'Ford 8,8"', info: 'Traseiro da Ranger 3.2, 31 estrias', so: 'traseiro', cap: 11600, coroa: 8.8, bola: 0.145, massa: 95, preco: 5800, larg: 156, pn: 35, hd: 37, rel: [3.55, 5.13] },
     { id: 'm226', nome: 'Nissan M226 / Dana 44', info: 'Traseiro da Frontier, tampa de 12 parafusos', so: 'traseiro', cap: 12000, coroa: 8.9, bola: 0.146, massa: 96, preco: 5800, larg: 157, pn: 35, hd: 37, rel: [3.54, 4.56] },
-    { id: 'tvw', nome: 'Transeixo VW com homocinética', info: 'Traseiro do Gurgel: aguenta até 31" porque o carro é leve', so: 'traseiro', cap: 5600, coroa: 7, bola: 0.105, massa: 58, preco: 2400, larg: 140, pn: 31, rel: [4.11, 4.88], tras: 1 },
+    { id: 'tvw', nome: 'Transeixo VW com homocinética', info: 'Traseiro do Gurgel e do Fusca: aguenta até 31" porque o carro é leve', so: 'traseiro', cap: 5600, coroa: 7, bola: 0.105, massa: 58, preco: 2400, larg: 140, pn: 31, rel: [4.11, 4.88], tras: 1 },
     { id: 'eband', nome: 'Toyota Bandeirante', info: 'Original, coroa de 9,5"', cap: 13000, coroa: 9.5, bola: 0.152, massa: 105, preco: 6000, larg: 142, pn: 38, hd: 40, rel: [3.7, 5.38] },
     { id: 'eengesa', nome: 'Engesa / Braseixos', info: 'Especificação militar, coroa de 8,5" a 9"', cap: 12600, coroa: 8.8, bola: 0.146, massa: 100, preco: 6400, larg: 150, pn: 37, hd: 38, rel: [3.54, 5.38] },
     { id: 'ef1000', nome: 'Caminhonete F1000/D20', info: 'Original de caminhonete, flutuante', cap: 15500, coroa: 9.75, bola: 0.158, massa: 125, preco: 5500, larg: 165, pn: 39, rel: [3.54, 5.13] },
@@ -274,7 +285,7 @@ export const PECAS = {
     { id: 'bl2', nome: 'Bloqueio a ar (ARB)', info: 'Liga no botão: trava 100%', trava: 1, liga: 1, massa: 4, preco: 5800 },
     { id: 'bl5', nome: 'Eletrônico (E-Locker)', info: 'Liga no botão: trava 100%', trava: 1, liga: 1, massa: 3, preco: 5200 },
     { id: 'bl3', nome: 'Locker mecânico', info: 'Trava sozinho; puxa na curva', trava: 0.85, preco: 4200 },
-    { id: 'bl6', nome: 'Selectraction', info: 'Só no Gurgel: uma alavanca freia a roda que patina e a força vai para a outra', trava: 0.72, liga: 1, tras: 1, preco: 900 },
+    { id: 'bl6', nome: 'Selectraction', info: 'Gurgel e Fusca Baja: uma alavanca freia a roda que patina e a força vai para a outra', trava: 0.72, liga: 1, tras: 1, preco: 900 },
     { id: 'bl7', cam: 1, nome: 'Bloqueio do Unimog', info: 'De fábrica nos pórticos: liga no botão e trava 100%', trava: 1, liga: 1, massa: 6, preco: 9500 },
     { id: 'bl8', nome: 'Bloqueio a vácuo do C303', info: 'De fábrica no pórtico do Volvo: liga no botão e trava 100%', trava: 1, liga: 1, massa: 3, preco: 5400 },
     { id: 'bl9', nome: 'Bloqueio JPX por alavanca', info: 'De fábrica no Montez: um cabo trava o diferencial em 100%', trava: 1, liga: 1, massa: 2, preco: 2900 },
@@ -381,7 +392,7 @@ export const GRUPOS = [
 ];
 const LISTA = {}; for (const g of GRUPOS) for (const [c, , l] of g.campos) LISTA[c] = l || c;
 // campo que só existe em alguns carros: uma carroceria, ou jipe e caminhonete com mais de 30 anos
-export const temCampo = (c, j) => !c[3] || (c[3] === 'antigo' ? !!ANO[j.id] && !j.cam : c[3] === j.carroceria);
+export const temCampo = (c, j) => !c[3] || (c[3] === 'antigo' ? !!ANO[j.id] && !j.cam : c[3] === j.carroceria || (c[3] === 'bandeirante' && j.carroceria === 'bandpic'));
 export const nomeLista = campo => LISTA[campo]; // eixo da frente e de trás saem da mesma prateleira
 export const camposDe = lista => Object.keys(LISTA).filter(c => LISTA[c] === lista);
 export const listaDe = campo => PECAS[LISTA[campo]];
@@ -389,7 +400,7 @@ export const peca = (campo, id) => { const l = listaDe(campo); return l.find(p =
 
 export function montagemOriginal(j) {
   const m = {}; for (const c in LISTA) m[c] = listaDe(c)[0].id;
-  return { ...m, v: 6, guincho: 'gu1', bloqD: 'bl0', bloqT: 'bl0', ...j.orig, marchas: null, reduzida: null, pressao: 0.7, mola: 1, cor: j.cor, corRoda: j.corRoda || '#d9d0b4', faixa: 'fx0', corF: '#e9e4d2' };
+  return { ...m, v: 6, guincho: 'gu1', bloqD: 'bl0', bloqT: 'bl0', ...j.orig, marchas: null, reduzida: null, pressao: 0.7, mola: 1, cor: j.cor, corRoda: j.corRoda || '#d9d0b4', faixa: j.faixa || 'fx0', corF: j.corF || '#e9e4d2' };
 }
 // Conserta montagem salva: peça que sumiu do catálogo volta para a original
 export function acerta(j, m) {

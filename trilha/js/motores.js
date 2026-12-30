@@ -44,6 +44,9 @@ export const RONCO = {
   '4n15': { inj: 'rail', voz: ['van', 1.2], bate: 0.55, bloco: 1720, tubo: 68, abafa: 480, rouco: 0.12, manco: 0.04, valv: 0.15, helice: [9, 0.08], adm: [210, 0.28], turbo: [2700, 1.5], vol: 0.84 }, // bloco de alumínio: o mais manso
   '1kd': { inj: 'rail', voz: ['van', 1], bate: 0.92, bloco: 1420, tubo: 57, abafa: 610, rouco: 0.2, manco: 0.08, valv: 0.34, helice: [7, 0.15], adm: [170, 0.35], turbo: [2150, 1.3], vol: 0.94 }, // o tec-tec de bico da Hilux 3.0
   '4g94': { tubo: 84, abafa: 760, rouco: 0.14, manco: 0.05, valv: 0.2, helice: [0, 0], adm: [270, 0.5], vol: 0.76 },
+  vaz16: { tubo: 90, abafa: 900, rouco: 0.24, manco: 0.13, valv: 0.36, helice: [4, 0.12], adm: [250, 0.4], vol: 0.82 }, // Lada: corrente e válvula batendo, ronco seco
+  vw16: { tubo: 74, abafa: 1500, rouco: 0.34, manco: 0.2, valv: 0.46, helice: [8, 0.3], adm: [220, 0.45], vol: 0.98, bancos: [0, 1, 1, 0] }, // a ar: escape curto pipocando e a ventoinha soprando
+  gme20: { tubo: 82, abafa: 560, rouco: 0.12, manco: 0.03, valv: 0.16, helice: [0, 0], adm: [230, 0.4], turbo: [2600, 1.5], vol: 0.84 }, // turbo de injeção direta: liso, com a turbina por cima
   ap18: { tubo: 98, abafa: 1050, rouco: 0.5, manco: 0.18, valv: 0.2, helice: [0, 0], adm: [260, 0.4], vol: 0.9 },
   yd25: { inj: 'rail', voz: ['van', 1.07], bate: 0.95, bloco: 1580, tubo: 63, abafa: 640, rouco: 0.18, manco: 0.09, valv: 0.42, helice: [8, 0.12], adm: [195, 0.3], turbo: [2450, 1.3], vol: 0.93 }, // corrente de comando chiando
   ys23: { inj: 'rail', voz: ['van', 1.26], bate: 0.56, bloco: 1950, tubo: 80, abafa: 430, rouco: 0.14, manco: 0.05, valv: 0.18, helice: [9, 0.08], adm: [220, 0.3], turbo: [2950, 1.9], bi: 1, vol: 0.86 }, // duas turbinas assobiando

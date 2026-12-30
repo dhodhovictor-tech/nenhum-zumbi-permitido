@@ -281,6 +281,43 @@ export const JIPES = [
     orig: { motor: 's4t', cambio: 'zf542', caixa: 'bw1356', dianteiro: 'dana44hd', traseiro: 'dana60', relacao: 3.73, pneu: 'at29', bloqT: 'bl1', embreagem: 'emb0' },
     vao: { c: 90, max: 104, kg: 480, larg: 84, cambio: 135 }, semRel: 33, pneuMax: 35, monstro: 44, pneuCorte: 38, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['s4tp', 'q20b', 'gm41', 'gm250s'], cambio: ['clark2615o', 'clark240', 'clark2615'] },
   },
+  // ---- pedidos depois: Rural, Bandeirante picape, Niva, Wrangler e Fusca Baja
+  {
+    id: 'rural', nome: 'Rural', base: 'Ford Rural Willys 4x4, 1972', tipo: 'classico', carroceria: 'rural', aro: 16, roda: { des: 'rural', furos: 5, janelas: 10, tam: [0.05, 0.09], cromada: 1, fendas: 16 }, corRoda: '#c3c7c8', cor: '#2f77b8', faixa: 'fx5', corF: '#e9e4d2', preco: 17000,
+    desc: 'A mãe dos utilitários brasileiros: mecânica de F-75, espaço para a família inteira e duas cores na lataria. Comprida atrás, raspa na saída da valeta.',
+    massa: 1570, entre: 2.654, bitola: 1.45, larg: 1.82, comp: 4.55, livre: 0.48, raio0: 0.39, mola: 33500, boca: 1.05, cobicos: 1,
+    orig: { motor: 'bf161', cambio: 't90l', caixa: 'dana18', dianteiro: 'dana27', traseiro: 'dana44', relacao: 4.88, pneu: 'mil28', embreagem: 'emb0' },
+    vao: { c: 88, max: 96, kg: 340, larg: 74, cambio: 110 }, semRel: 32, pneuMax: 35, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['ohc23'], cambio: ['clark260', 't90'] },
+  },
+  {
+    id: 'bandpic', nome: 'Bandeirante picape', base: 'Toyota Bandeirante OJ55 LP-B, Mercedes OM-314, 1985', tipo: 'longo', carroceria: 'bandpic', aro: 16, roda: { des: 'bandeira', furos: 6, janelas: 6, tam: [0.045, 0.17], cubo: '#1b1b1a' }, corRoda: '#eceadf', cor: '#3f8fce', preco: 52000,
+    desc: 'O Bandeirante de caçamba: motor de caminhão Mercedes, mil quilos de carga e nenhuma pressa. O entre-eixos comprido segura na subida e atrapalha na curva.',
+    massa: 1960, entre: 2.95, bitola: 1.41, larg: 1.665, comp: 4.9, livre: 0.52, raio0: 0.43, mola: 44000, boca: 1.05,
+    orig: { motor: 'om314', cambio: 'band4', caixa: 'cxband', dianteiro: 'eband', traseiro: 'eband', relacao: 4.11, pneu: 'mil31', embreagem: 'emb0', frente: 'fr1' },
+    vao: { c: 88, max: 94, kg: 400, larg: 75, cambio: 130 }, semRel: 34, pneuMax: 38.5, monstro: 44, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['om324', 't14b', 'om364'], cambio: ['band5'] },
+  },
+  {
+    id: 'niva', nome: 'Lada Niva', base: 'Lada Niva 1.6 4x4, 1991', tipo: 'leve', carroceria: 'niva', aro: 16, roda: { des: 'niva', furos: 5, janelas: 16, tam: [0.04, 0.04], calota: 1, cubo: '#cfd3d4' }, corRoda: '#c9cdce', cor: '#dfe1de', molas: 'heli', preco: 19000, ifs: 1,
+    desc: 'O russo teimoso: leve, curtinho e com as quatro rodas puxando o tempo todo. Só não peça pressa: são 73 cavalos e contados.',
+    massa: 1170, entre: 2.2, bitola: 1.415, larg: 1.68, comp: 3.72, livre: 0.46, raio0: 0.3454, mola: 27000, boca: 0.95,
+    orig: { motor: 'vaz16', cambio: 'vaz5', caixa: 'cxniva', dianteiro: 'eivaz', traseiro: 'evaz', relacao: 4.11, pneu: 'at27n', embreagem: 'emb0' },
+    vao: { c: 53, max: 60, kg: 170, larg: 60, cambio: 84 }, semRel: 29, pneuMax: 31, pneuCorte: 33, capota: 'te3', tetos: ['te0', 'te3'],
+  },
+  {
+    id: 'rubicon', nome: 'Wrangler Rubicon', base: 'Jeep Wrangler Unlimited Rubicon 2.0 turbo, 2022', tipo: 'longo', carroceria: 'rubicon', aro: 17, roda: { furos: 5, liga: 5, des: 'rubicon', calota: 1, cubo: '#1b1c1d' }, corRoda: '#b4b8ba', cor: '#eceded', molas: 'heli', preco: 245000,
+    desc: 'O rei da pedra: bloqueio nas duas pontas, reduzida de 4 para 1 e dois Dana 44, tudo de fábrica. Comprido e caro, e motor de alta não gosta de água.',
+    massa: 2060, entre: 3.008, bitola: 1.6, larg: 1.88, comp: 4.785, livre: 0.53, raio0: 0.4077, mola: 45000, boca: 1.0,
+    orig: { motor: 'gme20', cambio: 'zf850', caixa: 'rocktrac', dianteiro: 'dana44r', traseiro: 'dana44r', relacao: 4.11, pneu: 'at32r', embreagem: 'emb0', bloqD: 'bl5', bloqT: 'bl5' },
+    vao: { c: 80, max: 88, kg: 330, larg: 78, cambio: 125 }, semRel: 35, pneuMax: 38.5, capota: 'te3', tetos: ['te0', 'te3'],
+  },
+  // atras: 1 = motor atrás do eixo traseiro. peso = quanto do carro fica em cima das rodas da frente
+  {
+    id: 'baja', nome: 'Fusca Baja', base: 'VW Fusca 1600 preparado no estilo Baja, 1976', tipo: 'classico', carroceria: 'baja', aro: 15, roda: { des: 'baja', furos: 5, janelas: 8, tam: [0.05, 0.1], cubo: '#1b1b1a' }, corRoda: '#b3682f', cor: '#d8452a', preco: 13000, ifs: 1, tras: 1, atras: 1, peso: 0.41,
+    desc: 'Motor atrás, tração só atrás e quase nada de peso. Voa na areia e na terra batida; no barro fundo é embalo, coragem e sorte.',
+    massa: 830, entre: 2.4, bitola: 1.42, larg: 1.68, comp: 3.7, livre: 0.48, raio0: 0.3747, mola: 19500, boca: 0.92,
+    orig: { motor: 'vw16', cambio: 'tork4', caixa: 'semcx', dianteiro: 'evw', traseiro: 'tvw', relacao: 4.11, pneu: 'ag30', embreagem: 'emb0' },
+    vao: { c: 50, max: 58, kg: 150, larg: 80, cambio: 60 }, semRel: 30, pneuMax: 31, molas: 'heli', capota: 'te3', tetos: ['te0', 'te3'], direto: { cambio: ['tork5'], motor: ['ap18', 'ap20'] },
+  },
   // gaiola: 1 = não tem lataria. Aceita quase tudo, porque foi feita para ser cortada e soldada
   {
     id: 'gaiola', nome: 'Gaiola tubular', base: 'Gaiola tubular 4x4 artesanal, AP 2.0 turbo e Dana 60', tipo: 'medio', carroceria: 'gaiola', aro: 17, roda: { furos: 8, liga: 8 }, corRoda: '#c9cdce', cor: '#8b8f90', molas: 'heli', preco: 290000, gaiola: 1,
@@ -291,4 +328,4 @@ export const JIPES = [
   },
 ];
 // ano dos que já passaram dos 30: são os antigos do jogo (achado de rancho, placa preta e categoria Clássicos)
-export const ANO = { cinquentao: 1972, f75: 1975, bandeira: 1994, samuca: 1993, defender: 1995, engesa: 1987, javali: 1992, carajas: 1988, f1000: 1995, d20: 1994, c303: 1977, u406: 1970, u1300: 1982, la1113: 1975, ee15: 1984 };
+export const ANO = { cinquentao: 1972, f75: 1975, bandeira: 1994, samuca: 1993, defender: 1995, engesa: 1987, javali: 1992, carajas: 1988, f1000: 1995, d20: 1994, c303: 1977, u406: 1970, u1300: 1982, la1113: 1975, ee15: 1984, rural: 1972, bandpic: 1985, niva: 1991, baja: 1976 };

@@ -16,10 +16,10 @@ export function confere(j, m) {
   const L = [], O = j.orig, V = j.vao, dir = (c, id) => O[c] === id || (j.direto?.[c] || []).includes(id);
   const nao = (campos, t) => L.push({ n: 2, campos, t }), ad = (k, campo, t, p, kg = 0) => L.push({ n: 1, k, campo, t, p, kg });
   const M = peca('motor', m.motor), C = peca('cambio', m.cambio), X = peca('caixa', m.caixa), pn = peca('pneu', m.pneu);
-  // Gurgel: o câmbio e o diferencial são uma peça só, atrás. Nada disso troca com os 4x4
-  const T4 = 'No Gurgel o câmbio e o diferencial são uma peça só, lá atrás, e a frente não tem tração: aqui só cabe o conjunto dele.';
-  if (j.tras) { for (const c of ['cambio', 'caixa', 'dianteiro', 'traseiro']) if (m[c] !== O[c]) nao([c], T4); if (m.bloqD !== 'bl0') nao(['bloqD'], 'A frente não tem diferencial para travar.'); if (!['bl0', 'bl6'].includes(m.bloqT)) nao(['bloqT'], 'Não existe bloqueio para o transeixo VW: o que ele tem é o Selectraction.'); }
-  else { for (const c of ['cambio', 'caixa', 'dianteiro', 'traseiro']) if (peca(c, m[c]).tras) nao([c], 'Esta peça é do Gurgel, que é 4x2 com câmbio atrás: não serve em 4x4.'); for (const c of ['bloqD', 'bloqT']) if (m[c] === 'bl6') nao([c], 'O Selectraction é do Gurgel: são duas alavancas de freio, uma para cada roda de trás.'); }
+  // Gurgel e Fusca: o câmbio e o diferencial são uma peça só, atrás. Nada disso troca com os 4x4
+  const T4 = `No ${j.nome} o câmbio e o diferencial são uma peça só, lá atrás, e a frente não tem tração: aqui só cabe conjunto de Volkswagen.`;
+  if (j.tras) { for (const c of ['cambio', 'caixa', 'dianteiro', 'traseiro']) if (!dir(c, m[c])) nao([c], T4); if (m.bloqD !== 'bl0') nao(['bloqD'], 'A frente não tem diferencial para travar.'); if (!['bl0', 'bl6'].includes(m.bloqT)) nao(['bloqT'], 'Não existe bloqueio para o transeixo VW: o que existe é a alavanca de freio por roda, o Selectraction.'); }
+  else { for (const c of ['cambio', 'caixa', 'dianteiro', 'traseiro']) if (peca(c, m[c]).tras) nao([c], 'Esta peça é de carro 4x2 com câmbio atrás: não serve em 4x4.'); for (const c of ['bloqD', 'bloqT']) if (m[c] === 'bl6') nao([c], 'O Selectraction são duas alavancas de freio, uma para cada roda de trás: só existe em carro de tração traseira.'); }
   if (C.auto && m.embreagem !== 'emb0') nao(['embreagem', 'cambio'], 'Câmbio automático não tem embreagem: quem liga o motor às rodas é o conversor de torque.');
   if (C.auto && ['gu6', 'gu9', 'gu10'].includes(m.guincho)) nao(['guincho', 'cambio'], 'Câmbio automático não tem tomada de força para o guincho mecânico.');
   if (C.auto && ['gu6', 'gu9', 'gu10'].includes(m.guinchoT)) nao(['guinchoT', 'cambio'], 'Câmbio automático não tem tomada de força para o guincho mecânico.');

@@ -132,7 +132,7 @@ export class Jipe {
   #passo(dt, c) {
     const { e, t, F, T, X, Y, Z, p, v, o, s, s2 } = this;
     this.eixos();
-    F[0] = 0; F[1] = -e.massa * G; F[2] = 0; T[0] = T[1] = T[2] = 0;
+    F[0] = 0; F[1] = -e.massa * G; F[2] = 0; T[0] = T[1] = T[2] = 0; if (e.peso) { const d = (2 * e.peso - 1) * e.entre / 2 * e.massa * G; T[0] += this.Z[2] * d; T[2] -= this.Z[0] * d; } // motor atrás: o peso puxa para o lado dele
     const vf = this.frente, baixa = this.marcha === 'baixa', mur = lim((32 - this.libras) / 22, 0, 1); // mur: 0 = cheio, 1 = 10 libras
     const maxV = lim(0.62 - Math.abs(vf) * 0.03, 0.2, 0.62);
     this.vira += lim((c.vira + this.torta * Math.min(1, Math.abs(vf) / 3)) * maxV * (e.esterco || 1) * (this.torta ? 0.75 : 1) - this.vira, -2.2 * dt, 2.2 * dt);
@@ -213,7 +213,7 @@ export class Jipe {
       r.barro = barro; let Fx = 0, N = 0, vl = 0;
       if (r.comp > 0) {
         const curso = r.frente ? e.cursoD ?? e.curso : e.cursoT ?? e.curso, comp = Math.min(r.comp, curso + 0.12), dc = lim((r.comp - cru0 + r.cedeu) / dt, -3, 3);
-        const mola = e.mola * (this.cedeu[r.frente ? 0 : 1] > 1 ? 0.62 : 1); N = mola * comp + lim(e.massa * 2.1 * e.amort * (this.cedeu[r.frente ? 0 : 1] ? 0.35 : 1) * dc, -this.peso * 2.2, this.peso * 2.2) + (comp > curso - 0.06 ? (comp - curso + 0.06) * e.mola * 5 * lim(1 + dc * 1.6, 0.1, 1) : 0); // a borracha do batente come a pancada, não devolve
+        const mola = e.mola * (e.peso ? 2 * (r.frente ? e.peso : 1 - e.peso) : 1) * (this.cedeu[r.frente ? 0 : 1] > 1 ? 0.62 : 1); N = mola * comp + lim(e.massa * 2.1 * e.amort * (this.cedeu[r.frente ? 0 : 1] ? 0.35 : 1) * dc, -this.peso * 2.2, this.peso * 2.2) + (comp > curso - 0.06 ? (comp - curso + 0.06) * e.mola * 5 * lim(1 + dc * 1.6, 0.1, 1) : 0); // a borracha do batente come a pancada, não devolve
         if (r.frente ? e.barra : e.irs) N += (e.barra || 9000) * lim(comp - this.rodas[this.rodas.indexOf(r) ^ 1].comp, -0.2, 0.2); // barra estabilizadora
         N = lim(N, 0, this.peso * 5); r.comp = comp;
         const enterra = s.h - (hy + comp - R * 0.35); if (enterra > 0 && !tap) { // terra acima do meio da roda: é parede. O lado do pneu esbarra e escora, em vez de a suspensão erguer o jipe

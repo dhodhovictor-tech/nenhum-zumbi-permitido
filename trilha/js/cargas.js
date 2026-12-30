@@ -75,7 +75,7 @@ export class CargaVista {
     const teto = A.yt + (rack ? 0.14 : 0.07) + (mod.e.id === 'carajas' ? 0.08 : 0), alto = { a: A.zs - 0.2, b: (A.zc ?? A.zt) + 0.16, y: teto, hw: A.lb / 2 - 0.12 }, dentro = A.leva || { a: (A.zb ?? -0.45) - 0.28, b: A.zt + 0.1, y: A.piso + 0.03, hw: 0.46 }, aberto = mod.semTeto;
     if (f.tipo === 'pessoas') {
       const K = [new Kit(), new Kit()], cr = f.traje === 'escola', q = v.leito;
-      if (!q) { const z0 = A.zp - 0.66 - 0.8, l = f.n === 1 ? [[0.3, z0]] : [[0.31, z0], [-0.31, z0], [0.31, z0 - 0.85], [-0.31, z0 - 0.85]].slice(0, f.n); l.forEach(([x, z], i) => { gente(K[i % 2], [x, ys + 0.36, z], 0, A.piso, S + i * 3, f.traje); K[i % 2].cx([x, ys + 0.31, z - 0.02], [0.46, 0.12, 0.44], PRETO, 0.04); }); }
+      if (!q) { const z0 = A.passa?.[1] ?? A.zp - 0.66 - 0.8, sy = ys + (A.passa?.[2] || 0), sx = A.passa?.[0] || 0.31, l = f.n === 1 ? [[Math.min(sx, 0.3), z0]] : [[sx, z0], [-sx, z0], [0.31, z0 - 0.85], [-0.31, z0 - 0.85]].slice(0, f.n); l.forEach(([x, z], i) => { gente(K[i % 2], [x, sy + 0.36, z], 0, A.piso, S + i * 3, f.traje); K[i % 2].cx([x, sy + 0.31, z - 0.02], [0.46, 0.12, 0.44], PRETO, 0.04); }); }
       else {
         const arco = q.arco, bx = mod.e.id === 'ee15' ? 0.86 : q.hw - (v.classe === 'caminhao' ? 0.17 : 0.13), ha = mod.e.id === 'ee15' ? 1.745 : v.classe === 'caminhao' ? q.y + (cr ? 0.36 : 0.42) : Math.max(q.y + 0.27, arco ? arco[1] + 0.03 : 0), m = Math.ceil(f.n / 2), L = q.a - q.b, dz = Math.min(0.56, (L - 0.42) / Math.max(1, m - 1));
         for (let i = 0; i < f.n; i++) { const s = i % 2 ? -1 : 1, k = i >> 1, z = q.a - 0.27 - k * dz - (L - 0.5 - (m - 1) * dz) * 0.4; gente(K[i % 2], [s * bx, ha, z], -s * PI / 2, q.y, S + i * 5 + (i * i % 7), f.traje, cr); }
@@ -89,10 +89,10 @@ export class CargaVista {
     } else {
       // onde põe: caçamba; no jipe, atrás (se for aberto ou pesado) e em cima do teto
       let L = []; const pos = (esp, n, c) => poe(esp, f, n, c).map(p => ({ ...p, esp }));
-      if (v.leito) L = pos(v.leito, f.n, 20); else if (f.item === 'gerador' || aberto) { L = pos({ ...dentro, hw: aberto && !A.leva ? 0.62 : 0.46, y: dentro.y + (aberto ? 0 : 0.26) }, f.n, A.leva && f.tam[1] > 0.4 ? 1 : 4); } else { const n = f.tipo === 'pesada' ? Math.ceil(f.n / 2) : 0; L = n ? pos(dentro, n, 3) : []; L = L.concat(pos(alto, Math.min(f.n - L.length, f.tipo === 'pesada' ? 4 : 9), f.tipo === 'pesada' ? 1 : 2)); }
+      if (v.leito) L = pos(v.leito, f.n, 20); else if (f.item === 'gerador' || aberto) { const nele = f.item === 'gerador' && dentro.a - dentro.b < 0.84 ? { ...dentro, a: Math.min((dentro.a + dentro.b) / 2 + 0.42, dentro.a + 0.2), b: Math.min((dentro.a + dentro.b) / 2 - 0.42, dentro.a - 0.64) } : dentro; L = pos({ ...nele, hw: aberto && !A.leva ? 0.62 : 0.46, y: dentro.y + (aberto ? 0 : A.leva ? 0.14 : 0.26) }, f.n, A.leva && f.tam[1] > 0.4 ? 1 : 4); } else { const n = f.tipo === 'pesada' ? Math.ceil(f.n / 2) : 0; L = n ? pos(dentro, n, 3) : []; L = L.concat(pos(alto, Math.min(f.n - L.length, f.tipo === 'pesada' ? 4 : 9), f.tipo === 'pesada' ? 1 : 2)); }
       const G = [0, 1, 2, 3].map(() => new Kit()), por = Math.max(1, Math.ceil(L.length / 4)); L.forEach((p, i) => FORMA[f.item].call({ f }, G[Math.min(3, i / por | 0)], p.x, p.y, p.z, f.tam, i, p.d, p.movel));
       this.partes = G.map(k => malha(k)).filter(Boolean); if (L.length) this.amarra(L, f, malha);
-      if (f.item === 'gerador' && !aberto && !v.leito) { const B = new Kit(); ripas(B, 0, dentro.y, L[0].z, 0.7, 0.25, 0.8, MAD, 2); malha(B); } // no jipe fechado o gerador vai num estrado
+      if (f.item === 'gerador' && !aberto && !v.leito && L.length) { const B = new Kit(); ripas(B, 0, dentro.y, L[0].z, 0.7, 0.25, 0.8, MAD, 2); malha(B); } // no jipe fechado o gerador vai num estrado
       if (L.some(p => p.esp === alto)) { const B = new Kit(); this.barras(B, A, teto, rack, mod); malha(B); }
     }
   }

@@ -7,7 +7,8 @@ const lim = (v, a, b) => Math.min(b, Math.max(a, v)), a50 = v => Math.round(v / 
 //   leito: a = frente, b = traseira, y = assoalho, hw = meia largura, borda = topo da lateral, arco = [meia largura entre as caixas de roda, altura delas, onde começam, onde acabam]
 const L = (a, b, y, hw, borda, arco) => ({ a, b, y, hw, borda, arco }), CAB = (zc, zt, hw, borda, eixo) => L(zc - 0.14, zt + 0.1, 0.692, hw, borda, [0.5, 0.875, -eixo + 0.36, -eixo - 0.36]);
 export const VEICULOS = {
-  cinquentao: ['jipe', 350, 2], bandeira: ['jipe', 450, 2], samuca: ['jipe', 280, 2], troller: ['jipe', 400, 2], defender: ['jipe', 600, 2], jimny: ['jipe', 300, 2], engesa: ['jipe', 450, 2], troller30: ['jipe', 400, 2], troller32: ['jipe', 450, 2], tr4: ['jipe', 400, 2], carajas: ['jipe', 450, 2], c303: ['jipe', 900, 4], javali: ['jipe', 600, 2], montez: ['jipe', 450, 2], cherokee: ['jipe', 480, 4], gaiola: ['jipe', 250, 0],
+  cinquentao: ['jipe', 350, 2], bandeira: ['jipe', 450, 2], samuca: ['jipe', 280, 2], troller: ['jipe', 400, 2], defender: ['jipe', 600, 2], jimny: ['jipe', 300, 2], engesa: ['jipe', 450, 2], troller30: ['jipe', 400, 2], troller32: ['jipe', 450, 2], tr4: ['jipe', 400, 2], carajas: ['jipe', 450, 2], c303: ['jipe', 900, 4], javali: ['jipe', 600, 2], montez: ['jipe', 450, 2], cherokee: ['jipe', 480, 4], gaiola: ['jipe', 250, 0], rural: ['jipe', 550, 4], niva: ['jipe', 340, 2], rubicon: ['jipe', 480, 4], baja: ['jipe', 220, 1],
+  bandpic: ['camionete', 1000, 6, L(-0.53, -2.62, 0.75, 0.79, 1.27, [0.55, 0.97, -0.97, -1.98])],
   f75: ['camionete', 750, 4, L(-0.8, -2.16, 0.735, 0.72, 1.12, [0.42, 0.98, -1.0, -1.76])], marrua: ['camionete', 750, 4, L(-0.92, -2.38, 0.825, 0.78, 1.3, [0.52, 1.03, -1.07, -1.83])],
   hilux: ['camionete', 900, 4, CAB(-1.06, -2.5, 0.72, 1.12, 1.43)], l200: ['camionete', 900, 4, CAB(-1.05, -2.54, 0.74, 1.18, 1.48)], ranger: ['camionete', 1000, 4, CAB(-1.13, -2.74, 0.8, 1.36, 1.61)], ranger30: ['camionete', 1000, 4, CAB(-1.06, -2.66, 0.77, 1.21, 1.6)], s10v: ['camionete', 1000, 4, CAB(-1.0, -2.7, 0.76, 1.17, 1.56)], s10n: ['camionete', 1050, 4, CAB(-1.09, -2.76, 0.8, 1.38, 1.55)],
   hilux30: ['camionete', 1000, 4, CAB(-1.05, -2.72, 0.79, 1.27, 1.54)], triton: ['camionete', 1000, 4, CAB(-1.17, -2.66, 0.78, 1.24, 1.5)], tritonS: ['camionete', 1000, 4, CAB(-1.16, -2.72, 0.78, 1.33, 1.5)], frontier40: ['camionete', 1000, 4, CAB(-1.08, -2.65, 0.79, 1.3, 1.6)], frontier23: ['camionete', 1000, 4, CAB(-1.08, -2.67, 0.8, 1.32, 1.57)],
@@ -28,7 +29,7 @@ export const CARGAS = [
   P('turistas', 'jipe', 'turistas com mochila', [2, 2], { mala: 1, traje: 'passeio' }),
   P('medica', 'jipe', 'a médica do posto', [1, 1], { prazo: 1, b: 0.35, um: 1, traje: 'saude' }),
   P('fotos', 'jipe', 'fotógrafos com o equipamento', [2, 2], { sens: 1.3, tom: 28, b: 0.25, mala: 1, traje: 'passeio' }),
-  P('noivos', 'jipe', 'os noivos num jipe clássico', [2, 2], { sn: 1, sens: 1.2, tom: 26, b: 0.4, so: ['cinquentao', 'bandeira'], traje: 'festa' }),
+  P('noivos', 'jipe', 'os noivos num jipe clássico', [2, 2], { sn: 1, sens: 1.2, tom: 26, b: 0.4, so: ['cinquentao', 'bandeira', 'rural'], traje: 'festa' }),
   C('remedio', 'jipe', 'leve', 'caixas de vacina no gelo', 'isopor', 9, [0.46, 0.34, 0.36], [2, 4], { prazo: 1, agua: 1, b: 0.35 }),
   C('ovos', 'jipe', 'leve', 'caixas de ovos', 'ovos', 13, [0.4, 0.3, 0.36], [3, 5], { sens: 1.7, tom: 25, b: 0.35 }),
   C('correio', 'jipe', 'leve', 'malotes do correio', 'malote', 12, [0.5, 0.26, 0.34], [3, 5], { agua: 1, b: 0.15 }),

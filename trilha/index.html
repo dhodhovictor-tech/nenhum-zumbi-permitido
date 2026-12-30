@@ -28,6 +28,7 @@
     <button id="abreMapa"><b>Mapa</b><span></span></button>
     <button id="abreServ"><b>Serviços</b><span></span></button>
     <button id="abreEnc"><b>Encontros</b><span></span></button>
+    <button id="abreExp"><b>Expedição</b><span></span></button>
     <button id="abreLoja"><b>Loja</b><span></span></button>
     <button id="abreOf"><b>Oficina</b><span></span></button>
   </nav>
@@ -55,6 +56,20 @@
   <header><div><h2>Encontros</h2><p id="enDiz"></p></div><button id="enSai" class="forte">Voltar</button></header>
   <div id="enCat" role="group" aria-label="Categoria" hidden></div>
   <div id="enLista"></div>
+</section>
+
+<section id="expedicao" class="folha" aria-label="Expedição" hidden>
+  <header><div><h2 id="exTit">Expedição</h2><p id="exDiz"></p></div><button id="exSai" class="forte">Voltar</button></header>
+  <div id="exLista"></div>
+  <div id="exMonta" hidden></div>
+</section>
+
+<section id="pouso" aria-label="Acampamento" hidden>
+  <header><h2 id="poNome"></h2><p id="poOnde"></p></header>
+  <dl id="poNum"></dl>
+  <p id="poRecado" class="recado" role="status"></p>
+  <div id="poCorpo"></div>
+  <div id="poPe"></div>
 </section>
 
 <section id="loja" class="bancada" aria-label="Loja" hidden>
@@ -91,6 +106,7 @@
     <div id="veloc"><b id="kmh">0</b><span>km/h</span></div>
     <div id="motorP"><b id="marchaN">1ª</b><div><i id="rpmB"></i></div><span id="tempT">80 °C</span></div>
     <svg id="inclina" viewBox="0 0 80 80" aria-label="Inclinômetro"><circle cx="40" cy="40" r="37"/><path id="arcoR" d="M10 60 A36 36 0 0 0 18 68 M70 60 A36 36 0 0 1 62 68"/><g id="horiz"><path class="h" d="M12 48h56"/><path class="j" d="M27 47v-9l5-1 4-9h11l4 9 3 1v9z"/><circle class="r" cx="31" cy="47" r="5.500"/><circle class="r" cx="50" cy="47" r="5.500"/></g><text id="graus" x="40" y="69" text-anchor="middle">0°</text></svg>
+    <div id="tanqueP" hidden><b>0</b><span>litros</span></div>
     <div id="cargaP" hidden><b>100%</b><span id="cargaT">carga</span></div>
     <div id="barro"><span>Afundado</span><div><i id="nivel"></i></div></div>
   </div>
@@ -125,6 +141,7 @@
     <p><b>Guincho</b> prende na árvore da frente e puxa. O elétrico gasta bateria: se arriar, acelere que ele carrega. Com patesca, um segundo toque dobra a força.</p>
     <p><b>Eventos</b> cada largada traz surpresas: árvore caída, barreira, porteira, bicho na pista, chuvarada, gente atolada. Quando der para agir aparece um botão laranja. Ajudar os outros paga, e a meta da medalha já conta o atraso.</p>
     <p><b>Frete</b> a porcentagem no painel é quanto da carga está inteiro. Pancada, tombo, água e resgate estragam. Abaixo de 35% o dono recusa. Carregado, o carro freia, sobe e deita diferente.</p>
+    <p><b>Expedição</b> o número de litros no painel é o que tem no tanque. Patinar e pisar fundo bebe mais. Quando estiver acabando, pare e vire um galão. O que quebrar só se conserta à noite, no pouso.</p>
     <p><b>Resgate</b> passe pelo atolado e pare à frente. Perto dele, a cinta: dê ré para folgar e saia no embalo, a uns 10 por hora. Acima de 15 ela arrebenta. A uns 10 metros, o guincho: segure o gás para puxar e alivie quando esquentar ou ficar no talo. Com árvore adiante a frente não escorrega. Cavar em volta das rodas demora, mas a lama solta. Com guincho no para-choque traseiro o cabo sai reto: 6 metros já bastam. Ele também puxa você de volta, de ré, quando a frente atola.</p>
     <p><b>Barro</b> chegue com embalo e não patine: roda girando no lugar cava buraco.</p>
   </div>

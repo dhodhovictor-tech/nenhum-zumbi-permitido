@@ -353,7 +353,7 @@ export class Jipe {
       if (this.afogando > 0.5 && this.motor && !this.calco) { this.calco = true; this.quebras.push('a biela: entrou água na admissão, calço hidráulico'); }
       this.molhou = lim(this.molhou + (e.distribuidor && nv > alto(e.distribuidor) ? dt * 0.7 : -dt * 0.22), 0, 1.3);
     } else { this.afogando = Math.max(0, this.afogando - dt); this.molhou = Math.max(0, this.molhou - dt * 0.22); }
-    if (this.calco || this.molhou > 1) this.motor = 0; else if (this.molhou < 0.4) this.motor = 1;
+    if (this.calco || this.molhou > 1 || this.seco) this.motor = 0; else if (this.molhou < 0.4) this.motor = 1;
 
     // árvores
     for (const L of [t.arvores, t.obst]) for (const a of L) { // obst = o que os eventos puseram no caminho

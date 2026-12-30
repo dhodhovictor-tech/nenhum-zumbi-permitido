@@ -180,7 +180,7 @@ export class ModeloJipe {
     this.zeca = new THREE.Group(); this.zeca.position.set(-xb, ys + 0.34 - cgm, zp - 0.66); this.corpo.add(this.zeca); this.#gente(0, 0, 0, 'verde', 'palha', false); this.#fecha(this.zeca);
     this.piloto = new THREE.Group(); this.piloto.position.set(xb, ys + 0.34 - cgm, zp - 0.66); this.corpo.add(this.piloto); this.#gente(0, 0, 0, 'xadrez', 'verde', true); this.#fecha(this.piloto);
 
-    this.carga = e.frete ? new CargaVista(this, e.frete, { A, ys, cgm, rack }) : null;
+    this.carga = e.frete || e.bagagem ? new CargaVista(this, e.frete || e.bagagem, { A, ys, cgm, rack }) : null;
     // ---- rodas
     const rd = pneu(e.pn, e.raio, e.pn.larg), ar = aro(e, e.pn.larg), b = (o, x, am) => mt(o, x, THREE.MeshStandardMaterial, { roda: 1, amassa: am }); this.amassa = [0, 1, 2, 3, 4].map(() => ({ value: new THREE.Vector4(-1, 0, 9, 0) })); this.cedeu = [0, 0, 0, 0]; this.flanco = e.raio - Math.min((e.pn.aro || 16) * 0.0127, e.raio * 0.62); this.lixo.push(rd.pneu, rd.lado, ar); this.rodas = [];
     const jogo = (x, i, mr) => [[rd.pneu, b({ vertexColors: true, roughness: 0.76, ...rd.pele.b }, x, this.amassa[i])], [rd.lado, b({ roughness: 0.58, ...rd.pele.l }, x, this.amassa[i])], [ar, mr]], mAro = x => mt({ vertexColors: true, roughness: 0.5, metalness: 0.5 }, x, THREE.MeshStandardMaterial, { roda: 1, kit: 1 }), poe = (g, l) => { for (const [k, m] of l) { const h = new THREE.Mesh(k, m); h.userData.fina = k === ar; h.receiveShadow = true; g.add(h); } const s = new THREE.Mesh(vulto, fantasma); s.castShadow = true; g.add(s); };

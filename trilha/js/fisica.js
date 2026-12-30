@@ -188,7 +188,7 @@ export class Jipe {
     // temperatura: potência esquenta, radiador e vento esfriam; barro no radiador atrapalha
     const pot = kg * this.giro / 716.2, sai = e.frio * (0.55 + Math.min(1, Math.abs(vf) / 9) * 0.6) * (this.agua > 0.1 && !this.furouRad ? 1.5 : 1) * (this.furouRad ? 0.22 : 1) * (e.ic || !cv.bar ? 1 : 0.88);
     this.temp += dt * (pot * 0.0175 * (0.6 + 0.4 * 90 / cv.M.cv) + 0.12 - Math.max(0, this.temp - 72) * 0.045 * sai);
-    let encosta = 0, somaDesl = 0;
+    let encosta = 0, somaDesl = 0, sobra = 0; // sobra = atrito que as rodas ainda têm para dar, em N
     const inercia = cv.M.comb === 'd' ? 0.5 : 0.22, I = 6 + e.pn.massa * (0.29 + 0.0014 * e.pn.inercia) * e.raio * e.raio * 4 + (engatado ? Math.min(70, inercia * red * red / nt) : 0);
     for (const r of this.rodas) {
       const a = r.frente ? this.vira : 0, ca = Math.cos(a), sa = Math.sin(a);
@@ -281,7 +281,7 @@ export class Jipe {
         let Fs = -vs * Math.min(9000, 0.5 * e.massa / 4 / dt);
         const ld = maxF * (pedra ? 1 : 1 + ((e.pn.lado || 1) - 1) * Math.max(liso, atola)); Fs = lim(Fs, -ld, ld); // garra de lado no barro
         const tot = Math.hypot(Fx, Fs); if (tot > maxF) { Fx *= maxF / tot; Fs *= maxF / tot; }
-        r.w -= Fx * R * dt / I;
+        r.w -= Fx * R * dt / I; if (parado) sobra += Math.max(0, maxF - tot) + (tap ? 0 : fundo * mole * e.massa * ARR * 0.8 * (1 - Math.min(1, anda / 0.35)));
         // pneu: sai da roda se murcho e empurrado de lado, corta na pedra e cozinha em alta murcho
         if (!r.fora) {
           const lado = Math.abs(Fs) / this.peso * (r.frente ? 1 + 0.3 * Math.abs(this.vira) : 1);
@@ -395,11 +395,16 @@ export class Jipe {
     const im = 1 / e.massa; for (let k = 0; k < 3; k++) v[k] += F[k] * im * dt;
     const tx = (T[0] * X[0] + T[1] * X[1] + T[2] * X[2]) / this.Ix, ty = (T[0] * Y[0] + T[1] * Y[1] + T[2] * Y[2]) / this.Iy, tz = (T[0] * Z[0] + T[1] * Z[1] + T[2] * Z[2]) / this.Iz;
     if (encosta || pan > 0 || this.toca.some(q => q)) { // com o carro no chão, atrito e lataria comem o giro que passa do que volante e barranco explicam
-      const vh = Math.hypot(v[0], v[2]); for (const [E, livre, k] of [[Y, 0.5 + 0.35 * vh, 7], [Z, 1.4, 8], [X, 1.8, 4]]) { const w = o[0] * E[0] + o[1] * E[1] + o[2] * E[2], a = Math.abs(w) - livre; if (a > 0) { const d = Math.sign(w) * a * Math.min(1, k * dt); o[0] -= E[0] * d; o[1] -= E[1] * d; o[2] -= E[2] * d; } }
+      // devagar, o carro só vira o que o volante e o quanto andou explicam: patinando no lugar ele não roda feito pião, e roda enterrada ainda tem parede de lama dos dois lados. Puxado por cabo ou cambão, segue quem puxa
+      const vh = Math.hypot(v[0], v[2]), enc = this.rodas.reduce((q, r) => q + lim((r.fundo - 0.04) / 0.14, 0, 1), 0) / 4, corre = t.fofa ? 1 : lim((vh - 0.5) / 0.7, 0, 1), curva = 0.05 - 0.04 * enc + Math.abs(this.frente) * (0.12 - 0.06 * enc + Math.tan(Math.abs(this.vira)) / e.entre) * (this.cortando ? 1.8 : 1), livreY = this.guincho || this.solto ? 0.5 + 0.35 * vh : curva + (0.5 + 0.35 * vh - curva) * corre;
+      for (const [E, livre, k] of [[Y, livreY, 7 + (this.guincho || this.solto ? 0 : (12 + 45 * enc) * (1 - corre))], [Z, 1.4, 8], [X, 1.8, 4]]) { const w = o[0] * E[0] + o[1] * E[1] + o[2] * E[2], a = Math.abs(w) - livre; if (a > 0) { const d = Math.sign(w) * a * Math.min(1, k * dt); o[0] -= E[0] * d; o[1] -= E[1] * d; o[2] -= E[2] * d; } }
     }
     const am = 1 - 0.7 * dt; for (let k = 0; k < 3; k++) o[k] = lim((o[k] + (X[k] * tx + Y[k] * ty + Z[k] * tz) * dt) * am, -7, 7);
     // parado é parado: segura o jipe em ladeira sem gás
     if (parado && encosta >= 3 && !this.guincho && Math.hypot(v[0], v[1], v[2]) < 0.22 && Y[1] > 0.8) for (let k = 0; k < 3; k++) { v[k] *= 1 - 9 * dt; o[k] *= 1 - 9 * dt; }
+    // e com as rodas travadas o atrito que sobra segura de vez: sem isto o carro escorregava e ia girando devagarinho, para sempre
+    this.quieto = parado && encosta >= 2 && !this.guincho && !this.solto && Math.hypot(v[0], v[2]) < 0.35 && Y[1] > 0.8 ? (this.quieto || 0) + dt : 0;
+    if (this.quieto > 0.5) { const J = sobra * 0.6 * dt, vh = Math.hypot(v[0], v[2]), w = o[0] * Y[0] + o[1] * Y[1] + o[2] * Y[2]; if (vh > 1e-9) { const f = Math.min(1, J * im / vh); v[0] -= v[0] * f; v[2] -= v[2] * f; } const g = Math.sign(w) * Math.min(Math.abs(w), J * e.entre * 0.5 / this.Iy); for (let k = 0; k < 3; k++) o[k] -= Y[k] * g; }
     for (let k = 0; k < 3; k++) p[k] += v[k] * dt;
     const q = this.q, [x, y, z, w] = q, h = dt / 2;
     q[0] += h * (o[0] * w + o[1] * z - o[2] * y); q[1] += h * (o[1] * w + o[2] * x - o[0] * z); q[2] += h * (o[2] * w + o[0] * y - o[1] * x); q[3] += h * (-o[0] * x - o[1] * y - o[2] * z);

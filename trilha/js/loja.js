@@ -3,6 +3,8 @@ import { GRUPOS, listaDe, nomeLista, camposDe, temCampo } from './pecas.js';
 import { JIPES } from './jipes.js';
 import { MODELOS, TIPOS } from './pneus.js';
 import { nomeDe, NOTAS } from './oficina.js';
+// altura do pneu em polegadas cheias, como se fala na trilha: 265/75 R16 é um "32" e o 38,5 fica com os 38. Os de fábrica têm a medida na descrição
+const alt = p => Math.ceil(p.d - 0.5), medida = p => p.medida || (p.mod === 'fabrica' && p.info.match(/^[\dx,./-]+( R[\d.]+)?/)?.[0]) || p.nome;
 const $ = i => document.getElementById(i), real = v => 'R$ ' + v.toLocaleString('pt-BR');
 // prateleiras de cada seção, sem repetir a que serve para frente e trás
 const SECOES = GRUPOS.map(g => ({ nome: g.nome, listas: [...new Set(g.campos.map(c => nomeLista(c[0])))] }));
@@ -10,7 +12,7 @@ const SECOES = GRUPOS.map(g => ({ nome: g.nome, listas: [...new Set(g.campos.map
 export class Loja {
   // of: a oficina (que é também a garagem); prova(jipe, montagem, campo): mostra no galpão da direita
   constructor(of, prova, aoComprar) {
-    this.of = of; this.prova = prova; this.aoComprar = aoComprar; this.ala = 'jipes'; this.secao = SECOES[0].nome; this.lista = null; this.item = null; this.mod = null; this.jipe = null;
+    this.of = of; this.prova = prova; this.aoComprar = aoComprar; this.ala = 'jipes'; this.secao = SECOES[0].nome; this.lista = null; this.item = null; this.med = 0; this.jipe = null;
     $('loja').addEventListener('click', e => { const b = e.target.closest('button'); if (b) this.clique(b); });
   }
   abre(j, onde) {
@@ -34,8 +36,8 @@ export class Loja {
     const d = b.dataset, foco = s => document.querySelector('#loja ' + s)?.focus({ preventScroll: true });
     if (d.ala) { this.ala = d.ala; this.item = null; this.desenha(); this.mostra(); foco(`[data-ala="${d.ala}"]`); $('ljCorpo').scrollTop = 0; }
     else if (d.sec) { this.secao = d.sec; this.lista = null; this.item = null; this.desenha(); this.mostra(); foco(`[data-sec="${d.sec}"]`); $('ljCorpo').scrollTop = 0; }
-    else if (d.lista) { this.lista = this.lista === d.lista ? null : d.lista; this.item = this.mod = null; this.desenha(); this.mostra(); foco(`[data-lista="${d.lista}"]`); }
-    else if (d.mod) { this.mod = this.mod === d.mod ? null : d.mod; this.item = null; this.desenha(); foco(`[data-mod="${d.mod}"]`); }
+    else if (d.lista) { this.lista = this.lista === d.lista ? null : d.lista; this.item = null; this.med = 0; this.desenha(); this.mostra(); foco(`[data-lista="${d.lista}"]`); }
+    else if (d.med) { this.med = +d.med; this.item = null; this.desenha(); this.mostra(); const v = document.querySelector('#loja .outra') || document.querySelector('#loja [data-med]'); v?.focus({ preventScroll: true }); v?.closest('.campo').scrollIntoView({ block: 'start' }); }
     else if (d.item) { this.item = this.item === d.item ? null : d.item; this.desenha(); this.mostra(); foco(`[data-item="${d.item}"]`); }
     else if (d.jipe) { this.jipe = d.jipe; this.desenha(); this.mostra(); foco(`[data-jipe="${d.jipe}"]`); }
     else if (d.compra) { const q = this.of.abreChave(d.compra); if (!this.of.compraPeca(d.compra)) return; this.som?.(); this.desenha(); this.recado(`${q.p.nome} foi para o galpão. Monte na oficina.`); foco(`[data-compra="${d.compra}"]`); }
@@ -55,9 +57,17 @@ export class Loja {
     const s = SECOES.find(q => q.nome === this.secao);
     return s.listas.map(l => { const ab = this.lista === l, c = camposDe(l)[0], ps = listaDe(c).filter(p => this.of.preco(c, p.id)), mi = Math.min(...ps.map(p => this.of.preco(c, p.id))); return `<div class="campo"><button class="cab" data-lista="${l}" aria-expanded="${ab}"><span>${nomeDe(l)}</span><b>desde ${real(mi)}</b></button>${ab ? `<div class="lista">${l === 'pneu' ? this.pneus(ps) : ps.map(p => this.peca(l, c, p)).join('')}</div>` : ''}</div>`; }).join('');
   }
+  // pneus: primeiro as alturas, e ao tocar numa vêm todos os pneus dela, separados pela medida exata
   pneus(ps) {
-    return TIPOS.map(([t, nome]) => `<h4>${nome}</h4>` + (t === 'fabrica' ? [{ id: 'fabrica', nome: 'Medidas originais', info: 'Os pneus que vieram de fábrica' }] : MODELOS.filter(q => q.tipo === t)).map(q => { const l = ps.filter(p => p.mod === q.id), ab = this.mod === q.id; return l.length ? `<button class="mod" data-mod="${q.id}" aria-expanded="${ab}"><b>${q.nome}</b><span>${q.info}${q.notas ? '. ' + NOTAS(q) : ''}</span><i>desde ${real(Math.min(...l.map(p => p.preco)))}</i></button>${ab ? `<div class="medidas">${l.map(p => this.peca('pneu', 'pneu', p)).join('')}</div>` : ''}` : ''; }).join('')).join('');
+    const tem = this.of.meu(this.j), cabe = l => tem && l.some(p => this.of.plano(this.j, 'pneu', p.id).n < 2), usa = tem && listaDe('pneu').find(p => p.id === this.of.montagem(this.j).pneu);
+    if (!this.med) {
+      const g = {}; for (const p of ps) (g[alt(p)] ||= []).push(p);
+      return `<p class="nota">Escolha a medida.${tem ? ` As mais claras cabem no ${this.j.nome} do jeito que ele está.` : ''}</p><div class="alturas">${Object.keys(g).map(Number).sort((a, b) => a - b).map(a => { const l = g[a], meu = usa && alt(usa) === a, da = cabe(l); return `<button data-med="${a}"${da || !tem ? ' class="da"' : ''}><b>${a}"</b><span>${meu ? 'no carro' : l.length + (l.length > 1 ? ' pneus' : ' pneu')}</span></button>`; }).join('')}</div>`;
+    }
+    const l = ps.filter(p => alt(p) === this.med), g = new Map(); for (const p of l.sort((a, b) => a.d - b.d || a.larg - b.larg || a.preco - b.preco)) { const m = medida(p); if (!g.has(m)) g.set(m, []); g.get(m).push(p); }
+    return `<button class="outra" data-med="0"><b>Pneus de ${this.med}"</b><i>Ver outra medida</i></button>` + [...g].map(([m, q]) => `<h4>${m}</h4>` + q.map(p => this.peca('pneu', 'pneu', p)).join('')).join('');
   }
+  pneu(p) { const q = MODELOS.find(q => q.id === p.mod), n = (v, d) => v.toLocaleString('pt-BR', { maximumFractionDigits: d }); return `${(TIPOS.find(t => t[0] === p.tipo) || TIPOS.at(-1))[1]}. ${q ? q.info + '. ' : ''}${n(p.d, 1)}" de altura por ${n(p.larg * 100, 0)} cm de largura, ${n(p.massa, 1)} kg cada${q?.notas ? '. ' + NOTAS(q) : ''}`; }
   peca(l, c, p) {
     const k = this.of.chave(c, p.id), ab = this.item === k, v = this.of.preco(c, p.id), n = this.of.d.galpao[k] || 0, us = this.of.quemUsa(k);
     let det = ''; if (ab) {
@@ -65,6 +75,6 @@ export class Loja {
       const cabe = this.of.jipes.map(j => { const a = this.serve(j, q), x = a?.x, ex = x?.faltam?.map(f => ({ ...f, n: f.n - (f.k === k ? 1 : 0) })).filter(f => f.n > 0) || []; return `<li><b>${j.nome}</b>: ${!x ? 'não é deste jipe' : x.n < 0 ? 'já está nele' : x.n === 2 ? `<em class="nao">não cabe. ${x.t}</em>` : (x.n ? `cabe com adaptação${x.custo ? ` de ${real(x.custo)}` : ''}` : 'encaixa direto') + (ex.length ? `, e pede também ${ex.map(f => f.n > 1 || f.k === k ? `mais ${f.n} × ${f.p.nome}` : f.p.nome).join(' e ')}` : '')}</li>`; }).join('');
       det = `<div class="det"><ul>${cabe || '<li>Compre um jipe para ver se cabe.</li>'}</ul>${tem ? `<p>Você já tem: ${tem}.</p>` : ''}${this.botao(v, `data-compra="${k}"`, l === 'pneu' ? 'Comprar o jogo' : 'Comprar')}</div>`;
     }
-    return `<div class="item"><button data-item="${k}" aria-expanded="${ab}"><b>${p.medida || p.nome}</b><span>${this.of.dado(l === 'eixo' ? 'dianteiro' : c, p)}</span><i>${real(v)}${n || us.length ? ', você tem' : ''}</i></button>${det}</div>`;
+    return `<div class="item"><button data-item="${k}" aria-expanded="${ab}"><b>${p.medida ? MODELOS.find(q => q.id === p.mod).nome : p.nome}</b><span>${l === 'pneu' ? this.pneu(p) : this.of.dado(l === 'eixo' ? 'dianteiro' : c, p)}</span><i>${real(v)}${n || us.length ? ', você tem' : ''}</i></button>${det}</div>`;
   }
 }

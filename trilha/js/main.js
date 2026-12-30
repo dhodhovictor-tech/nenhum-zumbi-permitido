@@ -16,6 +16,7 @@ import { Jipe, PRESSOES } from './fisica.js';
 import { Mundo } from './mundo.js';
 import { ModeloJipe } from './modelo.js';
 import { Particulas } from './particulas.js';
+import { Nitidez, MODOS, DIZ } from './nitidez.js';
 import { Som } from './som.js';
 import { doDia } from './eventos.js';
 import { PROVAS, PROVA, CATS, CAT, DIZCAT, TENTA, categoria, categorias, data, agenda, edicao, jaFoi, arena, rivais, resultado, classifica, maior, livroDeBordo, perde, zeraTentativa, segueTentativa } from './encontro.js';
@@ -37,14 +38,15 @@ const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // ---- cena ------------------------------------------------------------------
 const render = new THREE.WebGLRenderer({ canvas: $('tela'), antialias: true, powerPreference: 'high-performance' });
 render.shadowMap.enabled = true; render.shadowMap.type = THREE.PCFSoftShadowMap; render.toneMapping = THREE.ACESFilmicToneMapping;
-// resolução: começa perto da tela do aparelho e sobe ou desce conforme ele aguenta. Tela comum (1x) ganha folga para alisar as bordas
-const DPR = devicePixelRatio || 1, cel0 = matchMedia('(pointer: coarse)').matches, PISO = cel0 ? Math.min(DPR, 1.15) : 1, TETO = DPR <= 1.2 ? 1.5 : Math.min(DPR, 2); let escala = Math.max(PISO, Math.min(DPR <= 1.2 ? 1.25 : DPR, cel0 ? 1.6 : 1.75)), teto = TETO, leveza = 0;
+// resolução: nitidez.js mede se o aparelho aguenta e sobe ou desce
+const cel0 = matchMedia('(pointer: coarse)').matches, nit = new Nitidez(devicePixelRatio || 1, cel0);
+const aplicaNitidez = () => { const { leveza } = nit.agora, s = mundo.sol.shadow, m = leveza > 1 ? 1024 : 2048; mundo.relva?.alivia(leveza); render.shadowMap.autoUpdate = !leveza; render.shadowMap.needsUpdate = true; if (s.mapSize.x !== m) { s.mapSize.set(m, m); s.map?.dispose(); s.map = null; } tamanho(); };
 const cam = new THREE.PerspectiveCamera(58, 1, 0.1, 900);
 const som = new Som(), part = new Particulas();
 
 let escolha = guarda.le('escolha', { trilha: 'rancho', jipe: 'cinquentao' });
 if (!TRILHAS.some(t => t.id === escolha.trilha)) escolha.trilha = 'rancho'; if (!JIPES.some(t => t.id === escolha.jipe)) escolha.jipe = 'cinquentao'; 
-let recordes = guarda.le('recordes3', {}); // 2: a física mudou, tempo antigo não compara
+nit.troca(guarda.le('imagem', 'auto')); let recordes = guarda.le('recordes3', {}); // 2: a física mudou, tempo antigo não compara
 const oficina = new Oficina(guarda, () => { abreJipe(); posiciona(); desenhaMenu(); if (naOficina()) { estudio.poe(modelo, jipe, esp); verBotoes(); } }, som);
 if (!oficina.jipes.some(j => j.id === escolha.jipe) && oficina.jipes.length) escolha.jipe = oficina.jipes[0].id;
 // ---- galpão da oficina: a câmera vai até a peça aberta
@@ -80,7 +82,7 @@ function abreTrilha() {
 }
 function montaMundo() {
   cenas?.descarta(); cenas = pouso = null; mundo?.descarta(); som.vento = 0;
-  terreno = new Terreno(def); if (pousando) limpa(terreno); mundo = new Mundo(terreno, render, matchMedia('(pointer: coarse)').matches); mundo.relva?.alivia(leveza); render.toneMappingExposure = mundo.clima.exp;
+  terreno = new Terreno(def); if (pousando) limpa(terreno); mundo = new Mundo(terreno, render, matchMedia('(pointer: coarse)').matches); aplicaNitidez(); render.toneMappingExposure = mundo.clima.exp;
   pranchas.length = 0; mundo.cena.add(part.malha); part.limpa(mundo.clima.neblina, mundo.clima.perto, mundo.clima.longe); if (modelo) mundo.cena.add(modelo.grupo, modelo.cabo, modelo.cinta);
   montaRota();
 }
@@ -192,7 +194,7 @@ function comeca() {
   $('cargaP').hidden = !corrida.carga; $('tanqueP').hidden = !viagem; if (viagem) corrida.zmax = 0;
   cenas = new Cenas(mundo, terreno, { jipe: () => jipe, esp: () => esp, corrida: () => corrida, ctrl: () => ctrl, part: () => part, livre: () => oficina.d.livre, compra: compraAchado, noCambao, toque: () => ehToque, fala, ocupa, som, semGPS: on => document.body.classList.toggle('semgps', on), farol: k => { modelo.farol.intensity = Math.max(modelo.farol.intensity, 2.2 * 60 * esp.luz * k * k); modelo.M.farol.emissiveIntensity = Math.max(modelo.M.farol.emissiveIntensity, 2.5 * k); modelo.M.lente.emissiveIntensity = Math.max(modelo.M.lente.emissiveIntensity, 1.6 * k); } }); $('bEvento').hidden = $('bEvento2').hidden = $('puxao').hidden = true;
   if (duelo?.acabou) duelo = null; if (duelo) duelo.cena = new Duelo(cenas, duelo.D, TU.tempoDele(def, duelo.D.cat, duelo.v, duelo.D.final, TU.seuRitmo(oficina.d, duelo.D.cat, recordes))); $('ele').hidden = !duelo; document.body.classList.toggle('duelo', !!duelo); if (defesa?.acabou) defesa = null; if (defesa) montaDefesa();
-  $('mapa').hidden = $('servicos').hidden = $('encontros').hidden = $('expedicao').hidden = $('pouso').hidden = true; document.body.className = 'jogo' + (ehToque ? ' toque' : '') + (jipe.manual ? ' manual' : ''); $('bTrava').hidden = !(esp.blD.liga || esp.blT.liga); $('bPrancha').hidden = !esp.prancha; $('bHilift').hidden = !esp.hilift; tiraPranchas(); mais(false); estado = 'jogo'; solta(); atualizaFerr();
+  $('mapa').hidden = $('servicos').hidden = $('encontros').hidden = $('expedicao').hidden = $('pouso').hidden = true; document.body.className = 'jogo' + (ehToque ? ' toque' : '') + (jipe.manual ? ' manual' : ''); $('bTrava').hidden = !(esp.blD.liga || esp.blT.liga); $('bPrancha').hidden = !esp.prancha; $('bHilift').hidden = !esp.hilift; tiraPranchas(); mais(false); estado = 'jogo'; nit.larga(performance.now()); solta(); atualizaFerr();
   fala((ehToque ? 'Bora! Arraste o volante e pise no gás.' : 'Bora! W acelera, A e D viram.') + (esp.frete ? ` Vai ${esp.frete.nome}${esp.frete.tipo === 'pessoas' ? '' : ': ' + peso(esp.frete.kg)}.` : '') + (def.chamado ? ' Tem gente atolada esperando você no caminho.' : '') + (def.achado && !prova ? ' Dizem que tem carro antigo num rancho mais para a frente.' : '') + (def.monstro ? ' Aqui não tem trator: atolou, acabou.' : degrau(def) ? ` O trator só volta ${trator()} vezes.` : ''), esp.frete || def.chamado || def.achado || degrau(def) ? 7 : 5); if (viagem) fala(`Etapa ${viagem.etapa + 1} de ${viagem.n}: ${def.nome}. ${Math.round(viagem.tanque)} litros no tanque${viagem.galoes ? ` e ${viagem.galoes} ${viagem.galoes > 1 ? 'galões' : 'galão'}` : ', sem galão'}.${viagem.est?.quebras.length ? ' O que não foi consertado continua quebrado.' : ''}`, 7); if (duelo) fala(`${TU.diz(duelo.D.id, 'larga')} ${duelo.D.final ? 'O carro está na mesa.' : ''} Quem larga na frente sai ${VANT} segundos antes: vale o tempo.`, 6.5); if (defesa) fala(`Defesa Civil: primeiro os remédios no posto, depois a gente ilhada. A água fecha a estrada em ${relogio(def.defesa.T)}.`, 7.5); if (prova) comecaProva(); else $('prova').hidden = !duelo && !defesa;
 }
 // achado de rancho: paga na hora; se não chegar com ele, o carro já é seu e espera no rancho
@@ -204,10 +206,11 @@ function noCambao(e) {
   if (!e.contou) { e.contou = 1; const falta = 1 - (jipe.p[2] - terreno.largada) / (terreno.chegada - terreno.largada), mais = Math.round(45 + def.medalhas[0] * 0.5 * falta); def.medalhas = def.medalhas.map(m => m + mais); fala(`Preso! Agora é levar o ${e.nome} até o fim: ${peso(e.j.e.massa)} puxando para trás. A meta ganhou ${mais} segundos.`, 6.5); } else fala('Preso outra vez. Vai com calma.', 3);
 }
 function menu() { if (prova) largaProva(); const saiu = largaDuelo(), deixou = largaDefesa(); largaViagem(); estado = 'menu'; jipe.guincho = null; $('pausa').close(); $('fim').close(); document.body.className = 'menu'; espera(() => { abreTrilha(); abreJipe(); posiciona(); desenhaMenu(); if (saiu) { vai('encontros'); $('enDiz').textContent = saiu; } if (deixou) { vai('servicos'); $('svDiz').textContent = deixou; } }); }
-function pausa() { if (estado !== 'jogo') return; estado = 'pausa'; solta(); $('somb').textContent = 'Som: ' + (som.mudo ? 'desligado' : 'ligado'); $('pausa').showModal(); }
-$('pausa').addEventListener('close', () => { if (estado === 'pausa') estado = 'jogo'; });
+function pausa() { if (estado !== 'jogo') return; estado = 'pausa'; solta(); $('somb').textContent = 'Som: ' + (som.mudo ? 'desligado' : 'ligado'); $('imag').textContent = 'Imagem: ' + DIZ[nit.modo]; $('pausa').showModal(); }
+$('pausa').addEventListener('close', () => { if (estado === 'pausa') { estado = 'jogo'; nit.larga(performance.now()); } });
 $('cont').onclick = () => $('pausa').close(); $('sair').onclick = menu; $('bPausa').onclick = pausa;
 $('denovo').onclick = () => { if (viagem) { $('pausa').close(); fala('Na expedição não tem recomeço. Se sair, você volta para o começo da etapa com o carro do jeito que está.', 5); return; } if (emDefesa()) { $('pausa').close(); fala('Emergência não tem recomeço. Sair agora é passar o chamado para outra equipe.', 4.5); return; } if (emDuelo()) { $('pausa').close(); fala('Duelo não tem recomeço. Sair agora é perder a aposta.', 4); return; } if (prova) { $('pausa').close(); fala('Na prova não tem recomeço. Para largar mão, é Sair.', 4); return; } estado = 'x'; $('pausa').close(); espera(comeca); };
+$('imag').onclick = () => { nit.troca(MODOS[(MODOS.indexOf(nit.modo) + 1) % MODOS.length]); guarda.poe('imagem', nit.modo); nit.larga(performance.now()); aplicaNitidez(); $('imag').textContent = 'Imagem: ' + DIZ[nit.modo]; };
 $('somb').onclick = () => { $('somb').textContent = 'Som: ' + (som.alterna() ? 'desligado' : 'ligado'); };
 $('fDe').onclick = () => { if (prova || viagem) return; estado = 'x'; $('fim').close(); espera(comeca); }; $('fMenu').onclick = () => { const p = !!prova || !!duelo, q = !!defesa; menu(); if (p || q) setTimeout(() => vai(q ? 'servicos' : 'encontros'), 80); }; $('fFrete').onclick = () => { menu(); setTimeout(() => vai('servicos'), 80); };
 const seguinte = () => { const t = TRILHAS[(TRILHAS.findIndex(t => t.id === def.id) + 1) % TRILHAS.length]; return acesso(t) ? t : null; };
@@ -588,17 +591,25 @@ function leControles() {
 
 // ---- quadro a quadro ---------------------------------------------------------
 let rolagem = 0, tremor = 0;
-const GRAO = [0.62, 0.48, 0.31]; function efeitos(dt) {
+const GRAO = [0.62, 0.48, 0.31], LAMA = { comum: [0.082, 0.035, 0.016], minerio: [0.085, 0.022, 0.012], roxa: [0.066, 0.023, 0.013], preta: [0.03, 0.025, 0.02], amarela: [0.1, 0.054, 0.025], areia: [0.13, 0.085, 0.05] }; // cor do barro que voa, por terra
+function efeitos(dt) {
   const w = terreno.nivelAgua(jipe.p[0], jipe.p[2]);
   for (const r of jipe.rodas) if (r.chao) {
     const pat = Math.abs(r.desliza), v = Math.abs(jipe.frente), molh = w > r.py + 0.03, barro = Math.max(r.barro, r.fundo), dir = Math.sign(r.desliza || 1);
     const X = jipe.X, Z = jipe.Z, s = Math.sign(r.x);
     if (molh) { if (v > 0.8 || pat > 1) part.solta(Math.min(3, v * 0.5 + pat * 0.3) * dt * 60 * 0.6, () => ({ x: r.px + X[0] * s * 0.1, y: w, z: r.pz + X[2] * s * 0.1, vx: X[0] * s * (0.6 + Math.random() * v * 0.5) + Z[0] * v * 0.3, vy: 1 + Math.random() * (0.8 + v * 0.4), vz: X[2] * s * (0.6 + Math.random() * v * 0.5) + Z[2] * v * 0.3, tam: 0.05 + Math.random() * 0.1, cor: [0.5, 0.5, 0.44], a: 0.5, vida: 0.6, g: 7 })); }
     else if (barro > 0.05 && (pat > 1.2 || v > 2.5)) {
-      const f = Math.min(1, pat / 7 + v * 0.03);
-      part.solta(f * dt * 60 * 1.7, () => { const q = Math.random(), k = dir * (1.5 + pat * 0.55) * (0.5 + q); return { x: r.px - Z[0] * dir * 0.25, y: r.py + 0.12, z: r.pz - Z[2] * dir * 0.25, vx: -Z[0] * k + X[0] * (Math.random() - 0.5 + s * 0.35) * 1.6 + jipe.v[0] * 0.5, vy: 1.2 + Math.random() * (1.5 + pat * 0.42), vz: -Z[2] * k + X[2] * (Math.random() - 0.5 + s * 0.35) * 1.6 + jipe.v[2] * 0.5, tam: 0.02 + Math.random() ** 3 * 0.07, cor: terreno.fofa ? GRAO.map(v => v * (0.75 + q * 0.4)) : [0.055 + q * 0.04, 0.022 + q * 0.018, 0.01 + q * 0.008], a: 1, vida: 1.1, g: 9.8, duro: 1 }; });
+      const f = terreno.fofa ? Math.min(1, pat / 7 + v * 0.03) : Math.min(1, pat / 4 + v * 0.05), fofa = terreno.fofa, fundo = lim(r.fundo / 0.25, 0.25, 1.3), cava = lim(pat / 4, 0, 1), L = LAMA[def.solo] || LAMA.comum, joga = fofa ? 1.7 : (2.4 + 7.6 * cava) * (0.6 + 0.5 * fundo);
+      // torrões que a roda arranca e joga para trás, em leque: quanto mais patina, mais alto e mais longe
+      part.solta(f * dt * 60 * joga, () => { const q = Math.random(), k = dir * (1.5 + pat * 0.62) * (0.35 + q), lado = Math.random() - 0.5 + s * (fofa ? 0.35 : 0.6), g = fofa ? 1 : 0.7 + q * 0.7; return { x: r.px - Z[0] * dir * 0.25 + X[0] * (Math.random() - 0.5) * 0.2, y: r.py + 0.12, z: r.pz - Z[2] * dir * 0.25 + X[2] * (Math.random() - 0.5) * 0.2, vx: -Z[0] * k + X[0] * lado * (1.6 + cava * 2) + jipe.v[0] * 0.5, vy: 1.2 + Math.random() * (fofa ? 1.5 + pat * 0.42 : 2.2 + Math.min(5, pat * 1.05)), vz: -Z[2] * k + X[2] * lado * (1.6 + cava * 2) + jipe.v[2] * 0.5, tam: fofa ? 0.02 + Math.random() ** 3 * 0.07 : 0.012 + Math.random() ** 5 * (0.05 + 0.045 * cava), cor: fofa ? GRAO.map(v => v * (0.75 + q * 0.4)) : L.map(v => v * g), a: 1, vida: fofa ? 1.1 : 1.6, g: 9.8, duro: 1 }; });
+      if (!fofa) {
+        // barro mole que sai em lençol e se desfaz no ar
+        if (cava > 0.25) part.solta(cava * fundo * dt * 60 * 0.7, () => { const q = Math.random(), k = dir * (1 + pat * 0.42) * (0.5 + q * 0.7); return { x: r.px - Z[0] * dir * 0.3, y: r.py + 0.2, z: r.pz - Z[2] * dir * 0.3, vx: -Z[0] * k + X[0] * (Math.random() - 0.5 + s * 0.3) * 1.6 + jipe.v[0] * 0.4, vy: 1.6 + Math.random() * (1.5 + Math.min(3.5, pat * 0.75)), vz: -Z[2] * k + X[2] * (Math.random() - 0.5 + s * 0.3) * 1.6 + jipe.v[2] * 0.4, tam: 0.12 + q * 0.16, cor: L.map(v => v * (1.5 + q)), a: 0.34, vida: 0.55, g: 7, cresce: 0.75 }; });
+        // entrou no embalo: a roda abre a lama para os lados, feito proa
+        if (v > 1.2 && r.fundo > 0.05) part.solta(Math.min(9, (v - 0.8) * 2.4) * fundo * dt * 60, () => { const q = Math.random(), k = s * (0.8 + Math.random() * v * 0.55); return { x: r.px + X[0] * s * 0.14, y: r.py + 0.1, z: r.pz + X[2] * s * 0.14, vx: X[0] * k + jipe.v[0] * (0.25 + q * 0.35), vy: 1.1 + Math.random() * (1 + v * 0.55), vz: X[2] * k + jipe.v[2] * (0.25 + q * 0.35), tam: 0.013 + Math.random() ** 4 * 0.07, cor: L.map(v => v * (0.75 + q * 0.7)), a: 1, vida: 1.3, g: 9.8, duro: 1 }; });
+      }
       if (terreno.fofa) { if (jipe.agua < 0.01) part.solta(f * dt * 60 * 0.5, () => ({ x: r.px, y: r.py + 0.15, z: r.pz, vx: jipe.v[0] * 0.25 + (Math.random() - 0.5), vy: 0.5 + Math.random(), vz: jipe.v[2] * 0.25 + (Math.random() - 0.5), tam: 0.3 + Math.random() * 0.4, cor: GRAO, a: 0.2, vida: 1.1, g: 0.6, cresce: 1.1 })); }
-      else modelo.suj.value = Math.min(1, modelo.suj.value + dt * f * 0.05), modelo.sujRoda.value = Math.min(1, modelo.sujRoda.value + dt * 0.7);
+      else modelo.suj.value = Math.min(1, modelo.suj.value + dt * f * (0.05 + 0.05 * cava)), modelo.sujRoda.value = Math.min(1, modelo.sujRoda.value + dt * 0.7);
     } else if (def.molhado < 0.2 && v > 4) part.solta(v * 0.02 * dt * 60 * 0.4, () => ({ x: r.px, y: r.py + 0.1, z: r.pz, vx: (Math.random() - 0.5) * 0.6, vy: 0.3 + Math.random() * 0.5, vz: (Math.random() - 0.5) * 0.6, tam: 0.35 + Math.random() * 0.4, cor: [0.55, 0.4, 0.29], a: 0.13, vida: 1.4, g: -0.1, cresce: 0.8 }));
     if (!molh && barro < 0.05) modelo.sujRoda.value = Math.max(0.35 * modelo.suj.value + def.molhado * 0.5, modelo.sujRoda.value - dt * 0.012);
     if (molh) { modelo.sujRoda.value = Math.max(0, modelo.sujRoda.value - dt * 0.09); modelo.suj.value = Math.max(0, modelo.suj.value - dt * 0.005); }
@@ -637,7 +648,7 @@ function painel() {
   const a = lim(jipe.rodas.reduce((s, r) => s + r.fundo, 0) / 4 / 0.55 * 0.8 + jipe.pancou * 0.4, 0, 1); $('nivel').style.width = a * 100 + '%'; $('nivel').className = a > 0.6 ? 'alto' : '';
   const f = lim((jipe.p[2] - terreno.largada) / (terreno.chegada - terreno.largada), 0, 1) * 100; $('feito').style.clipPath = `inset(0 ${100 - f}% 0 0)`; $('eu').style.left = f + '%'; $('eu').style.top = rotaE(f / 100) * 100 + '%'; $('tempo').textContent = relogio(corrida.t + corrida.multa);
 }
-function tamanho() { const w = innerWidth, h = innerHeight; render.setPixelRatio(escala); render.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 72 : 58 - 8 * lim((w / h - 1.8) / 0.4, 0, 1); cam.updateProjectionMatrix(); }
+function tamanho() { const w = innerWidth, h = innerHeight; render.setPixelRatio(nit.agora.escala); render.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 72 : 58 - 8 * lim((w / h - 1.8) / 0.4, 0, 1); cam.updateProjectionMatrix(); }
 addEventListener('resize', tamanho);
 
 // ---- tela cheia: só onde o navegador deixa; instalado na tela inicial já abre cheio -------------
@@ -664,19 +675,14 @@ document.addEventListener('fullscreenchange', () => { const on = !!document.full
   };
 }
 
-let vez = false, antes = performance.now(), media = 16, ajuste = performance.now() + 4000, tinhaGuincho = false, lentos = 0;
+let vez = false, antes = performance.now(), tinhaGuincho = false;
 function quadro(agora) {
   requestAnimationFrame(quadro); const real = agora - antes, dt = Math.min(0.05, Math.max(0.001, real / 1000)); antes = agora;
   if (!mundo || !jipe) return;
   // aparelho sofrendo: baixa a resolução aos poucos
   if (naOficina()) { estudio.quadro(dt, areaLivre()); return; } if (!$('mapa').hidden || !$('servicos').hidden || !$('encontros').hidden || !$('expedicao').hidden) return; // o mapa tapa a tela toda
-  // um engasgo isolado não conta; três quadros muito lentos seguidos, sim
-  if (real < 200) { media += (real - media) * 0.03; lentos = 0; } else if (++lentos > 2) media = 40;
-  if (estado === 'jogo' && agora > ajuste) {
-    if (media > 25) { ajuste = agora + 2500; media = 18; if (escala > PISO) { teto = Math.max(PISO, escala - 0.25); escala = teto; tamanho(); } else if (leveza < 2) { leveza++; mundo.relva?.alivia(leveza); if (leveza === 1) render.shadowMap.autoUpdate = false; else { mundo.sol.shadow.mapSize.set(1024, 1024); mundo.sol.shadow.map?.dispose(); mundo.sol.shadow.map = null; } } else if (escala > 0.85) { escala = teto = Math.max(0.85, escala - 0.1); tamanho(); } }
-    else if (media < 17.6 && escala + 0.05 < teto && !leveza) { ajuste = agora + 5000; escala = Math.min(teto, escala + 0.25); tamanho(); } else if (media < 17.6) ajuste = agora + 1000;
-  }
-  if (leveza) { vez = !vez; if (vez) render.shadowMap.needsUpdate = true; }
+  if (estado === 'jogo' && nit.quadro(real, agora)) aplicaNitidez();
+  if (nit.agora.leveza) { vez = !vez; if (vez) render.shadowMap.needsUpdate = true; }
   if (estado === 'jogo' || estado === 'fim') {
     leControles(); jipe.anda(dt, ctrl); efeitos(dt); cenas.anda(dt); if (duelo) tocaDuelo(dt); if (defesa) tocaDefesa(dt); verEvento(); puxao();
     if (corrida.ocupado) { corrida.ocupado = Math.max(0, corrida.ocupado - dt); if (!corrida.ocupado) { const f = corrida.aoFim; corrida.aoFim = null; f?.(); atualizaFerr(); } }

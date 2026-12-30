@@ -53,6 +53,7 @@ Outro jogo, independente do Cidade Barricada: trilha de jipe em 3D e 3ª pessoa,
 - `js/terreno.js` e `js/fisica.js`: chão, barro e jipe, sem nada de desenho. A constante `ARR` em `fisica.js` é o botão geral de dificuldade do barro.
 - `js/carrocerias.js`: a lataria de cada jipe, desenhada em metros. Modelo novo com cara própria é uma função aqui, ligada pelo campo `carroceria` em `jipes.js`. `js/picapes.js` faz o mesmo para os carros mais novos, de frente curva: farol, grade e para-choque são desenhados numa folha que o código dobra em volta do carro.
 - `js/mundo.js`, `js/modelo.js`, `js/texturas.js`, `js/particulas.js`: o que se vê. As texturas (folhagem, terra, barro, pedra, folha caída, grama e areia) são desenhadas no aparelho.
+- `js/nitidez.js`: escolhe a nitidez da imagem na trilha conforme o aparelho aguenta (automática, nítida ou leve, no menu da pausa).
 - `js/relva.js`: grama em pé em volta do jipe (cada canteiro tem lugar fixo; some primeiro se o aparelho sofrer) e capim com raiz na beira dos barrancos.
 - `js/pelagem.js`: junta as peças de cada bicho numa malha só e pinta pelo, pena, lã, escama e casco.
 - Dificuldade: `ARR`, `ARA`, `SURRA` e `CARTER` no alto de `js/fisica.js` dizem quanto o barro segura e quanto a pancada em velocidade quebra. `regos` e `fundoRego` em `js/trilhas.js` põem valas de enxurrada na estrada.

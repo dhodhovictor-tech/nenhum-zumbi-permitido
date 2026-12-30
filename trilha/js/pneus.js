@@ -57,6 +57,9 @@ export const PNEUS = [
   F('at27n', '27" uso misto', '175/80 R16', 27.2, 0.18, 16, 16, 1500, 'at', [0.9, 0.99, 1, 0.92]), F('ag30', '30" lameiro largo', '30x9,5 R15', 29.5, 0.23, 15, 19, 1900, 'at', [0.93, 1, 0.98, 0.93]),
   F('com30', 'Comercial 215/75 R17.5', 'Original da F-4000: estreito, com rodado duplo atrás', 30.2, 0.215, 17.5, 26, 3200, 'ro', [0.76, 0.88, 1.05, 0.86]), F('com33', '33,5" misto de caminhão', '9.5 R17.5', 33.5, 0.24, 17.5, 33, 3900, 'at', [0.9, 1, 1.02, 0.92]),
   F('mil28', '30" militar', '7.00-16, garra reta', 30, 0.19, 16, 20, 1800, 'mi', militar), F('mil31', '32" militar', '7.50-16, garra reta', 32, 0.21, 16, 24, 2400, 'mi', militar),
+  F('tat37', '37" militar do Tatra', '10.50-16, garra reta', 37.2, 0.27, 16, 44, 5200, 'mi', [0.99, 0.94, 0.95, 0.98]),
+  // o pneu do Brucutu: não vende em loja, vem com a obra
+  { ...F('trator61', 'Trator 18.4-30', 'Pneu de trator inteiro, da altura de um peito: anda por cima do que atola os outros', 61, 0.467, 30, 185, 26000, 'r2', [1.62, 1.1, 0.86, 0.8]), so: 'brucutu', diag: 1, agro: 1, cam: 1, areia: 0.97, furo: 84, inercia: 98, letra: 'AGRÍCOLA|R-1' },
   ...MODELOS.flatMap(q => { const D = q.medidas.map(z => z[1]), a = Math.min(...D), b = Math.max(...D); return q.medidas.map(([medida, d, larg, aro]) => {
     const t = b > a ? (d - a) / (b - a) : 0.5, massa = Math.round((q.kg[0] + (q.kg[1] - q.kg[0]) * t) * 2) / 2, g = (d - 33) * 0.01; // pneu maior tem garra maior
     return { id: `${q.id}-${String(d).replace('.', '')}`, mod: q.id, tipo: q.tipo, nome: `${q.nome} ${medida}`, medida, info: q.info, d, larg, aro, massa, des: q.des, diag: q.diag, barro: +(q.barro + g * 0.9).toFixed(2), pedra: +(q.pedra + g * 0.7).toFixed(2), chao: q.chao, lado: q.lado, areia: q.areia, furo: q.furo, inercia: q.inercia, notas: q.notas, letra: q.letra, branca: q.branca, agro: q.agro, cam: q.tipo === 'pesado' && aro >= 20 ? 1 : 0, preco: Math.round(4 * q.preco * (d / 31) ** 2.4 / 50) * 50, ok: 1 };

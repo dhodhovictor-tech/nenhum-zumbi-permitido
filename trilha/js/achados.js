@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { JIPES } from './jipes.js';
 import { monta, montagemOriginal } from './pecas.js';
-import { cru } from './antigos.js';
+import { cru, crua, manco, puxaria } from './antigos.js';
 import { Jipe } from './fisica.js';
 import { ModeloJipe } from './modelo.js';
 import { reboca, engancha, pontas, CAMBAO } from './reboque.js';
@@ -12,16 +12,17 @@ import { texturas } from './mundo.js';
 const CIMA = new THREE.Vector3(0, 1, 0), real = v => 'R$\u00a0' + v.toLocaleString('pt-BR');
 
 export function montaRancho(c, e) {
-  const J = JIPES.find(q => q.id === e.v), esp = monta(J, { ...montagemOriginal(J), guincho: 'gu0', cor: e.cor || J.cor }), t = c.t, j = e.j = new Jipe(esp, t), r = sorteio((e.s || 7) + 11), larg = e.boca, um = e.u0 + e.fundo / 2 - 0.15, G = e.G = new THREE.Group();
-  esp.velho = cru(); const cx = t.centro(e.z), y0 = e.y0 = t.altura(cx + e.l * um, e.z), alto = Math.max(2.75, esp.dy + 2.1 + (esp.teto || 0) * 2.2);
+  const J = JIPES.find(q => q.id === e.v), esp = monta(J, J.resgate ? crua(J) : { ...montagemOriginal(J), guincho: 'gu0', cor: e.cor || J.cor }), t = c.t, j = e.j = new Jipe(esp, t), r = sorteio((e.s || 7) + 11), larg = e.boca, um = e.u0 + e.fundo / 2 - 0.15, G = e.G = new THREE.Group();
+  esp.velho = cru(J); if (J.resgate) Object.assign(esp, manco(J, esp.velho), { nome: e.nome }); const cx = t.centro(e.z), y0 = e.y0 = t.altura(cx + e.l * um, e.z), alto = Math.max(2.75, esp.dy + 2.1 + (esp.teto || 0) * 2.2);
   // o carro, de frente para a estrada
   j.poe(e.z); const h = -e.l * Math.PI / 2; j.p[0] = cx + e.l * um; j.p[2] = e.z; j.q = [0, Math.sin(h / 2), 0, Math.cos(h / 2)]; j.p[1] = y0 + j.cg + 0.3; j.eixos(); j.libras = 10; for (let k = 0; k < 90; k++) j.anda(1 / 60, { gas: 0, re: 0, vira: 0, mao: true }); j.p[0] = cx + e.l * um; j.p[2] = e.z; j.v = [0, 0, 0]; j.o = [0, 0, 0]; j.eixos();
-  const m = e.modelo = c.guarda(new ModeloJipe(esp, esp.m.cor, j.cg)); m.farol.removeFromParent(); m.farol.target.removeFromParent(); m.zeca.visible = m.piloto.visible = false; m.suj.value = 0.12; m.sujRoda.value = 0.3; m.mostra(j, 0); m.ambiente(c.m.refl, c.m.cena.environmentIntensity); c.m.cena.add(m.grupo); e.nome = J.nome;
+  const m = e.modelo = c.guarda(new ModeloJipe(esp, esp.m.cor, j.cg)); m.farol.removeFromParent(); m.farol.target.removeFromParent(); m.zeca.visible = m.piloto.visible = false; m.suj.value = 0.12; m.sujRoda.value = 0.3; m.mostra(j, 0); m.ambiente(c.m.refl, c.m.cena.environmentIntensity); c.m.cena.add(m.grupo); e.nome ??= J.nome;
   // o galpão: x para dentro, a boca virada para a estrada
   G.position.set(cx + e.l * e.u0, y0, e.z); G.rotation.y = e.l > 0 ? 0 : Math.PI; c.m.cena.add(G);
   const cinza = c.guarda(new THREE.MeshStandardMaterial({ color: '#8b7c69', roughness: 0.95, map: texturas().chao.cor, bumpMap: texturas().chao.cor, bumpScale: 1 })), escura = c.cor('#5b4b3c', 0.95), zinco = c.guarda(new THREE.MeshStandardMaterial({ color: '#94806c', roughness: 0.6, metalness: 0.45, side: THREE.DoubleSide })), ferrugem = c.guarda(new THREE.MeshStandardMaterial({ color: '#7d4a2c', roughness: 0.85, metalness: 0.25 })), feno = c.cor('#b99a52', 1), P = e.fundo, L = larg / 2, sl = e.l > 0 ? -1 : 1, // sl: o lado de quem vem chegando. A tralha fica toda nele, porque o carro sai pelo outro
      M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), V = new THREE.Vector3(), E = new THREE.Euler();
   // tábua por tábua, cada uma com o seu tamanho e o seu tom, e umas faltando
+  if (e.resgate) mato(c, e, { G, r, L, P, m, esp }); else {
   const tab = [], poe = (x, y, z, sx, sy, sz, ry = 0, rz = 0) => tab.push([x, y, z, sx, sy, sz, ry, rz]), w = 0.23;
   for (const s of [-1, 1]) for (let x = 0.12; x < P; x += w) { if (r() < 0.05) continue; const a = alto - r() * 0.12 - 0.05; poe(x, a / 2 - 0.12, s * L, w * (0.86 + r() * 0.08), a + 0.24, 0.026, 0, (r() - 0.5) * 0.02); }
   // oitões: tábua cortada no caimento do telhado
@@ -40,6 +41,7 @@ export function montaRancho(c, e) {
   for (const [x, z, k] of [[0.45, L - 0.5, 1], [0.6, -sl * (L + 0.4), 0]]) { const o = c.bota(G, c.cil, k ? ferrugem : c.cor('#3d5a70', 0.6), [x, 0.43, z], [0.29, 0.88, 0.29]); for (const y of [-0.17, 0.17]) c.bota(G, c.cil, ferrugem, [x, 0.43 + y * 1.7, z], [0.3, 0.025, 0.3]); o.name = 'tambor'; }
   { const g = c.guarda(new THREE.TorusGeometry(0.3, 0.11, 10, 26)), pr = c.cor('#1c1b19', 0.95); for (const [x, y, z, rx, ry] of [[0.5, 0.36, sl * (L + 0.16), sl * 0.18, 0], [-0.95, 0.12, sl * (L + 2.1), Math.PI / 2, 0], [-0.97, 0.33, sl * (L + 2.12), Math.PI / 2, 0.1]]) c.bota(G, g, pr, [x, y, z], [1, 1, 1], [rx, ry, 0]); }
   { const o = c.bota(G, c.cubo, cinza, [-0.12, alto * 0.42, sl * (L + 0.75)], [0.05, alto * 0.86, 1.15]); o.rotation.z = 0.12; }
+  }
   // placa pintada à mão
   { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 200; const q = cv.getContext('2d'); q.fillStyle = '#cdbf9c'; q.fillRect(0, 0, 512, 200); q.fillStyle = 'rgba(90,60,30,.25)'; for (let i = 0; i < 9; i++) q.fillRect(0, i * 24 + r() * 8, 512, 2); q.fillStyle = '#7a1f14'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.font = "700 96px 'Saira Semi Condensed', Arial, sans-serif"; q.fillText('VENDE-SE', 256, 78); q.font = "600 46px 'Saira Semi Condensed', Arial, sans-serif"; q.fillText('no estado', 256, 156); const T = c.guarda(new THREE.CanvasTexture(cv)); T.colorSpace = THREE.SRGBColorSpace; const mp = c.guarda(new THREE.MeshStandardMaterial({ map: T, roughness: 0.9 })); const x = -1.5, z = sl * (L + 3.1); c.bota(G, c.cubo, escura, [x, 0.6, z], [0.07, 1.5, 0.07]); const o = c.bota(G, c.guarda(new THREE.PlaneGeometry(1.05, 0.42)), mp, [x - 0.045, 1.2, z]); o.rotation.y = -Math.PI / 2; const f = c.bota(G, c.cubo, cinza, [x, 1.2, z], [0.03, 0.46, 1.1]); f.name = 'placa'; }
   // lona por cima da metade de trás do carro
@@ -49,6 +51,22 @@ export function montaRancho(c, e) {
   // o cambão: barra de ferro com olhal nas pontas
   const B = e.barra = new THREE.Group(), am = c.cor('#d9a92f', 0.5); c.bota(B, c.cil, am, [0, 0, 0], [0.034, 1, 0.034]); for (const y of [-0.3, 0, 0.3]) c.bota(B, c.cil, c.cor('#1d1e1e', 0.6), [0, y, 0], [0.0355, 0.08, 0.0355]); B.visible = false; c.m.cena.add(B);
 }
+// caminhão largado no mato: capim da altura da porta, cipó, folha seca em cima e um tronco caído. Sem parede nenhuma
+function mato(c, e, { G, r, L, P, m, esp }) {
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), V = new THREE.Vector3(), E = new THREE.Euler(), K = new THREE.Color(), comp = esp.comp, meio = P / 2 - 0.15, chao = (x, z) => c.t.altura(G.position.x + (e.l > 0 ? x : -x), e.z + (e.l > 0 ? z : -z)) - e.y0;
+  // folha de capim: triângulo comprido que dobra na ponta
+  const g = c.guarda(new THREE.BufferGeometry()); g.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, -0.32, 0.55, 0.06, 0.5, 0, 0, 0.32, 0.55, 0.06, -0.32, 0.55, 0.06, -0.32, 0.55, 0.06, 0.32, 0.55, 0.06, 0, 1, 0.3], 3)); g.computeVertexNormals();
+  const N = 1500, it = new THREE.InstancedMesh(g, c.guarda(new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.95, side: THREE.DoubleSide })), N), W = esp.larg / 2;
+  for (let i = 0; i < N; i++) { // de um lado, do outro, atrás e um pouco debaixo. A frente fica mais rala
+    const q = r(), s = r() < 0.5 ? -1 : 1, x = q < 0.72 ? meio - comp / 2 + r() * (comp + 1.2) : q < 0.9 ? meio + comp / 2 + r() * 1.4 : meio - comp / 2 - r() * 1.1, z = q < 0.72 ? s * (W + 0.02 + r() ** 1.6 * 1.3) : (r() - 0.5) * (W * 2 + 1.2), h = (q > 0.9 ? 0.3 : 0.5) + r() * (q > 0.9 ? 0.35 : 1.0);
+    it.setMatrixAt(i, M.compose(V.set(x, chao(x, z) - 0.03, z), Q.setFromEuler(E.set((r() - 0.5) * 0.5, r() * 6.28, (r() - 0.5) * 0.5)), S.set(0.03 + r() * 0.05, h, h))); it.setColorAt(i, K.setHSL(0.17 + r() * 0.08, 0.42 + r() * 0.2, 0.07 + r() * 0.11)); }
+  it.receiveShadow = true; c.guarda(it); G.add(it);
+  // folha seca e musgo no teto e na carroceria
+  const H = m.H ??= mapaAltura(m), n = 420, f = new THREE.InstancedMesh(c.guarda(new THREE.PlaneGeometry(1, 1)), c.guarda(new THREE.MeshStandardMaterial({ roughness: 1, side: THREE.DoubleSide })), n); for (let i = 0; i < n; i++) { const z = (r() - 0.5) * comp * 0.94, x = (r() - 0.5) * esp.larg * 0.86, y = Math.max(-0.3, H(z, x)); f.setMatrixAt(i, M.compose(V.set(x, y + 0.012 + r() * 0.012, z), Q.setFromEuler(E.set(-Math.PI / 2 + (r() - 0.5) * 0.5, 0, r() * 6)), S.set(0.05 + r() * 0.07, 0.04 + r() * 0.05, 1))); f.setColorAt(i, r() < 0.3 ? K.setHSL(0.25, 0.45, 0.05 + r() * 0.05) : K.setHSL(0.06 + r() * 0.04, 0.5, 0.05 + r() * 0.09)); } f.receiveShadow = true; c.guarda(f); m.corpo.add(f); e.folhas = f;
+  // cipó subindo pelo canto e tronco podre atrás
+  const v = c.cor('#3c5a2a', 0.95); for (let k = 0; k < 7; k++) { const s = r() < 0.5 ? -1 : 1, a = -comp / 2 + r() * comp * 0.8, P = []; for (let i = 0; i <= 7; i++) { const q = i / 7, u = s * W * (1.06 - Math.max(0, q - 0.55) * 1.4), z = a + Math.sin(q * 5 + k) * 0.22; P.push(new THREE.Vector3(u, q < 0.6 ? THREE.MathUtils.lerp(-esp.dy - 0.6, Math.max(0, H(z, s * W * 0.8)), q / 0.6) : Math.max(0, H(z, u * 0.94)) + 0.03, z)); } const o = new THREE.Mesh(c.guarda(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P), 26, 0.014, 5)), v); o.castShadow = true; f.add(o); }
+  { const o = c.bota(G, c.cil, c.cor('#4a3a2a', 1), [meio + comp / 2 + 0.9, 0.2, 0.2], [0.24, W * 2.4, 0.24], [Math.PI / 2, 0, 0.15]); o.name = 'tronco'; for (const [x, z] of [[-0.9, -L - 0.7], [-0.4, L + 0.5]]) c.bota(G, c.cil, c.cor('#3d5a70', 0.7), [x + 1.4, chao(x + 1.4, z) + 0.4, z], [0.29, 0.86, 0.29]); }
+}
 // altura do carro em volta, vista de cima, para a lona cair em cima dele
 function mapaAltura(m) { const n = 40, L = m.e.comp / 2 + 0.3, W = m.e.larg / 2 + 0.1, A = new Float32Array(n * n).fill(-0.4), v = new THREE.Vector3(); for (const o of m.corpo.children) { if (!o.isMesh || !o.geometry?.attributes.position) continue; const p = o.geometry.attributes.position; const I = o.geometry.index, T = I ? I.count : p.count, q = [0, 1, 2].map(() => new THREE.Vector3()); for (let i = 0; i < T; i += 3) { q.forEach((w, k) => w.fromBufferAttribute(p, I ? I.getX(i + k) : i + k)); const N = Math.min(40, Math.ceil(Math.max(q[0].distanceTo(q[1]), q[1].distanceTo(q[2]), q[0].distanceTo(q[2])) / 0.07)) || 1; for (let s = 0; s <= N; s++) for (let u = 0; u <= N - s; u++) { v.copy(q[0]).multiplyScalar(1 - (s + u) / N).addScaledVector(q[1], s / N).addScaledVector(q[2], u / N); const a = Math.floor((v.z + L) / (2 * L) * n), b = Math.floor((v.x + W) / (2 * W) * n); if (a >= 0 && b >= 0 && a < n && b < n) A[a * n + b] = Math.max(A[a * n + b], v.y); } } } return (z, u) => A[Math.max(0, Math.min(n - 1, Math.floor((z + L) / (2 * L) * n))) * n + Math.max(0, Math.min(n - 1, Math.floor((u + W) / (2 * W) * n)))]; }
 
@@ -57,12 +75,23 @@ const perto = (e, j) => Math.abs(j.p[2] - e.z) < 13 && !e.saiu || e.saiu && Math
 export function acaoAchado(c, e) {
   const J = c.g.jipe(), { fala, ocupa } = c.g; if (e.fazendo) return null;
   if (e.preso) { if (e.j.capotado) return [`Desvirar o ${e.nome}`, () => { if (Math.abs(J.frente) > 1.2) return fala('Para o jipe primeiro.', 2.5); ocupa(11, `No macaco e no braço, desvirando o ${e.nome}…`, () => { engancha(e.j, J); fala('De pé outra vez. Curva mais aberta e mais devagar.', 3.5); }); }]; return null; }
-  if (!perto(e, J)) return null;
+  if (e.assumido || !perto(e, J)) return null;
+  if (e.resgate === 'roda') return assumir(c, e, J);
   return [e.preco ? `Comprar por ${real(e.preco)}` : 'Prender no cambão', () => {
     if (Math.abs(J.frente) > 1.2) return fala('Para o jipe primeiro.', 2.5); if (J.p[2] - J.e.comp / 2 - e.j.e.comp - CAMBAO < 6) return fala('Anda mais um pouco para a frente: precisa caber ele atrás.', 3.5);
+    if (!puxaria(J.e.massa, e)) return fala(`O ${e.nome} pesa ${(e.massa / 1000).toFixed(1).replace('.', ',')} toneladas: o seu carro não segura isso no cambão. Volta com um de ${(Math.ceil(e.massa / 115) / 10).toFixed(1).replace('.', ',')} para cima.`, 6);
     if (e.preco && !c.g.compra(e)) return; e.preco = 0;
     const A = { p: e.j.p.slice(), q: new THREE.Quaternion(...e.j.q), comp: e.j.rodas.map(r => r.comp), alto: e.j.p[1] - c.t.altura(e.j.p[0], e.j.p[2]) }, frente = [e.j.Z[0], e.j.Z[1], e.j.Z[2]]; engancha(e.j, J); const Bp = e.j.p.slice(), Bq = new THREE.Quaternion(...e.j.q), tras = [-e.j.Z[0], 0, -e.j.Z[2]]; e.vai = { A, frente, Bp, Bq, tras }; e.fazendo = e.dura = 9; if (e.lona) e.lona.visible = false; e.modelo.piloto.visible = true; leva(c, e, 0);
     ocupa(9, e.saiu ? 'Prendendo o cambão outra vez…' : `Empurrando o ${e.nome} para fora e prendendo o cambão…`, () => { e.fazendo = 0; e.saiu = true; engancha(e.j, J); e.preso = true; e.barra.visible = true; c.g.noCambao(e); });
+  }];
+}
+// pesado demais para o cambão: bota bateria, diesel e sai dirigindo. Um amigo leva o carro que veio
+function assumir(c, e, J) {
+  const { fala, ocupa } = c.g; return [e.preco ? `Ficar com ele por ${real(e.preco)}` : 'Fazer pegar e sair com ele', () => {
+    if (Math.abs(J.frente) > 1.2) return fala('Para o jipe primeiro.', 2.5); if (J.e.frete) return fala('Você está com carga. Entrega primeiro e volta vazio: ele não vai fugir.', 4.5); if (c.cambao) return fala('Solta o cambão primeiro.', 3);
+    if (J.p[2] > e.z + 3) return fala('Dá uma ré: ele precisa de espaço para sair na sua frente.', 4); if (e.preco && !c.g.compra(e)) return; e.preco = 0;
+    const j = e.j, z = Math.max(e.z - 1, J.p[2] + (J.e.comp + j.e.comp) / 2 + 1.6), A = { p: j.p.slice(), q: new THREE.Quaternion(...j.q), comp: j.rodas.map(r => r.comp), alto: j.p[1] - c.t.altura(j.p[0], j.p[2]) }, frente = [j.Z[0], j.Z[1], j.Z[2]]; j.poe(z); e.vai = { A, frente, Bp: j.p.slice(), Bq: new THREE.Quaternion(...j.q), tras: [-j.Z[0], 0, -j.Z[2]] }; e.fazendo = e.dura = 15; e.espera = 0.55; e.modelo.piloto.visible = true; if (e.lona) e.lona.visible = false; if (e.folhas) e.folhas.count = 90; leva(c, e, 0);
+    ocupa(15, `Bateria emprestada, diesel limpo, sangria nos bicos… o ${e.nome} vai pegar!`, () => { e.fazendo = 0; e.saiu = e.assumido = true; j.poe(z); c.g.assume(e); });
   }];
 }
 // k de 0 a 1: sai pela boca do rancho e vai encostando atrás do outro
@@ -73,9 +102,10 @@ function leva(c, e, k) {
 export function solta(c, e) { e.preso = false; e.barra.visible = false; e.j.solto = false; }
 export function andaAchado(c, e, dt) {
   const J = c.g.jipe(), z = J.p[2], d = e.z - z, j = e.j;
-  if (!e.dito && d < 36 && d > -4) { e.dito = 1; c.g.fala(e.pago ? `O seu ${e.nome} continua no rancho. Para do lado e prende no cambão.` : `Olha aquele rancho! Tem um ${e.nome} parado ali, debaixo da lona. Para do lado para ver.`, 6); }
+  if (!e.dito && d < 36 && d > -4) { e.dito = 1; c.g.fala(e.resgate ? `${e.preco ? '' : 'Já é seu. '}Olha ali no meio do mato: um ${e.nome} abandonado! ${e.diz} Para do lado para ver.` : e.pago ? `O seu ${e.nome} continua no rancho. Para do lado e prende no cambão.` : `Olha aquele rancho! Tem um ${e.nome} parado ali, debaixo da lona. Para do lado para ver.`, 6); }
   e.G.visible = Math.abs(d) < 120; e.modelo.grupo.visible = Math.hypot(j.p[0] - J.p[0], j.p[2] - z) < 110;
-  if (e.fazendo) { e.fazendo = Math.max(0, e.fazendo - dt); return leva(c, e, 1 - e.fazendo / e.dura); }
+  if (e.assumido) return;
+  if (e.fazendo) { e.fazendo = Math.max(0, e.fazendo - dt); const k = 1 - e.fazendo / e.dura, w = e.espera || 0; if (w && (k > w * 0.35 && k < w * 0.45 || k > w * 0.6 && k < w * 0.72 || k > w * 0.85)) c.g.fumaca(j, k > w * 0.85 ? 1 : 0.6); if (w && k > w && !e.pegou) { e.pegou = 1; c.g.fala('PEGOU! Olha a fumaça… agora sai devagar.', 4); } return leva(c, e, Math.max(0, (k - w) / (1 - w))); }
   if (!e.preso) { if (e.saiu && Math.abs(j.p[2] - z) < 60) { j.anda(dt, { gas: 0, re: 0, vira: 0, mao: true }); e.modelo.mostra(j, dt); } return; }
   e.F = reboca(j, J, dt); e.modelo.mostra(j, dt); if (e.modelo.suj.value < 1) { const m = Math.max(...j.rodas.map(r => r.barro || 0)), v = Math.min(1, Math.abs(j.frente) / 4); e.modelo.suj.value = Math.min(1, e.modelo.suj.value + m * v * dt * 0.12); e.modelo.sujRoda.value = Math.min(1, e.modelo.sujRoda.value + m * v * dt * 1.2 + v * dt * 0.004); }
   const [A, B] = pontas(j, J), D = new THREE.Vector3(A[0] - B[0], A[1] - B[1], A[2] - B[2]), L = D.length(); e.barra.position.set((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2); e.barra.scale.y = L; e.barra.quaternion.setFromUnitVectors(CIMA, D.divideScalar(L || 1));
@@ -83,4 +113,4 @@ export function andaAchado(c, e, dt) {
   if (j.capotado) { if ((e.tomba = (e.tomba || 0) + dt) > 1 && !e.avisou) { e.avisou = 1; c.g.fala(`O ${e.nome} tombou! Para e desvira.`, 4); } } else e.tomba = e.avisou = 0;
 }
 // o trator devolveu o jipe para trás: o rebocado vai junto
-export function arruma(c, e) { if (e.fazendo) { e.fazendo = 0; e.saiu = true; e.preso = true; e.barra.visible = true; c.g.noCambao(e); } if (e.preso) { engancha(e.j, c.g.jipe()); e.modelo.mostra(e.j, 0); } }
+export function arruma(c, e) { if (e.assumido) return; if (e.fazendo && e.resgate === 'roda') return; if (e.fazendo) { e.fazendo = 0; e.saiu = true; e.preso = true; e.barra.visible = true; c.g.noCambao(e); } if (e.preso) { engancha(e.j, c.g.jipe()); e.modelo.mostra(e.j, 0); } }

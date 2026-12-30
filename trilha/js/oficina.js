@@ -5,7 +5,7 @@ import { MODELOS, TIPOS } from './pneus.js';
 import { carda } from './encaixe.js';
 import { LEI } from './carreira.js';
 import { Garagem } from './garagem.js';
-import { ANO, ETAPAS, custoEtapa, coresDe, FAIXAS, CORES_FAIXA, VISTORIA, valePlaca } from './antigos.js';
+import { ANO, etapasDe, coresDe, FAIXAS, CORES_FAIXA, VISTORIA, valePlaca } from './antigos.js';
 const $ = i => document.getElementById(i), nf = (v, d = 0) => v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }), real = v => 'R$ ' + nf(v);
 export const NOTAS = q => ['Barro', 'pedra', 'areia', 'asfalto', 'contra furo', 'inércia'].map((n, i) => `${n} ${q.notas[i]}`).join(', ');
 // altura do pneu em polegadas cheias, como se fala na trilha: 265/75 R16 é um "32" e o 38,5 fica com os 38. Os de fábrica têm a medida na descrição
@@ -94,17 +94,19 @@ export class Oficina extends Garagem {
 
   desenha() {
     const m = this.montagem(), e = monta(this.j, m), av = Object.fromEntries(e.avisos.map(a => [a[0], a[1]]));
-    $('ofNome').textContent = this.j.nome; $('ofBase').textContent = 'Base: ' + this.j.base;
+    $('ofNome').textContent = this.nome(this.j); $('ofBase').textContent = 'Base: ' + this.j.base;
     if (this.grupo === 'Antigo' && !this.temAntigo()) this.grupo = 'Galpão'; $('ofModo').innerHTML = this.d.livre ? 'Modo livre: todas as peças sem pagar' : `Em caixa <b>${real(this.d.din)}</b>`;
-    const nomes = ['Galpão', ...(this.temAntigo() ? ['Antigo'] : []), 'Ficha', ...GRUPOS.map(g => g.nome), 'Pintura']; $('ofAbas').innerHTML = nomes.map(n => { const g = GRUPOS.find(q => q.nome === n), ruim = g && g.campos.some(c => av[c[0]] || (c[0] === 'dianteiro' && av.eixo)); return `<button data-g="${n}" aria-pressed="${n === this.grupo}">${n}${ruim || n === 'Antigo' && this.porFazer(this.j).length ? ' <em aria-label="tem aviso">!</em>' : ''}</button>`; }).join('');
+    const nomes = ['Galpão', ...(this.temAntigo() ? ['Antigo'] : []), 'Ficha', ...GRUPOS.map(g => g.nome), 'Pintura']; $('ofAbas').innerHTML = nomes.map(n => { const g = GRUPOS.find(q => q.nome === n), ruim = g && g.campos.some(c => av[c[0]] || (c[0] === 'dianteiro' && av.eixo)); return `<button data-g="${n}" aria-pressed="${n === this.grupo}">${n === 'Antigo' && this.j.resgate ? 'Obra' : n}${ruim || n === 'Antigo' && this.porFazer(this.j).length ? ' <em aria-label="tem aviso">!</em>' : ''}</button>`; }).join('');
     $('ofCorpo').innerHTML = this.grupo === 'Galpão' ? this.galpao() : this.grupo === 'Antigo' ? this.antigo() : this.grupo === 'Ficha' ? this.ficha(e, m) : this.grupo === 'Pintura' ? this.pintura(m) : this.pecas(GRUPOS.find(g => g.nome === this.grupo), m, e, av);
     if (this.grupo === 'Ficha') this.graficos(e, m); this.faixa(e);
   }
-  temAntigo() { return !this.d.livre && !!ANO[this.j.id]; }
+  temAntigo() { return !this.d.livre && !!(ANO[this.j.id] || this.d.rest[this.j.id]); }
   // carro com mais de 30 anos: o que falta restaurar e a vistoria da placa preta
   antigo() {
     const j = this.j, f = this.porFazer(j), r = this.d.rest[j.id], pp = this.placaPreta(j), no = this.impede(j), din = this.d.din;
-    const et = r ? `<h3>Restauração</h3><p class="nota">Veio do rancho do jeito que estava. ${r.motor ? 'Já anda: o resto dá para fazer aos poucos.' : 'Sem o motor ele não sai da oficina.'}</p>` + ETAPAS.map(([id, nome, diz]) => { const c = custoEtapa(j, id), trava = id === 'pintura' && !r.lataria; return `<div class="solta"><span><b>${nome}</b>${r[id] ? 'Pronto' : trava ? 'Depois da lataria' : diz}</span>${r[id] ? '' : `<button data-etapa="${id}"${id === f.find(e => e !== 'pintura' || r.lataria) ? ' class="forte"' : ''}${trava || c > din ? ' disabled' : ''}>${c > din && !trava ? 'Faltam ' + real(c - din) : 'Fazer por ' + real(c)}</button>`}</div>`; }).join('') : '';
+    const E = etapasDe(j), pode = e => !e.depois || r[e.depois], rg = j.resgate, soma = f.reduce((s, i) => s + E.find(e => e.id === i).custo, 0);
+    const et = r ? `<h3>${rg?.antes ? 'A obra do Brucutu' : 'Restauração'}</h3><p class="nota">Veio do ${rg ? 'mato' : 'rancho'} do jeito que estava. ${r.motor ? 'Já anda: o resto dá para fazer aos poucos.' : 'Sem o motor ele não sai da oficina.'}${rg ? ` Falta gastar ${real(soma)}.` : ''}</p>` + E.map(e => { const { id, nome, diz, custo: c } = e, trava = !pode(e); return `<div class="solta"><span><b>${nome}</b>${r[id] ? 'Pronto' : trava ? 'Depois de: ' + E.find(q => q.id === e.depois).nome.toLowerCase() : diz}</span>${r[id] ? '' : `<button data-etapa="${id}"${id === f.find(i => pode(E.find(q => q.id === i))) ? ' class="forte"' : ''}${trava || c > din ? ' disabled' : ''}>${c > din && !trava ? 'Faltam ' + real(c - din) : 'Fazer por ' + real(c)}</button>`}</div>`; }).join('') : '';
+    if (!ANO[j.id]) return et;
     return et + `<h3>Placa preta</h3>` + (pp ? `<p class="nota">O ${j.nome}, ${ANO[j.id]}, tem placa de coleção. Frete feito com ele paga 30% a mais, e na venda vale ${valePlaca(j) * 100}% a mais. Peça ou cor que não é de época tira a placa.</p>` : `<p class="nota">Para carro com mais de 30 anos, inteiro e original. Este é ${ANO[j.id]}. Com ela o frete paga 30% a mais e o carro vale ${valePlaca(j) * 100}% a mais. Farol de milha, bagageiro, galão, calota, ferramenta e o guincho pequeno não atrapalham.</p>` + (no.length ? `<p class="aviso">Não passa ainda: ${no.join(', ')}.</p>` : `<button data-a="vistoria" class="forte"${din < VISTORIA ? ' disabled' : ''}>${din < VISTORIA ? 'Faltam ' + real(VISTORIA - din) : 'Fazer a vistoria por ' + real(VISTORIA)}</button>`));
   }
   // tudo o que é seu num lugar só: jipes e prateleiras

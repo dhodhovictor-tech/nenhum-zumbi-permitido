@@ -21,7 +21,7 @@ export const dado = s => { let x = (s * 2654435761 ^ 0x9e3779b9) >>> 0; return (
 
 // ---- categoria sai do veículo montado: acessório, guincho e cor não tiram ninguém da original
 const LIVRES = ['guincho', 'guinchoT', 'cinta', 'patesca', 'bateria', 'prancha', 'hilift', 'compressor', 'luz', 'teto', 'bagageiro', 'frente', 'rodas', 'parachoque', 'marchas', 'reduzida', 'pressao', 'mola', 'v', 'cor', 'corRoda', 'galao', 'faixa', 'corF', 'quebra', 'faixaP', 'retro', 'volante', 'banco', 'adesivo'];
-export function categoria(j, esp) { if (esp.cam) return 'caminhao'; if (esp.pn.d >= 36.6) return 'monstro'; const o = montagemOriginal(j); return Object.keys(o).every(c => LIVRES.includes(c) || esp.m[c] === undefined || esp.m[c] === o[c]) ? 'original' : 'preparado'; }
+export function categoria(j, esp) { if (esp.cam) return 'caminhao'; const o = montagemOriginal(j); if (esp.pn.d >= 36.6 && (j.gaiola || esp.m.pneu !== o.pneu)) return 'monstro'; return Object.keys(o).every(c => LIVRES.includes(c) || esp.m[c] === undefined || esp.m[c] === o[c]) ? 'original' : 'preparado'; }
 
 // antigo com preparo de época corre também na Clássicos, à escolha de quem se inscreve
 export const categorias = (j, esp) => [categoria(j, esp), ...(antigo(j) && deEpoca(j, esp.m) ? ['classico'] : [])];

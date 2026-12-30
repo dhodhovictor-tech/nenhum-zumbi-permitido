@@ -492,7 +492,7 @@ export class Terreno {
         else for (let q = -e.boca / 2 + 1; q < e.boca / 2; q += 1.2) if (e.tipo !== 'beira') poe(null, e.z + q, e.l * (e.meio0 + 3.4), 0.5);
       }
       if (e.t === 'achado') { // paredes do rancho: fundo e os dois lados
-        limpa(e.z, e.boca / 2 + 2.2, e.l > 0 ? -0.5 : -e.meio0 - e.fundo - 3.4, e.l > 0 ? e.meio0 + e.fundo + 3.4 : 0.5); e.u0 = e.meio0 + 1.7; const p = (d, u) => poe(null, e.z + d, e.l * u, 0.16); for (let u = e.u0; u <= e.u0 + e.fundo; u += 0.6) for (const s of [-1, 1]) p(s * e.boca / 2, u); for (let d = -e.boca / 2; d <= e.boca / 2; d += 0.6) p(d, e.u0 + e.fundo);
+        limpa(e.z, e.boca / 2 + 2.2, e.l > 0 ? -0.5 : -e.meio0 - e.fundo - 3.4, e.l > 0 ? e.meio0 + e.fundo + 3.4 : 0.5); e.u0 = e.meio0 + 1.7; if (e.resgate) continue; const p = (d, u) => poe(null, e.z + d, e.l * u, 0.16); for (let u = e.u0; u <= e.u0 + e.fundo; u += 0.6) for (const s of [-1, 1]) p(s * e.boca / 2, u); for (let d = -e.boca / 2; d <= e.boca / 2; d += 0.6) p(d, e.u0 + e.fundo);
       }
       if (e.t === 'bifurca') { for (let k = -2; k <= 2; k++) { const z = e.z + k * 3.6 + (r() - 0.5), u = (r() - 0.5) * 0.4, esc = 0.3 + r() * 0.22, x = this.centro(z) + u; this.arvores.push({ x, z, u, y: this.altura(x, z) - 0.1, tipo: 'matacao', esc, giro: r() * 6.28, r: 0.92 * esc }); } this.arvores.sort((a, b) => a.z - b.z); }
       if (e.t === 'socorro') { e.meio ??= e.l * (hw + e.larg / 2 - 1.2); const L = e.comp / 2 - 0.75; e.u = e.meio; limpa(e.z + 4, e.comp / 2 + 7, e.l > 0 ? -0.5 : -hw - e.larg - 2.4, e.l > 0 ? hw + e.larg + 2.4 : 0.5); e.corpo = (e.comp > 5.8 ? [-L, -L / 3, L / 3, L] : [-L, 0, L]).map(d => Object.assign(poe(e, e.z + d, e.u, Math.max(0.78, e.larg / 2 - 0.05)), { d })); }

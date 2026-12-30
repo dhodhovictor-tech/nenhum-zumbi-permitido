@@ -70,7 +70,7 @@ export class Jipe {
   // redução total da marcha k (0 = primeira; -1 = ré)
   reducao(k) { const e = this.e; return (k < 0 ? e.re : e.marchas[k]) * (this.marcha === 'baixa' ? e.baixa : e.alta) * e.rel; }
   // marcha de sair: na reduzida muito curta (e em caminhão de cascata) o piloto pula as primeiras
-  get saida() { if (this.marcha !== 'baixa') return 1; if (!this.e.cam && !this.e.gr) return this.reducao(0) > 48 ? 2 : 1; let k = 0; if (this.t.fofa) { const cv = this.e.curva; k = this.e.marchas.length - 1; while (k > 0 && cv.T(cv.rkg) * this.reducao(k) * 0.76 / this.e.raio < this.e.massa * ARRANCA) k--; return k + 1; } while (k < this.e.marchas.length - 1 && this.reducao(k) > 82) k++; return k + 1; }
+  get saida() { if (this.marcha !== 'baixa') return 1; if (!this.e.cam && !this.e.gr) return this.reducao(0) > 48 ? 2 : 1; let k = 0; if (this.t.fofa) { const cv = this.e.curva; k = this.e.marchas.length - 1; while (k > 0 && cv.T(cv.rkg) * this.reducao(k) * 0.76 / this.e.raio < this.e.massa * ARRANCA) k--; return k + 1; } while (k < this.e.marchas.length - 1 && this.reducao(k) > 82 * Math.max(1, this.e.raio / 0.61)) k++; return k + 1; }
   arrumaPneu() { for (const r of this.rodas) { r.fora = ''; r.talao = r.corte = r.calor = 0; } this.pneus = []; }
   get pneuFora() { return this.rodas.some(r => r.fora); }
   conserta() { this.arrumaPneu(); this.calco = false; this.molhou = 0; this.egt = Math.min(this.egt, 400); this.bat = Math.max(this.bat, 0.5); this.semBat = false; this.quebras = []; this.torta = 0; this.furouRad = this.furouOleo = false; this.amassou = this.raspou = 0; this.dano = [0, 0]; this.cedeu = [0, 0]; this.caiu = null; this.junta = 0; this.fritou = 0; this.temp = Math.min(this.temp, 88); for (const r of this.rodas) { r.quebrou = false; r.cansa = 0; } }
@@ -171,7 +171,7 @@ export class Jipe {
     // torque na roda
     const tb = cv.bar ? cv.pressao(this.giro) * (0.25 + 0.75 * this.acel) : 0; this.turbo += (tb - this.turbo) * Math.min(1, dt * (cv.kit ? 2.6 : 4.5) * e.turboRapido);
     let kg = cv.T(this.giro); if (cv.bar) { const cheio = cv.pressao(this.giro); if (cheio > 0.05) kg *= (1 + 0.7 * Math.min(this.turbo, cheio)) / (1 + 0.7 * cheio); }
-    const doente = (this.junta >= 1 ? 0.45 : 1) * (this.furouOleo ? 0.6 : 1) * (this.temp > 108 ? lim(1 - (this.temp - 108) / 30, 0.35, 1) : 1);
+    const doente = (e.cansado || 1) * (this.junta >= 1 ? 0.45 : 1) * (this.furouOleo ? 0.6 : 1) * (this.temp > 108 ? lim(1 - (this.temp - 108) / 30, 0.35, 1) : 1);
     kg *= this.acel * doente * this.motor * (neutro ? 0 : 1);
     // embreagem: patina acima do que segura e esquenta sempre que o motor gira solto da roda
     // no automático quem escorrega é o conversor: multiplica a força na arrancada e só esquenta o óleo
@@ -188,8 +188,8 @@ export class Jipe {
     if (engatado && this.acel < 0.05 && Math.abs(wm) > 0.3) Tq -= Math.sign(wm) * cv.M.kgfm * G * (cv.M.comb === 'd' ? 0.2 : 0.13) * lim(preso / cv.rCvRef, 0.2, 1) * red / nt;
     this.rpm = this.motor ? lim(this.giro / cv.corte, 0, 1.05) : 0;
     // temperatura: potência esquenta, radiador e vento esfriam; barro no radiador atrapalha
-    const pot = kg * this.giro / 716.2, sai = e.frio * (0.55 + Math.min(1, Math.abs(vf) / 9) * 0.6) * (this.agua > 0.1 && !this.furouRad ? 1.5 : 1) * (this.furouRad ? 0.22 : 1) * (e.ic || !cv.bar ? 1 : 0.88);
-    this.temp += dt * (pot * 0.0175 * (0.6 + 0.4 * 90 / cv.M.cv) + 0.12 - Math.max(0, this.temp - 72) * 0.045 * sai);
+    const pot = kg * this.giro / 716.2, sai = e.frio * (0.55 + Math.min(1, Math.abs(vf) / 9) * 0.6) * (this.agua > 0.1 && !this.furouRad ? 1.5 : 1) * (this.furouRad ? 0.22 : 1) * (e.ic || !cv.bar ? 1 : 0.88), vento = (cv.M.sopro || 0) * lim(this.giro / cv.rCvRef, 0, 1) * (e.seco || !this.furouRad ? 1 : 0.22); // motor de caminhão de trabalho tem ventoinha própria: esfria mesmo parado, no giro
+    this.temp += dt * (pot * 0.0175 * (0.6 + 0.4 * 90 / cv.M.cv) + 0.12 - Math.max(0, this.temp - 72) * 0.045 * Math.max(sai, vento));
     let encosta = 0, somaDesl = 0, sobra = 0; // sobra = atrito que as rodas ainda têm para dar, em N
     const inercia = cv.M.comb === 'd' ? 0.5 : 0.22, I = 6 + e.pn.massa * (0.29 + 0.0014 * e.pn.inercia) * e.raio * e.raio * 4 + (engatado ? Math.min(70, inercia * red * red / nt) : 0);
     for (const r of this.rodas) {
@@ -231,7 +231,7 @@ export class Jipe {
       const bl = r.frente ? e.blD : e.blT, tv = bl.liga && !this.trava ? 0 : bl.trava;
       let Td = 0; if (!(e.so2 && r.frente) && !r.quebrou && !(outra.quebrou && tv < 0.9)) { const lm = outra.agarra * R + 90, ab = lim(Tq, -lm, lm); Td = ab + (Tq - ab) * tv; } // diferencial aberto entrega só o que a roda mais solta segura
       r.w += Td * dt / I;
-      const corta = this.cortando && !r.frente && r.x * this.vira > 0 ? 9000 : 0, mao = c.mao && !r.frente ? 1 : 0, bf = corta + Math.max(freio, mao, r === this.caiu ? 1 : 0, parado && Math.abs(vf) < 0.7 ? 1 : 0) * 2600 * this.ferro * Math.max(1, I / 30) + 6;
+      const corta = this.cortando && !r.frente && r.x * this.vira > 0 ? 9000 : 0, mao = c.mao && !r.frente ? 1 : 0, bf = corta + Math.max(freio * (e.freia || 1), mao, r === this.caiu ? 1 : 0, parado && Math.abs(vf) < 0.7 ? 1 : 0) * 2600 * this.ferro * Math.max(1, I / 30) + 6;
       const dw = bf * dt / I; r.w = Math.abs(r.w) <= dw ? 0 : r.w - Math.sign(r.w) * dw;
       if (N > 0) {
         encosta++;
@@ -298,7 +298,7 @@ export class Jipe {
         r.carga += ((Math.abs(Fx) * R + tranco) * torto / ((r.frente ? e.capD : e.capT) * 0.34) - r.carga) * Math.min(1, dt * 25);
         if (r.carga > 1 && !r.quebrou && this.acel > 0.2) { r.cansa += (r.carga - 1) * dt * 2.6; if (r.cansa > 1) { r.quebrou = true; this.quebras.push(!r.frente ? 'o semieixo traseiro' : e.ifs ? 'a homocinética dianteira' : 'o semieixo dianteiro'); } }
         // o barro segura a roda
-        const arr = s.a ? N * (lim(fundo * 2.3, 0, 0.62) * (0.35 + 0.65 * mole) + 0.035 + 0.02 * mur + (r.fora ? 0.14 : 0)) * Math.min(1, anda / 0.35) : (tap ? 0.2 : 1) * fundo * mole * (e.massa * ARR * (0.8 + e.pn.larg * 0.9) + anda * 210 + Math.max(0, anda - 4) ** 2 * ARA) * (1 + CUBO * Math.max(0, fundo / R - 1.15)) * Math.min(1, anda / 0.35) + (0.042 + 0.031 * mur + (r.fora ? 0.14 : 0)) * N * Math.min(1, anda), ia = anda > 0.01 ? 1 / anda : 0;
+        const arr = s.a ? N * (lim(fundo * 2.3, 0, 0.62) * (0.35 + 0.65 * mole) + 0.035 + 0.02 * mur + (r.fora ? 0.14 : 0)) * Math.min(1, anda / 0.35) : (tap ? 0.2 : 1) * fundo * mole * (e.massa * ARR * (0.8 + e.pn.larg * 0.9) * (R > 0.61 ? 0.61 / R : 1) + anda * 210 + Math.max(0, anda - 4) ** 2 * ARA) * (1 + CUBO * Math.max(0, fundo / R - 1.15)) * Math.min(1, anda / 0.35) + (0.042 + 0.031 * mur + (r.fora ? 0.14 : 0)) * N * Math.min(1, anda), ia = anda > 0.01 ? 1 / anda : 0;
         this.forca(P, nx * N + ax * Fx + bx * Fs - V[0] * ia * arr, ny * N + ay * Fx + by * Fs, nz * N + az * Fx + bz * Fs - V[2] * ia * arr);
         r.px = P[0]; r.py = P[1]; r.pz = P[2];
       } else { r.desliza = 0; r.agarra = 0; r.carga *= 1 - 5 * dt; r.cedeu = 0;
@@ -375,7 +375,7 @@ export class Jipe {
       if (vn > 0.8) { this.batida = Math.max(this.batida, vn); S.casca = Math.max(S.casca, lim(vn / 4, 0.2, 1)); } if (vn > 3 && Math.abs(cz) > mz * 0.7) this.amassou += dt * f / 9000 * (vn - 3) / (e.aguentaFrente || 1);
     }
 
-    if (this.amassou > 1 && !this.furouRad) { this.furouRad = true; this.quebras.push('o radiador: furou e o motor vai ferver'); }
+    if (this.amassou > 1 && !this.furouRad && !e.seco) { this.furouRad = true; this.quebras.push('o radiador: furou e o motor vai ferver'); }
 
     // guincho
     const W = this.guincho?.tras ? e.guinchoT : e.guincho, eletrico = W.tipo === 'e', puxa = this.guincho ? (this.guincho.tensao || 0) / (W.forca || 1) : 0;

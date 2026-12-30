@@ -12,7 +12,7 @@ const conta = g => { const r = { ...g.d.galpao }; for (const j of g.jipes) { con
   g.vendePeca('pneu:at33'); const p2 = g.puxa(w, 'pneu', pn); ok('troca direta quando o de fábrica foi vendido', p2.ok ? g.montagem(a).pneu === 'mil28' : p2.preso === a, p2.ok ? 'trocaram' : 'avisa que o Marruá ficaria sem');
 }
 // bagunça: mil operações ao acaso, conferindo o inventário
-{ let s = 5; const r = () => (s = Math.imul(s ^ s >>> 15, s | 1) + 0x6d2b79f5 | 0, ((s ^ s >>> 14) >>> 0) / 4294967296), um = l => l[r() * l.length | 0]; const g = nova(null); g.d.din = 9e6; for (const j of JIPES) g.compraJipe(j); let feitas = 0, erro = '';
+{ let s = 5; const r = () => (s = Math.imul(s ^ s >>> 15, s | 1) + 0x6d2b79f5 | 0, ((s ^ s >>> 14) >>> 0) / 4294967296), um = l => l[r() * l.length | 0]; const g = nova(null); g.d.din = 9e6; for (const j of JIPES) j.resgate ? g.d.meus.push(j.id) : g.compraJipe(j); let feitas = 0, erro = '';
   for (let i = 0; i < 260 && !erro; i++) { const c = um(CAMPOS), p = um(listaDe(c)); if (g.preco(c, p.id)) g.compraPeca(g.chave(c, p.id)); const a = conta(g), j = um(JIPES), t = r(), x = t < 0.6 ? g.instala(j, c, p.id) : t < 0.9 ? g.puxa(j, c, p.id) : (g.tira(j, c), { ok: 1 }); if (x.ok) feitas++; if (conta(g) !== a) erro = [i, j.id, c, p.id].join(); if (Object.values(g.d.galpao).some(v => v < 1)) erro = 'negativo'; }
   ok('260 montagens ao acaso sem perder peça', !erro && feitas > 60, erro || feitas + ' deram certo'); }
 // desmanche: vender as peças de fábrica e depois o jipe não rende mais do que vender inteiro

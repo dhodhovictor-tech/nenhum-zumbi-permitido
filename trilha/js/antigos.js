@@ -1,6 +1,7 @@
 // Jipes e picapes antigos: achado de rancho, restauração por etapas, placa preta e o que é "de época". Sem tela: só regras, para dar para testar fora do navegador.
 //   d.achado = { v: carro, t: trilha, ate: corrida em que some, s: semente, pago: já é seu mas ficou na trilha }   um por vez
 //   d.rest[carro] = { motor, lataria, pintura, interior }: 1 = pronto. Quem não está aqui está inteiro
+//   d.perdidos[caminhão] = 1: já pagou por ele, mas ainda está no mato (os de j.resgate, que não se compram)
 //   d.placa[carro] = 1: passou na vistoria e está de placa preta
 import { JIPES, ANO } from './jipes.js';
 import { GRUPOS, peca, monta, montagemOriginal } from './pecas.js';
@@ -34,14 +35,26 @@ export function deEpoca(j, m) {
 
 // ---- restauração: quanto cada etapa custa do preço do carro. Lataria vem antes da pintura
 export const ETAPAS = [['motor', 'Motor', 'Desmonta, retifica e volta a andar', 0.14], ['lataria', 'Lataria', 'Solda, lanterna e deixa no primer', 0.12], ['pintura', 'Pintura', 'Tinta nova, na cor que você escolher', 0.08], ['interior', 'Interior', 'Bancos, painel e forração', 0.06]];
-export const custoEtapa = (j, e) => a50(j.preco * ETAPAS.find(q => q[0] === e)[3]), precoAchado = j => a50(j.preco * (j.cam ? 0.22 : 0.18)), VISTORIA = 900, PLACA = 0.3;
-export const cru = () => ({ motor: 0, lataria: 0, pintura: 0, interior: 0 });
-export const falta = r => r ? ETAPAS.filter(e => !r[e[0]]).map(e => e[0]) : [];
+// os de resgate têm a própria lista de obra em jipes.js. Aqui tudo vira { id, nome, diz, custo, depois, poe, forca, freio }
+export const etapasDe = j => j.resgate ? j.resgate.obra.map(([id, nome, diz, custo, x]) => ({ id, nome, diz, custo, ...x })) : ETAPAS.map(([id, nome, diz, k]) => ({ id, nome, diz, custo: a50(j.preco * k), depois: id === 'pintura' ? 'lataria' : undefined }));
+export const custoEtapa = (j, e) => etapasDe(j).find(q => q.id === e).custo, precoAchado = j => a50(j.preco * (j.cam ? 0.22 : 0.18)), VISTORIA = 900, PLACA = 0.3;
+export const cru = j => j?.resgate ? Object.fromEntries(etapasDe(j).map(e => [e.id, 0])) : { motor: 0, lataria: 0, pintura: 0, interior: 0 };
+export const falta = r => r ? Object.keys(r).filter(e => !r[e]) : [];
+// o que falta na obra pesa no volante: motor cansado, câmbio patinando, freio fraco
+export const manco = (j, r) => { let cansado = 1, freia = 1; if (r && j.resgate) for (const e of etapasDe(j)) if (!r[e.id]) { cansado *= e.forca || (e.id === 'motor' ? 0.5 : 1); freia = Math.min(freia, e.freio || 1); } return { cansado: Math.max(0.45, cansado), freia }; };
 export const anda = (d, id) => d.livre || !d.rest?.[id] || !!d.rest[id].motor;
 // quanto a restauração por fazer tira do valor de venda
 export const desconto = (d, j) => d.livre ? 0 : falta(d.rest?.[j.id]).reduce((s, e) => s + custoEtapa(j, e) * 1.34, 0);
 // quanto a placa preta aumenta o valor de venda: caminhão de coleção é mais difícil de vender
 export const valePlaca = j => j.cam ? 0.1 : 0.25;
+
+// ---- caminhões abandonados: um lugar certo para cada um, que espera até você ir buscar
+export const PERDIDOS = JIPES.filter(j => j.resgate), crua = j => ({ ...montagemOriginal(j), guincho: 'gu0', ...j.resgate.crua });
+const MEDE = Object.fromEntries(PERDIDOS.map(j => { const e = monta(j, crua(j)); return [j.id, { massa: Math.round(e.massa), comp: e.comp, larg: e.larg }]; }));
+export const perdidoEm = (d, t) => { const j = !d.livre && t && !d.meus.includes(PERDIDOS.find(q => q.resgate.t === t.id)?.id) && PERDIDOS.find(q => q.resgate.t === t.id); return j ? { v: j.id, cor: j.resgate.crua.cor, t: t.id, s: 77, nome: j.resgate.antes || j.nome, preco: d.perdidos?.[j.id] ? 0 : j.resgate.preco, ...MEDE[j.id], resgate: j.resgate.jeito, diz: j.resgate.onde } : null; };
+// quem aguenta puxar: não pode pesar muito menos do que ele
+export const puxaria = (massa, e) => e.resgate !== 'cambao' || e.massa <= massa * 1.15;
+export function guardaPerdido(d, v) { const j = PERDIDOS.find(q => q.id === v); if (!d.meus.includes(v)) d.meus.push(v); d.m.carreira[v] = crua(j); delete d.tem[v]; (d.rest ||= {})[v] = cru(j); delete d.perdidos?.[v]; }
 
 // ---- onde o achado aparece
 // trilha em que dá para sair com um carro no cambão: sem duna, cânion, cotovelo de concreto nem preparo pesado
@@ -51,15 +64,16 @@ export function vaga(def) {
   let z = def.areia ? 130 : 24; const total = def.secoes.reduce((s, q) => s + q.len, 0), l = []; for (const s of def.secoes) { if (s.t === 'livre' && s.len >= 18 && !s.curvas && !s.corte && !s.desvio && Math.abs(s.sobe || 0) < s.len * 0.13) l.push([z + s.len / 2, (z + s.len / 2 - 24) / total, s.len]); z += s.len; }
   const b = l.filter(q => q[1] > 0.22 && q[1] < 0.62).sort((p, q) => Math.abs(p[1] - 0.4) - Math.abs(q[1] - 0.4))[0]; return b ? b[0] : null;
 }
-export const DADOS = Object.fromEntries(Object.keys(ANO).map(i => { const j = JIPES.find(q => q.id === i), e = monta(j, montagemOriginal(j)); return [i, { massa: Math.round(e.massa), comp: e.comp, larg: e.larg }]; }));
+const SOLTOS = Object.keys(ANO).filter(i => !JIPES.find(j => j.id === i)?.resgate);
+export const DADOS = Object.fromEntries(SOLTOS.map(i => { const j = JIPES.find(q => q.id === i), e = monta(j, montagemOriginal(j)); return [i, { massa: Math.round(e.massa), comp: e.comp, larg: e.larg }]; }));
 export const achadoDe = d => { const a = d.livre ? null : d.achado, j = a && JIPES.find(q => q.id === a.v); return a && { ...a, nome: j.nome, preco: a.pago ? 0 : precoAchado(j), ...DADOS[a.v], dias: a.ate - d.n }; };
 export function renovaAchado(d, trilhas, sorte = Math.random) {
   if (d.livre) return d.achado || null; d.rest ||= {}; d.placa ||= {}; const a = d.achado, l = trilhas.filter(t => aberta(t, d.est) && daParaRebocar(t));
   if (a && (d.meus.includes(a.v) || !DADOS[a.v] || !l.some(t => t.id === a.t))) d.achado = null; else if (a && !a.pago && a.ate <= d.n) { d.achado = null; d.achadoEm = d.n + 2 + (sorte() * 3 | 0); }
   if (d.achado || (d.achadoEm || 0) > d.n || !l.length || !d.meus.length) return d.achado || null;
   // o carro que vai atrás não pode pesar mais do que o seu maior aguenta puxar
-  const forte = Math.max(...d.meus.filter(i => anda(d, i)).map(i => { const j = JIPES.find(q => q.id === i); return j ? j.massa : 0; }), 0), vs = Object.keys(ANO).filter(v => !d.meus.includes(v) && DADOS[v].massa <= forte * 1.15); if (!vs.length) return null;
-  const L = l.filter(t => !(d.quadro || []).some(q => q.t === t.id)); if (!L.length) return null; const feitas = L.filter(t => d.feitas[t.id]), T = feitas.length && sorte() < 0.6 ? feitas : L;
+  const forte = Math.max(...d.meus.filter(i => anda(d, i)).map(i => { const j = JIPES.find(q => q.id === i); return j ? j.massa : 0; }), 0), vs = SOLTOS.filter(v => !d.meus.includes(v) && DADOS[v].massa <= forte * 1.15); if (!vs.length) return null;
+  const L = l.filter(t => !(d.quadro || []).some(q => q.t === t.id) && !perdidoEm(d, t)); if (!L.length) return null; const feitas = L.filter(t => d.feitas[t.id]), T = feitas.length && sorte() < 0.6 ? feitas : L;
   const v = vs[sorte() * vs.length | 0], cs = coresDe(JIPES.find(j => j.id === v)); return d.achado = { v, cor: cs[sorte() * cs.length | 0][0], t: T[sorte() * T.length | 0].id, ate: d.n + 7, s: sorte() * 1e6 | 0 };
 }
 export function guardaAchado(d) { const { v, cor } = d.achado; if (!d.meus.includes(v)) d.meus.push(v); d.m.carreira[v] = { ...montagemOriginal(JIPES.find(j => j.id === v)), guincho: 'gu0', cor: cor || JIPES.find(j => j.id === v).cor }; delete d.tem[v]; (d.rest ||= {})[v] = cru(); d.achado = null; d.achadoEm = d.n + 3 + (d.n * 7 % 3); }

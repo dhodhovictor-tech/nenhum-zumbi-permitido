@@ -1,0 +1,25 @@
+// Caminhões abandonados: só vêm por resgate, a obra é cara e cada etapa entra no lugar certo. node trilha/teste/perdidos.mjs [guia]
+import { TRILHAS } from '../js/trilhas.js'; import { JIPES } from '../js/jipes.js'; import { monta, montagemOriginal } from '../js/pecas.js'; import { confere, encaixa } from '../js/encaixe.js';
+import { Garagem } from '../js/garagem.js'; import * as A from '../js/antigos.js'; import { pilota } from './piloto.mjs'; import { doRio } from '../js/eventos.js';
+let ruim = 0; const ok = (n, v, x = '') => { if (!v) ruim++; console.log(v ? 'ok   ' : 'FALHA', n, v && !process.env.V ? '' : x); }, J = i => JIPES.find(j => j.id === i);
+const nova = d => { const s = { oficina: { livre: false, din: 0, meus: ['f4000'], galpao: {}, ajuda: 99, est: {}, feitas: {}, n: 5, m: { livre: {}, carreira: {} }, ...d } }; return { s, g: new Garagem({ le: (k, v) => s[k] ?? v, poe: (k, v) => { s[k] = JSON.parse(JSON.stringify(v)); } }) }; };
+if (process.argv[2] === 'guia') { // sai rodando do mato e chega? e pronto, passa? uma parte por processo
+  const [, , , v, est, vezes = '2'] = process.argv, j = J(v), t = TRILHAS.find(t => t.id === (process.argv[6] || j.resgate.t)), pronto = est === 'pronto', e = monta(j, pronto ? montagemOriginal(j) : A.crua(j)); if (!pronto) Object.assign(e, A.manco(j, A.cru(j)));
+  // os de cambão vão atrás de uma F-250; os outros saem rodando
+  for (let i = 0; i < +vezes; i++) { const puxa = !pronto && j.resgate.jeito === 'cambao', d = { ...t, secoes: doRio(t) }, q = J('f250'), mq = { ...montagemOriginal(q), ...JSON.parse(process.env.Q || '{}') }; console.log(v, est, t.id, JSON.stringify(pilota(d, puxa ? monta(q, mq) : e, { trator: 6, guincho: pronto || puxa, z0: pronto || puxa ? 0 : A.vaga(t), reb: puxa ? { esp: monta(j, A.crua(j)), z: A.vaga(t) + 8 } : null }))); } process.exit();
+}
+for (const j of A.PERDIDOS) {
+  const R = j.resgate, t = TRILHAS.find(t => t.id === R.t), soma = A.etapasDe(j).reduce((s, e) => s + e.custo, 0), { s, g } = nova({ din: 2e6, est: Object.fromEntries(TRILHAS.map(t => [t.id, 3])) }), d = g.d, e0 = monta(j, A.crua(j)), e1 = monta(j, montagemOriginal(j));
+  console.log('    ', j.nome, 'tirar', R.preco, 'obra', soma, '| no mato', Math.round(e0.massa), 'kg', e0.numeros.livre.toFixed(2), 'm de vão, boca', e0.boca.toFixed(2), '| pronto', Math.round(e1.massa), 'kg', e1.numeros.livre.toFixed(2), 'm, final', Math.round(e1.numeros.final), 'km/h, crawl', Math.round(e1.numeros.crawl), 'boca', e1.boca.toFixed(2), e1.avisos.map(a => a[1]).join(' '));
+  ok(j.id + ': o lugar existe e dá para sair de lá', t && A.vaga(t) !== null && (R.jeito !== 'cambao' || A.daParaRebocar(t)));
+  ok(j.id + ': montagem do mato e pronta existem na vida real', ![A.crua(j), montagemOriginal(j)].some(m => confere(j, m).some(a => a.n)), JSON.stringify(confere(j, montagemOriginal(j))));
+  ok(j.id + ': não se compra', !g.compraJipe(j) && !d.meus.includes(j.id)); ok(j.id + ': está no mato', A.perdidoEm(d, t)?.preco === R.preco && !A.perdidoEm({ ...d, livre: true }, t));
+  d.perdidos[j.id] = 1; g.salva(); ok(j.id + ': pago, espera sem prazo', A.perdidoEm(nova(s.oficina).g.d, t).preco === 0); A.guardaPerdido(d, j.id); g.salva();
+  ok(j.id + ': chegou sem motor', !g.anda(j) && g.porFazer(j).length === R.obra.length && !A.perdidoEm(d, t)); ok(j.id + ': vender sem reformar não dá lucro', g.valeJipe(j) < R.preco, g.valeJipe(j)); ok(j.id + ': manca no mato', g.estado(j).cansado < 0.6 && g.estado(j).freia <= 0.6);
+  let gasto = 0, nome0 = g.nome(j); for (const et of A.etapasDe(j)) if (et.depois) ok(j.id + ': ' + et.id + ' espera ' + et.depois, !g.restaura(j, et.id).ok); for (const et of A.etapasDe(j)) { const a = d.din, x = g.restaura(j, et.id); gasto += a - d.din; if (!x.ok) ok(j.id + ' ' + et.id, 0, x.t); }
+  const o = montagemOriginal(j), m = g.montagem(j); ok(j.id + ': obra inteira', gasto === soma && !g.porFazer(j).length && g.estado(j).cansado === 1 && !d.rest[j.id]); ok(j.id + ': ficou com as peças da obra', Object.keys(R.crua).every(k => m[k] === o[k]), Object.keys(R.crua).filter(k => m[k] !== o[k]).join());
+  ok(j.id + ': vender pronto não paga a obra', g.valeJipe(j) < soma + R.preco, g.valeJipe(j)); ok(j.id + ': guarda', nova(s.oficina).g.d.meus.includes(j.id)); if (R.antes) ok('o nome muda no fim', nome0 === R.antes && g.nome(j) === j.nome);
+}
+ok('pneu de trator só no Brucutu', JIPES.every(j => j.id === 'brucutu' || encaixa(j, montagemOriginal(j), 'pneu', 'trator61').n === 2)); ok('peça do Tatra só no Tatra', JIPES.every(j => j.tubo || encaixa(j, montagemOriginal(j), 'cambio', 'tat4').n === 2));
+{ const est = Object.fromEntries(TRILHAS.map(t => [t.id, 3])), { g } = nova({ din: 0, est, meus: ['u1300'] }); let mal = 0; for (let i = 0; i < 400; i++) { g.d.n++; g.d.achado = null; g.d.achadoEm = 0; const a = A.renovaAchado(g.d, TRILHAS); if (a && (J(a.v).resgate || A.PERDIDOS.some(p => p.resgate.t === a.t))) mal++; } ok('achado comum não atrapalha', !mal, mal); }
+console.log(ruim ? ruim + ' falha(s)' : 'tudo certo'); process.exit(ruim ? 1 : 0);

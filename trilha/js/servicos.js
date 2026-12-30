@@ -23,7 +23,7 @@ export function resgateDe(t, item) {
   return { q: 'resgate', chave: 'q' + item.k, v: item.v, nome: j.nome, kg, forca, urgente: !!item.p, valor: a50(t.premio * (0.56 + 0.53 * (kg / 1000) ** 0.85) * (item.p ? 1.4 : 1)) };
 }
 // trilha leve chama por carro leve; caminhão atolado é para quem já tem estrada
-const vitimas = t => JIPES.filter(j => PESO[j.id] < ((t.estrelas || 0) < 4 ? 2000 : (t.estrelas || 0) < 8 ? 3000 : 9e9));
+const vitimas = t => JIPES.filter(j => !j.resgate && PESO[j.id] < ((t.estrelas || 0) < 4 ? 2000 : (t.estrelas || 0) < 8 ? 3000 : 9e9));
 
 // ---- o quadro. meus = lista de veículos da garagem
 export function renova(d, trilhas, meus, sorte = Math.random) {

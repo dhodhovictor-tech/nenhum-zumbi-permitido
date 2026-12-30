@@ -7,9 +7,9 @@ import { Terreno } from '../js/terreno.js';
 import { Jipe } from '../js/fisica.js';
 import { reboca, engancha } from '../js/reboque.js';
 
-export function pilota(def, esp, { marcha = 'baixa', murcho = true, guincho = true, embalo = 1, log = false, umavez = false, trator = 0, marca = null, reb = null } = {}) { // reb: { esp, z } = carro que vai no cambão a partir de z // trator: quantos resgates valem, e o trator devolve para antes do obstáculo
+export function pilota(def, esp, { marcha = 'baixa', murcho = true, guincho = true, embalo = 1, log = false, umavez = false, trator = 0, marca = null, reb = null, z0 = 0 } = {}) { // reb: { esp, z } = carro que vai no cambão a partir de z // trator: quantos resgates valem, e o trator devolve para antes do obstáculo
   const emb0 = embalo;
-  const t = new Terreno(def), j = new Jipe(esp, t); j.poe(t.largada - 6);
+  const t = new Terreno(def), j = new Jipe(esp, t); j.poe(z0 || t.largada - 6);
   for (let k = 0; k < 200; k++) j.anda(1 / 60, { gas: 0, re: 0, vira: 0 });
   j.marcha = marcha; j.libras = !murcho ? 32 : esp.bead ? 10 : 18;
   let re = 0, manobras = 0, T = 0, preso = 0, usos = 0, resets = 0, nq = 0, solto = 0, zmax = 0, parou = 0, livre = 0; const onde = [];

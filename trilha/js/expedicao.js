@@ -109,10 +109,11 @@ export const FIADO = 15; export function fiado(x, falta) { const l = Math.ceil(f
 
 // ---- fim da viagem
 // velho: já tem o selo; novas = trilhas que nunca tinha feito
-export function acerta(x, velho, novas = []) {
+// fama: chegou de Brucutu pronto, e todo mundo quer ver o caminhão
+export function acerta(x, velho, novas = [], fama = false) {
   const T = i => TRILHAS.find(t => t.id === i), l = []; for (const f of x.feitas) l.push([`Etapa ${x.feitas.indexOf(f) + 1}: ${T(f.t).nome}${f.x ? ', no reboque' : ''}`, f.p]);
   const nv = x.feitas.filter(f => !f.x && novas.includes(f.t)).reduce((s, f) => s + T(f.t).premio, 0), soma = x.feitas.reduce((s, f) => s + f.p, 0), chegou = x.etapa >= x.n && !x.feitas.some(f => f.x);
-  if (nv) l.push(['Trilhas que você fez pela primeira vez', nv]); if (chegou && !velho) l.push(['Primeira travessia deste estado', a50(soma * 0.25)]); if (chegou && !x.tratores) l.push(['Atravessou sem chamar trator', a50(soma * 0.1)]);
+  if (nv) l.push(['Trilhas que você fez pela primeira vez', nv]); if (chegou && !velho) l.push(['Primeira travessia deste estado', a50(soma * 0.25)]); if (chegou && !x.tratores) l.push(['Atravessou sem chamar trator', a50(soma * 0.1)]); if (chegou && fama) l.push(['O Brucutu virou atração no caminho', a50(soma * 0.2)]);
   const pc = Math.round(KITS.reduce((s, k) => s + (x.pecas[k.k] || 0) * k.preco, 0) * SOBRA), cx = Math.round(x.caixa); if (pc) l.push(['Peças que voltaram fechadas', pc]); if (cx) l.push([cx > 0 ? 'Troco do envelope' : 'Fiado no caminho', cx]);
   const q = [...new Set(x.est?.quebras || [])].reduce((s, a) => s + conserto(a), 0); if (q) l.push(['Conserto quando chegou em casa', -q]);
   return { linhas: l, total: l.reduce((s, a) => s + a[1], 0), chegou };

@@ -30,6 +30,9 @@ export function confere(j, m) {
     if (p.cam && !j.cam && !(j.gr && p.id === 'gu7')) nao([c], c === 'relacao' ? 'Coroa e pinhão de eixo de caminhão.' : c.startsWith('bloq') ? 'Só existe para o eixo de pórtico do Unimog.' : `Peça de caminhão${p.massa ? `, ${p.massa} kg` : ''}: o chassi deste jipe não carrega.`);
     if (j.cam && !p.cam && ['caixa', 'dianteiro', 'traseiro'].includes(c)) nao([c], `Peça de jipe: não aguenta ${j.massa.toLocaleString('pt-BR')} kg de caminhão.`);
     if (j.unimog && ['cambio', 'caixa', 'dianteiro', 'traseiro'].includes(c)) nao([c], 'No Unimog o cardã corre dentro de um tubo que liga câmbio e eixo: o conjunto é um só, e só entra o do próprio modelo.'); }
+  // Tatra: um tubo só vai de ponta a ponta, e câmbio, caixa e eixos são presos nele
+  for (const c of ['cambio', 'caixa', 'dianteiro', 'traseiro']) if (!dir(c, m[c]) && (j.tubo || peca(c, m[c]).tubo)) nao([c], 'No Tatra não há chassi: câmbio, caixa e eixos são presos num tubo central. Só serve o conjunto dele, e só nele.');
+  if (pn.so && pn.so !== j.id) nao(['pneu'], 'Pneu de trator inteiro: só no Brucutu, que foi refeito em volta dele.');
   // caminhonete pesada usa peça de ferro grosso, mas não a de caminhão de aro 20
   if (j.gr) { const kg = j.massa.toLocaleString('pt-BR');
     if (!dir('motor', M.id) && M.kgfm < 30) nao(['motor'], `${Math.round(M.kgfm)} kgfm não tira ${kg} kg do lugar.`);
@@ -102,7 +105,7 @@ export function confere(j, m) {
   if (pn.cam && j.gr === 2) ad('roda20', 'pneu', 'jogo de rodas aro 20 usinado para o cubo de oito furos', 7800); else if (pn.cam && !j.cam) nao(['pneu'], `Pneu de caminhão, aro ${pn.aro}: a roda não parafusa em cubo de jipe.`);
   if (j.cam && pn.aro < 20) { if (!j.unimog) nao(['pneu'], 'O tambor de freio tem mais de 40 cm: roda menor que aro 20 não entra.'); else if (pn.aro < 17 || pn.d < 38) nao(['pneu'], 'O pórtico não cabe dentro de roda pequena: aro 17 com pneu de 40" para cima, ou aro 20.'); else ad('roda17', 'pneu', 'jogo de rodas aro 17 usinado para o cubo do Unimog', 9800); }
   if (j.cam && pn.aro >= 20 && !pn.cam && pn.d < 40) nao(['pneu'], 'Pneu de caminhonete: não aguenta a carga do caminhão.');
-  if (pn.agro && ![m.dianteiro, m.traseiro].every(id => peca('dianteiro', id).sobe || id === 'ee15' || id === 'ehl4' || id === 'eal3')) nao(['pneu', 'dianteiro', 'traseiro'], 'Pneu de trator só em eixo de caminhão pesado.');
+  if (pn.agro && ![m.dianteiro, m.traseiro].every(id => peca('dianteiro', id).sobe || id === 'ee15' || id === 'ehl4' || id === 'eal3' || id === 'magirus')) nao(['pneu', 'dianteiro', 'traseiro'], 'Pneu de trator só em eixo de caminhão pesado.');
   if (j.cam && m.rodas === 'ro2') nao(['rodas'], 'Ninguém faz roda de liga leve para esse cubo de caminhão.');
   if (j.cam && m.amortecedor === 'am3') nao(['amortecedor'], 'Coilover de competição é feito para carro de até umas 2,5 toneladas.');
   // pneu no para-lama
@@ -120,7 +123,7 @@ export function confere(j, m) {
   else if (r > folga(j, m)) ad('corta:' + pn.id, 'pneu', 'cortar a borda do para-lama', 900);
   // miudezas
   if (['gu2', 'gu3', 'gu5', 'gu6', 'gu7', 'gu8', 'gu9', 'gu10'].includes(m.guincho) && !dir('guincho', m.guincho) && !j.gaiola) if (['pc0', 'pc3'].includes(m.parachoque)) ad('base', 'guincho', 'base reforçada: o para-choque original não segura', 900, 9);
-  if (['gu6', 'gu9', 'gu10'].includes(m.guincho)) ad('tdf:' + C.id, 'guincho', `tomada de força no ${curto(C)} e cardã até a frente`, 1900, 12); if (['gu5', 'gu7'].includes(m.guincho) && !dir('guincho', m.guincho)) ad('bomba', 'guincho', 'bomba e mangueiras de alta pressão', 1300, 6);
+  if (['gu6', 'gu9', 'gu10'].includes(m.guincho) && !dir('guincho', m.guincho)) ad('tdf:' + C.id, 'guincho', `tomada de força no ${curto(C)} e cardã até a frente`, 1900, 12); if (['gu5', 'gu7'].includes(m.guincho) && !dir('guincho', m.guincho)) ad('bomba', 'guincho', 'bomba e mangueiras de alta pressão', 1300, 6);
   if (m.guinchoT !== 'gu0') { // atrás todo guincho pede base própria, presa nas longarinas
     if (!j.gaiola) ad('baseT', 'guinchoT', 'para-choque traseiro de aço com base, preso nas longarinas', 1200, 16);
     if (['gu6', 'gu9', 'gu10'].includes(m.guinchoT)) ad('tdfT:' + C.id, 'guinchoT', `tomada de força no ${curto(C)} e cardã até a traseira`, 2200, 15); if (['gu5', 'gu7'].includes(m.guinchoT)) ad('bombaT', 'guinchoT', 'mangueiras de alta pressão até a traseira', 1500, 8); }

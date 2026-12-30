@@ -245,6 +245,40 @@ export const JIPES = [
     orig: { motor: 'om352', cambio: 'cl390', caixa: 'et2', dianteiro: 'ee15', traseiro: 'ee15', relacao: 6.14, pneu: 'ps22-401', embreagem: 'emb0', bloqT: 'bl3', guincho: 'gu3', snorkel: 'sn1' },
     vao: { c: 108, max: 116, kg: 520, larg: 86, cambio: 210 }, semRel: 44, pneuMax: 46.5, pneuCorte: 46.5, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['om352a', 'om366a'] },
   },
+  // ---- só por resgate: não se compra. Ficam abandonados numa trilha (resgate.t) e a reforma é por etapas (resgate.obra)
+  //   jeito: 'cambao' = sai puxado; 'roda' = pesado demais, sai rodando do jeito que está. crua: o que estava montado nele no mato
+  //   obra: [id, nome, o que é, custo, { depois: etapa que vem antes, poe: peças de orig que entram, forca / freio: quanto sobra enquanto não faz }]
+  {
+    id: 'tatra805', nome: 'Tatra 805', base: 'Tatra 805 4x4 tchecoslovaco, carroceria aberta de madeira, 1956', tipo: 'longo', carroceria: 'tatra805', aro: 16, roda: { des: 'c303', furos: 8, janelas: 8, tam: [0.05, 0.075] }, corRoda: '#4d5a3f', cor: '#5b6b45', preco: 85000, tubo: 1,
+    desc: 'Cara de sapo, tubo central no lugar do chassi e um V8 a ar do tamanho de uma mala. Leve, estreito e com pórtico nas quatro: anda devagar e não para.',
+    massa: 2720, entre: 2.7, bitola: 1.6, larg: 2, comp: 4.72, livre: 0.72, raio0: 0.4724, mola: 58000, boca: 0.95, alto: 0.14, esterco: 1.08, teto: 0.55, olho: [0.98, 2.08], folgaR: 0.05,
+    orig: { motor: 't603a', cambio: 'tat4', caixa: 'cxtatra', dianteiro: 'tat805', traseiro: 'tat805', relacao: 7.17, pneu: 'tat37', embreagem: 'emb0', bloqD: 'bl5', bloqT: 'bl5' },
+    vao: { c: 64, max: 78, kg: 260, larg: 80, cambio: 90 }, semRel: 40, pneuMax: 40, pneuCorte: 40, capota: 'te3', tetos: ['te0', 'te3'], direto: {},
+    resgate: { t: 'pinus', preco: 25000, jeito: 'cambao', onde: 'Veio com uma família tcheca e parou no mato faz trinta anos.', crua: { bloqD: 'bl0', bloqT: 'bl0', cor: '#5b6b45' }, obra: [
+      ['motor', 'Motor V8 a ar', 'Oito panelinhas para abrir, e peça só vindo de fora', 18000], ['freios', 'Freios e bloqueios', 'Cilindros, lonas e os dois bloqueios de volta', 11000, { poe: ['bloqD', 'bloqT'], freio: 0.6 }],
+      ['lataria', 'Cabine', 'Solda na chapa redonda e primer', 14000], ['pintura', 'Pintura', 'Tinta nova, na cor que você escolher', 8000, { depois: 'lataria' }], ['interior', 'Carroceria e bancos', 'Tábua nova na caçamba aberta e estofado', 9000]] },
+  },
+  {
+    id: 'brucutu', nome: 'Brucutu', base: 'Iveco-Magirus 110-17 AW 4x4, 1989, refeito para atoleiro', tipo: 'longo', carroceria: 'brucutu', aro: 30, roda: { des: 'mb1113', furos: 10, janelas: 0, tam: [0.06, 0.1] }, corRoda: '#d9c58f', cor: '#e6e4dc', preco: 300000, cam: 1, olho: [1.9, 2.15],
+    desc: 'Caminhão de frete da Transamazônica com pneu de trator. O motor é a ar: lama no radiador não existe, porque não existe radiador.',
+    massa: 7300, entre: 3.6, bitola: 2.04, larg: 2.5, comp: 6.5, livre: 1.12, raio0: 0.7747, mola: 158000, boca: 1.5, alto: 0.2, esterco: 1.18, teto: 1.1, folgaR: 0.06,
+    orig: { motor: 'bf6l913', cambio: 'zfs636', caixa: 'vg750', dianteiro: 'magirus', traseiro: 'magirus', relacao: 7.17, pneu: 'trator61', embreagem: 'emb0', bloqD: 'bl2', bloqT: 'bl2', guincho: 'gu9', snorkel: 'sn1', assoalho: 'as1' },
+    vao: { c: 110, max: 118, kg: 620, larg: 92, cambio: 230 }, semRel: 62, pneuMax: 61, pneuCorte: 61, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['om366a'] },
+    resgate: { t: 'medici', preco: 50000, jeito: 'roda', antes: 'Iveco-Magirus 110-17', onde: 'Caminhão de exército que virou frete e ficou na beira da Transamazônica.', crua: { pneu: 'xzl-43', bloqD: 'bl0', bloqT: 'bl2', guincho: 'gu0', snorkel: 'sn0', assoalho: 'as0', cor: '#5c6349', corRoda: '#5c6349' }, obra: [
+      ['motor', 'Motor Deutz e freios', 'Retífica dos seis cilindros a ar, turbina e freio a ar', 46000, { freio: 0.55 }], ['eixos', 'Eixos e bloqueios', 'Cubos redutores refeitos e bloqueio na frente e atrás', 54000, { poe: ['bloqD', 'bloqT', 'assoalho'] }],
+      ['lataria', 'Cabine', 'Solda, lanterna, primer e admissão no alto', 24000, { poe: ['snorkel'] }], ['frente', 'Frente de ferro e guincho de tambor', 'Para-choque de viga e o guincho puxado pelo câmbio', 34000, { poe: ['guincho'] }],
+      ['pneu', 'Pneus de trator', 'Quatro 18.4-30, cubos deslocados e para-lama cortado', 62000, { depois: 'eixos', poe: ['pneu', 'corRoda'] }], ['prancha', 'Prancha de frete', 'Prancha de ferro com os tanques de mil litros', 14000], ['pintura', 'Pintura e nome', 'Cabine branca com BRUCUTU na testa', 16000, { depois: 'lataria', poe: ['cor'] }]] },
+  },
+  {
+    id: 'lmtv', nome: 'LMTV M1078', base: 'Stewart & Stevenson LMTV M1078 4x4 do exército americano, 1996', tipo: 'longo', carroceria: 'lmtv', aro: 20, roda: { des: 'mb1113', furos: 10, janelas: 8, tam: [0.05, 0.1] }, corRoda: '#5d6147', cor: '#6a6b4d', preco: 240000, cam: 1, olho: [1.7, 2.15],
+    desc: 'Caterpillar de 275 cv, automático de sete marchas e 47 cm de vão livre. Não tem reduzida nem precisa: é pisar e deixar o conversor trabalhar.',
+    massa: 7600, entre: 3.9, bitola: 2.06, larg: 2.44, comp: 6.43, livre: 0.98, raio0: 0.5893, mola: 164000, boca: 1.15, alto: 0.22, esterco: 1.2, teto: 0.85, folgaR: 0.05,
+    orig: { motor: 'c7', cambio: 'md3070', caixa: 'cxallison', dianteiro: 'lmtv', traseiro: 'lmtv', relacao: 7.8, pneu: 'xzl-464', embreagem: 'emb0', bloqD: 'bl0', bloqT: 'bl1' },
+    vao: { c: 112, max: 120, kg: 660, larg: 94, cambio: 300 }, semRel: 47, pneuMax: 47.5, pneuCorte: 47.5, capota: 'te3', tetos: ['te0', 'te3'], direto: {},
+    resgate: { t: 'xapuri', preco: 60000, jeito: 'roda', onde: 'Sobrou de uma expedição americana na Amazônia: o câmbio foi embora e ninguém voltou para buscar.', crua: { bloqT: 'bl0', cor: '#6a6b4d' }, obra: [
+      ['motor', 'Motor Caterpillar', 'Bomba, bicos e módulo eletrônico importados', 62000], ['cambio', 'Câmbio Allison', 'Conversor e discos novos: hoje ele patina e não passa força', 48000, { forca: 0.68 }], ['freios', 'Freios a ar e diferencial', 'Compressor, cuícas e o autoblocante de trás', 26000, { poe: ['bloqT'], freio: 0.55 }],
+      ['lataria', 'Cabine', 'Solda, lanterna e primer', 20000], ['pintura', 'Pintura', 'Tinta nova, na cor que você escolher', 12000, { depois: 'lataria' }], ['interior', 'Cabine por dentro', 'Bancos com ar, chicote elétrico e painel', 12000]] },
+  },
   // ---- utilitários clássicos e a gaiola
   {
     id: 'javali', nome: 'CBT Javali', base: 'CBT Javali 3.0 turbodiesel 4x4, 1992', tipo: 'medio', carroceria: 'javali', aro: 16, roda: { furos: 5, janelas: 6, tam: [0.03, 0.13], des: 'javali', cubo: '#8d8f8a' }, corRoda: '#dcd9cc', cor: '#7d2f22', preco: 36000,
@@ -328,7 +362,7 @@ export const JIPES = [
   },
 ];
 // vitrine por marca, na loja e na oficina. Quem não estiver aqui aparece em "Outras" (o teste da garagem acusa)
-const MARCAS = { Ford: 'f75 rural f1000 f250 f4000 ranger30 ranger', Toyota: 'bandeira bandpic hilux hilux30', Jeep: 'cinquentao cherokee rubicon', Chevrolet: 'd20 s10v s10n', Mitsubishi: 'l200 tr4 triton tritonS', Troller: 'troller troller30 troller32', Nissan: 'frontier40 frontier23', Suzuki: 'samuca jimny', 'Land Rover': 'defender', Agrale: 'marrua marrua300', Engesa: 'engesa ee15', 'Mercedes-Benz': 'u406 u1300 la1113', Volkswagen: 'baja', Gurgel: 'carajas', CBT: 'javali', JPX: 'montez', Lada: 'niva', Volvo: 'c303', Iveco: 'daily', Ram: 'ram2500', Artesanal: 'gaiola' };
+const MARCAS = { Ford: 'f75 rural f1000 f250 f4000 ranger30 ranger', Toyota: 'bandeira bandpic hilux hilux30', Jeep: 'cinquentao cherokee rubicon', Chevrolet: 'd20 s10v s10n', Mitsubishi: 'l200 tr4 triton tritonS', Troller: 'troller troller30 troller32', Nissan: 'frontier40 frontier23', Suzuki: 'samuca jimny', 'Land Rover': 'defender', Agrale: 'marrua marrua300', Engesa: 'engesa ee15', 'Mercedes-Benz': 'u406 u1300 la1113', Volkswagen: 'baja', Gurgel: 'carajas', CBT: 'javali', JPX: 'montez', Lada: 'niva', Volvo: 'c303', Tatra: 'tatra805', Iveco: 'daily brucutu', 'Stewart & Stevenson': 'lmtv', Ram: 'ram2500', Artesanal: 'gaiola' };
 export const marcaDe = j => Object.keys(MARCAS).find(m => MARCAS[m].split(' ').includes(j.id)) || 'Outras';
 // ano dos que já passaram dos 30: são os antigos do jogo (achado de rancho, placa preta e categoria Clássicos)
-export const ANO = { cinquentao: 1972, f75: 1975, bandeira: 1994, samuca: 1993, defender: 1995, engesa: 1987, javali: 1992, carajas: 1988, f1000: 1995, d20: 1994, c303: 1977, u406: 1970, u1300: 1982, la1113: 1975, ee15: 1984, rural: 1972, bandpic: 1985, niva: 1991, baja: 1976 };
+export const ANO = { cinquentao: 1972, f75: 1975, bandeira: 1994, samuca: 1993, defender: 1995, engesa: 1987, javali: 1992, carajas: 1988, f1000: 1995, d20: 1994, c303: 1977, u406: 1970, u1300: 1982, la1113: 1975, ee15: 1984, rural: 1972, bandpic: 1985, niva: 1991, baja: 1976, tatra805: 1956 };

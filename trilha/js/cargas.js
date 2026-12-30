@@ -49,16 +49,17 @@ const FORMA = {
 // ---- gente. seat = altura do assento, pe = altura do piso; olha para +z e depois gira
 const TRAJE = {
   passeio: [['#c8502e', '#2f6e8c', '#d8a92e'], ['#4b5a68', '#6b5b43'], ['bone', 'palha']], saude: [['#f1f3f3'], ['#e8ecec'], ['nada']], festa: [['#f2efe6', '#b32f3c', '#2c3350'], ['#23262d', '#3b2f2a'], ['palha', 'nada', 'chapeu']],
-  roca: [['#7c8f55', '#b0713e', '#4c6f92', '#a83f34'], ['#43536b', '#5d5140'], ['palha', 'palha', 'bone']], obra: [['#e8821e', '#e8821e'], ['#39424e'], ['capacete']], escola: [['#f0f2f2', '#f0f2f2', '#2f63a8'], ['#28406b'], ['nada', 'bone', 'nada']], fogo: [['#e0b11c'], ['#cf9f18'], ['capaceteV']],
+  roca: [['#7c8f55', '#b0713e', '#4c6f92', '#a83f34'], ['#43536b', '#5d5140'], ['palha', 'palha', 'bone']], obra: [['#e8821e', '#e8821e'], ['#39424e'], ['capacete']], escola: [['#f0f2f2', '#f0f2f2', '#2f63a8'], ['#28406b'], ['nada', 'bone', 'nada']], fogo: [['#e0b11c'], ['#cf9f18'], ['capaceteV']], defesa: [['#ef6a1c'], ['#28324a'], ['bone', 'capacete', 'bone']],
 };
 const PELES = ['#8d5a3b', '#c08a63', '#6b412a', '#d9a884', '#a56f4a'], CABELO = ['#1d1713', '#3a2517', '#0f0d0c', '#5c3d22'];
-export function gente(K, [x, y, z], giro, pe, s, traje, crianca) {
-  const n = K.g.length, [cs, ps, hs] = TRAJE[traje] || TRAJE.roca, cam = cor(lista(s, cs), 0.92), cal = cor(lista(s + 1, ps), 0.95), pl = cor(PELES[s % 5], 0.7), cb = cor(CABELO[(s >> 1) % 4], 0.9), bo = cor('#2a211b', 0.8), H = hs[s % hs.length], q = 0.36 + 0.03 * (s % 3 - 1), hp = pe - y;
-  const jo = Math.max(0.1, hp + 0.43); // joelho: assento baixo sobe o joelho
+// pose: 'pe' fica em pé (y = altura do quadril, uns 0,9 acima do piso); 'acena', em pé com um braço para cima
+export function gente(K, [x, y, z], giro, pe, s, traje, crianca, pose) {
+  const n = K.g.length, [cs, ps, hs] = TRAJE[traje] || TRAJE.roca, cam = cor(lista(s, cs), 0.92), cal = cor(lista(s + 1, ps), 0.95), pl = cor(PELES[s % 5], 0.7), cb = cor(CABELO[(s >> 1) % 4], 0.9), bo = cor('#2a211b', 0.8), H = hs[s % hs.length], q = pose ? 0.03 : 0.36 + 0.03 * (s % 3 - 1), hp = pe - y;
+  const jo = pose ? hp + 0.47 : Math.max(0.1, hp + 0.43); // joelho: assento baixo sobe o joelho
   K.cx([0, 0.09, -0.04], [0.33, 0.17, 0.25], cal, 0.07); K.cx([0, 0.33, -0.045], [0.35, 0.4, 0.215], cam, 0.09); K.cx([0, 0.49, -0.04], [0.42, 0.12, 0.17], cam, 0.058);
   for (const a of [-1, 1]) { const j = [a * 0.105, jo, q], p = [a * 0.11, hp + 0.09, q + 0.07]; K.tubo([[a * 0.09, 0.09, 0], [a * 0.1, (0.09 + jo) / 2 + 0.01, q / 2], j], 0.072, cal, 10); K.esf(j, 0.069, cal, [1, 1, 1], 12); K.cil(j, p, 0.062, cal, 12, 0.05); K.cx([p[0], hp + 0.045, p[2] + 0.055], [0.095, 0.09, 0.25], bo, 0.035); }
-  const m = s % 3, mao = m === 0 ? [[-0.1, jo + 0.09, q - 0.06], [0.1, jo + 0.09, q - 0.06]] : m === 1 ? [[-0.04, 0.2, 0.24], [0.05, 0.22, 0.23]] : [[-0.11, jo + 0.09, q - 0.08], [0.3, 0.17, -0.02]];
-  mao.forEach((v, k) => { const a = k ? 1 : -1, o = [a * 0.2, 0.48, -0.04], c = [a * 0.265, 0.24, 0.05]; K.esf(o, 0.066, cam, [1, 1, 1], 12); K.cil(o, c, 0.054, cam, 10, 0.045); K.esf(c, 0.045, cam, [1, 1, 1], 10); K.cil(c, v, 0.036, pl, 10, 0.029); K.esf(v, 0.042, pl, [0.9, 0.75, 1.2], 10); });
+  const m = s % 3, mao = pose ? [[-0.27, 0.0, 0.1], pose === 'acena' ? [0.34, 0.98, 0.06] : [0.27, 0.0, 0.1]] : m === 0 ? [[-0.1, jo + 0.09, q - 0.06], [0.1, jo + 0.09, q - 0.06]] : m === 1 ? [[-0.04, 0.2, 0.24], [0.05, 0.22, 0.23]] : [[-0.11, jo + 0.09, q - 0.08], [0.3, 0.17, -0.02]];
+  mao.forEach((v, k) => { const a = k ? 1 : -1, o = [a * 0.2, 0.48, -0.04], c = pose === 'acena' && k ? [0.36, 0.72, 0.0] : [a * 0.265, 0.24, 0.05]; K.esf(o, 0.066, cam, [1, 1, 1], 12); K.cil(o, c, 0.054, cam, 10, 0.045); K.esf(c, 0.045, cam, [1, 1, 1], 10); K.cil(c, v, 0.036, pl, 10, 0.029); K.esf(v, 0.042, pl, [0.9, 0.75, 1.2], 10); });
   const hy = 0.695; K.cil([0, 0.52, -0.02], [0, 0.63, -0.008], 0.048, pl, 12); K.esf([0, hy, 0], 0.102, pl, [0.88, 1.12, 1], 18); K.esf([0, hy - 0.075, 0.026], 0.064, pl, [0.92, 0.8, 1], 14); K.esf([0, hy - 0.015, 0.104], 0.017, pl, [0.8, 1.2, 1.1], 8);
   for (const a of [-1, 1]) { K.esf([a * 0.092, hy - 0.012, 0], 0.024, pl, [0.5, 1.2, 0.8], 8); K.esf([a * 0.036, hy + 0.014, 0.09], 0.011, cor('#1a1512', 0.3), [1.2, 0.9, 0.6], 8); K.cx([a * 0.036, hy + 0.04, 0.094], [0.036, 0.007, 0.01], cb, 0.002); } K.cx([0, hy - 0.06, 0.092], [0.04, 0.007, 0.01], cor(tom(PELES[s % 5], 0.6)), 0.002);
   const casca = (c, r, e, corte) => { const g = new THREE.SphereGeometry(r, 18, 9, 0, 6.3, 0, corte); g.scale(...e); g.translate(0, hy + 0.012, -0.008); K.p(g, c); };
@@ -66,7 +67,7 @@ export function gente(K, [x, y, z], giro, pe, s, traje, crianca) {
   if (H === 'palha' || H === 'chapeu') { const c = cor(H === 'palha' ? '#cfae6c' : '#3a2c22', 0.95); casca(c, 0.118, [0.95, 1.05, 1.05], 1.45); K.torno([[0, 0], [0, 0.235], [0.012, 0.24], [0.014, 0.11]], [0, hy + 0.028, 0], [0, 1, -0.04], c, 24); K.torno([[0, 0.119], [0.026, 0.117]], [0, hy + 0.04, 0], [0, 1, 0], cor('#5a2a1c'), 20); }
   if (H === 'bone') { const c = cor(lista(s + 2, ['#1f4f8f', '#a82a22', '#2c2d2f', '#3f7a44']), 0.9); casca(c, 0.114, [0.93, 1.05, 1.05], 1.5); K.cx([0, hy + 0.026, 0.145], [0.15, 0.012, 0.11], c, 0.005, [0.16, 0, 0]); }
   if (H === 'capacete' || H === 'capaceteV') { const c = cor(H === 'capacete' ? '#f0c419' : '#c62a1d', 0.35); casca(c, 0.13, [0.93, 1.05, 1.08], 1.5); K.torno([[0, 0.12], [0.008, 0.15], [0.014, 0.12]], [0, hy + 0.018, 0.01], [0, 1, 0], c, 22); K.cx([0, hy + 0.13, 0], [0.03, 0.03, 0.2], c, 0.01); for (const a of [-1, 1]) K.cil([a * 0.1, hy - 0.01, 0.0], [a * 0.03, hy - 0.12, 0.05], 0.005, PRETO, 6); }
-  if (traje === 'obra' || traje === 'fogo') for (const h of [0.24, 0.36]) K.cx([0, h, -0.045], [0.356, 0.03, 0.222], cor('#e6ecc4', 0.3), 0.012);
+  if (traje === 'obra' || traje === 'fogo' || traje === 'defesa') for (const h of [0.24, 0.36]) K.cx([0, h, -0.045], [0.356, 0.03, 0.222], cor('#e6ecc4', 0.3), 0.012);
   if (traje === 'escola') { K.cx([0, 0.33, -0.21], [0.27, 0.33, 0.13], cor(lista(s, ['#b8324a', '#2c6fb0', '#3f8f5a', '#7a4aa0']), 0.9), 0.05); }
   if (traje === 'saude') { K.cx([-0.0, 0.35, 0.066], [0.05, 0.016, 0.006], cor('#c4221c'), 0); K.cx([0, 0.35, 0.066], [0.016, 0.05, 0.006], cor('#c4221c'), 0); }
   const M = new THREE.Matrix4().makeRotationY(giro).setPosition(x, y, z).multiply(new THREE.Matrix4().makeScale(...(crianca ? [0.86, 0.86, 0.86] : [1, 1, 1]))); for (const g of K.g.slice(n)) g.applyMatrix4(M);
@@ -76,7 +77,7 @@ const mochila = (K, x, y, z, s, giro = 0) => { const n = K.g.length, c = cor(lis
 // monta o frete no corpo do modelo. A = medidas da lataria; ys = altura do banco da frente
 export class CargaVista {
   constructor(mod, f, { A, ys, cgm, rack }) {
-    this.f = f; this.partes = []; this.gente = []; this.t = 0; const v = cabeNo(mod.e.id), S = [...f.id].reduce((a, c) => a + c.charCodeAt(0), 0);
+    this.f = f; this.partes = []; this.gente = []; this.t = 0; this.i0 = mod.corpo.children.length; const v = cabeNo(mod.e.id), S = [...f.id].reduce((a, c) => a + c.charCodeAt(0), 0);
     const malha = K => K.g.length ? malhaEixo(K, [0, 0, 0], cgm, mod) : null;
     const teto = A.yt + (rack ? 0.14 : 0.07) + (mod.e.id === 'carajas' ? 0.08 : 0), alto = { a: A.zs - 0.2, b: (A.zc ?? A.zt) + 0.16, y: teto, hw: A.lb / 2 - 0.12 }, dentro = A.leva || { a: (A.zb ?? -0.45) - 0.28, b: A.zt + 0.1, y: A.piso + 0.03, hw: 0.46 }, aberto = mod.semTeto;
     if (f.tipo === 'pessoas') {
@@ -101,7 +102,10 @@ export class CargaVista {
       if (f.item === 'gerador' && !aberto && !v.leito && L.length) { const B = new Kit(); ripas(B, 0, dentro.y, L[0].z, 0.7, 0.25, 0.8, MAD, 2); malha(B); } // no jipe fechado o gerador vai num estrado
       if (L.some(p => p.esp === alto)) { const B = new Kit(); this.barras(B, A, teto, rack, mod); malha(B); }
     }
+    this.todas = mod.corpo.children.slice(this.i0);
   }
+  // desce do carro: tira do modelo tudo o que esta carga pôs
+  tira() { for (const m of this.todas) m.removeFromParent(); }
   // duas travessas no teto, quando não há bagageiro
   barras(K, A, teto, rack, mod) { if (rack || mod.e.id === 'carajas') return; const a = A.zs - 0.32, b = (A.zc ?? A.zt) + 0.3; for (const z of [a, (a + b) / 2, b]) { K.cx([0, teto - 0.018, z], [A.lb + 0.02, 0.03, 0.05], PRETO, 0.01); for (const s of [-1, 1]) K.cx([s * (A.lb / 2 - 0.02), teto - 0.065, z], [0.05, 0.1, 0.07], PRETO, 0.012); } }
   // cinta por cima da pilha, presa na lateral

@@ -281,7 +281,7 @@ export class Mundo {
   #agua() {
     const { t } = this, nm = texturas().ondas; this.aguaTempo = [];
     const faz = (cor, op, vel, esc, forca) => { const claro = t.def.cristal || t.areia || op < 0.5;
-      const mat = this.guarda(new THREE.MeshStandardMaterial({ color: cor, transparent: true, opacity: op, roughness: 0.11, metalness: 0, normalMap: nm, normalScale: new THREE.Vector2(forca, forca), envMap: this.refl, envMapIntensity: t.def.amazonia && op > 0.86 ? 0.6 : t.def.cristal ? 0.45 : t.def.cha ? 0.5 : 1 }));
+      const mat = this.guarda(new THREE.MeshStandardMaterial({ color: cor, transparent: true, opacity: op, roughness: 0.11, metalness: 0, normalMap: nm, normalScale: new THREE.Vector2(forca, forca), envMap: this.refl, envMapIntensity: t.def.defesa ? forca < 0.1 ? 1 : 0.4 : t.def.amazonia && op > 0.86 ? 0.6 : t.def.cristal ? 0.45 : t.def.cha ? 0.5 : 1 }));
       mat.onBeforeCompile = s => { s.uniforms.uT = this.tempo; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float fundo; varying float vF;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvF=fundo;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uT; varying float vF;').replace('#include <color_fragment>', `#include <color_fragment>
         // rasa mostra o fundo e puxa para a cor da terra; funda fecha e escurece; na beira fica a linha de espuma e cisco
         vec2 ua=vNormalMapUv*${esc}; vec3 na=texture2D(normalMap,ua+vec2(uT*${vel},uT*.02)).xyz*2.-1., nb=texture2D(normalMap,mat2(.8,.6,-.6,.8)*ua*.57+vec2(uT*${vel}*.7,-uT*.03)+.4).xyz*2.-1., nc=texture2D(normalMap,mat2(.6,-.8,.8,.6)*ua*.13+vec2(uT*${vel}*.2,uT*.01)).xyz*2.-1.;
@@ -289,8 +289,8 @@ export class Mundo {
         diffuseColor.a=smoothstep(.0,.85,vF)*mix(diffuseColor.a*.86,${claro ? 'diffuseColor.a*1.12' : 'max(diffuseColor.a,.96)'},fu);`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(roughness,.45,cis*.6);').replace('#include <normal_fragment_maps>', `float lo=1./(1.+length(vViewPosition)*.045); vec2 on=(na.xy+nb.xy)*lo+nc.xy*.55; normal=normalize(vNormal+(viewMatrix*vec4(on.x,0.,on.y,0.)).xyz*normalScale.x);`); };
       mat.customProgramCacheKey = () => 'agua' + vel + esc + claro; return mat;
     };
-    const AM = t.def.amazonia, rio = t.def.cha ? faz('#3a1a08', 0.8, '.07', '1.', 0.12) : t.def.cristal ? faz('#1fa596', 0.46, '.07', '1.', 0.09) : faz(AM ? '#1d160d' : '#4d5a48', AM ? 0.9 : 0.78, '.11', '1.', 0.16), poca = faz({ minerio: '#7a3420', roxa: '#6d3a24', preta: '#4a4236', amarela: '#86603a', areia: '#8a7657' }[t.def.solo] || '#7a4c2c', 0.82, '.006', '1.6', 0.03);
-    const barrenta = t.trechos.some(s => s.agua) && faz({ minerio: '#6b2f1d', roxa: '#5c3220', preta: '#3d3830', amarela: '#765231' }[t.def.solo] || '#6a4529', 0.94, '.012', '1.1', 0.05);
+    const AM = t.def.amazonia, rio = t.def.defesa ? faz('#80603f', 0.94, '.2', '1.', 0.2) : t.def.cha ? faz('#3a1a08', 0.8, '.07', '1.', 0.12) : t.def.cristal ? faz('#1fa596', 0.46, '.07', '1.', 0.09) : faz(AM ? '#1d160d' : '#4d5a48', AM ? 0.9 : 0.78, '.11', '1.', 0.16), poca = faz({ minerio: '#7a3420', roxa: '#6d3a24', preta: '#4a4236', amarela: '#86603a', areia: '#8a7657' }[t.def.solo] || '#7a4c2c', 0.82, '.006', '1.6', 0.03);
+    const barrenta = t.def.defesa ? faz('#80603d', 0.95, '.03', '1.1', 0.09) : t.trechos.some(s => s.agua) && faz({ minerio: '#6b2f1d', roxa: '#5c3220', preta: '#3d3830', amarela: '#765231' }[t.def.solo] || '#6a4529', 0.94, '.012', '1.1', 0.05);
     const tira = (z0, z1, y, l0, l1, mat, cru) => {
       const dz = l1 - l0 > 60 ? 1.2 : 0.6, N = Math.max(2, Math.ceil((z1 - z0) / dz)), us = []; for (let u = l0; u < l1; u += Math.max(0.5, (Math.abs(u) - 8) * 0.45)) us.push(u); us.push(l1);
       const p = [], uv = [], no = [], ix = [], f = [], K = us.length;
@@ -300,7 +300,7 @@ export class Mundo {
     };
     const corrente = t.def.cha ? faz('#4a1d06', 0.78, '.13', '.9', 0.1) : faz('#4a6258', 0.42, '.13', '.9', 0.13), brejo = (t.def.varzea || t.trechos.some(s => s.t === 'ponte')) && faz(AM ? '#17120b' : t.def.solo === 'preta' ? '#4c5340' : '#3f4430', AM ? 0.88 : 0.62, '.008', '1.4', 0.035), lagoa = t.areia && faz(t.def.cristal ? '#1b9c98' : '#4aa79c', t.def.cristal ? 0.6 : 0.7, '.02', '1.', 0.07); if (t.def.praia) this.#mar();
     if (t.def.cristal || t.def.salina) this.#cristal();
-    for (const a of t.aguas) if (a.fonte) continue; else if (a.lagoa) tira(a.z0, a.z1, a.y, -44, 44, lagoa); else if (a.barrenta) tira(a.z0, a.z1, a.y, a.lado - a.larg, a.lado + a.larg, barrenta); else if (a.larg) tira(a.z0, a.z1, a.y, -a.larg, a.larg, a.brejo ? brejo : corrente); else if (!a.mar && (this.enche = tira(a.z0, a.z1, a.y, a.vala ? -9 : t.def.canion ? -9 : -148, a.vala ? 9 : 148, a.vala ? poca : rio, a.sobe ? a.cru = [] : null)) && a.sobe) a.malha = this.enche;
+    for (const a of t.aguas) if (a.fonte) continue; else if (a.barrenta && a.sobe) a.malha = tira(a.z0, a.z1, a.y, a.lado - a.larg, a.lado + a.larg, barrenta, a.cru = []); else if (a.lagoa) tira(a.z0, a.z1, a.y, -44, 44, lagoa); else if (a.barrenta) tira(a.z0, a.z1, a.y, a.lado - a.larg, a.lado + a.larg, barrenta); else if (a.larg) tira(a.z0, a.z1, a.y, -a.larg, a.larg, a.brejo ? brejo : corrente); else if (!a.mar && (this.enche = tira(a.z0, a.z1, a.y, a.vala ? -9 : t.def.canion ? -9 : -148, a.vala ? 9 : 148, a.vala ? poca : rio, a.sobe ? a.cru = [] : null)) && a.sobe) a.malha = this.enche;
     for (const a of t.pocas) tira(a.z0 - 3, a.z1 + 3, a.y, a.lado - a.larg / 2, a.lado + a.larg / 2, poca);
   }
 
@@ -357,7 +357,7 @@ export class Mundo {
         .replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\n{ float dc=length(vViewPosition); if(dc<3.4&&fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))>smoothstep(1.4,3.4,dc)) discard; }');
     };
     const geos = this.geosMata = modelosMata(); this.matMata = mat; for (const g of Object.values(geos)) this.guarda(g);
-    const itens = {}; const TROCA = t.def.seco ? { samambaia: 'galhos', hortensia: 'capim', bananeira: 'galhos', taquara: null, caida: null } : t.def.amazonia || t.def.troca?.araucaria === 'acai' ? { hortensia: 'bananeira' } : {}; const poe = (tipo, x, y, z, e, g, c, inc = 0) => { if (tipo in TROCA) tipo = TROCA[tipo]; if (!tipo) return; const k = tipo + '|' + Math.floor(z / 45); (itens[k] || (itens[k] = [])).push([x, y, z, e, g, c, inc]); };
+    const itens = {}, paradas = t.eventos.filter(e => e.t === 'parada'); const TROCA = t.def.seco ? { samambaia: 'galhos', hortensia: 'capim', bananeira: 'galhos', taquara: null, caida: null } : t.def.amazonia || t.def.troca?.araucaria === 'acai' ? { hortensia: 'bananeira' } : {}; const poe = (tipo, x, y, z, e, g, c, inc = 0) => { if (tipo in TROCA) tipo = TROCA[tipo]; if (!tipo) return; const k = tipo + '|' + Math.floor(z / 45); (itens[k] || (itens[k] = [])).push([x, y, z, e, g, c, inc]); };
     for (const a of t.arvores) if (a.tipo !== 'matacao' && !(t.def.forte && a.z > t.chegada + 24 && Math.abs(a.u) < 52)) poe(a.tipo !== 'xaxim' && Math.abs(a.u) > (a.tipo === 'pinus' ? 7 : this.leve ? 9 : 13) ? a.tipo + 'L' : a.tipo, a.x, a.y, a.z, a.esc, a.giro, 0.82 + r() * 0.36, (r() - 0.5) * 0.08);
     const serra = t.def.clima !== 'neblina' && !t.def.amazonia, seca = t.def.seco || t.areia;
     if (t.areia) for (let z = 1; z < t.fim - 1; z += 0.16) { // mato rasteiro em manchas, que segura a areia
@@ -372,6 +372,7 @@ export class Mundo {
       if (Math.abs(z - t.rancho.z) < 4 && Math.abs(u - t.rancho.u) < 4) continue;
       if (t.def.campo) tipo = k > 0.985 ? 'moita' : 'capim';
       if (perto > 2.2 && !t.def.basalto && !serra && zona > 0.25 && k > 0.8) tipo = 'bananeira';
+      if (tipo !== 'capim' && paradas.some(e => z > e.z - 17 && z < e.z + 7 && u * e.l > 0)) tipo = 'capim';
       poe(tipo, x, y - 0.05, z, (tipo === 'capim' ? 0.45 : 0.7) + r() * 0.65 + (perto > 7 ? 0.35 : 0), r() * 6.28, 0.6 + r() * 0.5);
     }
     if (t.def.campo) for (let z = 2; z < t.fim - 2; z += this.leve ? 0.1 : 0.05) { // o pasto continua longe do caminho
@@ -390,7 +391,7 @@ export class Mundo {
         poe(!cana && k > 0 ? 'cafeL' : t.def.lavoura, x, t.altura(x, zz) - 0.08, zz, (cana ? 0.85 : 0.9) + r() * 0.35, r() * 6.28, 0.8 + r() * 0.35); }
     }
     // taquaral: touceiras que se fecham por cima do caminho
-    if (!t.areia && !t.def.campo && !t.def.pinus) for (let z = t.largada + 14; z < t.fim - 6; z += 2.1) for (const l of [-1, 1]) { if (ruido(z / 15, l * 5, t.def.semente) < 0.18 || r() < 0.35 || t.marcos.some(m => m.l === l && Math.abs(m.z - z) < 19)) continue; const u = l * (t.meia(z) + 1.5 + r() * 2.2), x = t.centro(z) + u; if (t.noRio(x, z, 0.1) || Math.abs(z - t.chegada) < 14) continue; poe('taquara', x, t.altura(x, z) - 0.1, z, 0.8 + r() * 0.45, l > 0 ? Math.PI : 0, 0.8 + r() * 0.35, (r() - 0.5) * 0.12); }
+    if (!t.areia && !t.def.campo && !t.def.pinus) for (let z = t.largada + 14; z < t.fim - 6; z += 2.1) for (const l of [-1, 1]) { if (paradas.some(e => z > e.z - 18 && z < e.z + 8) || ruido(z / 15, l * 5, t.def.semente) < 0.18 || r() < 0.35 || t.marcos.some(m => m.l === l && Math.abs(m.z - z) < 19)) continue; const u = l * (t.meia(z) + 1.5 + r() * 2.2), x = t.centro(z) + u; if (t.noRio(x, z, 0.1) || Math.abs(z - t.chegada) < 14) continue; poe('taquara', x, t.altura(x, z) - 0.1, z, 0.8 + r() * 0.45, l > 0 ? Math.PI : 0, 0.8 + r() * 0.35, (r() - 0.5) * 0.12); }
     if (!t.areia) beiras(t, (x, y, z, e, g) => poe('beira', x, y, z, e, g, 0.75 + r() * 0.4));
     // árvore caída, com musgo, na beira
     if (!t.areia && !t.def.campo && !t.def.pinus) for (let z = t.largada + 20; z < t.chegada; z += 17 + r() * 16) { const l = r() < 0.5 ? -1 : 1, x = t.centro(z) + l * (t.meia(z) + 4 + r() * 3); if (!t.noRio(x, z, 0.2)) poe('caida', x, t.altura(x, z) + 0.05, z, 0.7 + r() * 0.6, r() * 6.28, 0.8 + r() * 0.3); }

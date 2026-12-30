@@ -254,9 +254,9 @@ export const JIPES = [
     massa: 2720, entre: 2.7, bitola: 1.6, larg: 2, comp: 4.72, livre: 0.72, raio0: 0.4724, mola: 58000, boca: 0.95, alto: 0.14, esterco: 1.08, teto: 0.55, olho: [0.98, 2.08], folgaR: 0.05,
     orig: { motor: 't603a', cambio: 'tat4', caixa: 'cxtatra', dianteiro: 'tat805', traseiro: 'tat805', relacao: 7.17, pneu: 'tat37', embreagem: 'emb0', bloqD: 'bl5', bloqT: 'bl5' },
     vao: { c: 64, max: 78, kg: 260, larg: 80, cambio: 90 }, semRel: 40, pneuMax: 40, pneuCorte: 40, capota: 'te3', tetos: ['te0', 'te3'], direto: {},
-    resgate: { t: 'pinus', preco: 25000, jeito: 'cambao', onde: 'Veio com uma família tcheca e parou no mato faz trinta anos.', crua: { bloqD: 'bl0', bloqT: 'bl0', cor: '#5b6b45' }, obra: [
-      ['motor', 'Motor V8 a ar', 'Oito panelinhas para abrir, e peça só vindo de fora', 18000], ['freios', 'Freios e bloqueios', 'Cilindros, lonas e os dois bloqueios de volta', 11000, { poe: ['bloqD', 'bloqT'], freio: 0.6 }],
-      ['lataria', 'Cabine', 'Solda na chapa redonda e primer', 14000], ['pintura', 'Pintura', 'Tinta nova, na cor que você escolher', 8000, { depois: 'lataria' }], ['interior', 'Carroceria e bancos', 'Tábua nova na caçamba aberta e estofado', 9000]] },
+    resgate: { t: 'tijucas', preco: 30000, jeito: 'cambao', onde: 'Veio com uma família tcheca, puxou pinheiro a vida toda e parou no mato faz trinta anos.', crua: { bloqD: 'bl0', bloqT: 'bl0', cor: '#5b6b45' }, obra: [
+      ['motor', 'Motor V8 a ar', 'Oito panelinhas, cada uma com a sua aleta', 23000], ['freios', 'Freios e bloqueios', 'Cilindros, lonas e os dois bloqueios de volta', 14000, { poe: ['bloqD', 'bloqT'], freio: 0.6 }],
+      ['lataria', 'Cabine', 'Solda na chapa redonda e primer', 17000], ['pintura', 'Pintura', 'Tinta nova, na cor que você escolher', 10000, { depois: 'lataria' }], ['interior', 'Carroceria e bancos', 'Tábua nova na caçamba aberta e estofado', 11000]] },
   },
   {
     id: 'brucutu', nome: 'Brucutu', base: 'Iveco-Magirus 110-17 AW 4x4, 1989, refeito para atoleiro', tipo: 'longo', carroceria: 'brucutu', aro: 30, roda: { des: 'mb1113', furos: 10, janelas: 0, tam: [0.06, 0.1] }, corRoda: '#d9c58f', cor: '#e6e4dc', preco: 300000, cam: 1, olho: [1.9, 2.15],
@@ -264,10 +264,10 @@ export const JIPES = [
     massa: 7300, entre: 3.6, bitola: 2.04, larg: 2.5, comp: 6.5, livre: 1.12, raio0: 0.7747, mola: 158000, boca: 1.5, alto: 0.2, esterco: 1.18, teto: 1.1, folgaR: 0.06,
     orig: { motor: 'bf6l913', cambio: 'zfs636', caixa: 'vg750', dianteiro: 'magirus', traseiro: 'magirus', relacao: 7.17, pneu: 'trator61', embreagem: 'emb0', bloqD: 'bl2', bloqT: 'bl2', guincho: 'gu9', snorkel: 'sn1', assoalho: 'as1' },
     vao: { c: 110, max: 118, kg: 620, larg: 92, cambio: 230 }, semRel: 62, pneuMax: 61, pneuCorte: 61, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['om366a'] },
-    resgate: { t: 'medici', preco: 50000, jeito: 'roda', antes: 'Iveco-Magirus 110-17', onde: 'Caminhão de exército que virou frete e ficou na beira da Transamazônica.', crua: { pneu: 'xzl-43', bloqD: 'bl0', bloqT: 'bl2', guincho: 'gu0', snorkel: 'sn0', assoalho: 'as0', cor: '#5c6349', corRoda: '#5c6349' }, obra: [
-      ['motor', 'Motor Deutz e freios', 'Retífica dos seis cilindros a ar, turbina e freio a ar', 46000, { freio: 0.55 }], ['eixos', 'Eixos e bloqueios', 'Cubos redutores refeitos e bloqueio na frente e atrás', 54000, { poe: ['bloqD', 'bloqT', 'assoalho'] }],
-      ['lataria', 'Cabine', 'Solda, lanterna, primer e admissão no alto', 24000, { poe: ['snorkel'] }], ['frente', 'Frente de ferro e guincho de tambor', 'Para-choque de viga e o guincho puxado pelo câmbio', 34000, { poe: ['guincho'] }],
-      ['pneu', 'Pneus de trator', 'Quatro 18.4-30, cubos deslocados e para-lama cortado', 62000, { depois: 'eixos', poe: ['pneu', 'corRoda'] }], ['prancha', 'Prancha de frete', 'Prancha de ferro com os tanques de mil litros', 14000], ['pintura', 'Pintura e nome', 'Cabine branca com BRUCUTU na testa', 16000, { depois: 'lataria', poe: ['cor'] }]] },
+    resgate: { t: 'medici', preco: 60000, jeito: 'roda', antes: 'Iveco-Magirus 110-17', onde: 'Caminhão de exército que virou frete e ficou na beira da Transamazônica.', crua: { pneu: 'xzl-43', bloqD: 'bl0', bloqT: 'bl2', guincho: 'gu0', snorkel: 'sn0', assoalho: 'as0', cor: '#5c6349', corRoda: '#5c6349' }, obra: [
+      ['motor', 'Motor Deutz e freios', 'Retífica dos seis cilindros a ar, turbina e freio a ar', 56000, { freio: 0.55 }], ['eixos', 'Eixos e bloqueios', 'Cubos redutores refeitos e bloqueio na frente e atrás', 66000, { poe: ['bloqD', 'bloqT', 'assoalho'] }],
+      ['lataria', 'Cabine', 'Solda, lanterna, primer e admissão no alto', 29000, { poe: ['snorkel'] }], ['frente', 'Frente de ferro e guincho de tambor', 'Para-choque de viga e o guincho puxado pelo câmbio', 41000, { poe: ['guincho'] }],
+      ['pneu', 'Pneus de trator', 'Quatro 18.4-30, cubos deslocados e para-lama cortado', 74000, { depois: 'eixos', poe: ['pneu', 'corRoda'] }], ['prancha', 'Prancha de frete', 'Prancha de ferro com os tanques de mil litros', 16000], ['pintura', 'Pintura e nome', 'Cabine branca com BRUCUTU na testa', 18000, { depois: 'lataria', poe: ['cor'] }]] },
   },
   {
     id: 'lmtv', nome: 'LMTV M1078', base: 'Stewart & Stevenson LMTV M1078 4x4 do exército americano, 1996', tipo: 'longo', carroceria: 'lmtv', aro: 20, roda: { des: 'mb1113', furos: 10, janelas: 8, tam: [0.05, 0.1] }, corRoda: '#5d6147', cor: '#6a6b4d', preco: 240000, cam: 1, olho: [1.7, 2.15],
@@ -275,9 +275,9 @@ export const JIPES = [
     massa: 7600, entre: 3.9, bitola: 2.06, larg: 2.44, comp: 6.43, livre: 0.98, raio0: 0.5893, mola: 164000, boca: 1.15, alto: 0.22, esterco: 1.2, teto: 0.85, folgaR: 0.05,
     orig: { motor: 'c7', cambio: 'md3070', caixa: 'cxallison', dianteiro: 'lmtv', traseiro: 'lmtv', relacao: 7.8, pneu: 'xzl-464', embreagem: 'emb0', bloqD: 'bl0', bloqT: 'bl1' },
     vao: { c: 112, max: 120, kg: 660, larg: 94, cambio: 300 }, semRel: 47, pneuMax: 47.5, pneuCorte: 47.5, capota: 'te3', tetos: ['te0', 'te3'], direto: {},
-    resgate: { t: 'xapuri', preco: 60000, jeito: 'roda', onde: 'Sobrou de uma expedição americana na Amazônia: o câmbio foi embora e ninguém voltou para buscar.', crua: { bloqT: 'bl0', cor: '#6a6b4d' }, obra: [
-      ['motor', 'Motor Caterpillar', 'Bomba, bicos e módulo eletrônico importados', 62000], ['cambio', 'Câmbio Allison', 'Conversor e discos novos: hoje ele patina e não passa força', 48000, { forca: 0.68 }], ['freios', 'Freios a ar e diferencial', 'Compressor, cuícas e o autoblocante de trás', 26000, { poe: ['bloqT'], freio: 0.55 }],
-      ['lataria', 'Cabine', 'Solda, lanterna e primer', 20000], ['pintura', 'Pintura', 'Tinta nova, na cor que você escolher', 12000, { depois: 'lataria' }], ['interior', 'Cabine por dentro', 'Bancos com ar, chicote elétrico e painel', 12000]] },
+    resgate: { t: 'xapuri', preco: 70000, jeito: 'roda', onde: 'Sobrou de uma expedição americana na Amazônia: o câmbio foi embora e ninguém voltou para buscar.', crua: { bloqT: 'bl0', cor: '#6a6b4d' }, obra: [
+      ['motor', 'Motor Caterpillar', 'Bomba, bicos e módulo eletrônico no lugar', 76000], ['cambio', 'Câmbio Allison', 'Conversor e discos novos: hoje ele patina e não passa força', 58000, { forca: 0.68 }], ['freios', 'Freios a ar e diferencial', 'Compressor, cuícas e o autoblocante de trás', 32000, { poe: ['bloqT'], freio: 0.55 }],
+      ['lataria', 'Cabine', 'Solda, lanterna e primer', 24000], ['pintura', 'Pintura', 'Tinta nova, na cor que você escolher', 14000, { depois: 'lataria' }], ['interior', 'Cabine por dentro', 'Bancos com ar, chicote elétrico e painel', 16000]] },
   },
   // ---- utilitários clássicos e a gaiola
   {

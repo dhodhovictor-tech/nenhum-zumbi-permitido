@@ -3,6 +3,7 @@
 //   d.rest[carro] = { motor, lataria, pintura, interior }: 1 = pronto. Quem não está aqui está inteiro
 //   d.perdidos[caminhão] = 1: já pagou por ele, mas ainda está no mato (os de j.resgate, que não se compram)
 //   d.placa[carro] = 1: passou na vistoria e está de placa preta
+import { buscaDe, trouxe } from './buscas.js';
 import { JIPES, ANO } from './jipes.js';
 import { GRUPOS, peca, monta, montagemOriginal } from './pecas.js';
 import { aberta } from './carreira.js';
@@ -36,7 +37,7 @@ export function deEpoca(j, m) {
 // ---- restauração: quanto cada etapa custa do preço do carro. Lataria vem antes da pintura
 export const ETAPAS = [['motor', 'Motor', 'Desmonta, retifica e volta a andar', 0.14], ['lataria', 'Lataria', 'Solda, lanterna e deixa no primer', 0.12], ['pintura', 'Pintura', 'Tinta nova, na cor que você escolher', 0.08], ['interior', 'Interior', 'Bancos, painel e forração', 0.06]];
 // os de resgate têm a própria lista de obra em jipes.js. Aqui tudo vira { id, nome, diz, custo, depois, poe, forca, freio }
-export const etapasDe = j => j.resgate ? j.resgate.obra.map(([id, nome, diz, custo, x]) => ({ id, nome, diz, custo, ...x })) : ETAPAS.map(([id, nome, diz, k]) => ({ id, nome, diz, custo: a50(j.preco * k), depois: id === 'pintura' ? 'lataria' : undefined }));
+export const etapasDe = j => j.resgate ? j.resgate.obra.map(([id, nome, diz, custo, x]) => ({ id, nome, diz, custo, busca: buscaDe(j.id, id), ...x })) : ETAPAS.map(([id, nome, diz, k]) => ({ id, nome, diz, custo: a50(j.preco * k), depois: id === 'pintura' ? 'lataria' : undefined }));
 export const custoEtapa = (j, e) => etapasDe(j).find(q => q.id === e).custo, precoAchado = j => a50(j.preco * (j.cam ? 0.22 : 0.18)), VISTORIA = 900, PLACA = 0.3;
 export const cru = j => j?.resgate ? Object.fromEntries(etapasDe(j).map(e => [e.id, 0])) : { motor: 0, lataria: 0, pintura: 0, interior: 0 };
 export const falta = r => r ? Object.keys(r).filter(e => !r[e]) : [];
@@ -44,7 +45,7 @@ export const falta = r => r ? Object.keys(r).filter(e => !r[e]) : [];
 export const manco = (j, r) => { let cansado = 1, freia = 1; if (r && j.resgate) for (const e of etapasDe(j)) if (!r[e.id]) { cansado *= e.forca || (e.id === 'motor' ? 0.5 : 1); freia = Math.min(freia, e.freio || 1); } return { cansado: Math.max(0.45, cansado), freia }; };
 export const anda = (d, id) => d.livre || !d.rest?.[id] || !!d.rest[id].motor;
 // quanto a restauração por fazer tira do valor de venda
-export const desconto = (d, j) => d.livre ? 0 : falta(d.rest?.[j.id]).reduce((s, e) => s + custoEtapa(j, e) * 1.34, 0);
+export const desconto = (d, j) => d.livre ? 0 : falta(d.rest?.[j.id]).reduce((s, e) => s + (custoEtapa(j, e) - (trouxe(d, j.id, e) ? buscaDe(j.id, e).preco : 0)) * 1.34, 0);
 // quanto a placa preta aumenta o valor de venda: caminhão de coleção é mais difícil de vender
 export const valePlaca = j => j.cam ? 0.1 : 0.25;
 

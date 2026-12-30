@@ -1,6 +1,7 @@
 // O que é seu: dinheiro, jipes e peças. Sem tela, roda no Node.
 // Peça não pertence a jipe nenhum: ou está montada em um deles, ou está na prateleira do galpão. Montar tira da prateleira e devolve a que saiu.
 // Peça de preço zero ("sem turbo", "original") é a ausência de peça: não ocupa prateleira.
+import { trouxe } from './buscas.js';
 import { GRUPOS, listaDe, nomeLista, camposDe, peca, acerta, montagemOriginal } from './pecas.js';
 import { JIPES } from './jipes.js';
 import { PNEU_ANTIGO } from './pneus.js';
@@ -12,7 +13,7 @@ const CAMPOS = GRUPOS.flatMap(g => g.campos.map(c => c[0])), cem = v => Math.rou
 export class Garagem {
   constructor(guarda) {
     this.g = guarda; const s = guarda.le('oficina', null), d = s || {};
-    this.d = { livre: !!s && d.livre !== false, din: Number.isFinite(d.din) ? d.din : INICIO, meus: d.meus, galpao: d.galpao, est: d.est || {}, n: d.n || 0, feitas: d.feitas || {}, m: { livre: d.m?.livre || {}, carreira: d.m?.carreira || {} }, tem: d.tem || {}, ajuda: d.ajuda || 0, quadro: d.quadro || null, serie: d.serie || 0, enc: d.enc || null, rest: d.rest || {}, placa: d.placa || {}, ritmo: d.ritmo || {}, achado: d.achado || null, perdidos: d.perdidos || {}, achadoEm: d.achadoEm || 0, exped: d.exped || {}, selos: d.selos || {}, turma: d.turma || {}, rival: d.rival || null, rivalEm: d.rivalEm || 0, rivalUlt: d.rivalUlt || '', defesa: d.defesa || null, defesaEm: d.defesaEm || 0, salvos: d.salvos || null };
+    this.d = { livre: !!s && d.livre !== false, din: Number.isFinite(d.din) ? d.din : INICIO, meus: d.meus, galpao: d.galpao, est: d.est || {}, n: d.n || 0, feitas: d.feitas || {}, m: { livre: d.m?.livre || {}, carreira: d.m?.carreira || {} }, tem: d.tem || {}, ajuda: d.ajuda || 0, quadro: d.quadro || null, serie: d.serie || 0, enc: d.enc || null, rest: d.rest || {}, placa: d.placa || {}, ritmo: d.ritmo || {}, achado: d.achado || null, perdidos: d.perdidos || {}, trouxe: d.trouxe || {}, achadoEm: d.achadoEm || 0, exped: d.exped || {}, selos: d.selos || {}, turma: d.turma || {}, rival: d.rival || null, rivalEm: d.rivalEm || 0, rivalUlt: d.rivalUlt || '', defesa: d.defesa || null, defesaEm: d.defesaEm || 0, salvos: d.salvos || null };
     this.confereSalvos(); this.migra(!!s);
     // reforço de caixa, uma vez só, para quem já vinha jogando (garagem nova começa com o INICIO de sempre)
     if (this.d.ajuda < AJUDAS.length) { if (s && (this.d.meus.length || this.d.n)) this.d.din += this.ganhou = AJUDAS.slice(this.d.ajuda).reduce((a, b) => a + b, 0); this.d.ajuda = AJUDAS.length; if (s) this.salva(); }
@@ -59,7 +60,7 @@ export class Garagem {
   montagem(j = this.j) { return acerta(j, (this.meu(j) && this.d.m[this.modo][j.id]) || this.original(j)); }
   recebe(v) { this.d.din = Math.max(0, this.d.din + Math.round(v)); this.salva(); }
   compraJipe(j) { if (j.resgate || this.meu(j) || this.d.din < j.preco) return false; this.d.din -= j.preco; this.d.meus.push(j.id); this.#limpa(j); this.salva(); return true; }
-  #limpa(j) { for (const o of [this.d.m.carreira, this.d.tem, this.d.rest, this.d.placa]) delete o[j.id]; }
+  #limpa(j) { for (const o of [this.d.m.carreira, this.d.tem, this.d.rest, this.d.placa, this.d.trouxe]) delete o[j.id]; }
   // o jipe vai embora com o que estiver montado: peça melhor que a de fábrica soma, pior desconta
   valeJipe(j) { const m = this.montagem(j), o = this.original(j); return Math.max(0, Math.round((j.preco * LEI.revendeJipe * (this.placaPreta(j) ? 1 + valePlaca(j) : 1) - desconto(this.d, j) + CAMPOS.reduce((s, c) => s + (this.preco(c, m[c]) - this.preco(c, o[c])) * LEI.revendePeca, 0)) / 50) * 50); }
   podeVender(j) { return !this.d.livre && this.meu(j) && this.d.meus.some(i => i !== j.id && anda(this.d, i)); } // sempre sobra um que ande
@@ -73,9 +74,9 @@ export class Garagem {
   estado(j) { const r = this.d.livre ? null : this.d.rest[j.id] || null; return { velho: r, placaP: this.placaPreta(j), ...manco(j, r), nome: this.nome(j) }; }
   nome(j) { return j.resgate?.antes && !this.d.livre && this.d.rest[j.id] ? j.resgate.antes : j.nome; } // o Brucutu só ganha o nome quando a obra acaba
   restaura(j, et) {
-    const r = this.d.rest[j.id], E = etapasDe(j), q = E.find(q => q.id === et); if (!r || r[et] || !q) return { ok: false }; const c = q.custo;
+    const r = this.d.rest[j.id], E = etapasDe(j), q = E.find(q => q.id === et); if (!r || r[et] || !q) return { ok: false }; const c = q.custo - (q.busca?.preco || 0); if (q.busca && !trouxe(this.d, j.id, et)) return { ok: false, t: `Falta a peça: ${q.busca.peca}. Ela só existe a ${q.busca.dias} dias daqui.` };
     if (q.depois && !r[q.depois]) return { ok: false, t: q.depois === 'lataria' ? 'Primeiro a lataria: tinta em cima de ferrugem não dura um inverno.' : `Primeiro: ${E.find(e => e.id === q.depois).nome.toLowerCase()}.` }; if (this.d.din < c) return { ok: false, t: `Faltam R$ ${(c - this.d.din).toLocaleString('pt-BR')}.` };
-    this.d.din -= c; r[et] = 1;
+    this.d.din -= c; r[et] = 1; if (q.busca) delete this.d.trouxe[j.id][et];
     // a obra já vem com as peças: elas entram no lugar das que estavam no mato, e o que você tinha posto por conta própria vai para a prateleira
     if (q.poe) { const m = this.montagem(j), o = montagemOriginal(j), c0 = crua(j); for (const k of q.poe) { if (listaDe(k) && m[k] !== c0[k]) this.guardaPeca(this.chave(k, m[k]), 1); m[k] = o[k]; } this.d.m.carreira[j.id] = m; }
     const fim = !falta(r).length; if (fim) delete this.d.rest[j.id]; this.salva(); return { ok: true, fim, nome: q.nome };

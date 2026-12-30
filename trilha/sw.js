@@ -1,6 +1,6 @@
 // Guarda o jogo para funcionar sem internet. Com internet, a versão mais nova sempre ganha.
 // Fica nesta pasta para não se misturar com o cache do Cidade Barricada.
-const CACHE = 'barro-catarina-v78';
+const CACHE = 'barro-catarina-v79';
 const ARQ = ['./', 'index.html', 'estilo.css', 'app.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'lib/three.module.min.js', 'lib/three.core.min.js', 'lib/BufferGeometryUtils.js', 'lib/RoundedBoxGeometry.js',
   ...['main', 'nitidez', 'cambio', 'trilhas', 'picadas', 'guinchos', 'jipes', 'pecas', 'encaixe', 'pneus', 'oficina', 'carreira', 'fretes', 'servicos', 'antigos', 'achados', 'encontro', 'expedicao', 'pouso', 'turma', 'duelo', 'defesa', 'salvamento', 'reboque', 'cargas', 'preparo', 'eventos', 'cenas', 'garagem', 'loja', 'mapa', 'estados', 'terreno', 'fisica', 'mundo', 'relva', 'pelagem', 'lugares', 'modelo', 'carrocerias', 'picapes', 'caminhoes', 'pesadas', 'classicos', 'novos', 'furgoes', 'escultura', 'desenhos', 'banda', 'kit', 'pintura', 'roda', 'porbaixo', 'eixos', 'turbos', 'estudio', 'texturas', 'particulas', 'som', 'motores', 'batidas', 'explosoes'].map(n => `js/${n}.js`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQ)).then(() => self.skipWaiting())));

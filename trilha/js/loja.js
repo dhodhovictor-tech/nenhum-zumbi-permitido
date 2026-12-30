@@ -1,7 +1,7 @@
 // Loja: jipes de um lado, peças e acessórios do outro. O que se compra vai para o galpão, sem dono.
 import { GRUPOS, listaDe, nomeLista, camposDe, temCampo } from './pecas.js';
-import { JIPES } from './jipes.js';
-import { nomeDe, nomePneu, dadoPneu, pneusPorMedida } from './oficina.js';
+import { JIPES, marcaDe } from './jipes.js';
+import { nomeDe, nomePneu, dadoPneu, pneusPorMedida, carrosPorMarca } from './oficina.js';
 const $ = i => document.getElementById(i), real = v => 'R$ ' + v.toLocaleString('pt-BR');
 // prateleiras de cada seção, sem repetir a que serve para frente e trás
 const SECOES = GRUPOS.map(g => ({ nome: g.nome, listas: [...new Set(g.campos.map(c => nomeLista(c[0])))] }));
@@ -9,13 +9,12 @@ const SECOES = GRUPOS.map(g => ({ nome: g.nome, listas: [...new Set(g.campos.map
 export class Loja {
   // of: a oficina (que é também a garagem); prova(jipe, montagem, campo): mostra no galpão da direita
   constructor(of, prova, aoComprar) {
-    this.of = of; this.prova = prova; this.aoComprar = aoComprar; this.ala = 'jipes'; this.secao = SECOES[0].nome; this.lista = null; this.item = null; this.med = 0; this.jipe = null;
+    this.of = of; this.prova = prova; this.aoComprar = aoComprar; this.ala = 'jipes'; this.secao = SECOES[0].nome; this.lista = null; this.item = null; this.med = 0; this.jipe = null; this.marca = null;
     $('loja').addEventListener('click', e => { const b = e.target.closest('button'); if (b) this.clique(b); });
   }
   abre(j, onde) {
-    this.j = j; this.item = null; this.jipe = null;
+    this.j = j; this.item = null; this.jipe = null; this.marca = null;
     if (onde && onde !== 'pecas' && onde !== 'jipes') { this.ala = 'pecas'; this.secao = SECOES.find(s => s.listas.includes(onde)).nome; this.lista = onde; } else if (onde) this.ala = onde;
-    if (this.ala === 'jipes') this.jipe = JIPES.find(q => !this.of.meu(q) && q.preco <= this.of.d.din)?.id || null;
     this.desenha(); this.mostra();
   }
   recado(t, ms = 5000) { $('ljRecado').textContent = t; clearTimeout(this.tr); this.tr = setTimeout(() => { $('ljRecado').textContent = ''; }, ms); }
@@ -31,12 +30,14 @@ export class Loja {
   }
   clique(b) {
     const d = b.dataset, foco = s => document.querySelector('#loja ' + s)?.focus({ preventScroll: true });
-    if (d.ala) { this.ala = d.ala; this.item = null; this.desenha(); this.mostra(); foco(`[data-ala="${d.ala}"]`); $('ljCorpo').scrollTop = 0; }
+    if (d.ala) { this.ala = d.ala; this.item = null; this.jipe = this.marca = null; this.desenha(); this.mostra(); foco(`[data-ala="${d.ala}"]`); $('ljCorpo').scrollTop = 0; }
     else if (d.sec) { this.secao = d.sec; this.lista = null; this.item = null; this.desenha(); this.mostra(); foco(`[data-sec="${d.sec}"]`); $('ljCorpo').scrollTop = 0; }
     else if (d.lista) { this.lista = this.lista === d.lista ? null : d.lista; this.item = null; this.med = 0; this.desenha(); this.mostra(); foco(`[data-lista="${d.lista}"]`); }
     else if (d.med) { this.med = +d.med; this.item = null; this.desenha(); this.mostra(); const v = document.querySelector('#loja .outra') || document.querySelector('#loja [data-med]'); v?.focus({ preventScroll: true }); v?.closest('.campo').scrollIntoView({ block: 'start' }); }
     else if (d.item) { this.item = this.item === d.item ? null : d.item; this.desenha(); this.mostra(); foco(`[data-item="${d.item}"]`); }
-    else if (d.jipe) { this.jipe = d.jipe; this.desenha(); this.mostra(); foco(`[data-jipe="${d.jipe}"]`); }
+    // marca de um carro só já abre com ele no galpão
+    else if (d.marca) { this.marca = d.marca === '-' ? null : d.marca; const l = JIPES.filter(j => marcaDe(j) === this.marca); this.jipe = l.length === 1 ? l[0].id : null; this.desenha(); this.mostra(); foco('.outra') ; if (!this.marca) foco('[data-marca]'); $('ljCorpo').scrollTop = 0; }
+    else if (d.jipe) { this.jipe = this.jipe === d.jipe ? null : d.jipe; this.desenha(); this.mostra(); foco(`[data-jipe="${d.jipe}"]`); }
     else if (d.compra) { const q = this.of.abreChave(d.compra); if (!this.of.compraPeca(d.compra)) return; this.som?.(); this.desenha(); this.recado(`${q.p.nome} foi para o galpão. Monte na oficina.`); foco(`[data-compra="${d.compra}"]`); }
     else if (d.leva) { const j = JIPES.find(q => q.id === d.leva); if (!this.of.compraJipe(j)) return; this.som?.(); this.j = j; this.aoComprar(j); this.desenha(); this.mostra(); this.recado(`O ${j.nome} é seu.`); foco(`[data-jipe="${d.leva}"]`); }
   }
@@ -48,7 +49,8 @@ export class Loja {
   }
   botao(preco, atr, texto) { const f = preco - this.of.d.din; return `<button class="forte" ${atr}${f > 0 ? ' disabled' : ''}>${f > 0 ? 'Faltam ' + real(f) : texto + ' por ' + real(preco)}</button>`; }
   jipes() {
-    return '<div class="lista solto">' + [...JIPES].sort((a, b) => a.preco - b.preco).map(j => { const ab = this.jipe === j.id, meu = this.of.meu(j); return `<div class="item"><button data-jipe="${j.id}" aria-expanded="${ab}"><b>${j.nome}</b><span>${j.base}</span><i>${meu ? 'É seu' : real(j.preco)}</i></button>${ab ? `<div class="det"><p>${j.desc}</p>${meu ? '' : `<p>Vem original de fábrica, sem guincho.</p>` + this.botao(j.preco, `data-leva="${j.id}"`, 'Comprar')}</div>` : ''}</div>`; }).join('') + '</div>';
+    const meu = j => this.of.meu(j), din = this.of.d.din;
+    return carrosPorMarca(JIPES, this.marca, 'Escolha a marca. As mais claras têm veículo que o seu dinheiro já compra.', l => l.some(j => !meu(j) && j.preco <= din), l => l.every(meu) ? l.length > 1 ? 'todos são seus' : 'é seu' : '', j => { const ab = this.jipe === j.id; return `<div class="item"><button data-jipe="${j.id}" aria-expanded="${ab}"><b>${j.nome}</b><span>${j.base}</span><i>${meu(j) ? 'É seu' : real(j.preco)}</i></button>${ab ? `<div class="det"><p>${j.desc}</p>${meu(j) ? '' : `<p>Vem original de fábrica, sem guincho.</p>` + this.botao(j.preco, `data-leva="${j.id}"`, 'Comprar')}</div>` : ''}</div>`; });
   }
   pecas() {
     const s = SECOES.find(q => q.nome === this.secao);

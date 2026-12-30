@@ -327,5 +327,8 @@ export const JIPES = [
     vao: { c: 90, max: 104, kg: 460, larg: 90, cambio: 130 }, semRel: 41, pneuMax: 42, monstro: 46, pneuCorte: 44, capota: 'te1', tetos: ['te0', 'te1'], direto: { motor: ['v643', 'v8302', 'gm41'] },
   },
 ];
+// vitrine por marca, na loja e na oficina. Quem não estiver aqui aparece em "Outras" (o teste da garagem acusa)
+const MARCAS = { Ford: 'f75 rural f1000 f250 f4000 ranger30 ranger', Toyota: 'bandeira bandpic hilux hilux30', Jeep: 'cinquentao cherokee rubicon', Chevrolet: 'd20 s10v s10n', Mitsubishi: 'l200 tr4 triton tritonS', Troller: 'troller troller30 troller32', Nissan: 'frontier40 frontier23', Suzuki: 'samuca jimny', 'Land Rover': 'defender', Agrale: 'marrua marrua300', Engesa: 'engesa ee15', 'Mercedes-Benz': 'u406 u1300 la1113', Volkswagen: 'baja', Gurgel: 'carajas', CBT: 'javali', JPX: 'montez', Lada: 'niva', Volvo: 'c303', Iveco: 'daily', Ram: 'ram2500', Artesanal: 'gaiola' };
+export const marcaDe = j => Object.keys(MARCAS).find(m => MARCAS[m].split(' ').includes(j.id)) || 'Outras';
 // ano dos que já passaram dos 30: são os antigos do jogo (achado de rancho, placa preta e categoria Clássicos)
 export const ANO = { cinquentao: 1972, f75: 1975, bandeira: 1994, samuca: 1993, defender: 1995, engesa: 1987, javali: 1992, carajas: 1988, f1000: 1995, d20: 1994, c303: 1977, u406: 1970, u1300: 1982, la1113: 1975, ee15: 1984, rural: 1972, bandpic: 1985, niva: 1991, baja: 1976 };

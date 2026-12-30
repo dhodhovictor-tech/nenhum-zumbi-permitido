@@ -1,6 +1,6 @@
 // Tela da oficina: galpão, montagem, regulagem, ficha e dinamômetro. As regras do que é seu ficam em garagem.js.
 import { vista, GRUPOS, CORES, NOMES_COR, listaDe, nomeLista, peca, monta, curva, temCampo } from './pecas.js';
-import { JIPES } from './jipes.js';
+import { JIPES, marcaDe } from './jipes.js';
 import { MODELOS, TIPOS } from './pneus.js';
 import { carda } from './encaixe.js';
 import { LEI } from './carreira.js';
@@ -12,6 +12,12 @@ export const NOTAS = q => ['Barro', 'pedra', 'areia', 'asfalto', 'contra furo', 
 export const alturaDe = p => Math.ceil(p.d - 0.5), nomePneu = p => p.medida ? MODELOS.find(q => q.id === p.mod).nome : p.nome;
 const medidaDe = p => p.medida || (p.mod === 'fabrica' && p.info.match(/^[\dx,./-]+( R[\d.]+)?/)?.[0]) || p.nome;
 export function dadoPneu(p) { const q = MODELOS.find(q => q.id === p.mod), n = v => v.toLocaleString('pt-BR', { maximumFractionDigits: 1 }); return `${(TIPOS.find(t => t[0] === p.tipo) || TIPOS.at(-1))[1]}. ${q ? q.info + '. ' : ''}${n(p.d)}" de altura por ${nf(p.larg * 100)} cm de largura, ${n(p.massa)} kg cada${q?.notas ? '. ' + NOTAS(q) : ''}`; }
+// veículos, na loja e na oficina: primeiro as marcas, depois os carros da marca escolhida. claro = diz se a marca fica acesa, conta = o que vai embaixo do nome
+export function carrosPorMarca(js, marca, nota, claro, conta, item) {
+  const l = js.filter(j => marcaDe(j) === marca); if (l.length) return `<div class="lista"><button class="outra" data-marca="-"><b>${marca}</b><i>Ver outra marca</i></button>${l.sort((a, b) => a.preco - b.preco).map(item).join('')}</div>`;
+  const g = {}; for (const j of js) (g[marcaDe(j)] ||= []).push(j);
+  return `<p class="nota">${nota}</p><div class="alturas marcas">${Object.keys(g).sort((a, b) => (a === 'Artesanal') - (b === 'Artesanal') || a.localeCompare(b, 'pt-BR')).map(m => `<button data-marca="${m}"${claro(g[m]) ? ' class="da"' : ''}><b>${m}</b><span>${conta(g[m]) || g[m].length + (g[m].length > 1 ? ' veículos' : ' veículo')}</span></button>`).join('')}</div>`;
+}
 // pneus, na loja e na oficina: primeiro as alturas, e ao tocar numa vêm todos os pneus dela, separados pela medida exata. usa = o que está no carro, cabe = diz se um pneu serve (nulo quando não há carro)
 export function pneusPorMedida(ps, med, nome, usa, cabe, item) {
   if (!med) {
@@ -29,7 +35,7 @@ const RODAS = [['#d9d0b4', 'creme'], ['#f0eee6', 'branca'], ['#1c1c1a', 'preta']
 export class Oficina extends Garagem {
   // guarda: {le, poe}; aoMudar(): remonta o jipe na cena
   constructor(guarda, aoMudar, som) {
-    super(guarda); this.aoMudar = aoMudar; this.som = som; this.grupo = 'Galpão'; this.aberto = null; this.med = 0;
+    super(guarda); this.aoMudar = aoMudar; this.som = som; this.grupo = 'Galpão'; this.aberto = null; this.med = 0; this.marca = null;
     $('oficina').addEventListener('click', e => { const b = e.target.closest('button'); if (b) this.clique(b); });
     $('oficina').addEventListener('input', e => this.regula(e.target)); $('oficina').addEventListener('change', e => { if (e.target.type === 'range') { this.salva(); this.aoMudar(); } });
   }
@@ -43,7 +49,8 @@ export class Oficina extends Garagem {
 
   clique(b) {
     const d = b.dataset;
-    if (d.g) { this.grupo = d.g; this.aberto = null; this.desenha(); $('ofCorpo').scrollTop = 0; document.querySelector(`#ofAbas [data-g="${d.g}"]`)?.focus({ preventScroll: true }); return; }
+    if (d.g) { this.grupo = d.g; this.aberto = null; this.marca = null; this.desenha(); $('ofCorpo').scrollTop = 0; document.querySelector(`#ofAbas [data-g="${d.g}"]`)?.focus({ preventScroll: true }); return; }
+    if (d.marca) { this.marca = d.marca === '-' ? null : d.marca; this.desenha(); $('ofCorpo').scrollTop = 0; (document.querySelector('#ofCorpo .outra') || document.querySelector('#ofCorpo [data-marca]'))?.focus({ preventScroll: true }); return; }
     if (d.med) { this.med = +d.med; this.desenha(); const v = document.querySelector('#ofCorpo .outra') || document.querySelector('#ofCorpo [data-med]'); v?.focus({ preventScroll: true }); v?.closest('.campo').scrollIntoView({ block: 'start' }); return; }
     if (d.campo && !d.p) { this.med = 0; this.aberto = this.aberto === d.campo ? null : d.campo; this.desenha(); if (this.aberto) this.aoVer?.(d.campo); document.querySelector(`#ofCorpo [data-campo="${d.campo}"]:not([data-p])`)?.focus({ preventScroll: true }); return; }
     if (d.p) {
@@ -103,7 +110,10 @@ export class Oficina extends Garagem {
   // tudo o que é seu num lugar só: jipes e prateleiras
   galpao() {
     const L = this.d.livre, pr = this.soltas(), js = this.jipes;
-    const jipes = `<h3>${L ? 'Veículos' : js.length > 1 ? 'Seus veículos' : 'Seu veículo'}</h3><div class="vagas">${js.map(j => `<button data-jipe="${j.id}" aria-pressed="${j === this.j}"><b>${j.nome}</b><span>${j === this.j ? 'na oficina' : 'trazer'}</span></button>`).join('')}</div>`;
+    const onde = j => j === this.j ? 'na oficina' : 'trazer', titulo = `<h3>${L ? 'Veículos' : js.length > 1 ? 'Seus veículos' : 'Seu veículo'}</h3>`;
+    // até oito cabem todos na tela, separados pela marca; com mais, primeiro se escolhe a marca
+    const jipes = titulo + (js.length > 8 ? carrosPorMarca(js, this.marca, 'Escolha a marca.', () => true, l => l.includes(this.j) ? 'na oficina' : '', j => `<button data-jipe="${j.id}" aria-pressed="${j === this.j}"><b>${j.nome}</b><span>${j.base}</span><i>${onde(j)}</i></button>`)
+      : [...new Set(js.map(marcaDe))].sort((a, b) => a.localeCompare(b, 'pt-BR')).map(m => `<h4>${m}</h4><div class="vagas">${js.filter(j => marcaDe(j) === m).map(j => `<button data-jipe="${j.id}" aria-pressed="${j === this.j}"><b>${j.nome}</b><span>${onde(j)}</span></button>`).join('')}</div>`).join(''));
     if (L) return jipes + '<p class="nota">No modo livre a prateleira tem tudo: abra uma parte do jipe e monte o que quiser.</p>';
     const venda = this.podeVender(this.j) ? `<button data-a="vendeJipe"${this.vendendo ? ' class="forte"' : ''}>${this.vendendo ? 'Confirmar: vender' : 'Vender'} o ${this.j.nome} por ${real(this.valeJipe(this.j))}</button>` : '';
     const listas = [...new Set(GRUPOS.flatMap(g => g.campos.map(c => nomeLista(c[0]))))];

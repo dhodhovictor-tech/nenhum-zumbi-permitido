@@ -104,7 +104,7 @@
   <div id="puxao" hidden aria-hidden="true"><p></p><div><span></span><i><u></u><b></b></i></div><div><span></span><i><u></u><b></b></i></div><div><span></span><i><u></u><b></b></i></div></div>
   <div id="painel">
     <div id="veloc"><b id="kmh">0</b><span>km/h</span></div>
-    <div id="motorP"><b id="marchaN">1ª</b><div><i id="rpmB"></i></div><span id="tempT">80 °C</span></div>
+    <div id="motorP"><div id="cambioP"><b id="marchaN">1ª</b><span id="modoN">auto</span></div><svg id="conta" viewBox="0 0 210 34" role="img" aria-label="Conta-giros"></svg><p><span id="tempT">80 °C</span><span>x 1000 rpm</span></p></div>
     <svg id="inclina" viewBox="0 0 80 80" aria-label="Inclinômetro"><circle cx="40" cy="40" r="37"/><path id="arcoR" d="M10 60 A36 36 0 0 0 18 68 M70 60 A36 36 0 0 1 62 68"/><g id="horiz"><path class="h" d="M12 48h56"/><path class="j" d="M27 47v-9l5-1 4-9h11l4 9 3 1v9z"/><circle class="r" cx="31" cy="47" r="5.500"/><circle class="r" cx="50" cy="47" r="5.500"/></g><text id="graus" x="40" y="69" text-anchor="middle">0°</text></svg>
     <div id="tanqueP" hidden><b>0</b><span>litros</span></div>
     <div id="cargaP" hidden><b>100%</b><span id="cargaT">carga</span></div>
@@ -125,7 +125,7 @@
   </div>
   <div id="toque">
     <div id="volante" aria-label="Direção: arraste para os lados"><i></i><svg viewBox="0 0 200 60"><path d="M30 14 12 30l18 16M170 14l18 16-18 16"/></svg></div>
-    <div id="trocas"><button id="tDesce" aria-label="Reduzir marcha">−</button><button id="tSobe" aria-label="Subir marcha">+</button></div>
+    <div id="trocas"><button id="tDesce" aria-label="Reduzir marcha">−</button><button id="tModo" aria-label="Trocar entre câmbio automático e manual"><b>1ª</b><span>auto</span></button><button id="tSobe" aria-label="Subir marcha">+</button></div>
     <div id="pedais"><button id="pRe">Freio<br>Ré</button><button id="pGas">Gás</button></div>
   </div>
 </section>
@@ -135,7 +135,7 @@
   <div class="dicas">
     <p><b>Reduzida</b> força de sobra e as quatro rodas travadas juntas. Lenta. Troque quase parado.</p>
     <p><b>Pneu</b> 32 libras no estradão, 18 na trilha, 10 no barro extremo. Com 10 e sem beadlock ele pode sair da roda na curva. Pare para mexer.</p>
-    <p><b>Marcha</b> vai sozinha; em manual, Z reduz e X sobe. No barro, segure a marcha e não perca o embalo.</p>
+    <p><b>Marcha</b> vai sozinha. Para trocar na mão, toque no − ou no + (Z e X no teclado); com o câmbio manual, deslizar o dedo no Gás para cima ou para baixo também troca. Um toque no meio volta ao automático. No conta-giros, a linha verde é onde o motor tem força.</p>
     <p><b>Bloqueio</b> trava as rodas do eixo quando uma fica no ar. Solte para fazer curva. Só com bloqueio a ar montado.</p>
     <p><b>Quebra</b> pé embaixo com a roda virada parte homocinética e semieixo. O resgate conserta.</p>
     <p><b>Guincho</b> prende na árvore da frente e puxa. O elétrico gasta bateria: se arriar, acelere que ele carrega. Com patesca, um segundo toque dobra a força.</p>

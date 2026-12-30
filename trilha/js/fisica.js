@@ -79,8 +79,10 @@ export class Jipe {
   leva(s) { const { rodas, ...o } = structuredClone(s); Object.assign(this, o); this.rodas.forEach((r, i) => { [r.quebrou, r.cansa] = rodas[i]; }); }
   // remendo de beira de estrada: anda de novo, mas só o motor e o pneu voltam; o resto fica quebrado
   remenda() { const s = this.estrago(); this.conserta(); Object.assign(s, { furouRad: false, furouOleo: false, junta: 0, dano: s.dano.map(v => v * 0.6) }); this.leva(s); }
-  sobe() { if (this.troca <= 0 && this.g > 0 && this.g < this.e.marchas.length) this.engrena(this.g + 1); }
-  desce() { if (this.troca <= 0 && this.g > 1) this.engrena(this.g - 1); }
+  // troca na mão: vale também no meio de outra troca (dois toques seguidos pulam uma marcha). Devolve se trocou
+  sobe() { return this.g > 0 && this.g < this.e.marchas.length && this.naMao(this.g + 1); }
+  desce() { return this.g > 1 && this.naMao(this.g - 1); }
+  naMao(g) { const t = this.e.cam || this.e.gr ? 0.75 : 0.5, q = this.troca; this.engrena(g); this.troca = q > 0 ? Math.max(q, 0.25) : t; return true; }
   engrena(g) { this.g = g; this.troca = 0.9; this.espera = 1.4; }
   get frente() { const { v, Z } = this; return v[0] * Z[0] + v[1] * Z[1] + v[2] * Z[2]; }
   get capotado() { return this.Y[1] < 0.35; }

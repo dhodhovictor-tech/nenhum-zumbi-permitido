@@ -44,7 +44,9 @@ export function edicao(tipo, ed, T) {
   return e;
 }
 // põe em dia as edições guardadas em d.enc
-export function agenda(d, T) { const E = d.enc ||= { ed: {}, foi: {}, tro: {} }; for (const p of PROVAS) { const q = data(p, d.n); if (E.ed[p]?.ed !== q.ed) E.ed[p] = edicao(p, q.ed, T); } return E; }
+// até a v62 quem demorava 3,5 s para chegar no obstáculo era eliminado com 0 m: devolve a inscrição e reabre essas provas, uma vez só
+function refaz(d) { const E = d.enc; if (E.refeito) return; E.refeito = 1; for (const p of ['atoleiro', 'subida']) for (const c of CATS) { const k = p + ':' + c, e = E.ed[p]; if (e && E.foi[k] === e.ed && !E.tro[k]) { delete E.foi[k]; d.din += e.cats[c].taxa; } } }
+export function agenda(d, T) { const E = d.enc ||= { ed: {}, foi: {}, tro: {}, refeito: 1 }; refaz(d); for (const p of PROVAS) { const q = data(p, d.n); if (E.ed[p]?.ed !== q.ed) E.ed[p] = edicao(p, q.ed, T); } return E; }
 export const jaFoi = (d, p, c) => !d.livre && d.enc.foi[p + ':' + c] === d.enc.ed[p].ed;
 
 // ---- arenas: a prova de barro e a rampa são pistas montadas na terra do estado que recebe o encontro
@@ -74,6 +76,14 @@ export function resultado(tipo, cat, rv, op = {}) {
 export const maior = tipo => tipo === 'atoleiro' || tipo === 'subida'; // ganha o número maior
 // classificação: lista [{ nome, jipe, v, eu }] em ordem
 export const classifica = (tipo, l) => l.slice().sort((a, b) => (maior(tipo) ? b.v - a.v : a.v - b.v) || (b.eu ? 1 : 0) - (a.eu ? 1 : 0));
+
+// ---- tentativa no poço e na rampa: q = metros além da entrada, t = relógio. Só conta tempo parado depois de entrar: a chegada até lá não gasta nada
+export const PARADO = 3.5;
+export function zeraTentativa(p) { p.dentro = false; p.ult = 0; p.quando = 0; }
+export function segueTentativa(p, q, t) {
+  if (!p.dentro) { if (q <= 0) return ''; p.dentro = true; p.ult = q; p.quando = t; } else if (q > p.ult + 0.3) { p.ult = q; p.quando = t; }
+  return t - p.quando > PARADO ? 'parou' : p.ult - q > 2.5 ? 're' : '';
+}
 
 // ---- raid: tempo certo em cada ponto da trilha, e onde ficam os pontos escondidos
 const ANDA = { livre: 6.5, atoleiro: 5.5, rio: 3.2, pedras: 2.4, valeta: 3.4, lateral: 4, troncos: 3, pinguela: 3, ovos: 2.2, gelo: 2.6, concreto: 6, degraus: 2.2, melado: 3.6, lajedo: 3.4, matacoes: 1.8, laje: 2.6, leito: 2.6, banhado: 5.5, cascalho: 4.2, vocoroca: 2.6, calcada: 3.2, tocos: 2.4, cava: 4, facao: 3.6, lamacal: 5, ponte: 2.6, asfalto: 5, costela: 3, areiao: 6, duna: 9, lagoa: 4 };

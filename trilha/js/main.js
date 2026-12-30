@@ -18,7 +18,7 @@ import { ModeloJipe } from './modelo.js';
 import { Particulas } from './particulas.js';
 import { Som } from './som.js';
 import { doDia } from './eventos.js';
-import { PROVAS, PROVA, CATS, CAT, DIZCAT, TENTA, categoria, data, agenda, edicao, jaFoi, arena, rivais, resultado, classifica, maior, livroDeBordo, perde } from './encontro.js';
+import { PROVAS, PROVA, CATS, CAT, DIZCAT, TENTA, categoria, data, agenda, edicao, jaFoi, arena, rivais, resultado, classifica, maior, livroDeBordo, perde, zeraTentativa, segueTentativa } from './encontro.js';
 import { Cenas } from './cenas.js';
 import { mergeGeometries } from '../lib/BufferGeometryUtils.js';
 
@@ -221,7 +221,7 @@ function entraProva(tipo) {
 }
 function pistaDaProva() { const { tipo, cat, ed, etapa } = prova; if (tipo === 'atoleiro' || tipo === 'subida') return arena(tipo, cat, ed); const r = doDia(TRILHAS.find(t => t.id === ed.cats[cat].t[etapa]), { forca: tipo === 'raid' ? [] : null }); r.prova = tipo; return r; }
 function comecaProva() {
-  const p = prova; p.max = 0; p.ult = 0; p.dentro = 0; $('prova').hidden = false; $('prova').className = ''; p.livro = p.tipo === 'raid' ? livroDeBordo(terreno, p.cat) : null; p.pc = 0; p.pts ||= []; p.quando = 0;
+  const p = prova; p.max = 0; p.tomba = 0; zeraTentativa(p); $('prova').hidden = false; $('prova').className = ''; p.livro = p.tipo === 'raid' ? livroDeBordo(terreno, p.cat) : null; p.pc = 0; p.pts ||= [];
   fala({ trilhao: `Trilha ${p.etapa + 1} de 3: ${def.nome}.${p.etapa ? ' O que quebrou continua quebrado.' : ' Poupa o carro, que não tem oficina no caminho.'}`, atoleiro: `Tentativa ${p.tentou + 1} de 2. Embalo e linha reta: parou, acabou.`, subida: `Tentativa ${p.tentou + 1} de 3. Vale a altura. Não vira na rampa, que tomba.`, raid: 'Raid não é corrida: segue o relógio do navegador. Ponto escondido pode estar em qualquer lugar.' }[p.tipo], 6.5); tocaProva();
 }
 const mostraProva = (a, b, c = '') => { const o = $('prova'), h = `${a}<small>${b}</small>`; if (o.dataset.h !== h) { o.dataset.h = h; o.innerHTML = h; } o.className = c; };
@@ -233,11 +233,11 @@ function tocaProva() {
     const dif = corrida.valendo ? t - l.certo(z) : 0, s = Math.round(dif); return mostraProva(!s ? 'No tempo certo' : `${Math.abs(s)} s ${s > 0 ? 'atrasado' : 'adiantado'}`, `perdeu ${p.pts.reduce((a, b) => a + b, 0)} pontos`, Math.abs(s) < 3 ? 'bom' : Math.abs(s) > 6 ? 'mal' : '');
   }
   const S = terreno.trechos.find(s => s.clareira), alto = p.tipo === 'subida', q = (alto ? z : z + esp.comp / 2) - S.z0, e = s => terreno.E[Math.min(terreno.n - 1, Math.round(s / DZ))], v = q <= 0 ? 0 : alto ? Math.max(0, e(Math.min(z, S.z1)) - e(S.z0)) : Math.min(S.len, q);
-  if (q > 0) { p.dentro ||= corrida.t; if (q > p.ult + 0.3) { p.ult = q; p.quando = corrida.t; } p.max = Math.max(p.max, v); }
+  p.max = Math.max(p.max, v); const parou = segueTentativa(p, q, corrida.t);
   mostraProva(metros(p.max), p.melhor ? `seu melhor ${metros(p.melhor)}` : `o melhor até agora ${metros(Math.max(...p.rv.map(r => r.v)))}`, p.max > p.melhor && p.melhor ? 'bom' : '');
   if (estado !== 'jogo') return; if (q >= S.len) return fimDaTentativa(alto ? 'Chegou no topo! Ninguém acreditava.' : 'Atravessou o poço inteiro!', 1);
   if (jipe.capotado) { if ((p.tomba = (p.tomba || 0) + 1 / 60) > 1.5) { p.tomba = 0; return fimDaTentativa('Capotou!'); } } else p.tomba = 0;
-  if (p.dentro && corrida.t - p.quando > 3.5) fimDaTentativa(alto ? 'Parou de subir.' : 'Parou no barro, acabou a tentativa.'); else if (alto && p.dentro && p.ult - q > 2.5) fimDaTentativa('Voltou de ré.');
+  if (parou === 'parou') fimDaTentativa(alto ? 'Parou de subir.' : 'Parou no barro, acabou a tentativa.'); else if (alto && parou === 're') fimDaTentativa('Voltou de ré.');
 }
 function abreFim(tit, txt, linhas, seguir, sair) {
   estado = 'fim'; jipe.guincho = null; $('bEvento').hidden = $('bEvento2').hidden = $('puxao').hidden = true; $('fTit').textContent = tit; $('fMed').textContent = txt; $('fNum').innerHTML = ''; $('fConta').innerHTML = linhas; $('fFrete').hidden = $('fDe').hidden = true; $('fProx').hidden = !seguir; $('fProx').textContent = seguir || ''; $('fMenu').textContent = sair; setTimeout(() => { if (estado === 'fim') { solta(); $('fim').showModal(); $('fim').scrollTop = 0; } }, 1200);

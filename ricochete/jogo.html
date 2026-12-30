@@ -186,8 +186,8 @@ const vagas=n=>n>=7?3:n>=3?2:1;
 // ouro e prata: tiros, ou segundos quando há tempo.
 const D45=Math.PI/4;
 const TIPOS={campanha:'Campanha',treino:'Treinamento',puzzle:'Puzzles',duelo:'Duelo'};
-const GRUPOS={cp:['campanha','Missões'],da:['campanha','Desafios de arma'],tr:['treino',''],p1:['puzzle','Iniciante'],p2:['puzzle','Intermediário'],p3:['puzzle','Difícil'],px:['puzzle','Extras de ricochete'],du:['duelo','']};
-const PEDE={da:['cp',3],p2:['p1',5],p3:['p2',5]}; // quantos do grupo anterior abrem o próximo
+const GRUPOS={cp:['campanha','Capítulo 1'],c2:['campanha','Capítulo 2'],c3:['campanha','Capítulo 3'],da:['campanha','Desafios de arma'],tr:['treino',''],p1:['puzzle','Iniciante'],p2:['puzzle','Intermediário'],p3:['puzzle','Difícil'],px:['puzzle','Extras de ricochete'],du:['duelo','']};
+const PEDE={da:['cp',3],c2:['cp',7],c3:['c2',6],p2:['p1',5],p3:['p2',5]}; // quantos do grupo anterior abrem o próximo
 const tipo=F=>GRUPOS[F.g][0];
 const FASES=[
  {id:'treino',g:'tr',nome:'Dia de treino',paga:80,dica:'Arraste na zona da esquerda para mover a arma. Ela atira reto.',ouro:5,prata:8,
@@ -385,6 +385,33 @@ DA('d03','r870','870: dois por cartucho','Dez alvos em pares e só seis cartucho
 DA('d04','ak','AK-47: tiro controlado','Doze latas empilhadas. Rajada curta, senão o cano sobe.',[8,13,22],[ms(17,5,5),ms(27,9.4,5),...[0,1,2].map(i=>lt(15.8+i*1.2,5.7,i)),...[0,1].map(i=>lt(16.4+i*1.2,6.7,i+1)),lt(17,7.7),...[0,1,2].map(i=>lt(25.8+i*1.2,10.1,i)),...[0,1].map(i=>lt(26.4+i*1.2,11.1,i+1)),lt(27,12.1)],{p:[.8,.6,.4]});
 DA('d05','m82','M82: fila indiana','A bala atravessa. Doze alvos, cinco balas.',[9,14,22],[5,8,11,14].flatMap((y,i)=>[al(15+i*.8,y),al(21+i*.6,y),al(28-i*.5,y)]),{balas:5});
 DA('d06','m249','M249: muro teimoso','Nove placas que levantam depressa. Mantenha todas deitadas.',[5,9,16],[4.2,8,11.8].flatMap((y,i)=>[ms(22,y,13),vt(17+i*.6,y+1.4,4.5),vt(21.6+i*.4,y+1.4,4.5),vt(26.4+i*.3,y+1.4,4.5)]),{p:[.6,.45,.25]});
+// ---------- Capítulos 2 e 3 ----------
+const C2=(id,nome,dica,t,coisas,o={})=>C(id,nome,dica,t,coisas,{g:'c2',paga:190,...o}), C3=(id,nome,dica,t,coisas,o={})=>C(id,nome,dica,t,coisas,{g:'c3',paga:300,...o});
+const inv=(x,y,anda,r=.7,hp=1)=>({t:'alvo',x,y,py:y,r,hp,anda,fase:y}), bx=(x,y,ax,ay,per,i=0)=>({...mv(x,y,ax,ay,per,i,.62),festa:i%4}), br=(x,y)=>({t:'barril',x,y,w:1.2,h:1.5}), gr=(x,y,w,v)=>({...bl(x,y,.45,w,'aco'),gira:v});
+C2('c13','Paiol de latas','Um barril limpa a prateleira inteira.',[7,12,20],[ms(18,5,7),br(18,5.95),lt(15.4,5.7),lt(16.4,5.7,1),lt(19.6,5.7,2),lt(20.6,5.7),ms(26.5,10,7),br(26.5,10.95),lt(23.9,10.7,1),lt(24.9,10.7,2),lt(28.1,10.7),lt(29.1,10.7,1)]);
+C2('c14','Contra a parede','O concreto esconde o alvo. A chapa mostra o caminho.',[9,15,26],[al(15.6,4.4),bl(20.6,5,.8,6,'concreto'),al(24,4.6),bl(24,12.2,3.4,.4,'aco',-D45),al(28.6,6.4),bl(28.6,14.2,2.8,.4,'aco',-D45),al(17,9.6)]);
+C2('c15','Outro lado','Os alvos da caixa só se acertam pelo portal.',[8,14,24],[po(18,6,'B','azul'),po(24,11.6,'A','lar'),bl(22.6,11.6,.5,5,'concreto'),bl(26.4,14.2,8,.4,'concreto'),bl(26.4,9,8,.4,'concreto'),mv(26.6,11.6,0,1.1,3.4,0,.5),al(29.2,11,.5),al(21.6,4.4),al(15.4,12.4)]);
+C2('c16','Roda dentro da roda','Uma gira para cada lado.',[9,15,25],[...rd(22.5,9,2.2,-4,3),...rd(22.5,9,5,7,6)]);
+C2('c17','Pêndulo blindado','As chapas sobem e descem na frente.',[9,15,25],[pn(19,15.2,8,.5,3),pn(23.6,15.2,5,.7,2.6,1),pn(28,15.2,9.6,.35,3.4,2),{...bl(15.4,8,.45,3,'aco'),ax:0,ay:3,per:4.4,fase:0},{...bl(21.2,9,.45,3,'aco'),ax:0,ay:3,per:3.6,fase:1.5},al(30.4,5)]);
+C2('c18','Pato azul','Os azuis são de estimação.',[10,16,27],[pt(21,4.6,7,7),{...pt(21,4.6,7,7,1),azul:true},pt(21,4.6,7,7,2),pt(22,8.4,7,5.8,.5),{...pt(22,8.4,7,5.8,1.6),azul:true},pt(22,8.4,7,5.8,2.5),pt(22,12.2,7,4.8,.2),{...pt(22,12.2,7,4.8,1.3),azul:true},pt(22,12.2,7,4.8,2.2)]);
+C2('c19','Vidraçaria','A bala atravessa o vidro e continua.',[8,14,24],[...[15.4,19.4,23.4,27.4].map((x,i)=>bl(x,5+i*2.4,.25,3,'vidro')),al(17.4,5),mv(21.4,7.4,0,1,3,0,.55),mv(25.4,9.8,0,1,2.8,1,.55),mv(29.6,12.2,0,1,2.6,2,.55),al(29.8,4.4,.5)]);
+C2('c20','Placas ligeiras','Levantam em 3 segundos. Comece pela mais longe da mão.',[4,8,15],[4.4,7.4,10.4,13.2].flatMap((y,i)=>[ms(16+i*3.6,y,2),vt(16+i*3.6,y+1.4,3)]).concat([ms(29.4,5.6,2),vt(29.4,7,3)]));
+C2('c21','Parque de balões','Balão sobe, balão desce.',[11,18,30],[...Array.from({length:10},(_,i)=>bx(14.4+i*1.7,9,.5,3.6,5+(i%3)*.9,i*.9)).map((o,i)=>({...o,festa:i%4}))]);
+C2('c22','Percurso noturno','Seis estações, sem descanso.',[30,46,70],[],{paga:380,ondas:[[al(15,12),al(20,5),al(25,9),al(30,13.4)],[...rd(22,9,4.4,-5,5)],[pt(21,5,7,6),pt(21,5,7,6,2),pt(22,10,7,5,1),pt(22,10,7,5,3)],[pn(16,15.2,9,.5,3),pn(21,15.2,5,.8,2.4,1),pn(26,15.2,8,.5,2.8,2)],[bx(17,9,0,3.6,5,0),bx(22,9,0,3.6,4.6,1),bx(27,9,0,3.6,4.4,2)],[al(28,5,.36),al(30,8,.36),al(29,11.4,.36)]]});
+C3('c23','Só de tabela','Nenhum alvo aparece de frente.',[12,20,34],[bl(16.4,4.4,.7,4.8,'concreto'),al(19.6,3.8),bl(19.6,13.6,2.6,.4,'aco',-D45),bl(22.2,4.8,.7,5.6,'concreto'),al(25,4.2),bl(25,11.4,2.6,.4,'aco',-D45),bl(27.4,5,.7,6,'concreto'),al(29.8,5),bl(29.8,9.4,2.6,.4,'aco',-D45)],{paga:340});
+C3('c24','Três moinhos','Ache o instante em que as três pás abrem.',[13,22,36],[gr(16,9,6,1.3),gr(20.6,8,6,-1.7),gr(25.2,9.6,6,1.1),al(28.6,4.4),al(30,6.2),al(28.8,12),mv(30.4,13.6,0,.8,3,0,.5)]);
+C3('c25','Torres gêmeas de caixote','Dez engradados e muita paciência.',[20,32,52],[ms(18,4.6,3.6),...[0,1,2,3,4].map(i=>eng(17.6,5.5+i*1.4)),ms(27,6.4,3.6),...[0,1,2,3,4].map(i=>eng(26.6,7.3+i*1.4))]);
+C3('c26','Roleta russa','Três vermelhos entre cinco azuis.',[8,14,24],[...rd(22.5,9,4.6,8,8).map((o,i)=>[0,3,5].includes(i)?{...o,r:.65}:{...o,azul:true,r:.65})]);
+C3('c27','Relojoeiro','Pêndulos do tamanho de uma moeda.',[11,18,30],[pn(17,15.2,4,.7,3,0,{r:.36}),pn(20.4,15.2,8,.5,3.4,1,{r:.36}),pn(23.8,15.2,11,.3,3.8,2,{r:.36}),pn(27,15.2,6,.6,3,3,{r:.36}),pn(29.6,15.2,9.4,.25,3.4,1,{r:.36})]);
+C3('c28','Invasão','Eles avançam. Se um cruzar a linha, acabou.',[16,24,38],[],{vidas:1,linha:true,paga:360,ondas:[[inv(31,5,2),inv(32,9,2),inv(33,13,2)],[inv(31,4,2.3),inv(32,8,2.4),inv(33,11,2.3),inv(34,14,2.4)],[inv(32,5,1.9,.8,9),inv(33,9,2.7),inv(34,13,1.9,.8,9)],[inv(31,4,2.6),inv(32.5,6.6,2.7),inv(34,9.2,2.7),inv(35.5,11.8,2.8),inv(37,14.2,2.8)]]});
+C3('c29','Oficina do relógio','Roda, pêndulo, chapa e azul, tudo junto.',[15,24,40],[...rd(19,6.4,2.8,-5,4).map((o,i)=>i===1?{...o,azul:true}:o),gr(23.6,9,5.4,1.5),...rd(27.4,10.6,3,5,4).map((o,i)=>i===2?{...o,azul:true}:o),pn(16,15.2,3.4,.7,2.4),pn(22,15.2,3,.7,2.2,1)]);
+C3('c30','Prova final','Oito estações. A última é a pior.',[46,70,105],[],{paga:650,ondas:[[al(16,5,.5),al(22,12,.5),al(28,8,.5)],[...rd(22,9,4.6,4.6,6)],[pn(17,15.2,9,.5,2.8),pn(22,15.2,5,.8,2.2,1),pn(27,15.2,8,.5,2.6,2)],[pt(21,5,7,5),pt(21,5,7,5,2),pt(22,9,7,4.4,1),pt(22,13,7,4,3)],[bx(16,9,0,3.6,5.6,0),bx(20,9,0,3.6,5.6,1),bx(24,9,0,3.6,5.6,2),bx(28,9,0,3.6,5.6,3)],[...rd(18,6.4,2.8,-4.6,4),...rd(26.4,11,3,4.6,4)],[al(27,4.4,.32),al(29,7,.32),al(30.6,10,.32),al(28,13.4,.32)],[pn(19,15.2,8,.6,3,0,{r:.4}),pn(23.4,15.2,5,.8,2.6,1,{r:.4}),mv(27,8,0,3,5.6,0,.4),mv(30,8,0,3,5.6,2,.4)]]});
+DA('d07','deagle','Desert Eagle: sete em sete','Sete balas, sete alvos. Não erre.',[9,15,25],[al(15,6,.5),al(17.5,12.4,.5),al(20,4.4,.5),al(22.5,9,.5),al(25,13.4,.5),al(27.5,6.6,.5),al(30,10.6,.5)],{balas:7});
+DA('d08','uzi','UZI: enxame','Vinte e seis alvos pequenos zanzando.',[16,26,42],Array.from({length:26},(_,i)=>mv(14.6+(i%7)*2.4,4.4+(i/7|0)*2.8,.9,1,3+(i%5)*.4,i*.8,.42)),{p:[.5,.35,.2]});
+DA('d09','p90','P90: sem folga','Oito placas que levantam em 3 segundos.',[4,7,13],[4.2,7,9.8,12.6].flatMap((y,i)=>[ms(20+i*1.4,y,7),vt(17.6+i*1.4,y+1.4,3),vt(22.4+i*1.4,y+1.4,3)]),{p:[.55,.4,.25]});
+DA('d10','spas','SPAS-12: pares soltos','Os pares não param. Oito cartuchos.',[9,15,25],[[15.6,7],[19.6,10],[23.6,7.6],[27.4,10.6],[30,7]].flatMap(([x,y],i)=>[mv(x,y,0,2.4,5+i*.4,i,.55),mv(x,y+1.3,0,2.4,5+i*.4,i,.55)]),{balas:8});
+DA('d11','svd','Dragunov: vigia','Sete alvos miúdos no fundo e nove balas.',[12,19,32],[al(27,4.4,.3),mv(29.6,6.6,0,.8,5,0,.32),al(26.4,8.6,.3),mv(30.4,10.6,0,.9,4.6,1,.32),al(28,12.4,.3),mv(26,14,1,0,5,0,.32),al(30.6,3.8,.3)],{balas:9});
+DA('d12','rpg','RPG-7: prateleiras','Quatro prateleiras cheias e seis foguetes.',[16,25,40],[[16,4.6],[20.4,8.4],[24.8,5.6],[28.6,11]].flatMap(([x,y],k)=>[ms(x,y,3.4),...[-1,0,1].map(i=>lt(x+i,y+.7,(k+i+3)%3)),lt(x-.5,y+1.7,k%3),lt(x+.5,y+1.7,(k+1)%3)]),{balas:6,p:[.8,.6,.4]});
 function al(x,y,r=.6,hp=1){return{t:'alvo',x,y,r,hp}}
 function mv(x,y,ax,ay,per,fase=0,r=.65,hp=1){return{t:'alvo',x,y,r,ax,ay,per:per*.75,fase,hp}}
 function az(x,y,ax,ay,per,fase=0){return{t:'alvo',azul:true,x,y,r:.9,ax,ay,per,fase,hp:1}}
@@ -416,14 +443,16 @@ const grana=v=>'$ '+Math.round(v).toLocaleString('pt-BR');
 const temMel=(k,m)=>(S.mel[k]||[]).includes(m), usaMel=(k,m)=>temMel(k,m)&&!(S.fora[k]||[]).includes(m);
 // ---------- Desafios, armas especiais e camuflagens ----------
 const nArm=(k,c)=>(S.arm[k]||{})[c]||0, soma=(c,l=Object.keys(ARMAS))=>l.reduce((a,k)=>a+nArm(k,c),0), nExp=()=>Object.keys(S.exp).length, nOuro=()=>FASES.filter(f=>S.med[f.id]===3).length;
-const ESPECIAIS={
-  glock:{txt:'Dispare 200 tiros com a P30',n:200,v:()=>nArm('p30','ti')},
-  bacamarte:{txt:'Recarregue 100 vezes, com qualquer arma',n:100,v:()=>soma('re')},
-  besta:{txt:'Derrube 60 alvos no fundo do campo',n:60,v:()=>soma('lon')},
-  raio:{txt:'Derrube 30 alvos com tiro de ricochete',n:30,v:()=>soma('ric')},
-  mgl:{txt:'Derrube 40 alvos com granada ou foguete',n:40,v:()=>soma('exp')},
-  dourada:{txt:'Ganhe 10 medalhas Expert na campanha',n:10,v:nExp},
+const escopetas=()=>daCat('escopeta'), duelosF=()=>FASES.filter(f=>f.g==='du'), feitoExp=id=>S.exp[id]?1:0;
+const ESPECIAIS={ // cada arma pede todas as partes
+  glock:[{txt:'Dispare 600 tiros com a P30',n:600,v:()=>nArm('p30','ti')},{txt:'Derrube 200 alvos com a P30',n:200,v:()=>nArm('p30','ab')},{txt:'Expert em P30: pente contado',n:1,v:()=>feitoExp('d01')}],
+  bacamarte:[{txt:'Recarregue 400 vezes, com qualquer arma',n:400,v:()=>soma('re')},{txt:'Derrube 150 alvos com escopetas',n:150,v:()=>soma('ab',escopetas())},{txt:'Expert em 870: dois por cartucho',n:1,v:()=>feitoExp('d03')}],
+  besta:[{txt:'Derrube 300 alvos no fundo do campo',n:300,v:()=>soma('lon')},{txt:'Acerte 20 tiros seguidos com uma arma de precisão',n:20,v:()=>Math.max(0,...daCat('precisao').map(k=>nArm(k,'seg')))},{txt:'Expert em Dragunov: vigia',n:1,v:()=>feitoExp('d11')}],
+  raio:[{txt:'Derrube 120 alvos com tiro de ricochete',n:120,v:()=>soma('ric')},{txt:'Ganhe ouro em 15 puzzles',n:15,v:()=>FASES.filter(f=>tipo(f)==='puzzle'&&S.med[f.id]===3).length},{txt:'Expert em Só de tabela',n:1,v:()=>feitoExp('c23')}],
+  mgl:[{txt:'Derrube 200 alvos com granada ou foguete',n:200,v:()=>soma('exp')},{txt:'Vença o Duelo com o General',n:1,v:()=>S.med.general?1:0},{txt:'Expert em RPG-7: prateleiras',n:1,v:()=>feitoExp('d12')}],
+  dourada:[{txt:'Ganhe 25 medalhas Expert',n:25,v:nExp},{txt:'Vença os sete duelos',n:7,v:()=>duelosF().filter(f=>S.med[f.id]).length},{txt:'Camuflagem Ouro em 2 armas',n:2,v:()=>Object.keys(ARMAS).filter(k=>temCamo(k,'ouro')).length}],
 };
+const ganhou=k=>S.armas.includes(k)||ESPECIAIS[k].every(p=>p.v()>=p.n);
 const explosiva=k=>!!ARMAS[k].foguete;
 const CAMOS={
   mata:{nome:'Mata',c:'ab',n:30,txt:'Derrube 30 alvos'},
@@ -446,7 +475,7 @@ const MAOZ={'':{nome:'Mão clara'},peleM:{nome:'Mão morena'},peleE:{nome:'Mão 
   luvaP:{nome:'Luva preta',txt:'Recarregue 50 vezes',n:50,v:()=>soma('re')},luvaT:{nome:'Luva tática',txt:'Vença 5 duelos',n:5,v:()=>soma('du')},luvaO:{nome:'Luva de ouro',txt:'Ganhe 15 medalhas Expert',n:15,v:nExp}};
 const CENAS={'':{nome:'Estande'},noite:{nome:'Noite',txt:'Aperte 100 botões do menu',n:100,v:()=>S.toq},deserto:{nome:'Deserto',txt:'Faça 8 missões da campanha',n:8,v:()=>FASES.filter(f=>f.camp&&S.med[f.id]).length},neon:{nome:'Neon',txt:'Ganhe 25 medalhas de ouro',n:25,v:nOuro}};
 const livre=(T,k)=>!T[k].n||T[k].v()>=T[k].n;
-const soltos=()=>[...Object.keys(ESPECIAIS).filter(k=>livre(ESPECIAIS,k)).map(k=>'a:'+k),...Object.keys(ARMAS).flatMap(k=>S.arm[k]?Object.keys(CAMOS).filter(c=>temCamo(k,c)).map(c=>`c:${k}:${c}`):[]),...Object.keys(MAOZ).filter(k=>k&&livre(MAOZ,k)).map(k=>'m:'+k),...Object.keys(CENAS).filter(k=>k&&livre(CENAS,k)).map(k=>'f:'+k)];
+const soltos=()=>[...Object.keys(ESPECIAIS).filter(ganhou).map(k=>'a:'+k),...Object.keys(ARMAS).flatMap(k=>S.arm[k]?Object.keys(CAMOS).filter(c=>temCamo(k,c)).map(c=>`c:${k}:${c}`):[]),...Object.keys(MAOZ).filter(k=>k&&livre(MAOZ,k)).map(k=>'m:'+k),...Object.keys(CENAS).filter(k=>k&&livre(CENAS,k)).map(k=>'f:'+k)];
 const nomeSolto=s=>{const[t,k,c]=s.split(':');return t==='a'?`Arma especial: ${ARMAS[k].nome}`:t==='c'?`Camuflagem ${CAMOS[c].nome} para ${ARMAS[k].nome}`:t==='m'?MAOZ[k].nome:`Cenário ${CENAS[k].nome}`};
 let novidade='';
 function anota(j){ // passa o que aconteceu no contrato para a ficha da arma, mesmo se você sair no meio
@@ -457,6 +486,7 @@ function anota(j){ // passa o que aconteceu no contrato para a ficha da arma, me
 }
 function ganha(antes,j){const l=soltos().filter(x=>!antes.has(x));for(const x of l){const[t,k]=x.split(':');if(t==='a'&&!S.armas.includes(k))S.armas.push(k)}if(l.length){novidade='Liberado! '+l.map(nomeSolto).join(', ');if(j)j.novos=l.map(nomeSolto)}}
 const falta=(T,k)=>`<div class="barra"><i style="width:${Math.min(1,T[k].v()/T[k].n)*100}%"></i></div><span class="val">${Math.min(T[k].n,T[k].v())} de ${T[k].n}</span>`;
+const faltaEsp=k=>ESPECIAIS[k].map(p=>{const v=Math.min(p.n,p.v());return `<small><b style="font-size:14px">${p.txt}</b></small><div class="barra"><i style="width:${v/p.n*100}%"></i></div><small>${v===p.n?'Feito':`${v} de ${p.n}`}</small>`}).join('');
 const NOTA=['Bronze','Prata','Ouro','Expert'];
 const notas=j=>{const F=j.F,a=j.bons/Math.max(1,j.disparos),q=(v,l,m)=>l.findIndex(x=>m?v<=x:v>=x-1e-9),n=i=>i<0?0:3-i;return{a,t:j.t,na:n(q(a,F.p)),nt:n(q(j.t,F.t,true))}};
 const nota=(F,i)=>`${F.t[i]} s e ${Math.round(F.p[i]*100)}%`;
@@ -686,7 +716,7 @@ function passo(j){
       else{const[px,py,L,am,per]=o.pend,f=am*Math.sin(j.rel/per*6.283+o.fase);o.b.setTransform({x:px+L*Math.sin(f),y:py-L*Math.cos(f)},f)}}
     if(o.roda){const[cx,cy,R,per]=o.roda,f=j.rel/per*6.283+o.fase;o.b.setTransform({x:cx+Math.cos(f)*R,y:cy+Math.sin(f)*R},0)}
     if(o.t==='lata'){const p=o.b.getPosition();if(p.y<CHAO+o.h*.5+.3||p.x>LARG+4){cacos(j,p.x,p.y,o.cor===3?'#a8642f':'#d5dade',7);som(o.cor===3?'madeira':'aco');derruba(j,o,o.por,!!(o.por&&o.por.gran));continue}}
-    if(o.anda){o.x-=o.anda*DT;o.b.setTransform({x:o.x,y:lim(o.py+Math.sin(j.rel*1.3+o.fase)*.9,3,15)},0);if(o.x<LINHA&&!j.fim){tira(j,o);j.vida--;j.dor=.35;som('dor');if(j.vida<=0)acaba(j,false,'')}}
+    if(o.anda){o.x-=o.anda*DT;o.b.setTransform({x:o.x,y:lim(o.py+Math.sin(j.rel*1.3+o.fase)*.9,3,15)},0);if(o.x<LINHA&&!j.fim){tira(j,o);j.vida--;j.dor=.35;som('dor');if(j.vida<=0)acaba(j,false,'Um alvo cruzou a linha.')}}
     if(o.abre){const y=o.b.getPosition().y;o.b.setLinearVelocity({x:0,y:y<o.y+3?4:0})}
     if(o.t==='rival'&&!j.fim)pensa(j,o);
     if(o.t==='vento'&&o.on)for(const p of j.obs)if(p.b.isDynamic()){const q=p.b.getPosition();if(Math.abs(q.x-o.x)<o.w/2&&Math.abs(q.y-o.y)<o.h/2){const v=p.b.getLinearVelocity(),m=p.b.getMass();p.b.applyForceToCenter(o.vy?{x:-v.x*m,y:m*(10+3*(o.vy-v.y))}:{x:m*3*(o.vx-v.x),y:0},true)}}
@@ -811,7 +841,7 @@ function rosto(c,o){ // alvo redondo, vermelho, azul ou blindado
   if(o.max>1&&o.vida<o.max){c.lineWidth=.17;c.strokeStyle='#ffc928';c.beginPath();c.arc(0,0,r+.18,Math.PI/2,Math.PI/2+6.283*Math.max(0,o.vida/o.max));c.stroke()}
 }
 let PRE={rel:0};
-function pato(c,o,v){c.save();c.scale((v<0?-1:1)*1.15,1.15);c.beginPath();c.moveTo(-.62,.12);c.quadraticCurveTo(-.5,-.42,0,-.42);c.quadraticCurveTo(.5,-.42,.5,-.02);c.quadraticCurveTo(.5,.1,.36,.14);c.quadraticCurveTo(.52,.5,.24,.56);c.quadraticCurveTo(-.06,.56,.02,.2);c.quadraticCurveTo(-.25,.08,-.62,.12);c.fillStyle='#ffc928';c.fill();c.lineWidth=.07;c.strokeStyle=INK;c.stroke();forma(c,[[.42,.4],[.72,.3],[.44,.24]],'#ee6a1f',.05);c.beginPath();c.arc(.28,.4,.05,0,7);c.fillStyle=INK;c.fill();c.beginPath();c.arc(-.02,-.1,.2,0,7);c.fillStyle='#fff8ea';c.fill();c.lineWidth=.05;c.stroke();c.beginPath();c.arc(-.02,-.1,.1,0,7);c.fillStyle='#d92f25';c.fill();c.restore()}
+function pato(c,o,v){c.save();c.scale((v<0?-1:1)*1.15,1.15);c.beginPath();c.moveTo(-.62,.12);c.quadraticCurveTo(-.5,-.42,0,-.42);c.quadraticCurveTo(.5,-.42,.5,-.02);c.quadraticCurveTo(.5,.1,.36,.14);c.quadraticCurveTo(.52,.5,.24,.56);c.quadraticCurveTo(-.06,.56,.02,.2);c.quadraticCurveTo(-.25,.08,-.62,.12);c.fillStyle=o.azul?'#4b9be0':'#ffc928';c.fill();c.lineWidth=.07;c.strokeStyle=INK;c.stroke();forma(c,[[.42,.4],[.72,.3],[.44,.24]],'#ee6a1f',.05);c.beginPath();c.arc(.28,.4,.05,0,7);c.fillStyle=INK;c.fill();c.beginPath();c.arc(-.02,-.1,.2,0,7);c.fillStyle='#fff8ea';c.fill();c.lineWidth=.05;c.stroke();c.beginPath();c.arc(-.02,-.1,.1,0,7);c.fillStyle=o.azul?'#1c4fd0':'#d92f25';c.fill();c.restore()}
 function desFerros(c,j){ // trilhos, raios da roda e cordas dos pêndulos, atrás dos alvos
   const l=(x,y,a,b,w,z)=>{c.lineCap='round';for(const[e,k]of[[w+.1,INK],[w,z]]){c.lineWidth=e;c.strokeStyle=k;c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.stroke()}},R={},T={};
   for(const o of j.obs){const p=o.b.getPosition();if(o.roda){R[o.roda[0]+','+o.roda[1]]=o.roda;l(o.roda[0],o.roda[1],p.x,p.y,.1,'#9aa2aa')}else if(o.pend&&!o.solto)l(o.pend[0],o.pend[1],p.x,p.y,.09,'#c9a06a');else if(o.pato)T[o.y]=[o.x,o.ax+1.2]}
@@ -1210,7 +1240,7 @@ function desArma(c,j){
 }
 function desZona(c,j){
   const x=-14,w=ZONA.x1+1-x,h=ALT-CHAO+3;c.save();c.translate(x+w/2,CHAO+h/2);zonaTiro(c,0,0,w,h);c.restore();if(j.dor>0){c.fillStyle='#d92f2550';c.fillRect(x,CHAO,w,h)}
-  if(j.F.defesa){c.fillStyle='#d92f25';for(let y=CHAO;y<ALT;y+=1.2)c.fillRect(LINHA-.08,y,.16,.7)}
+  if(j.F.defesa||j.F.linha){c.fillStyle='#d92f25';for(let y=CHAO;y<ALT;y+=1.2)c.fillRect(LINHA-.08,y,.16,.7)}
 }
 function desMira(c,j){ // só com laser ou Olho de águia
   if(!(j.A.laser||j.A.aguia)||j.rec>0)return;
@@ -1296,8 +1326,8 @@ const PAINEL={
   loja(){
     const k=S.eq;
     if(!catL)catL=ARMAS[k].cat;
-    return `${chips(CATS,'catl',catL)}<div class="grade" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${daCat(catL).map(w=>{const A=ARMAS[w],t=S.armas.includes(w);if(A.esp)return `<button class="ficha" id="c-${w}" disabled><canvas data-w="${w}"></canvas><b>${A.nome}</b><small>${A.txt}</small><small><b style="font-size:14px">${ESPECIAIS[w].txt}</b></small>${t?'<span class="val">Já é sua</span>':falta(ESPECIAIS,w)}</button>`;return `<button class="ficha" id="c-${w}" data-compra="${w}" ${t||S.din<A.preco?'disabled':''}><canvas data-w="${w}"></canvas><b>${A.nome}</b><small>${A.txt}</small><span class="val">${t?'Já é sua':S.din<A.preco?`${grana(A.preco)}, faltam ${grana(A.preco-S.din)}`:`Comprar por ${grana(A.preco)}`}</span></button>`}).join('')}</div>
-      ${catL==='especial'?'<p style="margin-top:8px">Arma especial não se compra. Ela entra no arsenal quando você completa o desafio.</p>':''}<h2 style="margin-top:16px">Acessórios para ${ARMAS[k].nome}</h2>${melDe(k).length?'':'<p>Esta arma não leva acessórios.</p>'}<div class="grade">${melDe(k).map(m=>{const M=MELHORIAS[m],t=temMel(k,m),p=precoMel(k,m);return `<button class="ficha" id="u-${m}" data-mel="${m}" ${t||S.din<p?'disabled':''}><canvas data-w="${k}" data-m="${m}"></canvas><b>${M.nome}</b><small>${M.txt}</small><span class="val">${t?'Já é seu':S.din<p?`${grana(p)}, faltam ${grana(p-S.din)}`:`Comprar por ${grana(p)}`}</span></button>`}).join('')}</div><p style="margin-top:8px;font-size:14px;color:var(--fraco)">Para equipar outra arma, escolha-a no arsenal.</p>`},
+    return `${chips(CATS,'catl',catL)}<div class="grade" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${daCat(catL).map(w=>{const A=ARMAS[w],t=S.armas.includes(w);if(A.esp)return `<button class="ficha" id="c-${w}" disabled><canvas data-w="${w}"></canvas><b>${A.nome}</b><small>${A.txt}</small>${t?'<span class="val">Já é sua</span>':faltaEsp(w)}</button>`;return `<button class="ficha" id="c-${w}" data-compra="${w}" ${t||S.din<A.preco?'disabled':''}><canvas data-w="${w}"></canvas><b>${A.nome}</b><small>${A.txt}</small><span class="val">${t?'Já é sua':S.din<A.preco?`${grana(A.preco)}, faltam ${grana(A.preco-S.din)}`:`Comprar por ${grana(A.preco)}`}</span></button>`}).join('')}</div>
+      ${catL==='especial'?'<p style="margin-top:8px">Arma especial não se compra. Ela entra no arsenal quando você completa todas as partes.</p>':''}<h2 style="margin-top:16px">Acessórios para ${ARMAS[k].nome}</h2>${melDe(k).length?'':'<p>Esta arma não leva acessórios.</p>'}<div class="grade">${melDe(k).map(m=>{const M=MELHORIAS[m],t=temMel(k,m),p=precoMel(k,m);return `<button class="ficha" id="u-${m}" data-mel="${m}" ${t||S.din<p?'disabled':''}><canvas data-w="${k}" data-m="${m}"></canvas><b>${M.nome}</b><small>${M.txt}</small><span class="val">${t?'Já é seu':S.din<p?`${grana(p)}, faltam ${grana(p-S.din)}`:`Comprar por ${grana(p)}`}</span></button>`}).join('')}</div><p style="margin-top:8px;font-size:14px;color:var(--fraco)">Para equipar outra arma, escolha-a no arsenal.</p>`},
   contratos(){
     const F=fase(S.sel),m=S.med[F.id]||0;
     if(!catC)catC=tipo(F);

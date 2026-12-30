@@ -690,11 +690,11 @@ function quadro(agora) {
   }
   if (performance.now() > falaFim) $('fala').classList.remove('on');
   if (estado !== 'pausa') { modelo.mostra(jipe, dt); pouso?.anda(dt, part); modelo.lanternas(jipe.freando > 0.05 || jipe.freioMao, !claro()); part.anda(dt, terreno); moveCamera(dt); mundo.anda(dt, modelo.grupo.position, cam); modelo.ambiente(mundo.refl, mundo.cena.environmentIntensity); if (mundo.virando) { render.toneMappingExposure = mundo.exp; part.limpa(null, mundo.cena.fog.near, mundo.cena.fog.far, mundo.cena.fog.color); } }
-  som.tique(jipe, corrida?.clima || def.clima, estado === 'jogo' || estado === 'fim');
+  som.tique(jipe, corrida?.clima || def.clima, estado === 'jogo' || estado === 'fim'); som.vizinho(duelo?.cena, cam, dt, estado === 'jogo');
   render.render(mundo.cena, cam);
 }
 // para testes no navegador
-globalThis.__jogo = { set forca(v) { forca = v; }, get cenas() { return cenas; }, get def() { return def; }, evento, buzina, resgate, get jipe() { return jipe; }, get terreno() { return terreno; }, get modelo() { return modelo; }, get mundo() { return mundo; }, get estudio() { return estudio; }, get estado() { return estado; }, get corrida() { return corrida; }, oficina, get prova() { return prova; }, get viagem() { return viagem; }, get pouso() { return pouso; }, get duelo() { return duelo; }, get defesa() { return defesa; }, termina, cam, render, part, ctrl, tecla, passo(n, c) { for (let k = 0; k < n; k++) { jipe.anda(1 / 60, c || ctrl); } }, cola, efeitos, moveCamera };
+globalThis.__jogo = { som, set forca(v) { forca = v; }, get cenas() { return cenas; }, get def() { return def; }, evento, buzina, resgate, get jipe() { return jipe; }, get terreno() { return terreno; }, get modelo() { return modelo; }, get mundo() { return mundo; }, get estudio() { return estudio; }, get estado() { return estado; }, get corrida() { return corrida; }, oficina, get prova() { return prova; }, get viagem() { return viagem; }, get pouso() { return pouso; }, get duelo() { return duelo; }, get defesa() { return defesa; }, termina, cam, render, part, ctrl, tecla, passo(n, c) { for (let k = 0; k < n; k++) { jipe.anda(1 / 60, c || ctrl); } }, cola, efeitos, moveCamera };
 
 tamanho();
 const fonte = document.fonts?.load ? Promise.race([document.fonts.load("20px 'Saira Stencil One'"), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve();

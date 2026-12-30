@@ -130,6 +130,19 @@ export class Passo {
   frente(z, T) { return (this.hist[Math.floor(z)] ?? this.r.hora(z) + this.atraso - this.sobra) - T; }
 }
 
+// O pé e o câmbio da pessoa, para o ronco do carro dela: giro preso à roda, marcha que sobe e desce, e quanto gás a subida, o barro e a arrancada pedem. j = Jipe
+export class Pe {
+  constructor(j) { this.j = j; this.giro = j.e.curva.lenta; this.g = 1; this.acel = 0; this.turbo = 0; this.v = 0; this.troca = 0; this.espera = 0; this.t = 0; }
+  anda(dt, v, sobe, barro) { // v em m/s, sobe = seno da subida, barro de 0 a 1
+    if (!(dt > 0)) return; const { j } = this, e = j.e, cv = e.curva, n = e.marchas.length, ant = this.v; this.t += dt; this.v += (v - this.v) * Math.min(1, dt * 3.5); this.troca = Math.max(0, this.troca - dt); this.espera = Math.max(0, this.espera - dt);
+    const patina = barro * (0.3 + 0.22 * Math.sin(this.t * 1.7) + 0.13 * Math.sin(this.t * 4.3)), roda = this.v * (1 + patina) / e.raio * 9.5493, preso = roda * j.reducao(this.g - 1);
+    const pede = lim((this.v - ant) / dt, -3, 3) + 9.81 * sobe + 0.35 + barro * 2.4, tem = cv.T(Math.max(this.giro, cv.lenta)) * 9.81 * j.reducao(this.g - 1) * 0.78 / e.raio / e.massa, quer = this.troca || v < 0.15 ? 0 : lim(pede / Math.max(0.1, tem) + 0.06, 0, 1);
+    this.acel += lim(quer - this.acel, -4 * dt, 2.4 * dt); const alvo = this.troca ? cv.lenta + (this.giro - cv.lenta) * 0.8 : Math.max(preso, cv.lenta * (1 + 0.45 * this.acel)); this.giro += (lim(alvo, cv.lenta * 0.92, cv.corte) - this.giro) * Math.min(1, dt * (this.troca ? 5 : 10));
+    if (!this.troca && !this.espera) { const sobeEm = cv.rkg + (cv.rcv - cv.rkg) * (0.15 + 0.7 * this.acel), k = this.g < n && preso > sobeEm && barro < 0.5 ? 1 : this.g > 1 && preso < Math.max(cv.lenta * 1.25, cv.rkg * (0.42 + 0.2 * this.acel)) ? -1 : 0; if (k && (k < 0 || preso * j.reducao(this.g) / j.reducao(this.g - 1) > cv.lenta * 1.4)) { this.g += k; this.troca = e.cam ? 0.5 : 0.3; this.espera = 1.3; } }
+    this.turbo += ((cv.bar ? cv.pressao(this.giro) * (0.2 + 0.8 * this.acel) : 0) - this.turbo) * Math.min(1, dt * 3);
+  }
+}
+
 // ---- retrato: um desenho simples de cada um, em SVG
 export function retrato(r) {
   const c = r.cara, l = c.grosso ? 21 : 18, e = [];

@@ -921,14 +921,17 @@ function painel() {
 function tamanho() { const w = innerWidth, h = innerHeight; render.setPixelRatio(nit.agora.escala); render.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 72 : 58 - 8 * lim((w / h - 1.8) / 0.4, 0, 1); cam.updateProjectionMatrix(); }
 addEventListener('resize', tamanho);
 
-// ---- tela cheia: só onde o navegador deixa; instalado na tela inicial já abre cheio -------------
-const podeCheia = document.fullscreenEnabled && !matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
+// ---- tela cheia: só onde o navegador deixa; instalado na tela inicial já devia abrir cheio -------
+const instalado = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches, podeCheia = document.fullscreenEnabled && !instalado;
+// alguns Androids guardam o lugar da barra de cima mesmo com o jogo instalado: se sobra faixa na tela, o primeiro toque pede a tela cheia de verdade
+const sobraFaixa = () => instalado && Math.min(screen.width, screen.height) - Math.min(innerWidth, innerHeight) > 8;
 async function cheia(on) {
-  if (!podeCheia || on === !!document.fullscreenElement) return;
+  if (!document.fullscreenEnabled || !podeCheia && on && !sobraFaixa() || on === !!document.fullscreenElement) return;
   try { if (on) { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); await screen.orientation?.lock?.('landscape'); } else await document.exitFullscreen(); } catch {}
 }
 for (const b of document.querySelectorAll('[data-cheia]')) { b.hidden = !podeCheia; b.addEventListener('click', e => { e.stopPropagation(); semCheia = !!document.fullscreenElement; cheia(!semCheia); b.blur(); }); }
 document.addEventListener('fullscreenchange', () => { const on = !!document.fullscreenElement; document.querySelector('#extras [data-cheia]').textContent = on ? 'Sair da tela cheia' : 'Tela cheia'; tamanho(); });
+if (instalado) addEventListener('click', () => { if (ehToque) cheia(true); }, true);
 
 // ---- levar o progresso para outro endereço ou aparelho ------------------------------------------
 {

@@ -5,17 +5,18 @@ import { jipao, cabine, meio, mole, molda, fachada, fundo, aro } from './picapes
 import { lado, antena } from './pesadas.js';
 import { quad, travessa } from './lendas.js';
 
-const PI = Math.PI, cir = (u, y, r, n = 32) => [...Array(n)].map((_, i) => [u + Math.cos(i / n * 2 * PI) * r, y + Math.sin(i / n * 2 * PI) * r]);
-const parafuso = (k, C, u, y, d) => C.em3(u, y, d, () => k.domo('cromo', 0, 0, 0, 0.012, 0.007, 1));
+const PI = Math.PI;
+export const cir = (u, y, r, n = 32) => [...Array(n)].map((_, i) => [u + Math.cos(i / n * 2 * PI) * r, y + Math.sin(i / n * 2 * PI) * r]);
+export const parafuso = (k, C, u, y, d) => C.em3(u, y, d, () => k.domo('cromo', 0, 0, 0, 0.012, 0.007, 1));
 // chapa fina que acompanha a lateral inclinada da cabine: L e os furos em [z, y]
-function manta(k, { hx, ombro, tomba, cint }, m, L, furos = [], d = 0.004) {
+export function manta(k, { hx, ombro, tomba, cint }, m, L, furos = [], d = 0.004) {
   const cam = (P, h) => { P.forEach((q, i) => i ? h.lineTo(...q) : h.moveTo(...q)); h.closePath(); return h; }, S = cam(L, new THREE.Shape()); for (const f of furos) S.holes.push(cam(f, new THREE.Path()));
   const g = new THREE.ShapeGeometry(S), P = g.attributes.position, I = g.index.array; for (let i = 0; i < P.count; i++) { const z = P.getX(i), y = P.getY(i); P.setXYZ(i, hx - ombro - tomba * (y - cint) + d, y, z); } for (let i = 0; i < I.length; i += 3) [I[i + 1], I[i + 2]] = [I[i + 2], I[i + 1]]; g.computeVertexNormals(); k.bota(m, g);
 }
 // parede de dentro da caixa de roda de trás
-const funda = (k, e, R) => k.par(() => { const g = new THREE.CircleGeometry(R, 24, 0, PI); g.rotateY(PI / 2); g.translate(0.7, e.r0, -e.entre / 2); k.bota('preto', g); });
+export const funda = (k, e, R) => k.par(() => { const g = new THREE.CircleGeometry(R, 24, 0, PI); g.rotateY(PI / 2); g.translate(0.7, e.r0, -e.entre / 2); k.bota('preto', g); });
 // friso cromado que corre pela lateral: L em [z, y], x é onde ele encosta
-const filete = (k, x, L, r = 0.007, m = 'cromo') => k.fio(m, L.map(([z, y]) => [x, y, z]), r, 6);
+export const filete = (k, x, L, r = 0.007, m = 'cromo') => k.fio(m, L.map(([z, y]) => [x, y, z]), r, 6);
 
 // ---------------------------------------------------------------- Chevrolet Blazer K5 1977: grade quadriculada, teto branco que sai no parafuso e dois frisos que dão a volta
 function blazer(k, e) {

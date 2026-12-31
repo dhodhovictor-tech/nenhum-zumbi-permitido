@@ -15,6 +15,7 @@ const F = {
   gm41: { b: tinta('#2f62a3'), v: 'lata', tc: tinta('#2f62a3'), ad: 1, es: 1, al: 'carb' }, gm151: { b: tinta('#2f62a3'), v: 'lata', tc: tinta('#2f62a3'), ad: 1, es: 1, al: 'carb' }, gm250s: { b: tinta('#c2381c'), v: 'alu', tc: tinta('#c2381c'), ad: 1, es: 1, al: 'carb', duplo: 1, t: '250-S' },
   v302w: { V: 45, b: tinta('#2a63a8'), v: 'lata', tc: tinta('#2a63a8'), al: 'carb' }, fe360: { V: 45, b: tinta('#24569a'), v: 'lata', tc: tinta('#24569a'), al: 'carb', t: 'FORD  360' },
   gm350: { V: 45, b: tinta('#d2521f'), v: 'lata', tc: tinta('#d2521f'), al: 'carb', tras: 1 }, amc360: { V: 45, b: tinta('#2c6aa0'), v: 'lata', tc: tinta('#2c6aa0'), al: 'carb', t: 'AMC  360' },
+  ih345: { V: 45, b: tinta('#33658c'), v: 'lata', tc: tinta('#33658c'), al: 'carb', t: 'IH  V-345' }, la360: { V: 45, b: tinta('#1f5fa8'), v: 'lata', tc: tinta('#1f5fa8'), al: 'carb', tras: 1 },
   god73: { V: 45, b: PRE, v: 'alu', tc: PLA, al: 'efi', arco: 1, t: '7.3L' },
   v8302: { V: 45, b: tinta('#1f4f9c'), v: 'lata', tc: tinta('#1f4f9c'), al: 'carb', t: 'POWERED BY FORD' }, v643: { V: 45, b: CZE, v: 'lata', tc: PRE, al: 'efi', t: 'VORTEC 4300' },
   amc40: { b: PRE, v: 'alu', tc: ALU, ad: 1, es: 1, al: 'efi', t: '4.0 LITRE' }, ford49: { b: CZE, v: 'lata', tc: CZE, ad: 1, es: 1, al: 'efi', t: 'EFI 4.9L' },

@@ -75,4 +75,4 @@ export const feito = (d, chave) => { d.quadro = (d.quadro || []).filter(i => 'q'
 // quem pode fazer: o próprio escolhido, ou outro da garagem
 export const quemFaz = (d, s, meus) => s.g ? s.q === 'resgate' ? gigantes(meus) : meus.filter(id => levaEspecial(id, s)) : s.q === 'resgate' ? meus : meus.filter(id => classeDe(id) === s.classe && (!s.so || s.so.includes(id)));
 // o que vai para o sorteio da trilha: tamanho e força de quem atolou
-export const chamadoDe = s => { const e = MEDIDA[s.v]; return { v: s.v, comp: e.comp, larg: e.larg, forca: s.forca, valor: s.valor, nome: s.nome, com: s.com, g: s.g }; };
+export const chamadoDe = s => { const e = MEDIDA[s.v]; return { v: s.v, comp: e.comp, larg: e.larg, forca: s.forca, valor: s.valor, nome: s.nome, com: s.com, g: s.g, favor: s.favor }; };

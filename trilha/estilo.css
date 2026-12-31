@@ -188,6 +188,8 @@ body:not(.toque) #painel{flex-wrap:wrap;width:384px;row-gap:6px}body:not(.toque)
 @media(max-height:480px){#portas #abreExp,#portas #abreClube{grid-column:span 2!important}}
 #clSai{flex:none}#clLista button:not(.forte):not(.on):not(:disabled){background:#3a6b48}
 @media(max-height:480px){#menu #portas #abreLoja,#menu #portas #abreOf,#menu #portas #abreServ,#menu #portas #abreEnc{grid-column:span 3!important}#menu #portas #abreClube,#menu #portas #abreExp{grid-column:span 2!important}}
+.prosa{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start}.prosa .cara{width:104px;height:104px;border-radius:8px;display:block}#prVoz p{font-size:18px;font-style:italic;line-height:1.35;margin:0 0 8px}#prDiz{margin:10px 0 0;line-height:1.35}
+@media(max-width:700px){.prosa .cara{width:72px;height:72px}}
 /* desafio da semana */
 #semana label{display:block;font-size:15px;color:var(--fosco);margin:8px 0}#semana input{display:block;width:100%;margin-top:4px;padding:10px 12px;border:0;border-radius:6px;background:#0f261a;color:var(--claro);font:inherit;font-size:17px;user-select:text;-webkit-user-select:text}#seCod{display:block;font:600 15px/1.4 ui-monospace,monospace;overflow-wrap:anywhere;margin-bottom:10px;user-select:text;-webkit-user-select:text;min-height:21px}#seAviso{min-height:22px;font-weight:600}#seAviso:empty{min-height:0}
 #seTab table{width:100%;border-collapse:collapse;font-size:17px;margin:6px 0}#seTab th{text-align:left;font-weight:500;padding:6px 8px;overflow-wrap:anywhere}#seTab td{text-align:right;padding:6px 8px;font-variant-numeric:tabular-nums;white-space:nowrap}#seTab tr.eu{background:#f3ecd8;color:#183322}#seTab tr.eu th{font-weight:700}#semana button:not(.forte):not(:disabled){background:#3a6b48}

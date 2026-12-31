@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { TRILHAS } from './trilhas.js';
 import { JIPES } from './jipes.js';
-import { monta } from './pecas.js';
+import { monta, montagemOriginal } from './pecas.js';
 import { Oficina } from './oficina.js';
 import { Loja } from './loja.js';
 import { Mapa, pronto } from './mapa.js';
@@ -29,6 +29,7 @@ import * as EX from './expedicao.js';
 import * as TU from './turma.js';
 import * as CL from './clube.js';
 import { Comboio } from './comboio.js';
+import * as SE from './semana.js';
 import { Duelo, VANT } from './duelo.js';
 import * as DC from './defesa.js';
 import { Salvamento } from './salvamento.js';
@@ -64,7 +65,7 @@ function saiOficina() { estudio.sai(); document.body.classList.remove('amplo'); 
 // loja e oficina dividem o mesmo galpão: muda só o painel da esquerda
 function vai(q, onde) {
   som.cala();
-  const B = document.body, dentro = naOficina(); $('mapa').hidden = q !== 'mapa'; $('servicos').hidden = q !== 'servicos'; $('encontros').hidden = q !== 'encontros'; $('expedicao').hidden = q !== 'expedicao'; $('clube').hidden = q !== 'clube'; if (q === 'clube') desenhaClube(); if (q === 'servicos') desenhaServicos(); if (q === 'encontros') desenhaEncontros(); B.classList.toggle('mp', q === 'mapa'); $('oficina').hidden = q !== 'oficina'; $('loja').hidden = q !== 'loja'; B.classList.toggle('of', q === 'oficina' || q === 'loja');
+  const B = document.body, dentro = naOficina(); $('mapa').hidden = q !== 'mapa'; $('servicos').hidden = q !== 'servicos'; $('encontros').hidden = q !== 'encontros'; $('expedicao').hidden = q !== 'expedicao'; $('clube').hidden = q !== 'clube'; $('semana').hidden = q !== 'semana'; if (q === 'clube') desenhaClube(); if (q === 'semana') desenhaSemana(); if (q === 'servicos') desenhaServicos(); if (q === 'encontros') desenhaEncontros(); B.classList.toggle('mp', q === 'mapa'); $('oficina').hidden = q !== 'oficina'; $('loja').hidden = q !== 'loja'; B.classList.toggle('of', q === 'oficina' || q === 'loja');
   if (q === 'oficina' || q === 'loja') { estudio?.esquece(); abreJipe(); posiciona(); entraOficina(); if (q === 'oficina') { oficina.abre(base); $('ofSai').focus(); } else { loja.abre(base, onde); document.querySelector('#loja [data-vai=menu]').focus(); } oficina.faixa(esp); tamanho(); return; }
   if (dentro) { abreJipe(); saiOficina(); } if (q === 'expedicao') desenhaExp(); desenhaMenu(); if (q === 'mapa') $('mpSai').focus();
 }
@@ -92,10 +93,10 @@ function montaMundo() {
   pranchas.length = 0; mundo.cena.add(part.malha); part.limpa(mundo.clima.neblina, mundo.clima.perto, mundo.clima.longe); if (modelo) mundo.cena.add(modelo.grupo, modelo.cabo, modelo.cinta);
   montaRota();
 }
-function abreJipe(comFrete) { const x = viagem || pousando && expd(); if (x) { base = JIPES.find(j => j.id === x.id); return mostraJipe(base, x.m, null, x); } base = JIPES.find(j => j.id === escolha.jipe); mostraJipe(base, oficina.montagem(base), emDefesa() ? comFrete ? DC.remedios(def, base.id) : null : comFrete && !prova && !emDuelo() ? servicoDoDia(def, 'frete') : null); }
+function abreJipe(comFrete) { const x = viagem || pousando && expd(); if (naSemana()) { base = prova.D.j; return mostraJipe(base, prova.D.m, null, null, 1); } if (x) { base = JIPES.find(j => j.id === x.id); return mostraJipe(base, x.m, null, x); } base = JIPES.find(j => j.id === escolha.jipe); mostraJipe(base, oficina.montagem(base), emDefesa() ? comFrete ? DC.remedios(def, base.id) : null : comFrete && !prova && !emDuelo() ? servicoDoDia(def, 'frete') : null); }
 // monta na cena um jipe qualquer, com qualquer montagem (a loja usa para provar peça)
-function mostraJipe(j, m, frete, x) {
-  esp = x ? EX.carregado(monta(j, m), x) : carrega(monta(j, m), frete); Object.assign(esp, oficina.estado(j)); oficina.cansado(j, esp);
+function mostraJipe(j, m, frete, x, zero) { // zero: carro emprestado do desafio, sem o gasto do seu
+  esp = x ? EX.carregado(monta(j, m), x) : carrega(monta(j, m), frete); if (!zero) { Object.assign(esp, oficina.estado(j)); oficina.cansado(j, esp); }
   if (modelo) { modelo.descarta(); mundo.cena.remove(modelo.grupo, modelo.cabo, modelo.cinta); }
   jipe = new Jipe(esp, terreno); modelo = new ModeloJipe(esp, esp.m.cor, jipe.cg);
   jipe.manual = guarda.le('manual', false); acendeModelo();
@@ -160,7 +161,7 @@ function desenhaMenu() {
   S('abreMapa', `${new Set(TRILHAS.map(t => t.uf)).size} estados, ${d.livre ? TRILHAS.length + ' trilhas' : `${TRILHAS.filter(acesso).length} de ${TRILHAS.length} trilhas abertas`}`, meu);
   { const n = d.livre ? 0 : (d.quadro || []).filter(i => quemFaz(d, servicoDe(d, TRILHAS.find(t => t.id === i.t), escolha.jipe), queAndam()).length).length; S('abreServ', d.livre ? 'Treino da Defesa Civil' : d.defesa ? 'A Defesa Civil está chamando' : n ? `${n} para os seus veículos` : 'Nada para os seus veículos agora'); $('abreServ').classList.toggle('chama', !d.livre && !!d.defesa); $('abreServ').disabled = !meu; }
   const morto = meu && !oficina.anda(base);
-  { const E = d.livre ? 4 : PROVAS.filter(p => data(p, d.n).aberta).length; S('abreEnc', d.livre ? 'Provas e duelos, sem dinheiro' : d.rival ? `${TU.quem(d.rival.id).nome} te desafiou` : `${E} provas abertas agora`); $('abreEnc').classList.toggle('chama', !d.livre && !!d.rival); $('abreEnc').disabled = !meu || morto; }
+  { const E = d.livre ? 4 : PROVAS.filter(p => data(p, d.n).aberta).length; S('abreEnc', d.livre ? 'Provas e duelos, sem dinheiro' : d.rival ? `${TU.quem(d.rival.id).nome} te desafiou` : `Desafio da semana e ${E} provas`); $('abreEnc').classList.toggle('chama', !d.livre && !!d.rival); $('abreEnc').disabled = !meu || morto; }
   if (morto) $('jipeDesc').textContent = oficina.naOficina(base) || oficina.emRevisao(base) ? `Na oficina: ${etapaDe(base)}` : oficina.emObra(base) ? 'Ainda em obra. Só anda depois de terminar todas as etapas na oficina.' : 'Achado de rancho: ainda sem motor. Restaure na oficina para andar.'; else if (meu && oficina.placaPreta(base)) $('jipeDesc').textContent += '. Placa preta';
   desenhaPortaExp(meu, morto); desenhaPortaClube();
   S('abreLoja', d.livre ? 'No modo livre tudo já é seu' : 'Veículos, peças e acessórios', !meu); $('abreLoja').disabled = $('ofLoja').hidden = d.livre; $('abreOf').disabled = !meu;
@@ -195,7 +196,7 @@ $('mapa').addEventListener('click', e => {
   if (b.id === 'largar' && !oficina.anda(base)) return vai('oficina');
   if (b.id === 'largar') { if (ehToque && !semCheia) cheia(true); guarda.poe('escolha', escolha); if (def.id === escolha.trilha && !terreno.usado && def.dia === oficina.d.n && def.chamado === servicoDoDia(def, 'resgate')?.chave && def.achado === marcaA(achadoEm(def))) comeca(); else espera(() => { abreTrilha(); comeca(); }); }
 });
-addEventListener('keydown', e => { if (e.code !== 'Escape' || estado !== 'menu') return; if (naOficina()) vai('menu'); else if (!$('expedicao').hidden) $('exSai').click(); else if (!$('servicos').hidden || !$('encontros').hidden || !$('clube').hidden) vai('menu'); else if (!$('mapa').hidden) $('mpSai').click(); });
+addEventListener('keydown', e => { if (e.code !== 'Escape' || estado !== 'menu') return; if (naOficina()) vai('menu'); else if (!$('expedicao').hidden) $('exSai').click(); else if (!$('semana').hidden) $('seSai').click(); else if (!$('servicos').hidden || !$('encontros').hidden || !$('clube').hidden) vai('menu'); else if (!$('mapa').hidden) $('mpSai').click(); });
 let rotaE = () => 0;
 function montaRota() {
   const a = terreno.largada, L = terreno.chegada - a;
@@ -212,7 +213,7 @@ function comeca() {
   $('cargaP').hidden = !corrida.carga; $('tanqueP').hidden = !viagem; if (viagem) corrida.zmax = 0;
   cenas = new Cenas(mundo, terreno, { jipe: () => jipe, esp: () => esp, corrida: () => corrida, ctrl: () => ctrl, part: () => part, livre: () => oficina.d.livre, compra: compraAchado, noCambao, assume, fumaca, mKit: () => modelo.mKit, pegaPeca, toque: () => ehToque, fala, ocupa, som, semGPS: on => document.body.classList.toggle('semgps', on), farol: k => { modelo.farol.intensity = Math.max(modelo.farol.intensity, 2.2 * 60 * esp.luz * k * k); modelo.M.farol.emissiveIntensity = Math.max(modelo.M.farol.emissiveIntensity, 2.5 * k); modelo.M.lente.emissiveIntensity = Math.max(modelo.M.lente.emissiveIntensity, 1.6 * k); } }); $('bEvento').hidden = $('bEvento2').hidden = $('puxao').hidden = true;
   if (duelo?.acabou) duelo = null; if (duelo) duelo.cena = new Duelo(cenas, duelo.D, TU.tempoDele(def, duelo.D.cat, duelo.v, duelo.D.final, TU.seuRitmo(oficina.d, duelo.D.cat, recordes))); $('ele').hidden = !duelo; document.body.classList.toggle('duelo', !!duelo); if (defesa?.acabou) defesa = null; if (defesa) montaDefesa(); montaComboio();
-  $('mapa').hidden = $('servicos').hidden = $('encontros').hidden = $('expedicao').hidden = $('clube').hidden = $('pouso').hidden = true; document.body.className = 'jogo' + (ehToque ? ' toque' : '') + (jipe.manual ? ' manual' : ''); botoes(); tiraPranchas(); mais(false); estado = 'jogo'; nit.larga(performance.now()); solta(); atualizaFerr();
+  $('mapa').hidden = $('servicos').hidden = $('encontros').hidden = $('expedicao').hidden = $('clube').hidden = $('semana').hidden = $('pouso').hidden = true; document.body.className = 'jogo' + (ehToque ? ' toque' : '') + (jipe.manual ? ' manual' : ''); botoes(); tiraPranchas(); mais(false); estado = 'jogo'; nit.larga(performance.now()); solta(); atualizaFerr();
   fala((ehToque ? 'Bora! Arraste o volante e pise no gás.' : 'Bora! W acelera, A e D viram.') + (esp.frete ? ` Vai ${esp.frete.nome}${esp.frete.tipo === 'pessoas' ? '' : ': ' + peso(esp.frete.kg)}.` : '') + (cenas.clube ? ` Vai junto: ${junta(cenas.clube.gente.map(s => s.nome))}.` : '') + (def.chamado ? ' Tem gente atolada esperando você no caminho.' : '') + (cenas.achado?.oficina ? ' A mecânica fica no meio desta trilha: para lá e compra a peça.' : '') + (def.achado && !prova ? (cenas.achado?.resgate ? ' Dizem que tem um caminhão largado no mato mais para a frente.' : ' Dizem que tem carro antigo num rancho mais para a frente.') : '') + (def.monstro ? ' Aqui não tem trator: atolou, acabou.' : degrau(def) ? ` O trator só volta ${trator()} vezes.` : ''), esp.frete || def.chamado || def.achado || degrau(def) ? 7 : 5); if (viagem) fala(`Etapa ${viagem.etapa + 1} de ${viagem.n}: ${def.nome}. ${Math.round(viagem.tanque)} litros no tanque${viagem.galoes ? ` e ${viagem.galoes} ${viagem.galoes > 1 ? 'galões' : 'galão'}` : ', sem galão'}.${viagem.est?.quebras.length ? ' O que não foi consertado continua quebrado.' : ''}`, 7); if (duelo) fala(`${TU.diz(duelo.D.id, 'larga')} ${duelo.D.final ? 'O carro está na mesa.' : ''} Quem larga na frente sai ${VANT} segundos antes: vale o tempo.`, 6.5); if (defesa) fala(`Defesa Civil: primeiro os remédios no posto, depois a gente ilhada. A água fecha a estrada em ${relogio(def.defesa.T)}.`, 7.5); if (prova) comecaProva(); else $('prova').hidden = !duelo && !defesa;
 }
 // achado de rancho: paga na hora; se não chegar com ele, o carro já é seu e espera no rancho
@@ -243,10 +244,10 @@ function menu() { if (prova) largaProva(); const saiu = largaDuelo(), deixou = l
 function pausa() { if (estado !== 'jogo') return; estado = 'pausa'; solta(); $('somb').textContent = 'Som: ' + (som.mudo ? 'desligado' : 'ligado'); $('imag').textContent = 'Imagem: ' + DIZ[nit.modo]; $('pausa').showModal(); }
 $('pausa').addEventListener('close', () => { if (estado === 'pausa') { estado = 'jogo'; nit.larga(performance.now()); } });
 $('cont').onclick = () => $('pausa').close(); $('sair').onclick = menu; $('bPausa').onclick = pausa;
-$('denovo').onclick = () => { if (viagem) { $('pausa').close(); fala('Na viagem não tem recomeço. Se sair, você volta para o começo da etapa com o carro do jeito que está.', 5); return; } if (emDefesa()) { $('pausa').close(); fala('Emergência não tem recomeço. Sair agora é passar o chamado para outra equipe.', 4.5); return; } if (emDuelo()) { $('pausa').close(); fala('Duelo não tem recomeço. Sair agora é perder a aposta.', 4); return; } if (prova) { $('pausa').close(); fala('Na prova não tem recomeço. Para largar mão, é Sair.', 4); return; } estado = 'x'; $('pausa').close(); espera(comeca); };
+$('denovo').onclick = () => { if (viagem) { $('pausa').close(); fala('Na viagem não tem recomeço. Se sair, você volta para o começo da etapa com o carro do jeito que está.', 5); return; } if (emDefesa()) { $('pausa').close(); fala('Emergência não tem recomeço. Sair agora é passar o chamado para outra equipe.', 4.5); return; } if (emDuelo()) { $('pausa').close(); fala('Duelo não tem recomeço. Sair agora é perder a aposta.', 4); return; } if (prova && !naSemana()) { $('pausa').close(); fala('Na prova não tem recomeço. Para largar mão, é Sair.', 4); return; } estado = 'x'; $('pausa').close(); espera(comeca); };
 $('imag').onclick = () => { nit.troca(MODOS[(MODOS.indexOf(nit.modo) + 1) % MODOS.length]); guarda.poe('imagem', nit.modo); nit.larga(performance.now()); aplicaNitidez(); $('imag').textContent = 'Imagem: ' + DIZ[nit.modo]; };
 $('somb').onclick = () => { $('somb').textContent = 'Som: ' + (som.alterna() ? 'desligado' : 'ligado'); };
-$('fDe').onclick = () => { if (prova || viagem) return; estado = 'x'; $('fim').close(); espera(comeca); }; $('fMenu').onclick = () => { const p = !!prova || !!duelo, q = !!defesa; menu(); if (p || q) setTimeout(() => vai(q ? 'servicos' : 'encontros'), 80); }; $('fFrete').onclick = () => { menu(); setTimeout(() => vai('servicos'), 80); };
+$('fDe').onclick = () => { if (prova || viagem) return; estado = 'x'; $('fim').close(); espera(comeca); }; $('fMenu').onclick = () => { const p = !!prova || !!duelo, q = !!defesa, s = naSemana(); menu(); if (p || q) setTimeout(() => vai(s ? 'semana' : q ? 'servicos' : 'encontros'), 80); }; $('fFrete').onclick = () => { menu(); setTimeout(() => vai('servicos'), 80); };
 const seguinte = () => { const t = TRILHAS[(TRILHAS.findIndex(t => t.id === def.id) + 1) % TRILHAS.length]; return acesso(t) ? t : null; };
 $('fProx').onclick = () => { if (viagem) return segueV?.(); if (prova) return prova.acabou ? undefined : prova.segue?.(); escolha.trilha = seguinte().id; guarda.poe('escolha', escolha); estado = 'x'; $('fim').close(); espera(() => { abreTrilha(); abreJipe(); comeca(); }); };
 $('fim').addEventListener('cancel', e => e.preventDefault());
@@ -386,24 +387,27 @@ const edDe = p => { const d = oficina.d; if (d.livre) return edicao(p, data(p, d
 let querCat = ''; const catDe = () => { const l = categorias(base, esp); return l.includes(querCat) ? querCat : l[0]; };
 function desenhaEncontros() {
   const d = oficina.d, cs = categorias(base, esp), cat = catDe(); $('enCat').hidden = cs.length < 2; $('enCat').innerHTML = cs.map(c => `<button data-c="${c}" aria-pressed="${c === cat}">${CAT[c]}</button>`).join(''); $('enDiz').textContent = `O ${esp.nome} corre na categoria ${CAT[cat]} (${DIZCAT[cat]}).${cs.length > 1 ? ' Escolha em qual categoria se inscrever.' : ''}${d.livre ? ' No modo livre todas ficam abertas, sem dinheiro.' : ' Uma corrida por categoria em cada edição: outro veículo, outra chance.'}`;
-  $('enLista').innerHTML = cartaoDuelo() + PROVAS.map(p => {
+  $('enLista').innerHTML = cartaoDuelo() + cartaoSemana() + PROVAS.map(p => {
     const q = data(p, d.n), e = edDe(p), c = e.cats[cat], ab = d.livre || q.aberta, foi = !d.livre && jaFoi(d, p, cat), ts = c.t.map(i => TRILHAS.find(t => t.id === i)), uf = UFS.find(u => u.uf === (ts[0]?.uf || e.uf)).nome, tro = d.livre ? [] : CATS.filter(k => d.enc.tro[p + ':' + k]).map(k => `${d.enc.tro[p + ':' + k].m}º na ${CAT[k]}`);
     return `<article class="${ab ? '' : 'fechado'}"><h3>${PROVA[p].nome}<span>${d.livre ? '' : q.aberta ? q.faltam === 1 ? 'Última corrida' : `Aberta por ${q.faltam} corridas` : `Abre em ${q.faltam} ${q.faltam > 1 ? 'corridas' : 'corrida'}`}</span></h3><p>${PROVA[p].diz}</p><p class="onde">${ts.length ? `${junta(ts.map(t => t.nome))}, ${ts.every(t => t.uf === ts[0].uf) ? uf : junta([...new Set(ts.map(t => t.uf))])}.` : `${uf}.`}${d.livre ? '' : ` 1º leva ${real(c.paga[0])}, 2º ${real(c.paga[1])} e 3º ${real(c.paga[2])}.`}</p>${tro.length ? `<p class="tro">Seu melhor: ${junta(tro)}.</p>` : '<p></p>'}<button data-p="${p}" class="${ab && !foi ? 'forte' : ''}" ${ab && !foi && (d.livre || d.din >= c.taxa) ? '' : 'disabled'}>${!ab ? 'Inscrição fechada' : foi ? `Você já correu na ${CAT[cat]}` : d.livre ? 'Entrar na prova' : d.din < c.taxa ? `Inscrição de ${real(c.taxa)}: falta dinheiro` : `Inscrever por ${real(c.taxa)}`}</button></article>`;
   }).join('') + aTurma(); if (!d.livre) oficina.salva();
 }
-$('encontros').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; som.liga(); if (b.id === 'enSai') { vai('menu'); $('abreEnc').focus(); return; } if (b.dataset.c) { querCat = b.dataset.c; desenhaEncontros(); $('enCat').querySelector('[aria-pressed=true]')?.focus(); return; } if (b.dataset.duelo) entraDuelo(b.dataset.duelo); if (b.dataset.p) entraProva(b.dataset.p); });
+$('encontros').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; som.liga(); if (b.id === 'enSai') { vai('menu'); $('abreEnc').focus(); return; } if (b.dataset.c) { querCat = b.dataset.c; desenhaEncontros(); $('enCat').querySelector('[aria-pressed=true]')?.focus(); return; } if ('semana' in b.dataset) { vai('semana'); $('seSai').focus(); return; } if (b.dataset.duelo) entraDuelo(b.dataset.duelo); if (b.dataset.p) entraProva(b.dataset.p); });
 function entraProva(tipo) {
   const d = oficina.d, cat = catDe(), ed = edDe(tipo); if (!d.livre) { d.din -= ed.cats[cat].taxa; d.enc.foi[tipo + ':' + cat] = ed.ed; oficina.salva(); } if (ehToque && !semCheia) cheia(true);
   prova = { tipo, cat, ed, etapa: 0, tempos: [], quebras: [], furos: 0, melhor: 0, tentou: 0, rv: TU.comTurma(rivais(tipo, cat, ed), tipo, cat, ed.ed).map(v => ({ ...v, v: maior(tipo) ? resultado(tipo, cat, v) : 0 })) }; espera(() => { abreTrilha(); comeca(); });
 }
-function pistaDaProva() { const { tipo, cat, ed, etapa } = prova; if (SOLTAS.includes(tipo)) return arena(tipo, cat, ed, esp); const r = doDia(TRILHAS.find(t => t.id === ed.cats[cat].t[etapa]), { forca: tipo === 'raid' ? [] : null }); r.prova = tipo; return r; }
+const naSemana = () => prova?.tipo === 'semana';
+function pistaDaProva() { if (naSemana()) return SE.pista(prova.D); const { tipo, cat, ed, etapa } = prova; if (SOLTAS.includes(tipo)) return arena(tipo, cat, ed, esp); const r = doDia(TRILHAS.find(t => t.id === ed.cats[cat].t[etapa]), { forca: tipo === 'raid' ? [] : null }); r.prova = tipo; return r; }
 function comecaProva() {
   const p = prova; p.max = 0; p.tomba = 0; zeraTentativa(p); $('prova').hidden = false; $('prova').className = ''; p.livro = p.tipo === 'raid' ? livroDeBordo(terreno, p.cat) : null; p.pc = 0; p.pts ||= []; if (p.tipo === 'trial') { p.juiz = new Juiz(terreno, esp); cenas.portas(p.juiz); poeNaZona(0); }
+  if (p.tipo === 'semana') { fala(`Desafio da semana: ${def.nome} com o ${esp.nome}. ${SE.TEMPO[p.D.tempo].nome}. O trator soma 1 minuto.`, 6.5); return tocaProva(); }
   fala({ trilhao: `Trilha ${p.etapa + 1} de 3: ${def.nome}.${p.etapa ? ' O que quebrou continua quebrado.' : ' Poupa o carro, que não tem oficina no caminho.'}`, atoleiro: `Tentativa ${p.tentou + 1} de 2. Embalo e linha reta: parou, acabou.`, subida: `Tentativa ${p.tentou + 1} de 3. Vale a altura. Não vira na rampa, que tomba.`, raid: 'Raid não é corrida: segue o relógio do navegador. Ponto escondido pode estar em qualquer lugar.', trial: 'Azul à esquerda, vermelha à direita, e o carro no meio. Sem relógio: devagar, sem parar e sem ré.' }[p.tipo], 6.5); tocaProva();
 }
 const mostraProva = (a, b, c = '') => { const o = $('prova'), h = `${a}<small>${b}</small>`; if (o.dataset.h !== h) { o.dataset.h = h; o.innerHTML = h; } o.className = c; };
 function tocaProva(dt = 0) {
   const p = prova, z = jipe.p[2], t = corrida.t + corrida.multa;
+  if (p.tipo === 'semana') { const g = semana(), alvo = SE.placar(g).filter(q => !q.eu && (!g.eu || q.t < g.eu.t)).at(-1); return mostraProva(alvo ? `${alvo.nome}: ${SE.diz(alvo.t)}` : `Ouro: ${relogio(def.medalhas[0])}`, g.eu ? `seu melhor ${SE.diz(g.eu.t)}` : 'desafio da semana'); }
   if (p.tipo === 'trilhao') return mostraProva(`Trilha ${p.etapa + 1} de 3`, p.etapa ? `soma até aqui ${relogio(p.tempos.reduce((a, b) => a + b, 0))}` : 'vale a soma dos tempos');
   if (p.tipo === 'raid') {
     const l = p.livro; while (p.pc < l.pcs.length && z >= l.pcs[p.pc]) { const dif = t - l.certo(l.pcs[p.pc]), q = perde(dif); p.pts.push(q); p.pc++; som.nota(q < 4 ? [784, 1047] : [440]); fala(`Ponto ${p.pc} de ${l.pcs.length}: ${Math.abs(dif) < 1 ? 'na mosca!' : `${Math.round(Math.abs(dif))} s ${dif > 0 ? 'atrasado' : 'adiantado'}, perdeu ${q}.`}`, 3); }
@@ -442,7 +446,7 @@ function fimDaTentativa(porque, tudo) {
   abreFim(metros(p.max), `${porque} Tentativa ${p.tentou} de ${T}. ${p.tentou > 1 ? `Vale a melhor, ${metros(p.melhor)}. ` : ''}Por enquanto você está em ${posto(k)}.`, tabela(l, metros), 'Tentar de novo', 'Desistir');
 }
 function fimDaEtapa() {
-  rodou();
+  if (naSemana()) return fimDaSemana(); rodou();
   const p = prova; p.quebras.push(...corrida.partes); p.furos += corrida.furos; if (p.tipo !== 'trilhao') return fechaProva('');
   p.tempos.push(Math.round(corrida.t + corrida.multa)); p.rv.forEach(r => { r.v += resultado('trilhao', p.cat, r, { medalhas: def.medalhas, etapa: p.etapa }); }); p.estrago = jipe.estrago(); p.etapa++; if (p.etapa > 2) return fechaProva('');
   const eu = p.tempos.reduce((a, b) => a + b, 0), l = placar(eu), k = l.findIndex(q => q.eu) + 1, prox = TRILHAS.find(t => t.id === p.ed.cats[p.cat].t[p.etapa]), q = jipe.quebras; som.nota([523, 659, 784]); $('fAbriu').textContent = q.length ? `Segue quebrado: ${junta([...new Set(q)].map(x => x.replace(/[,:].*$/, '')))}.` : 'O carro chegou inteiro.';
@@ -460,7 +464,38 @@ function fechaProva(porque) {
 }
 // conta como corrida: gira o quadro de serviços e guarda o troféu
 function fechaEdicao(k) { const d = oficina.d, c = prova.tipo + ':' + prova.cat, a = d.enc.tro[c]; if (k && k < 4) d.enc.tro[c] = { m: Math.min(k, a?.m || 9), v: (a?.v || 0) + (k === 1) }; passaDia(); renovaQuadro(); oficina.salva(); }
-function largaProva() { if (!prova.acabou && !oficina.d.livre) fechaEdicao(0); prova = null; $('prova').hidden = true; $('fDe').hidden = false; $('fProx').textContent = 'Próxima trilha'; }
+function largaProva() { if (naSemana()) { prova = null; $('prova').hidden = true; $('fDe').hidden = false; $('fProx').textContent = 'Próxima trilha'; return; } if (!prova.acabou && !oficina.d.livre) fechaEdicao(0); prova = null; $('prova').hidden = true; $('fDe').hidden = false; $('fProx').textContent = 'Próxima trilha'; }
+
+// ---- desafio da semana -----------------------------------------------------
+// o tempo é um só para a carreira e o modo livre; o dinheiro só entra na carreira
+const semana = () => { const n = SE.semanaDe(), g = SE.vira(guarda.le('semana', null), n); return g; }, guardaSe = g => guarda.poe('semana', g);
+const cartaoSemana = () => { const g = semana(), D = SE.desafio(g.n), k = SE.placar(g).findIndex(q => q.eu) + 1; return `<article class="desafio semana"><h3>Desafio da semana<span>${SE.faltam() === 1 ? 'Último dia' : `Mais ${SE.faltam()} dias`}</span></h3><p>${D.t.nome} com ${D.j.nome} emprestado, igual para todo mundo. ${g.eu ? `Seu melhor é ${SE.diz(g.eu.t)}${g.amigos.length ? `, ${posto(k)} entre os amigos` : ''}.` : 'Compare o tempo com os amigos por código.'}</p><button data-semana class="forte">${g.eu ? 'Ver a tabela' : 'Ver o desafio'}</button></article>`; };
+function mensagem(g) { const D = SE.desafio(g.n), casa = /github\.io$/.test(location.hostname) ? ' ' + location.origin + location.pathname : ''; return `Barro Catarina, desafio da semana ${g.n}: ${D.t.nome} com ${D.j.nome} em ${SE.diz(g.eu.t)}. Faz melhor? ${SE.codigo({ n: g.n, ...g.eu, nome: g.nome })}${casa}`; }
+function desenhaSemana() {
+  const g = semana(), D = SE.desafio(g.n), M = SE.pista(D).medalhas, e = monta(D.j, D.m), o = montagemOriginal(D.j), mexido = Object.keys(o).filter(c => D.m[c] !== o[c] && c !== 'cor').length, l = SE.placar(g), d = oficina.d, falta = SE.PREMIO.ouro - g.pago; guardaSe(g);
+  $('seDiz').textContent = `Semana ${g.n}. ${SE.faltam() === 1 ? 'Troca amanhã.' : `Troca em ${SE.faltam()} dias.`} Mesma trilha, mesmo carro e mesmo tempo para todo mundo. Pode correr quantas vezes quiser: vale o melhor.`;
+  $('seCarta').innerHTML = `<div><h3>${D.t.nome}<span>${nomeUF(D.t.uf)}, ${D.t.nivel.toLowerCase()}</span></h3><p>${D.j.nome} ${mexido ? 'preparado' : 'de fábrica'}: ${Math.round(e.numeros.cv)} cv, pneu de ${Math.round(e.pn.d)}". ${SE.TEMPO[D.tempo].nome}.</p><p class="onde">Ouro em ${relogio(M[0])}, prata em ${relogio(M[1])}, bronze em ${relogio(M[2])}.${d.livre ? '' : falta > 0 ? ` O carro é emprestado: não gasta nada seu. Paga até ${real(falta)}${g.pago ? ' a mais' : ''} esta semana.` : ' Você já ganhou todo o prêmio desta semana.'}</p></div><button id="seCorre" class="forte">${g.eu ? 'Tentar de novo' : 'Correr'}</button>`;
+  $('seNome').value = g.nome; $('seCod').textContent = g.eu ? g.nome ? SE.codigo({ n: g.n, ...g.eu, nome: g.nome }) : 'Escreva um apelido para gerar o código.' : 'O código aparece depois que você completar o desafio.'; $('seManda').disabled = !g.eu || !g.nome; $('seManda').textContent = navigator.share && ehToque ? 'Mandar a mensagem' : 'Copiar a mensagem';
+  const T = $('seTab').querySelector('table'); T.innerHTML = l.length ? `<tbody>${l.map((q, i) => `<tr${q.eu ? ' class="eu"' : ''}><th scope="row"></th><td>${SE.diz(q.t)}</td></tr>`).join('')}</tbody>` : '<tbody><tr><th scope="row">Ninguém correu ainda</th><td></td></tr></tbody>'; T.querySelectorAll('tr').forEach((r, i) => { if (l[i]) r.firstChild.textContent = `${posto(i + 1)} ${l[i].eu ? g.nome ? `${g.nome} (você)` : 'Você' : l[i].nome}${l[i].m ? `, ${l[i].m}` : ''}`; }); // o nome vem de fora: entra como texto
+  $('seAntes').textContent = g.antes.length ? `Antes: ${g.antes.slice(0, 4).map(a => `semana ${a.n} em ${SE.diz(a.t)}`).join(', ')}.` : '';
+}
+$('seNome').addEventListener('change', () => { const g = semana(); g.nome = SE.apelido($('seNome').value); guardaSe(g); desenhaSemana(); });
+$('seCola').addEventListener('keydown', e => { if (e.key === 'Enter') $('sePoe').click(); }); $('semana').addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' && e.key !== 'Escape') e.stopPropagation(); });
+$('semana').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return; som.liga(); if (b.id === 'seSai') { vai('encontros'); $('enSai').focus(); return; } const g = semana(), avisa = t => { $('seAviso').textContent = t; };
+  if (b.id === 'seCorre') { if (ehToque && !semCheia) cheia(true); prova = { tipo: 'semana', D: SE.desafio(g.n), quebras: [], furos: 0 }; return espera(() => { abreTrilha(); comeca(); }); }
+  if (b.id === 'sePoe') {
+    const x = SE.leCodigo($('seCola').value); if (!x) return avisa('Não achei um código bom aí. Ele começa com BC- e vai até o fim da linha.'); const r = SE.junta(g, x); guardaSe(g); if (r === 'entrou' || r === 'melhorou') { $('seCola').value = ''; som.nota([523, 659, 784]); } desenhaSemana();
+    const dif = g.eu && Math.round((g.eu.t - x.t) * 10) / 10; return avisa({ velho: `Esse código é da semana ${x.n}, que já passou.`, adiante: 'Esse código é de uma semana que ainda não começou aqui. Confira a data do aparelho.', seu: 'Esse código é o seu.', igual: `${x.nome} já está na tabela com um tempo igual ou melhor.`, cheio: 'A tabela já tem 40 pessoas.' }[r] || `${x.nome} entrou com ${SE.diz(x.t)}.${dif ? ` ${dif > 0 ? `Está ${SE.diz(dif)} na sua frente.` : `Você está ${SE.diz(-dif)} na frente.`}` : ''}`);
+  }
+  if (b.id === 'seManda' && g.eu) { const t = mensagem(g); if (navigator.share && ehToque) { try { await navigator.share({ text: t }); return; } catch (q) { if (q.name === 'AbortError') return; } } try { await navigator.clipboard.writeText(t); b.textContent = 'Copiada: agora é só colar'; } catch { $('seCod').textContent = t; getSelection().selectAllChildren($('seCod')); b.textContent = 'Segure no texto e copie'; } }
+});
+function fimDaSemana() {
+  const t = corrida.t + corrida.multa, g = semana(), n = prova.D.n, valeu = g.n === n, m = medalhaDe(def, t, 0, 0), ant = g.eu?.t, d = oficina.d, r = valeu ? SE.marca(g, t, m, !d.livre) : { melhor: false, ganho: 0 }; guardaSe(g); if (r.ganho) { oficina.recebe(r.ganho); oficina.salva(); }
+  const l = valeu ? SE.placar(g) : [], k = l.findIndex(q => q.eu) + 1, frente = l[k - 2]; $('fAbriu').textContent = !valeu ? 'A semana virou enquanto você corria: este tempo não entra na tabela nova.' : (r.ganho ? `Prêmio da semana: ${real(r.ganho)}. ` : '') + (g.amigos.length ? frente ? `Faltam ${SE.diz(g.eu.t - frente.t)} para alcançar ${frente.nome}.` : 'Você lidera a tabela!' : 'Mande o código para os amigos e compare.');
+  som.nota(r.melhor ? [523, 659, 784, 1047] : [523, 659]); prova.segue = () => { estado = 'x'; $('fim').close(); espera(comeca); };
+  abreFim(m ? `Medalha de ${m}` : 'Chegou!', `${def.nome} com o ${esp.nome} em ${SE.diz(t)}${corrida.multa ? `, com ${SE.diz(corrida.multa)} de trator` : ''}.${ant ? r.melhor ? ` Recorde seu: ${SE.diz(ant - t)} a menos.` : ` Seu melhor é ${SE.diz(ant)}.` : ''}${m !== 'ouro' ? ` Ouro em ${relogio(def.medalhas[0])}.` : ''}`, '', 'Tentar de novo', 'Tabela e código');
+}
 
 // ---- jipe clube ------------------------------------------------------------
 const gentes = n => n === 1 ? '1 pessoa' : `${n} pessoas`, clube = () => CL.clubeDe(oficina.d), foto = s => TU.retrato(s);
@@ -787,7 +822,7 @@ function quadro(agora) {
   requestAnimationFrame(quadro); const real = agora - antes, dt = Math.min(0.05, Math.max(0.001, real / 1000)); antes = agora;
   if (!mundo || !jipe) return;
   // aparelho sofrendo: baixa a resolução aos poucos
-  if (naOficina()) { estudio.quadro(dt, areaLivre()); return; } if (!$('mapa').hidden || !$('servicos').hidden || !$('encontros').hidden || !$('expedicao').hidden || !$('clube').hidden) return; // o mapa tapa a tela toda
+  if (naOficina()) { estudio.quadro(dt, areaLivre()); return; } if (!$('mapa').hidden || !$('servicos').hidden || !$('encontros').hidden || !$('expedicao').hidden || !$('clube').hidden || !$('semana').hidden) return; // o mapa tapa a tela toda
   if (estado === 'jogo' && nit.quadro(real, agora)) aplicaNitidez();
   if (nit.agora.leveza) { vez = !vez; if (vez) render.shadowMap.needsUpdate = true; }
   if (estado === 'jogo' || estado === 'fim') {

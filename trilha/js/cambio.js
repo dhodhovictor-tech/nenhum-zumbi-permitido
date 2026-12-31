@@ -1,5 +1,5 @@
 // Conta-giros deitado, a marcha no painel e o botão que responde ao dedo na hora
-const lim = (v, a, b) => Math.max(a, Math.min(b, v)), L = 210, MARG = 7;
+const lim = (v, a, b) => Math.max(a, Math.min(b, v)), L = 150, MARG = 6;
 
 // escala do mostrador para um motor: fim da escala, números, risquinhos, faixa de força e faixa vermelha (tudo em rpm)
 export function escala(cv) {
@@ -16,7 +16,8 @@ export function pede(j) {
 }
 
 export class Conta {
-  constructor(svg, marcha, modo) { Object.assign(this, { svg, marcha, modo, cv: null, txt: '' }); }
+  // marcha = onde o número aparece; botao = o que troca entre automático e manual. Pedindo troca, o número acende com uma seta
+  constructor(svg, marcha, botao) { Object.assign(this, { svg, marcha, botao, cv: null, txt: '' }); }
   monta(cv) {
     this.cv = cv; const q = this.q = escala(cv), x = n => (MARG + n / q.fim * (L - 2 * MARG)).toFixed(1), faixa = (a, b, y, h, c) => `<rect class="${c}" x="${x(a)}" y="${y}" width="${(x(b) - x(a)).toFixed(1)}" height="${h}"/>`;
     this.svg.innerHTML = faixa(0, q.fim, 14, 13, 'cgF') + faixa(q.verm, q.fim, 14, 13, 'cgV') + `<rect class="cgE" x="${x(0)}" y="14" width="${L - 2 * MARG}" height="13"/>` + faixa(...q.forca, 29, 3, 'cgB')
@@ -27,8 +28,8 @@ export class Conta {
     if (j.e.curva !== this.cv) this.monta(j.e.curva);
     const f = j.motor ? lim(j.giro / this.q.fim, 0, 1) : 0, p = Math.round(f * 400) / 400;
     if (p !== this.pos) { this.pos = p; this.agulha.setAttribute('transform', `translate(${MARG + p * (L - 2 * MARG)} 0)`); this.cheio.setAttribute('width', p * (L - 2 * MARG)); this.svg.classList.toggle('alto', j.giro > this.q.verm); }
-    const d = this.dica = j.manual ? pede(j) : 0, m = j.g < 0 ? 'Ré' : j.g + 'ª', t = d > 0 ? 'sobe' : d < 0 ? 'reduz' : j.manual ? 'manual' : 'auto', k = m + t + (j.troca > 0);
-    if (k === this.txt) return false; this.txt = k; for (const e of this.marcha) { e.textContent = m; e.classList.toggle('indo', j.troca > 0); } for (const e of this.modo) { e.textContent = t; e.classList.toggle('pede', !!d); } return true;
+    const d = this.dica = j.manual ? pede(j) : 0, m = j.g < 0 ? 'Ré' : j.g + 'ª', k = m + d + !!j.manual + (j.troca > 0);
+    if (k === this.txt) return false; this.txt = k; for (const e of this.marcha) { e.textContent = m; e.classList.toggle('indo', j.troca > 0); e.classList.toggle('sobe', d > 0); e.classList.toggle('reduz', d < 0); } this.botao.classList.toggle('mao', !!j.manual); this.botao.setAttribute('aria-label', `Câmbio ${j.manual ? 'manual' : 'automático'}, ${m}. Tocar para trocar`); return true;
   }
 }
 

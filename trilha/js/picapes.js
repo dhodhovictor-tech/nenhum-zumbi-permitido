@@ -126,7 +126,7 @@ export const cabine = (k, D) => () => {
     S(mat, -1, -aG, 0, 1, 0); S(mat, aG, 1, 0, 1, 0); S(mat, -aG, aG, v1, 1, 0); S(bm, -aG, aG, 0, v0, 0); S('radiador', -aG, -aG + p, v0, v1, 0.002); S('radiador', aG - p, aG, v0, v1, 0.002); S('radiador', -aG + p, aG - p, v1 - q, v1, 0.002); S('radiador', -aG + p, aG - p, v0, v0 + q, 0.002); S(vid, -aG + p, aG - p, v0 + q, v1 - q, 0.001); };
   quadro(frente, D.corFrente || mL, 1 - (D.colA ?? 0.05) / X0, D.vB ?? 0.05, D.vF ?? 0.955, 0.028, 'vidroP', 0, D.vB ? D.corFrente || mL : 'plastico');
   if (D.testa) for (const [f, inv] of [[frente, 0], [fundo2, 1]]) malha(mT, (x, y) => f(0.012)(inv ? -x : x, y), T, [D.testa, mix(D.testa, 1, 0.5), 1, 1.004]); // o teto de outra cor desce até em cima dos vidros
-  { const [aG, v0, v1] = D.vig || [0.8, 0.12, 0.86]; quadro(fundo2, mL, aG, v0, v1, 0.026, D.vidT || 'vidroF', 1); }
+  if (!D.semFundo) { const [aG, v0, v1] = D.vig || [0.8, 0.12, 0.86]; quadro(fundo2, mL, aG, v0, v1, 0.026, D.vidT || 'vidroF', 1); }
   // laterais
   const zJ = D.jan[0][1], soleira = z => cint + (D.jy ?? 0.018) + (D.sobe || 0) * lim((zJ - z) / (zJ - D.jan.at(-1)[0]), 0, 1) ** 1.3;
   const J = D.jan.map(([a, b, ia = 0, ib = null, rd = 0]) => { const y0 = soleira(b), alto = z => yE(z) - (D.jt ?? 0.042), L = [], tz = a + ia + rd; let fz = b; if (ib === 'A') { const g = D.colA2 ?? 0.075; let y = y0; const P = []; for (let i = 0; i <= 8; i++) { y = mix(y0, alto(zs), i / 8); P.push([pilar(y) - g, y]); } while (P.length > 2 && P.at(-1)[1] > alto(P.at(-1)[0])) P.pop(); L.push([b, y0], ...(D.vela ? [[b, y0 + D.vela]] : [])); const Q = P.filter(q => q[0] < b - 0.004); L.push(...Q); fz = Q.at(-1)?.[0] ?? b; } else { L.push([b, y0]); fz = b + (ib || 0); L.push([fz, alto(fz)]); }

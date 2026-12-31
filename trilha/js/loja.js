@@ -4,6 +4,8 @@ import { ESTADOS as UFS } from './estados.js';
 import { aberta } from './carreira.js';
 import { etapasDe } from './antigos.js';
 import { SERIE, quem } from './turma.js';
+import { faltaLer, fotoDe, quantos, verso } from './colecao.js';
+import { RETRATO } from './retrato.js';
 import { GRUPOS, listaDe, nomeLista, camposDe, temCampo } from './pecas.js';
 import { JIPES, marcaDe } from './jipes.js';
 import { nomeDe, nomePneu, dadoPneu, pneusPorMedida, carrosPorMarca } from './oficina.js';
@@ -44,6 +46,7 @@ export class Loja {
     else if (d.marca) { this.marca = d.marca === '-' ? null : d.marca; const l = JIPES.filter(j => marcaDe(j) === this.marca); this.jipe = l.length === 1 ? l[0].id : null; this.desenha(); this.mostra(); foco('.outra') ; if (!this.marca) foco('[data-marca]'); $('ljCorpo').scrollTop = 0; }
     else if (d.jipe) { this.jipe = this.jipe === d.jipe ? null : d.jipe; this.desenha(); this.mostra(); foco(`[data-jipe="${d.jipe}"]`); }
     else if (d.compra) { const q = this.of.abreChave(d.compra); if (!this.of.compraPeca(d.compra)) return; this.som?.(); this.desenha(); this.recado(`${q.p.nome} foi para o galpão. Monte na oficina.`); foco(`[data-compra="${d.compra}"]`); }
+    else if (d.foto) { const f = fotoDe(this.of.d); f.leva = !f.leva; this.of.salva(); this.desenha(); this.mostra(); foco('[data-foto]'); this.recado(f.leva ? 'A foto está no porta-luvas. Pare em qualquer trilha para comparar.' : 'Foto guardada na gaveta.'); }
     else if (d.leva) { const j = JIPES.find(q => q.id === d.leva); if (!this.of.compraJipe(j)) return; this.som?.(); this.j = j; this.aoComprar(j); this.desenha(); this.mostra(); this.recado(`O ${j.nome} é seu.`); foco(`[data-jipe="${d.leva}"]`); }
   }
   desenha() {
@@ -55,11 +58,22 @@ export class Loja {
   botao(preco, atr, texto) { const f = preco - this.of.d.din; return `<button class="forte" ${atr}${f > 0 ? ' disabled' : ''}>${f > 0 ? 'Faltam ' + real(f) : texto + ' por ' + real(preco)}</button>`; }
   // abandonado: não tem preço de loja, tem lugar para ir buscar
   perdido(j) {
+    if (j.resgate.pedacos) return this.empedacos(j); if (j.resgate.jeito === 'foto' && !this.of.d.foto?.achou) return this.dafoto(j);
     const obra = `A reforma inteira sai por ${real(etapasDe(j).reduce((s, e) => s + e.custo, 0))}.`; if (j.resgate.jeito === 'duelo') { const r = quem(j.resgate.dono), falta = SERIE.trilhas.map(([id]) => TRILHAS.find(q => q.id === id)).filter(q => !aberta(q, this.of.d.est)); return `<p>Não está à venda. É do ${r.nome}. ${j.resgate.onde}</p><p><b>Ganhe dele em duas de três: ${SERIE.trilhas.map(q => q[1]).join(', ').replace(/, ([^,]*)$/, ' e $1')}.</b> ${falta.length ? `Ele aparece em Encontros quando você abrir ${falta.map(q => q.nome).join(', ').replace(/, ([^,]*)$/, ' e $1')}.` : 'Ele está em Encontros.'} Se ele ganhar, leva ${real(SERIE.din)}. ${obra}</p>`; }
     const t = TRILHAS.find(t => t.id === j.resgate.t), uf = UFS.find(u => u.uf === t.uf).nome, pago = this.of.d.perdidos?.[j.id], ab = aberta(t, this.of.d.est); return `<p>Não está à venda. ${j.resgate.onde} ${j.resgate.antes ? `Hoje é um ${j.resgate.antes} no osso, e vira ${j.nome} conforme a obra anda.` : ''}</p><p><b>${t.nome}, ${uf}.</b> ${ab ? 'Largue nessa trilha para achar.' : `A trilha abre com ${t.estrelas} estrela${t.estrelas > 1 ? "s" : ""}.`} ${pago ? 'Já está pago: falta trazer.' : `Tirar de lá custa ${real(j.resgate.preco)}.`} ${obra} ${j.resgate.jeito === 'acude' ? 'Só o cabo de um caminhão gigante arranca do fundo, e depois vai no cambão até o fim da trilha.' : j.resgate.jeito === 'roda' ? 'Pesado demais para o cambão: sai rodando, manco e quase sem freio.' : 'Vem no cambão, atrás de um carro pesado.'}</p>`; }
+  // três pedaços em três estados: só o da vez tem endereço
+  empedacos(j) {
+    const d = this.of.d, n = quantos(d, j.id), L = j.resgate.pedacos, p = L[n], t = TRILHAS.find(t => t.id === p.t), uf = UFS.find(u => u.uf === t.uf).nome, pago = d.perdidos?.[j.id], obra = etapasDe(j).reduce((s, e) => s + e.custo, 0);
+    return `<p>Não está à venda. ${j.resgate.onde}</p><ol class="pedacos">${L.map((q, i) => `<li class="${i < n ? 'ok' : i === n ? 'vez' : ''}">${i < n ? `${q.nome}: na sua oficina` : i === n ? `${q.nome}: ${pago ? 'já pago, falta trazer' : real(q.preco)}` : `${q.nome}: ninguém sabe onde`}</li>`).join('')}</ol>${n ? `<p>${L[n - 1].pista}.</p>` : ''}<p><b>${t.nome}, ${uf}.</b> ${p.dica} ${aberta(t, d.est) ? '' : `A trilha abre com ${t.estrelas} estrela${t.estrelas > 1 ? 's' : ''}.`} ${p.item ? `Pesa ${p.kg} quilos${p.item === 'capota' ? ' e é larga: só na caçamba de picape grande ou de caminhão' : ': só vai em caçamba'}.` : 'Vem no cambão, atrás de um carro pesado.'} A reforma inteira sai por ${real(obra)}.</p>`;
+  }
+  // só uma foto: o endereço está nela
+  dafoto(j) {
+    const d = this.of.d, f = fotoDe(d), q = faltaLer(d);
+    return `<p>Não está à venda. ${j.resgate.onde}</p><img class="retrato" src="${RETRATO}" alt="Foto antiga: um Cherokee Chief branco na frente de uma casa de pedra"><p class="verso">${verso(d).join(' ')}${q ? ' <i>O resto está apagado.</i>' : ''}</p><p>Leve a foto, pare numa trilha e compare: a pedra, o mato e o morro dizem se está perto.${q ? ` Comparando em mais ${q} ${q > 1 ? 'trilhas diferentes' : 'trilha diferente'} dá para ler outra linha.` : ''} A reforma inteira sai por ${real(etapasDe(j).reduce((s, e) => s + e.custo, 0))}.</p><button class="forte" data-foto="1" aria-pressed="${f.leva}">${f.leva ? 'Guardar a foto' : 'Levar a foto'}</button>`;
+  }
   jipes() {
     const meu = j => this.of.meu(j), din = this.of.d.din;
-    return carrosPorMarca(JIPES, this.marca, 'Escolha a marca. As mais claras têm veículo que o seu dinheiro já compra.', l => l.some(j => !meu(j) && !j.resgate && j.preco <= din), l => l.every(meu) ? l.length > 1 ? 'todos são seus' : 'é seu' : '', j => { const ab = this.jipe === j.id; return `<div class="item"><button data-jipe="${j.id}" aria-expanded="${ab}"><b>${j.nome}</b><span>${j.base}</span><i>${meu(j) ? 'É seu' : j.resgate ? j.resgate.jeito === 'duelo' ? 'Só no duelo' : 'Só por resgate' : real(j.preco)}</i></button>${ab ? `<div class="det"><p>${j.desc}</p>${meu(j) ? '' : j.resgate ? this.perdido(j) : `<p>Vem original de fábrica, sem guincho.</p>` + this.botao(j.preco, `data-leva="${j.id}"`, 'Comprar')}</div>` : ''}</div>`; });
+    return carrosPorMarca(JIPES, this.marca, 'Escolha a marca. As mais claras têm veículo que o seu dinheiro já compra.', l => l.some(j => !meu(j) && !j.resgate && j.preco <= din), l => l.every(meu) ? l.length > 1 ? 'todos são seus' : 'é seu' : '', j => { const ab = this.jipe === j.id; return `<div class="item"><button data-jipe="${j.id}" aria-expanded="${ab}"><b>${j.nome}</b><span>${j.base}</span><i>${meu(j) ? 'É seu' : j.resgate ? j.resgate.jeito === 'duelo' ? 'Só no duelo' : j.resgate.jeito === 'pedacos' ? 'Em três pedaços' : j.resgate.jeito === 'foto' ? 'Só pela foto' : 'Só por resgate' : real(j.preco)}</i></button>${ab ? `<div class="det"><p>${j.desc}</p>${meu(j) ? '' : j.resgate ? this.perdido(j) : `<p>Vem original de fábrica, sem guincho.</p>` + this.botao(j.preco, `data-leva="${j.id}"`, 'Comprar')}</div>` : ''}</div>`; });
   }
   pecas() {
     const s = SECOES.find(q => q.nome === this.secao);

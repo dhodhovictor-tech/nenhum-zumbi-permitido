@@ -14,8 +14,8 @@ const LETRA = {
 };
 const letras = (C, L, y, w, h, d, m = 'cromo', s = 1) => { for (const [q, u] of L) { const [f, ...b] = LETRA[q].map(P => { const l = P.map(([a, c]) => [s * (u + a * w), y + c * h]); return s < 0 ? l.reverse() : l; }); C.pel(m, f, d - 0.012, d, { ch: 0.002, furos: b }); } };
 const FORD = p => [['F', -p * 1.5], ['O', -p * 0.5], ['R', p * 0.5], ['D', p * 1.5]]; // atrás s = -1: o casco de lá corre ao contrário
-const quad = (a, b, y0, y1, r) => mole([[a, y1], [b, y1], [b, y0], [a, y0]], r);
-const travessa = (k, D, z0, z1, y0, y1, r = 0.011, m = 'cromo') => k.par(() => { const X = y => D.hx - D.ombro + 0.002 - D.tomba * (y - D.cint); k.fio(m, [[X(y0), y0, z0], [X(y1), y1, z1]], r, 6); });
+export const quad = (a, b, y0, y1, r) => mole([[a, y1], [b, y1], [b, y0], [a, y0]], r);
+export const travessa = (k, D, z0, z1, y0, y1, r = 0.011, m = 'cromo') => k.par(() => { const X = y => D.hx - D.ombro + 0.002 - D.tomba * (y - D.cint); k.fio(m, [[X(y0), y0, z0], [X(y1), y1, z1]], r, 6); });
 
 // ---------------------------------------------------------------- Ford F-350 4x4 1975 "Highboy": alta de fábrica, grade dividida em duas, letras no capô e o lado cavado
 function f350(k, e) {

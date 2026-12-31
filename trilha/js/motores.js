@@ -8,6 +8,7 @@
 // tubo     Hz em que o escape ressoa             abafa   Hz até onde o silencioso deixa passar        rouco   sopro do gás dentro do pulso
 // manco    diferença de um cilindro para outro (galope da lenta)                                      valv    tique de válvula e tucho
 // engr     [dentes, volume] distribuição por engrenagem: canta com o giro    helice [pás, volume]     adm     [Hz, volume] ronco de admissão no pé fundo
+// quad     carburador de quatro bocas: o quanto a admissão cresce quando as duas grandes abrem
 // bancos   de que lado do V explode cada cilindro, na ordem      lado    quanto se ouve o outro lado: pouco = mais borbulho
 // turbo    [Hz, volume] do assobio               vol     volume geral
 import { abre, batida, TAXA_B } from './batidas.js';
@@ -27,6 +28,8 @@ export const RONCO = {
   v8302: { voz: ['v8', 'v8alto', 0.95], grao: 0.6, solta: 1, tubo: 44, abafa: 950, rouco: 0.36, manco: 0.1, valv: 0.14, helice: [5, 0.1], adm: [150, 0.6], vol: 1.1, bancos: [0, 1, 0, 0, 1, 0, 1, 1] }, // cada lado explode fora de compasso: é o borbulho do V8
   v302w: { voz: ['v8', 'ford460', 1.12], grao: 0.56, solta: 1, tubo: 47, abafa: 820, rouco: 0.34, manco: 0.22, valv: 0.16, helice: [5, 0.13], adm: [165, 0.45], vol: 1.02, bancos: [0, 1, 0, 0, 1, 0, 1, 1], lado: 0.08 }, // borbulha mais que o do Maverick: um escape só, e o carburador engolindo
   fe360: { voz: ['v8', 'ford460', 0.86], grao: 0.62, solta: 1.15, tubo: 38, abafa: 680, rouco: 0.36, manco: 0.27, valv: 0.2, helice: [6, 0.2], adm: [115, 0.55], vol: 1.12, bancos: [0, 1, 0, 0, 1, 0, 1, 1], lado: 0.08 }, // bloco grande: grave, preguiçoso, com a hélice ventando
+  gm350: { voz: ['v8', 'v8alto', 0.98], grao: 0.6, solta: 1, tubo: 42, abafa: 900, rouco: 0.36, manco: 0.26, valv: 0.15, helice: [5, 0.14], adm: [150, 0.6], quad: 1, vol: 1.08, bancos: [0, 1, 1, 0, 1, 0, 0, 1], lado: 0.04 }, // o borbulho mais conhecido do mundo; com o pé no fundo abrem as duas bocas grandes do carburador e ele ruge por cima
+  amc360: { voz: ['v8', 'ford460', 0.94], grao: 0.6, solta: 1.1, tubo: 37, abafa: 740, rouco: 0.42, manco: 0.32, valv: 0.17, helice: [7, 0.18], adm: [128, 0.5], vol: 1.1, bancos: [0, 1, 1, 0, 1, 0, 0, 1], lado: 0.04 }, // rouco e pesado, com a hélice de sete pás ventando na frente
   god73: { voz: ['v8', 'ford460', 0.9], grao: 0.7, solta: 0.72, tubo: 41, abafa: 1080, rouco: 0.46, manco: 0.19, valv: 0.1, helice: [7, 0.07], adm: [122, 0.8], vol: 1.2, bancos: [0, 1, 0, 1, 1, 0, 1, 0], lado: 0.05 }, // Godzilla: 7,3 litros redondos na lenta e um trovão quando abre, com a admissão engolindo ar
   // diesel aspirado
   om324: { inj: 'indireta', voz: ['furgao', 0.85], bate: 0.92, bloco: 950, tubo: 48, abafa: 560, rouco: 0.2, manco: 0.24, valv: 0.24, engr: [23, 0.05], helice: [6, 0.2], adm: [130, 0.35], vol: 0.95 },
@@ -145,7 +148,7 @@ function voltaG(M, p, giro, carga, corte, taxa) {
   const fc = p.abafa * (0.72 + 0.4 * carga) * (0.9 + 0.55 * frac), aberto = filtra(E, taxa, 'faixa', fc * 1.6, 0.8); E = filtra(filtra(filtra(E, taxa, 'baixa', fc, 0.8), taxa, 'baixa', fc * 1.7), taxa, 'alta', 34); { const m = filtra(E, taxa, 'alta', 130, 0.6); for (let i = 0; i < n; i++) E[i] = E[i] * 0.62 + m[i] * 0.75; } // o grave fica, mas o corpo do ronco tem que sair até no alto-falante do celular
   const G = filtra(filtra(rg, taxa, 'alta', 190, 0.6), taxa, 'baixa', Math.min(7500, p.abafa * (carga ? 4.6 : 2.6) * (0.8 + 0.7 * frac) + 700), 0.6), A = filtra(filtra(adm, taxa, 'faixa', p.adm[0], 1.1), taxa, 'alta', 60);
   const [pas, vH] = p.helice, chia = new Float32Array(n); if (vH) for (let i = 0; i < n; i++) chia[i] = (r() - 0.5) * (1 + 0.6 * Math.sin(TAU * pas * 2 * i / T)); const H = vH ? filtra(filtra(chia, taxa, 'baixa', 900, 0.6), taxa, 'alta', 180) : chia;
-  const eE = pico(E), eO = pico(aberto), eG = pico(G), eA = p.adm[1] ? pico(A) : 1, eH = vH ? pico(H) : 1, y = new Float32Array(n), sop = vH * 0.75 * frac ** 1.6, vA = p.adm[1] * carga * (0.3 + 0.3 * frac), cheio = carga ? 1 : 0.7, op = (p.aberto ? 0.34 : 0.13) * (carga ? 1.15 : 0.7), vG = p.grao * (p.aberto ? 1.25 : 1) * (carga ? 0.45 + 0.25 * frac : 0.3 + 0.14 * parado);
+  const eE = pico(E), eO = pico(aberto), eG = pico(G), eA = p.adm[1] ? pico(A) : 1, eH = vH ? pico(H) : 1, y = new Float32Array(n), sop = vH * 0.75 * frac ** 1.6, vA = p.adm[1] * carga * (0.3 + 0.3 * frac) * (1 + (p.quad || 0) * 0.8 * Math.max(0, frac - 0.4)), cheio = carga ? 1 : 0.7, op = (p.aberto ? 0.34 : 0.13) * (carga ? 1.15 : 0.7), vG = p.grao * (p.aberto ? 1.25 : 1) * (carga ? 0.45 + 0.25 * frac : 0.3 + 0.14 * parado);
   for (let i = 0; i < n; i++) y[i] = Math.tanh((E[i] / eE * 0.62 * cheio + aberto[i] / eO * op) * 1.1) + G[i] / eG * vG + A[i] / eA * vA + tique[i] * 0.42 + H[i] / eH * sop;
   const e = pico(filtra(y, taxa, 'alta', 120)), alvo = 0.2; for (let i = 0; i < n; i++) y[i] = Math.tanh(y[i] * alvo / e * 1.05) * 0.95;
   return { y, giro: real, ciclos };

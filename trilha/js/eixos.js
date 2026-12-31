@@ -67,6 +67,7 @@ export const EIXO = {
   // banjo: b = parafusos do miolo, cos = formato das costas, mi = formato do miolo, ab = altura e fundo da boca do braço e até onde ele vai
   etoy8: { banjo: 10, cos: 'toy', mi: [6, 0.36, 0.5], ab: [0.62, 0.4, 0.17], r: 0.037, bola: 1, cor: ESMALTE }, etoy82: { banjo: 10, cos: 'toy2', mi: [8, 0.4, 0.62], ab: [0.7, 0.44, 0.22], r: 0.038, cor: ESMALTE, tirante: 1 }, eband: { banjo: 10, cos: 'band', mi: [4, 0.42, 0.7], ab: [0.8, 0.5, 0.15], r: 0.041, bola: 1, cor: CINZA },
   emit8: { banjo: 8, cos: 'mit', mi: [5, 0.36, 0.45], ab: [0.55, 0.4, 0.15], r: 0.035, cor: ESMALTE }, emit9: { banjo: 10, cos: 'mit', mi: [6, 0.4, 0.55], ab: [0.72, 0.42, 0.26], r: 0.04, cor: GRAFITE, esq: 1 }, emit95: { banjo: 10, cos: 'mit2', mi: [8, 0.42, 0.62], ab: [0.8, 0.44, 0.28], r: 0.041, cor: ESMALTE, esq: 2 },
+  gm12: { f: 'gm', t: 12, r: 0.04, freio: 'tambor', nerv: 2, fundo: 0.37, bojo: 1, cor: CRU, capa: ESMALTE, topo: 1 },
   eford9: { banjo: 10, cos: 'nove', mi: [8, 0.46, 0.7], ab: [0.74, 0.46, 0.2], r: 0.04, cor: ESMALTE, freio: 'tambor', esq: 1 },
   esuz: { banjo: 8, cos: 'suz', mi: [3, 0.38, 0.4], ab: [0.5, 0.36, 0.12], r: 0.031, bola: 1, cor: GRAFITE, junta: 1 }, ejim: { banjo: 8, cos: 'jim', mi: [4, 0.4, 0.45], ab: [0.58, 0.4, 0.19], r: 0.032, bola: 1, cor: ESMALTE, junta: 1 },
   rover: { banjo: 10, cos: 'rover', mi: [0, 0.34, 0.5], ab: [0.42, 0.4, 0.09], r: 0.037, bola: 2, cor: ESMALTE }, ecbt: { banjo: 10, cos: 'cbt', mi: [4, 0.44, 0.7], ab: [0.66, 0.5, 0.2], r: 0.043, bola: 1, cor: OXIDO },

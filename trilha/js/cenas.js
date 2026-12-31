@@ -142,6 +142,7 @@ export class Cenas {
     const c = e.corda, folga = Math.max(0, e.L - d) * 0.25; c.visible = true; c.position.set((A[0] + B[0]) / 2, (A[1] + B[1]) / 2 - folga, (A[2] + B[2]) / 2); c.scale.set(e.cabo ? 0.009 : 0.022, d, e.cabo ? 0.009 : 0.022); c.quaternion.setFromUnitVectors(CIMA, new THREE.Vector3(...D).divideScalar(d));
     const C = this.g.corrida(), { fala } = this.g;
     if (saiu(e, this.t)) {
+      if (e.socio) { this.solta(e); this.g.som.nota([523, 659, 784]); return this.clube.soltou(e); }
       const soc = e.t === 'socorro', v = soc ? e.valor : recompensa(this.t.def), mais = soc ? SOCORRO : AJUDA; e.feito = true; e.livre = 2; this.solta(e); C.extras.push([soc ? `Resgate: ${e.nome} de volta na estrada` : `Ajuda: ${e.nome} desatolado`, v]); C.puxando = null; C.ajudas = (C.ajudas || 0) + 1; if (soc) C.salvou = true; this.t.def.medalhas = this.t.def.medalhas.map(m => m + mais); this.g.som.nota([523, 659, 784]);
       fala(`${soc ? 'Saiu! O pessoal ali já estava dormindo no carro.' : 'Saiu! Valeu demais, parceiro.'} ${this.g.livre() ? '' : `Mais R$ ${v.toLocaleString('pt-BR')} ${soc ? 'quando chegar' : 'no fim'}, e `}${this.g.livre() ? 'A' : 'a'} meta da medalha ganhou ${mais} segundos.`, 5.5); return;
     }
@@ -164,7 +165,7 @@ export class Cenas {
   }
   // para o medidor: [nome, 0..1, cor] e, na cinta, a faixa boa de embalo
   medida() {
-    const e = this.g.corrida()?.puxando; if (!e?.presa) return null; const J = this.g.jipe(), falta = Math.max(0, LONGE - (e.j.p[2] - e.z0)), lama = ['Lama', gruda(e) / e.forca, ''];
+    const cl = this.clube?.medida(); if (cl) return cl; const e = this.g.corrida()?.puxando; if (!e?.presa) return null; const J = this.g.jipe(), falta = Math.max(0, LONGE - (e.j.p[2] - e.z0)), lama = ['Lama', gruda(e) / e.forca, ''];
     if (!e.cabo) { const v = Math.max(0, J.frente); return { falta, l: [lama, ['Embalo', v / 6, v > TRANCO[1] ? 'mau' : v > TRANCO[0] ? 'bom' : '', TRANCO.map(q => q / 6)]] }; }
     const f = e.F / puxada(J.e); return { falta, l: [lama, ['Cabo', f, f > 0.92 ? 'mau' : f > 0.75 ? 'meio' : 'bom'], [e.desarme ? 'Desarmado' : 'Calor', e.calor, e.desarme || e.calor > 0.8 ? 'mau' : e.calor > 0.5 ? 'meio' : 'bom']] };
   }
@@ -211,6 +212,7 @@ export class Cenas {
 
   // ---- o que dá para fazer agora: [texto do botão, ação]
   acao() {
+    const cl = this.clube?.acao(); if (cl) return cl;
     const j = this.g.jipe(), z = j.p[2], anda = Math.abs(j.frente) > 1.2, { fala, ocupa } = this.g;
     for (const e of this.t.eventos) {
       if (e.feito || e.fazendo) continue; const d = e.z - z - j.e.comp / 2;
@@ -227,10 +229,10 @@ export class Cenas {
     return null;
   }
   // chegou de resgate com a estrada fechada: o trator já limpou
-  resgate(z) { for (const e of this.t.eventos) { if (e.t === 'atolado' || e.t === 'socorro') { if (e.presa) this.solta(e); continue; } if (['arvore', 'gigante', 'porteira', 'bicho', 'caminhao'].includes(e.t) && !e.feito && Math.abs(e.z - z) < 14) { this.t.resolve(e); e.fazendo = 0; if (e.t === 'arvore') this.deita(e, 1); if (e.t === 'gigante') this.rola(e, 1); if (e.t === 'caminhao') this.encosta(e, 1); if (e.t === 'porteira') e.F.rotation.y = e.l * -1.75; if (e.t === 'bicho') this.espanta(e); } } }
+  resgate(z) { if (this.clube?.ajuda) this.clube.larga(''); for (const e of this.t.eventos) { if (e.t === 'atolado' || e.t === 'socorro') { if (e.presa) this.solta(e); continue; } if (['arvore', 'gigante', 'porteira', 'bicho', 'caminhao'].includes(e.t) && !e.feito && Math.abs(e.z - z) < 14) { this.t.resolve(e); e.fazendo = 0; if (e.t === 'arvore') this.deita(e, 1); if (e.t === 'gigante') this.rola(e, 1); if (e.t === 'caminhao') this.encosta(e, 1); if (e.t === 'porteira') e.F.rotation.y = e.l * -1.75; if (e.t === 'bicho') this.espanta(e); } } }
 
   anda(dt) {
-    if (this.juiz) this.andaPortas(dt);
+    this.clube?.anda(dt); if (this.juiz) this.andaPortas(dt);
     const j = this.g.jipe(), z = j.p[2], C = this.g.corrida(), T = this.g.toque(), diz = (e, t, s) => { if (e.dito) return; e.dito = 1; this.g.fala(t, s); }, tecla = T ? '' : ' (Enter)'; this.T += dt;
     if (this.achado) andaAchado(this, this.achado, dt);
     for (const e of this.t.eventos) {

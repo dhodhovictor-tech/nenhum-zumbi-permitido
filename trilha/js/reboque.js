@@ -40,8 +40,8 @@ export function puxa(e, J, dt, gas = 0) {
   if (F) for (let k = 0; k < 3; k++) { if (!e.ancora) J.v[k] -= D[k] / d * F / J.e.massa * dt; j.v[k] += D[k] / d * F / j.e.massa * dt; }
   if (e.ancora) { J.v[0] = J.v[2] = 0; J.p[0] = e.ancora[0]; J.p[2] = e.ancora[1]; }
   // quem está atolado fica em ponto morto, só rolando e apontando para onde a cinta puxa
-  const lx = D[0] * j.X[0] + D[2] * j.X[2], lz = D[0] * j.Z[0] + D[2] * j.Z[2]; j.marcha = 'baixa'; j.solto = true;
-  j.anda(dt, { gas: 0, re: 0, vira: lim(Math.atan2(lx, lz) * 2, -1, 1), mao: d < e.L - 0.5 && j.frente > 1 });
+  const lx = D[0] * j.X[0] + D[2] * j.X[2], lz = D[0] * j.Z[0] + D[2] * j.Z[2]; j.marcha = 'baixa'; const junto = e.socio && d > e.L - 0.4; j.solto = !junto; // gente do clube está no volante e acelera junto quando a cinta estica
+  j.anda(dt, { gas: junto ? 0.8 : 0, re: 0, vira: lim(Math.atan2(lx, lz) * 2, -1, 1), mao: d < e.L - 0.5 && j.frente > 1 });
   const vh = Math.hypot(j.v[0], j.v[2]), f = Math.min(vh, preso / j.e.massa * dt); if (vh > 1e-6) { j.v[0] -= j.v[0] / vh * f; j.v[2] -= j.v[2] / vh * f; }
   acerta(e); e.F = F; e.d = d; return { A, B, D, d, F, aviso };
 }

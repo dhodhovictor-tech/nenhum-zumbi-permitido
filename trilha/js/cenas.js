@@ -24,7 +24,7 @@ export class Cenas {
   }
   // ---- encontro de jipeiros: faixa, fita, barraca, gente e dois jipes parados olhando
   festa() {
-    const t = this.t, S = t.trechos.find(s => s.clareira), r = sorteio(t.def.semente * 3 + 1), G = new THREE.Group(), laranja = this.cor('#ff5a14', 0.6), branco = this.cor('#efeade', 0.8), L = 9.6, alto = t.def.arena === 'subida', M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(); this.m.cena.add(G);
+    const t = this.t, trial = t.def.arena === 'trial', zs = t.trechos.filter(s => s.zona !== undefined), S = trial ? { z0: zs[0].z0, z1: zs.at(-1).z1, len: zs.at(-1).z1 - zs[0].z0 } : t.trechos.find(s => s.clareira), r = sorteio(t.def.semente * 3 + 1), G = new THREE.Group(), laranja = this.cor('#ff5a14', 0.6), branco = this.cor('#efeade', 0.8), L = 9.6, alto = t.def.arena === 'subida', M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(); this.m.cena.add(G);
     const letra = (texto, w, h, fundo, cor) => { const c = document.createElement('canvas'); c.width = 1024; c.height = Math.round(1024 * h / w); const g = c.getContext('2d'); g.fillStyle = fundo; g.fillRect(0, 0, 1024, c.height); g.fillStyle = cor; g.textAlign = 'center'; g.textBaseline = 'middle'; let q = c.height * 0.72; do g.font = `700 ${q -= 4}px 'Saira Semi Condensed', Arial, sans-serif`; while (g.measureText(texto).width > 940); g.fillText(texto, 512, c.height * 0.53); const T = this.guarda(new THREE.CanvasTexture(c)); T.colorSpace = THREE.SRGBColorSpace; T.anisotropy = 4; return this.guarda(new THREE.MeshStandardMaterial({ map: T, roughness: 0.85 })); };
     // faixa de largada, antes do trecho da prova
     { const z = S.z0 - 9, a = this.chao(z, 7.6), b = this.chao(z, -7.6), y = Math.max(a[1], b[1]) + 4.6; this.entre(G, this.mourao, [a[0], a[1] - 0.4, z], [a[0], y + 0.5, z], 0.07); this.entre(G, this.mourao, [b[0], b[1] - 0.4, z], [b[0], y + 0.5, z], 0.07); this.bota(G, this.cubo, [laranja, laranja, laranja, laranja, laranja, letra(t.def.nome, 15, 1.1, '#f3ecd8', '#183322')], [(a[0] + b[0]) / 2, y, z], [15.2, 1.1, 0.03]); }
@@ -33,7 +33,7 @@ export class Cenas {
     const ie = new THREE.InstancedMesh(this.cil, this.mourao, est.length); est.forEach((p, i) => ie.setMatrixAt(i, M.makeScale(0.035, 1.4, 0.035).setPosition(p[0], p[1] + 0.45, p[2]))); ie.castShadow = true; this.guarda(ie); G.add(ie);
     const fi = new THREE.InstancedMesh(this.cubo, laranja, fit.length); fit.forEach(([a, b], i) => { const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = d.length(); fi.setMatrixAt(i, M.compose(new THREE.Vector3((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 0.98, (a[2] + b[2]) / 2), Q.setFromUnitVectors(new THREE.Vector3(0, 0, 1), d.normalize()), new THREE.Vector3(0.01, 0.07, n))); }); this.guarda(fi); G.add(fi);
     const marca = (z, txt) => { for (const l of [-1, 1]) { const p = this.chao(z, l * (L - 0.5)); this.entre(G, this.madeira, [p[0], p[1] - 0.3, z], [p[0], p[1] + 1.2, z], 0.04); this.bota(G, this.cubo, letra(txt, 1.1, 0.5, l > 0 ? '#ff5a14' : '#ff5a14', '#1d0d02'), [p[0], p[1] + 1.35, z - 0.04], [1.1, 0.5, 0.04], [0, Math.PI, 0]); } };
-    if (alto) { const y0 = t.altura(t.centro(S.z0), S.z0); let q = 5; for (let z = S.z0; z < S.z1; z += 0.5) if (t.altura(t.centro(z), z) - y0 >= q) { marca(z, q + ' m'); q += 5; } } else for (let q = 10; q < S.len; q += 10) marca(S.z0 + q, q + ' m');
+    if (alto) { const y0 = t.altura(t.centro(S.z0), S.z0); let q = 5; for (let z = S.z0; z < S.z1; z += 0.5) if (t.altura(t.centro(z), z) - y0 >= q) { marca(z, q + ' m'); q += 5; } } else if (trial) zs.forEach((s, i) => marca(s.z0 - 1.5, `Zona ${i + 1}`)); else for (let q = 10; q < S.len; q += 10) marca(S.z0 + q, q + ' m');
     // barracas
     const lona = ['#c8452a', '#2f5d8a', '#d8b13a', '#3f7a4a'].map(c => this.cor(c, 0.85)), teto = this.guarda(new THREE.ConeGeometry(1, 1, 4, 1)); for (let k = 0; k < 4; k++) { const l = k % 2 ? 1 : -1, z = S.z0 - 13 + (k >> 1) * 6.5 + r() * 1.5, p = this.chao(z, l * (L + 4.4 + r() * 1.5)); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) this.entre(G, this.fio, [p[0] + a * 1.45, p[1] - 0.7, z + b * 1.45], [p[0] + a * 1.45, p[1] + 2.2, z + b * 1.45], 0.03); this.bota(G, teto, lona[k], [p[0], p[1] + 2.7, z], [2.25, 1.05, 2.25], [0, Math.PI / 4, 0]); this.bota(G, this.cubo, this.madeira, [p[0], p[1] + 0.85, z], [2.2, 0.06, 0.8]); this.bota(G, this.cubo, branco, [p[0] + 0.5, p[1] + 1.05, z], [0.55, 0.36, 0.4]); }
     // gente na beira da fita, virada para a pista
@@ -45,6 +45,14 @@ export class Cenas {
     // dois jipes parados
     const l = JIPES.filter(q => q.id !== this.g.esp().id && !q.cam && !q.resgate); for (const s of [-1, 1]) { const J = l[r() * l.length | 0], esp = monta(J, montagemOriginal(J)), j = new Jipe(esp, t), z = S.z0 - 17 - r() * 3, p = this.chao(z, s * (L + 3.2)); j.poe(z); j.p[0] = p[0]; j.p[1] = p[1] + j.cg + 0.2; const h = -s * (0.5 + r() * 0.5); j.q = [0, Math.sin(h / 2), 0, Math.cos(h / 2)]; j.eixos(); for (let k = 0; k < 100; k++) j.anda(1 / 60, { gas: 0, re: 0, vira: 0, mao: true }); if (Math.abs(j.p[0] - t.centro(j.p[2])) < 7) continue;
       const m = this.guarda(new ModeloJipe(esp, ['#2f4f6b', '#c9c2ae', '#54613a', '#b8862d', '#8a2f22'][r() * 5 | 0], j.cg)); m.farol.removeFromParent(); m.farol.target.removeFromParent(); m.suj.value = 0.6; m.sujRoda.value = 0.9; m.mostra(j, 0); m.ambiente(this.m.refl, this.m.cena.environmentIntensity); this.m.cena.add(m.grupo); this.t.obst.push({ x: j.p[0], z: j.p[2], r: 1.3, e: null }); }
+  }
+  // ---- trial: estaca vermelha à direita e azul à esquerda, com a próxima porta acesa. Encostou, ela deita
+  portas(J) {
+    this.juiz = J; const pau = this.cor('#efeade', 0.7), cores = ['#2f6fd0', '#d2362a'], topo = cores.map(c => this.cor(c, 0.6)), acesa = cores.map(c => { const m = this.cor(c, 0.5); m.emissive.set(c); m.emissiveIntensity = 0.9; return m; }), pe = this.guarda(new THREE.CylinderGeometry(0.035, 0.045, 1, 8)); this.topos = { topo, acesa };
+    for (const q of J.z) for (const p of q.portas) p.G = [1, -1].map((l, k) => { const G = new THREE.Group(), x = p.x + l * p.m, y = this.t.altura(x, p.z); G.position.set(x, y - 0.05, p.z); this.bota(G, pe, pau, [0, 0.75, 0], [1, 1.5, 1]); G.fita = this.bota(G, pe, topo[k], [0, 1.28, 0], [1.5, 0.46, 1.5]); G.bandeira = this.bota(G, this.cubo, topo[k], [l * 0.2, 1.38, 0], [0.38, 0.24, 0.015]); this.m.cena.add(G); return G; });
+  }
+  andaPortas(dt) {
+    const prox = this.juiz.porta; for (const q of this.juiz.z) for (const p of q.portas) p.G.forEach((G, k) => { const m = (p === prox ? this.topos.acesa : this.topos.topo)[k]; if (G.fita.material !== m) G.fita.material = G.bandeira.material = m; const e = p === prox ? 1.25 : 1; G.bandeira.scale.set(0.38 * e, 0.24 * e, 0.015); if (p.caiu[k] && (G.cai || 0) < 1) { G.cai = Math.min(1, (G.cai || 0) + dt * 2.6); G.quaternion.setFromAxisAngle(new THREE.Vector3(p.rumo[1], 0, -p.rumo[0]).normalize(), 1.42 * G.cai * G.cai); } });
   }
   guarda(x) { this.lixo.push(x); return x; }
   cor(c, r = 0.9) { return this.guarda(new THREE.MeshStandardMaterial({ color: c, roughness: r })); }
@@ -222,6 +230,7 @@ export class Cenas {
   resgate(z) { for (const e of this.t.eventos) { if (e.t === 'atolado' || e.t === 'socorro') { if (e.presa) this.solta(e); continue; } if (['arvore', 'gigante', 'porteira', 'bicho', 'caminhao'].includes(e.t) && !e.feito && Math.abs(e.z - z) < 14) { this.t.resolve(e); e.fazendo = 0; if (e.t === 'arvore') this.deita(e, 1); if (e.t === 'gigante') this.rola(e, 1); if (e.t === 'caminhao') this.encosta(e, 1); if (e.t === 'porteira') e.F.rotation.y = e.l * -1.75; if (e.t === 'bicho') this.espanta(e); } } }
 
   anda(dt) {
+    if (this.juiz) this.andaPortas(dt);
     const j = this.g.jipe(), z = j.p[2], C = this.g.corrida(), T = this.g.toque(), diz = (e, t, s) => { if (e.dito) return; e.dito = 1; this.g.fala(t, s); }, tecla = T ? '' : ' (Enter)'; this.T += dt;
     if (this.achado) andaAchado(this, this.achado, dt);
     for (const e of this.t.eventos) {

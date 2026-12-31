@@ -2,7 +2,7 @@
 import { TRILHAS } from '../js/trilhas.js'; import { JIPES } from '../js/jipes.js'; import { monta, montagemOriginal } from '../js/pecas.js'; import { confere, encaixa } from '../js/encaixe.js';
 import { Garagem } from '../js/garagem.js'; import * as A from '../js/antigos.js'; import { pilota } from './piloto.mjs'; import { doRio } from '../js/eventos.js'; import { custoPedacos } from '../js/colecao.js';
 let ruim = 0; const ok = (n, v, x = '') => { if (!v) ruim++; console.log(v ? 'ok   ' : 'FALHA', n, v && !process.env.V ? '' : x); }, J = i => JIPES.find(j => j.id === i);
-const nova = d => { const s = { oficina: { livre: false, din: 0, meus: ['f4000'], galpao: {}, ajuda: 99, est: {}, feitas: {}, n: 5, m: { livre: {}, carreira: {} }, ...d } }; return { s, g: new Garagem({ le: (k, v) => s[k] ?? v, poe: (k, v) => { s[k] = JSON.parse(JSON.stringify(v)); } }) }; };
+const nova = d => { const s = { oficina: { xp: 9e4, cart: { gigante: 1 }, pistas: { f350: 1, bronco: 1, blazer: 1, chief: 1, scout: 1, w200: 1, classeg: 1 }, livre: false, din: 0, meus: ['f4000'], galpao: {}, ajuda: 99, est: {}, feitas: {}, n: 5, m: { livre: {}, carreira: {} }, ...d } }; return { s, g: new Garagem({ le: (k, v) => s[k] ?? v, poe: (k, v) => { s[k] = JSON.parse(JSON.stringify(v)); } }) }; };
 if (process.argv[2] === 'guia') { // sai rodando do mato e chega? e pronto, passa? uma parte por processo
   const [, , , v, est, vezes = '2'] = process.argv, j = J(v), t = TRILHAS.find(t => t.id === (process.argv[6] || A.ondeEsta({}, j))), pronto = est === 'pronto', e = monta(j, pronto ? montagemOriginal(j) : A.crua(j)); if (!pronto) Object.assign(e, A.manco(j, A.cru(j)));
   // os de cambão vão atrás de uma F-250; os outros saem rodando

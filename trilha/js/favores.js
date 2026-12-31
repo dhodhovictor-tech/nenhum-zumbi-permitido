@@ -3,6 +3,7 @@
 import { TRILHAS } from './trilhas.js';
 import { cabeNo, classeDe, deCarga } from './fretes.js';
 import { resgateDe } from './servicos.js';
+import { solto } from './nivel.js';
 const POR = (jipe, camionete, caminhao) => ({ jipe, camionete, caminhao });
 
 export const OSORIO = { cara: { pele: '#c08a63', cabelo: '#e4e0d6', bigode: 1, chapeu: 'palha', corH: '#3a2f28', camisa: '#7c8b95', olho: '#3b4a3c' } };
@@ -29,10 +30,10 @@ export function favorEm(d, t, id) {
 export const cumpriu = (F, r) => F.q === 'resgate' ? !!r.salvou : r.vida >= F.min && (!F.prazo || !!r.noPrazo);
 export function entregaFavor(d) { const F = FAVORES[d.favor.n]; d.favor.n++; return { F, n: d.favor.n, fim: d.favor.n >= FAVORES.length, segue: FAVORES[d.favor.n] || null }; }
 
-// ---- a Dodge: quatro chamados completos com o seu carro, e o quinto com ela
+// ---- a Dodge: oito chamados completos com o seu carro, e o nono com ela
 // farda: o equipamento do quartel, que ela usa no chamado e que fica lá quando ela dá baixa
-export const ULTIMO = { v: 'w200', t: 'rio', precisa: 4, espera: 2, farda: { guincho: 'gu10', snorkel: 'sn1', pneu: 'km3-328', bloqT: 'bl1' } };
+export const ULTIMO = { v: 'w200', t: 'rio', precisa: 8, espera: 2, farda: { guincho: 'gu10', snorkel: 'sn1', pneu: 'km3-328', bloqT: 'bl1' } };
 export const completos = d => Math.min(ULTIMO.precisa, d.salvos?.c || 0);
-export const chamou = d => !d.livre && !d.meus.includes(ULTIMO.v) && completos(d) >= ULTIMO.precisa;
+export const chamou = d => !d.livre && !d.meus.includes(ULTIMO.v) && solto(d, ULTIMO.v) && (!!d.pistas?.[ULTIMO.v] || completos(d) >= ULTIMO.precisa);
 export const podeUltimo = d => chamou(d) && d.n >= (d.ultimoEm || 0);
 export const trilhaDoUltimo = () => TRILHAS.find(t => t.id === ULTIMO.t);

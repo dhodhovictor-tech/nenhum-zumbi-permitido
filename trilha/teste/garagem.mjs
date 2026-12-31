@@ -1,7 +1,7 @@
 // Peças soltas: nada some, nada se duplica e ninguém ganha dinheiro desmontando jipe. node trilha/teste/garagem.mjs
 import { Garagem } from '../js/garagem.js'; import { JIPES, marcaDe } from '../js/jipes.js'; import { GRUPOS, PECAS, listaDe, peca } from '../js/pecas.js';
 let ruim = 0; const ok = (n, v, x = '') => { if (!v) ruim++; console.log(v ? 'ok   ' : 'FALHA', n, x); }, J = i => JIPES.find(j => j.id === i), CAMPOS = GRUPOS.flatMap(g => g.campos.map(c => c[0]));
-const nova = d => { const s = { oficina: d && { ajuda: 99, ...d } }; return new Garagem({ le: (k, p) => s[k] ?? p, poe: (k, v) => { s[k] = JSON.parse(JSON.stringify(v)); } }); };
+const nova = d => { const s = { oficina: d && { ajuda: 99, xp: 9e4, cart: { gigante: 1 }, ...d } }, g = new Garagem({ le: (k, p) => s[k] ?? p, poe: (k, v) => { s[k] = JSON.parse(JSON.stringify(v)); } }); if (!d) { g.d.xp = 9e4; g.d.cart.gigante = 1; } return g; }; // o que o nível tranca está em nivel.mjs
 // tudo o que existe: prateleira + montado
 const conta = g => { const r = { ...g.d.galpao }; for (const j of g.jipes) { const m = g.montagem(j); for (const c of CAMPOS) if (g.preco(c, m[c])) r[g.chave(c, m[c])] = (r[g.chave(c, m[c])] || 0) + 1; } return JSON.stringify(Object.entries(r).sort()); };
 { const g = nova(null); ok('começa com 25 mil, sem jipe e galpão vazio', g.d.din === 25000 && !g.d.meus.length && !g.soltas().length && !g.d.livre);

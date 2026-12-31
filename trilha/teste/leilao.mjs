@@ -1,7 +1,7 @@
 // Leilão do Classe G, defeitos escondidos e o prêmio do acervo: node teste/leilao.mjs
 import * as L from '../js/leilao.js'; import { DEFEITOS } from '../js/defeitos.js'; import * as AC from '../js/acervo.js'; import * as A from '../js/antigos.js'; import { JIPES } from '../js/jipes.js'; import { Garagem } from '../js/garagem.js';
 let ruim = 0; const ok = (q, v) => { if (!v) { ruim++; console.log('FALHOU', q); } }, J = JIPES.find(j => j.id === L.LOTE);
-const nova = (x = {}) => { let s = { livre: false, din: 5e5, meus: ['cinquentao'], ...x }; const g = new Garagem({ le: () => s, poe: (_, v) => { s = JSON.parse(JSON.stringify(v)); } }); g.d.livre = false; return { g, le: () => s }; };
+const nova = (x = {}) => { let s = { xp: 9e4, cart: { gigante: 1 }, pistas: { f350: 1, bronco: 1, blazer: 1, chief: 1, scout: 1, classeg: 1 }, livre: false, din: 5e5, meus: ['cinquentao'], ...x }; const g = new Garagem({ le: () => s, poe: (_, v) => { s = JSON.parse(JSON.stringify(v)); } }); g.d.livre = false; return { g, le: () => s }; };
 ok('a trilha do pátio existe', L.patio()); ok('os defeitos caem em etapas que existem', DEFEITOS.every(q => J.resgate.obra.some(o => o[0] === q.et)));
 { const t = { medalhas: [100, 150, 200] }; ok('quem chega antes olha mais', [90, 140, 190, 400].map(s => L.olhadas(t, s)).join() === '4,3,2,1'); }
 // joga: jeito = [limite que a pessoa paga, comenta?, quantas olhadas]

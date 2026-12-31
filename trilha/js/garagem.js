@@ -8,18 +8,19 @@ import { PNEU_ANTIGO } from './pneus.js';
 import { encaixa } from './encaixe.js';
 import { AJUDAS, INICIO, LEI } from './carreira.js';
 import * as DG from './desgaste.js';
+import { comeca, lembra, travaCarro, travaPeca } from './nivel.js';
 import { etapasDe, naOficina, manco, crua, desconto, anda, temMotor, falta, foraDaPlaca, antigo, VISTORIA, valePlaca } from './antigos.js';
 const CAMPOS = GRUPOS.flatMap(g => g.campos.map(c => c[0])), cem = v => Math.round(v / 10) * 10;
 
 export class Garagem {
   constructor(guarda) {
     this.g = guarda; const s = guarda.le('oficina', null), d = s || {};
-    this.d = { clube: d.clube && typeof d.clube === 'object' ? { moral: 0, sede: 0, caixa: 0, vai: [], passeio: null, foi: 0, feitos: 0, ...d.clube, gente: d.clube.gente || {} } : undefined, clubeL: d.clubeL, livre: !!s && d.livre !== false, din: Number.isFinite(d.din) ? d.din : INICIO, meus: d.meus, galpao: d.galpao, est: d.est || {}, n: d.n || 0, feitas: d.feitas || {}, m: { livre: d.m?.livre || {}, carreira: d.m?.carreira || {} }, tem: d.tem || {}, ajuda: d.ajuda || 0, quadro: d.quadro || null, serie: d.serie || 0, enc: d.enc || null, rest: d.rest || {}, obra: d.obra || {}, placa: d.placa || {}, ritmo: d.ritmo || {}, achado: d.achado || null, leilao: d.leilao ? { n: d.leilao.n || 0, volta: d.leilao.volta || 0 } : undefined, defeitos: d.defeitos || undefined, acervo: d.acervo ? 1 : undefined, perdidos: d.perdidos || {}, pedacos: d.pedacos || {}, favor: d.favor ? { n: d.favor.n || 0 } : undefined, ultimoEm: d.ultimoEm || 0, foto: d.foto ? { leva: !!d.foto.leva, vistos: d.foto.vistos || [], achou: !!d.foto.achou } : undefined, trouxe: d.trouxe || {}, achadoEm: d.achadoEm || 0, exped: d.exped || {}, selos: d.selos || {}, turma: d.turma || {}, melhor3: d.melhor3 || null, rival: d.rival || null, rivalEm: d.rivalEm || 0, rivalUlt: d.rivalUlt || '', defesa: d.defesa || null, defesaEm: d.defesaEm || 0, salvos: d.salvos || null, estrada: d.estrada || {}, gasto: d.gasto || {}, gastoP: d.gastoP || {}, serv: d.serv || {} };
-    this.confereSalvos(); this.migra(!!s);
+    this.d = { clube: d.clube && typeof d.clube === 'object' ? { moral: 0, sede: 0, caixa: 0, vai: [], passeio: null, foi: 0, feitos: 0, ...d.clube, gente: d.clube.gente || {} } : undefined, clubeL: d.clubeL, livre: !!s && d.livre !== false, din: Number.isFinite(d.din) ? d.din : INICIO, meus: d.meus, galpao: d.galpao, est: d.est || {}, n: d.n || 0, feitas: d.feitas || {}, m: { livre: d.m?.livre || {}, carreira: d.m?.carreira || {} }, tem: d.tem || {}, ajuda: d.ajuda || 0, quadro: d.quadro || null, serie: d.serie || 0, enc: d.enc || null, rest: d.rest || {}, obra: d.obra || {}, placa: d.placa || {}, ritmo: d.ritmo || {}, achado: d.achado || null, leilao: d.leilao ? { n: d.leilao.n || 0, volta: d.leilao.volta || 0 } : undefined, defeitos: d.defeitos || undefined, acervo: d.acervo ? 1 : undefined, perdidos: d.perdidos || {}, pedacos: d.pedacos || {}, favor: d.favor ? { n: d.favor.n || 0 } : undefined, ultimoEm: d.ultimoEm || 0, foto: d.foto ? { leva: !!d.foto.leva, vistos: d.foto.vistos || [], achou: !!d.foto.achou } : undefined, trouxe: d.trouxe || {}, achadoEm: d.achadoEm || 0, exped: d.exped || {}, selos: d.selos || {}, turma: d.turma || {}, melhor3: d.melhor3 || null, rival: d.rival || null, rivalEm: d.rivalEm || 0, rivalUlt: d.rivalUlt || '', defesa: d.defesa || null, defesaEm: d.defesaEm || 0, salvos: d.salvos || null, estrada: d.estrada || {}, gasto: d.gasto || {}, gastoP: d.gastoP || {}, serv: d.serv || {}, xp: Number.isFinite(d.xp) ? d.xp : undefined, ja: d.ja, cart: d.cart, pistas: d.pistas, fez: d.fez, mon: d.mon };
+    this.confereSalvos(); this.migra(!!s); this.veioDeAntes = comeca(this.d, !!s); if (this.veioDeAntes) this.salva(); // o nível chegou depois: a história de quem já jogava vira experiência
     // reforço de caixa, uma vez só, para quem já vinha jogando (garagem nova começa com o INICIO de sempre)
     if (this.d.ajuda < AJUDAS.length) { if (s && (this.d.meus.length || this.d.n)) this.d.din += this.ganhou = AJUDAS.slice(this.d.ajuda).reduce((a, b) => a + b, 0); this.d.ajuda = AJUDAS.length; if (s) this.salva(); }
   }
-  salva() { this.g.poe('oficina', this.d); }
+  salva() { lembra(this.d); this.g.poe('oficina', this.d); }
   // Montagem salva antes das regras de encaixe: tira o que não cabe na vida real e, na carreira, devolve o dinheiro
   confereSalvos() {
     this.voltou = {}; let volta = 0, mudou = false;
@@ -60,7 +61,7 @@ export class Garagem {
   original(j = this.j) { return { ...montagemOriginal(j), ...(this.d.livre ? {} : { guincho: 'gu0' }) }; }
   montagem(j = this.j) { return acerta(j, (this.meu(j) && this.d.m[this.modo][j.id]) || this.original(j)); }
   recebe(v) { this.d.din = Math.max(0, this.d.din + Math.round(v)); this.salva(); }
-  compraJipe(j) { if (j.resgate || this.meu(j) || this.d.din < j.preco) return false; this.d.din -= j.preco; this.d.meus.push(j.id); this.#limpa(j); this.salva(); return true; }
+  compraJipe(j) { if (j.resgate || travaCarro(this.d, j.id) || this.meu(j) || this.d.din < j.preco) return false; this.d.din -= j.preco; this.d.meus.push(j.id); this.#limpa(j); this.salva(); return true; }
   #limpa(j) { for (const o of [this.d.m.carreira, this.d.tem, this.d.rest, this.d.obra, this.d.placa, this.d.trouxe, this.d.gasto, this.d.serv, this.d.defeitos || {}]) delete o[j.id]; }
   // o jipe vai embora com o que estiver montado: peça melhor que a de fábrica soma, pior desconta
   // carro ganho em duelo, em favor ou no martelo não tem preço de loja: quem compra só paga parte da obra
@@ -124,7 +125,7 @@ export class Garagem {
   abreChave(k) { const [l, x] = k.split(':'), c = camposDe(l)[0], id = l === 'relacao' ? +x : x; return { k, l, c, id, p: peca(c, id), preco: this.preco(c, id) }; }
   guardaPeca(k, n) { const q = this.abreChave(k); if (!q.preco) return; const v = (this.d.galpao[k] || 0) + n; if (v > 0) this.d.galpao[k] = v; else delete this.d.galpao[k]; }
   soltas(lista) { return Object.keys(this.d.galpao).map(k => ({ ...this.abreChave(k), n: this.d.galpao[k] })).filter(q => !lista || q.l === lista); }
-  compraPeca(k) { const q = this.abreChave(k); if (this.d.livre || !q.preco || this.d.din < q.preco) return false; this.d.din -= q.preco; this.guardaPeca(k, 1); delete this.d.gastoP[k]; this.salva(); return true; }
+  compraPeca(k) { const q = this.abreChave(k); if (this.d.livre || !q.preco || this.d.din < q.preco || travaPeca(this.d, q.l, q.p)) return false; this.d.din -= q.preco; this.guardaPeca(k, 1); delete this.d.gastoP[k]; this.salva(); return true; }
   vale(k) { return cem(this.abreChave(k).preco * LEI.revendePeca); }
   vendePeca(k) { if (this.d.livre || !this.d.galpao[k]) return 0; const v = this.vale(k); this.guardaPeca(k, -1); this.d.din += v; this.salva(); return v; }
   quemUsa(k) { const r = []; if (!this.d.livre) for (const j of this.jipes) { if (!this.mexe(j)) continue; const m = this.montagem(j); for (const c of camposDe(k.split(':')[0])) if (this.chave(c, m[c]) === k) r.push({ j, c }); } return r; }

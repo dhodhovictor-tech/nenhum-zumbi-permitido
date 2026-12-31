@@ -1,8 +1,9 @@
 // Loja: jipes de um lado, peças e acessórios do outro. O que se compra vai para o galpão, sem dono.
-import { FAVORES, FAZENDA, ULTIMO, completos, conversou, feitos, trilhaDoFavor, trilhaDoUltimo } from './favores.js';
+import { FAVORES, FAZENDA, conversou, feitos, trilhaDoFavor, trilhaDoUltimo } from './favores.js';
 import { TRILHAS } from './trilhas.js';
 import { ESTADOS as UFS } from './estados.js';
 import { aberta } from './carreira.js';
+import { NIVEIS, cacada, diz, especial, facanhas, nivel, nivelDoCarro, solto, travaCarro, travaPeca } from './nivel.js';
 import { etapasDe } from './antigos.js';
 import { ABRE, faltaVoltar, patio } from './leilao.js';
 import { SERIE, quem } from './turma.js';
@@ -12,6 +13,7 @@ import { GRUPOS, listaDe, nomeLista, camposDe, temCampo } from './pecas.js';
 import { JIPES, marcaDe } from './jipes.js';
 import { nomeDe, nomePneu, dadoPneu, pneusPorMedida, carrosPorMarca } from './oficina.js';
 const $ = i => document.getElementById(i), real = v => 'R$ ' + v.toLocaleString('pt-BR');
+const CADEADO = '<svg class="cadeado" viewBox="0 0 16 16" role="img" aria-label="Trancado:"><path d="M4.6 7V5a3.4 3.4 0 0 1 6.8 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="2.6" y="7" width="10.8" height="7.6" rx="1.6" fill="currentColor"/></svg>';
 // prateleiras de cada seção, sem repetir a que serve para frente e trás
 const SECOES = GRUPOS.map(g => ({ nome: g.nome, listas: [...new Set(g.campos.map(c => nomeLista(c[0])))] }));
 
@@ -60,10 +62,17 @@ export class Loja {
   botao(preco, atr, texto) { const f = preco - this.of.d.din; return `<button class="forte" ${atr}${f > 0 ? ' disabled' : ''}>${f > 0 ? 'Faltam ' + real(f) : texto + ' por ' + real(preco)}</button>`; }
   // abandonado: não tem preço de loja, tem lugar para ir buscar
   perdido(j) {
+    if (!solto(this.of.d, j.id)) return this.trancado(j);
     const J = j.resgate.jeito; if (J === 'favores') return this.dosFavores(j); if (J === 'bombeiros') return this.dosBombeiros(j); if (J === 'leilao') return this.doLeilao(j);
     if (j.resgate.pedacos) return this.empedacos(j); if (j.resgate.jeito === 'foto' && !this.of.d.foto?.achou) return this.dafoto(j);
     const obra = `A reforma inteira sai por ${real(etapasDe(j).reduce((s, e) => s + e.custo, 0))}.`; if (j.resgate.jeito === 'duelo') { const r = quem(j.resgate.dono), falta = SERIE.trilhas.map(([id]) => TRILHAS.find(q => q.id === id)).filter(q => !aberta(q, this.of.d.est)); return `<p>Não está à venda. É do ${r.nome}. ${j.resgate.onde}</p><p><b>Ganhe dele em duas de três: ${SERIE.trilhas.map(q => q[1]).join(', ').replace(/, ([^,]*)$/, ' e $1')}.</b> ${falta.length ? `Ele aparece em Encontros quando você abrir ${falta.map(q => q.nome).join(', ').replace(/, ([^,]*)$/, ' e $1')}.` : 'Ele está em Encontros.'} Se ele ganhar, leva ${real(SERIE.din)}. ${obra}</p>`; }
     const t = TRILHAS.find(t => t.id === j.resgate.t), uf = UFS.find(u => u.uf === t.uf).nome, pago = this.of.d.perdidos?.[j.id], ab = aberta(t, this.of.d.est); return `<p>Não está à venda. ${j.resgate.onde} ${j.resgate.antes ? `Hoje é um ${j.resgate.antes} no osso, e vira ${j.nome} conforme a obra anda.` : ''}</p><p><b>${t.nome}, ${uf}.</b> ${ab ? 'Largue nessa trilha para achar.' : `A trilha abre com ${t.estrelas} estrela${t.estrelas > 1 ? "s" : ""}.`} ${pago ? 'Já está pago: falta trazer.' : `Tirar de lá custa ${real(j.resgate.preco)}.`} ${obra} ${j.resgate.jeito === 'acude' ? 'Só o cabo de um caminhão gigante arranca do fundo, e depois vai no cambão até o fim da trilha.' : j.resgate.jeito === 'roda' ? 'Pesado demais para o cambão: sai rodando, manco e quase sem freio.' : 'Vem no cambão, atrás de um carro pesado.'}</p>`; }
+  // ninguém conta onde ele está enquanto falta façanha, nível ou carteira
+  trancado(j) {
+    const d = this.of.d, E = especial(j.id), T = travaCarro(d, j.id); if (!E) return `<p>Não está à venda: está largado no mato, e só sai de lá com quem sabe levar. <b>${diz(T)}.</b>${T.carta ? ' A prova é com Dona Jurema, em Serviços.' : ''}</p>`;
+    const F = facanhas(d, j.id), n = nivelDoCarro(j.id), nv = nivel(d), outra = cacada(d)[0], pronto = nv >= n && F.every(q => q.ok);
+    return `<p>Não está à venda. Dizem que ainda existe um, mas ninguém conta onde.</p><ol class="pedacos"><li class="${nv >= n ? 'ok' : 'vez'}">Chegar ao nível ${n}, ${NIVEIS[n - 1].nome}</li>${F.map(q => `<li class="${q.ok ? 'ok' : 'vez'}">${q.t}${q.n > 1 ? `: ${q.q} de ${q.n}` : ''}</li>`).join('')}</ol><p>${pronto ? outra ? `Uma caçada de cada vez: termine primeiro a do ${JIPES.find(q => q.id === outra.v).nome}.` : 'Você já fez por merecer. Volte ao menu: tem alguém querendo falar com você.' : 'Quando você tiver feito isso, alguém do clube vai lembrar de uma história.'}</p>`;
+  }
   // não se compra: seu Osório conta quem ajudou
   dosFavores(j) {
     const d = this.of.d, n = feitos(d), t = TRILHAS.find(q => q.id === (trilhaDoFavor(d) || FAZENDA)), ab = aberta(t, d.est) ? '' : `A trilha abre com ${t.estrelas} estrelas.`, obra = `A reforma inteira sai por ${real(etapasDe(j).reduce((s, e) => s + e.custo, 0))}.`;
@@ -71,8 +80,8 @@ export class Loja {
     return `<p>Não está à venda, mas seu Osório anda precisando de ajuda.</p><ol class="pedacos">${FAVORES.map((q, i) => `<li class="${i < n ? 'ok' : i === n ? 'vez' : ''}">${i < n ? `${q.tit}: feito` : i === n ? `${q.tit}, em ${t.nome}` : 'Ele ainda não pediu'}</li>`).join('')}</ol><p>O pedido da vez está em Serviços. ${ab} ${obra}</p>`;
   }
   dosBombeiros(j) {
-    const d = this.of.d, c = completos(d), t = trilhaDoUltimo(), f = ULTIMO.precisa - c;
-    return `<p>Não está à venda. ${j.resgate.onde}</p><p><b>${f ? `Complete ${f === ULTIMO.precisa ? f : `mais ${f}`} ${f > 1 ? 'chamados' : 'chamado'} da Defesa Civil.` : 'Os bombeiros estão esperando você em Serviços.'}</b> Completo é remédio no posto, estrada aberta e todo mundo no abrigo.${c ? ` Você já fez ${c} de ${ULTIMO.precisa}.` : ''} ${f ? 'Depois disso, eles entregam a chave para um último chamado com ela.' : `É na trilha ${t.nome}, dirigindo ela.`} A reforma inteira sai por ${real(etapasDe(j).reduce((s, e) => s + e.custo, 0))}.</p>`;
+    const t = trilhaDoUltimo();
+    return `<p>Não está à venda. ${j.resgate.onde}</p><p><b>Os bombeiros estão esperando você em Serviços.</b> É um último chamado na trilha ${t.nome}, dirigindo ela. A reforma inteira sai por ${real(etapasDe(j).reduce((s, e) => s + e.custo, 0))}.</p>`;
   }
   // vai a leilão no fim de uma trilha
   doLeilao(j) {
@@ -90,8 +99,8 @@ export class Loja {
     return `<p>Não está à venda. ${j.resgate.onde}</p><img class="retrato" src="${RETRATO}" alt="Foto antiga: um Cherokee Chief branco na frente de uma casa de pedra"><p class="verso">${verso(d).join(' ')}${q ? ' <i>O resto está apagado.</i>' : ''}</p><p>Leve a foto, pare numa trilha e compare: a pedra, o mato e o morro dizem se está perto.${q ? ` Comparando em mais ${q} ${q > 1 ? 'trilhas diferentes' : 'trilha diferente'} dá para ler outra linha.` : ''} A reforma inteira sai por ${real(etapasDe(j).reduce((s, e) => s + e.custo, 0))}.</p><button class="forte" data-foto="1" aria-pressed="${f.leva}">${f.leva ? 'Guardar a foto' : 'Levar a foto'}</button>`;
   }
   jipes() {
-    const meu = j => this.of.meu(j), din = this.of.d.din;
-    return carrosPorMarca(JIPES, this.marca, 'Escolha a marca. As mais claras têm veículo que o seu dinheiro já compra.', l => l.some(j => !meu(j) && !j.resgate && j.preco <= din), l => l.every(meu) ? l.length > 1 ? 'todos são seus' : 'é seu' : '', j => { const ab = this.jipe === j.id; return `<div class="item"><button data-jipe="${j.id}" aria-expanded="${ab}"><b>${j.nome}</b><span>${j.base}</span><i>${meu(j) ? 'É seu' : j.resgate ? j.resgate.jeito === 'duelo' ? 'Só no duelo' : j.resgate.jeito === 'pedacos' ? 'Em três pedaços' : j.resgate.jeito === 'foto' ? 'Só pela foto' : j.resgate.jeito === 'favores' ? 'O dono não vende' : j.resgate.jeito === 'bombeiros' ? 'É dos bombeiros' : j.resgate.jeito === 'leilao' ? 'Só no leilão' : 'Só por resgate' : real(j.preco)}</i></button>${ab ? `<div class="det"><p>${j.desc}</p>${meu(j) ? '' : j.resgate ? this.perdido(j) : `<p>Vem original de fábrica, sem guincho.</p>` + this.botao(j.preco, `data-leva="${j.id}"`, 'Comprar')}</div>` : ''}</div>`; });
+    const meu = j => this.of.meu(j), din = this.of.d.din, trava = j => meu(j) ? null : j.resgate ? solto(this.of.d, j.id) ? null : travaCarro(this.of.d, j.id) || { missao: 1 } : travaCarro(this.of.d, j.id);
+    return carrosPorMarca(JIPES, this.marca, 'Escolha a marca. As mais claras têm veículo que você já pode comprar.', l => l.some(j => !meu(j) && !j.resgate && !trava(j) && j.preco <= din), l => l.every(meu) ? l.length > 1 ? 'todos são seus' : 'é seu' : '', j => { const ab = this.jipe === j.id; const tr = trava(j); return `<div class="item${tr ? ' tranca' : ''}"><button data-jipe="${j.id}" aria-expanded="${ab}"><b>${j.nome}</b><span>${j.base}</span><i>${meu(j) ? 'É seu' : tr ? CADEADO + (tr.nivel ? `Nível ${tr.nivel}` : tr.carta ? 'Carteira' : 'Façanha') : j.resgate ? j.resgate.jeito === 'duelo' ? 'Só no duelo' : j.resgate.jeito === 'pedacos' ? 'Em três pedaços' : j.resgate.jeito === 'foto' ? 'Só pela foto' : j.resgate.jeito === 'favores' ? 'O dono não vende' : j.resgate.jeito === 'bombeiros' ? 'É dos bombeiros' : j.resgate.jeito === 'leilao' ? 'Só no leilão' : 'Só por resgate' : real(j.preco)}</i></button>${ab ? `<div class="det"><p>${j.desc}</p>${meu(j) ? '' : j.resgate ? this.perdido(j) : `<p>Vem original de fábrica, sem guincho.${tr?.carta ? ' A prova da carteira é com Dona Jurema, em Serviços.' : ''}</p>` + (tr ? `<p class="preco">${real(j.preco)}</p><button class="forte" disabled>${diz(tr)}</button>` : this.botao(j.preco, `data-leva="${j.id}"`, 'Comprar'))}</div>` : ''}</div>`; });
   }
   pecas() {
     const s = SECOES.find(q => q.nome === this.secao);
@@ -102,12 +111,12 @@ export class Loja {
     return pneusPorMedida(ps, this.med, this.j.nome, tem && listaDe('pneu').find(p => p.id === m), tem ? p => this.of.plano(this.j, 'pneu', p.id).n < 2 : null, p => this.peca('pneu', 'pneu', p));
   }
   peca(l, c, p) {
-    const k = this.of.chave(c, p.id), ab = this.item === k, v = this.of.preco(c, p.id), n = this.of.d.galpao[k] || 0, us = this.of.quemUsa(k);
+    const k = this.of.chave(c, p.id), ab = this.item === k, v = this.of.preco(c, p.id), n = this.of.d.galpao[k] || 0, us = this.of.quemUsa(k), tr = travaPeca(this.of.d, l, p);
     let det = ''; if (ab) {
       const q = this.of.abreChave(k), tem = [n && `${n} no galpão`, ...us.map(u => `montado no ${u.j.nome}`)].filter(Boolean).join(', ');
       const cabe = this.of.jipes.map(j => { const a = this.serve(j, q), x = a?.x, ex = x?.faltam?.map(f => ({ ...f, n: f.n - (f.k === k ? 1 : 0) })).filter(f => f.n > 0) || []; return `<li><b>${j.nome}</b>: ${!x ? 'não é deste jipe' : x.n < 0 ? 'já está nele' : x.n === 2 ? `<em class="nao">não cabe. ${x.t}</em>` : (x.n ? `cabe com adaptação${x.custo ? ` de ${real(x.custo)}` : ''}` : 'encaixa direto') + (ex.length ? `, e pede também ${ex.map(f => f.n > 1 || f.k === k ? `mais ${f.n} × ${f.p.nome}` : f.p.nome).join(' e ')}` : '')}</li>`; }).join('');
-      det = `<div class="det"><ul>${cabe || '<li>Compre um jipe para ver se cabe.</li>'}</ul>${tem ? `<p>Você já tem: ${tem}.</p>` : ''}${this.botao(v, `data-compra="${k}"`, l === 'pneu' ? 'Comprar o jogo' : 'Comprar')}</div>`;
+      det = `<div class="det"><ul>${cabe || '<li>Compre um jipe para ver se cabe.</li>'}</ul>${tem ? `<p>Você já tem: ${tem}.</p>` : ''}${tr ? `<button class="forte" disabled>${diz(tr)}</button>` : this.botao(v, `data-compra="${k}"`, l === 'pneu' ? 'Comprar o jogo' : 'Comprar')}</div>`;
     }
-    return `<div class="item"><button data-item="${k}" aria-expanded="${ab}"><b>${l === 'pneu' ? nomePneu(p) : p.nome}</b><span>${l === 'pneu' ? dadoPneu(p) : this.of.dado(l === 'eixo' ? 'dianteiro' : c, p)}</span><i>${real(v)}${n || us.length ? ', você tem' : ''}</i></button>${det}</div>`;
+    return `<div class="item${tr ? ' tranca' : ''}"><button data-item="${k}" aria-expanded="${ab}"><b>${l === 'pneu' ? nomePneu(p) : p.nome}</b><span>${l === 'pneu' ? dadoPneu(p) : this.of.dado(l === 'eixo' ? 'dianteiro' : c, p)}</span><i>${tr ? CADEADO : ''}${real(v)}${n || us.length ? ', você tem' : tr ? `, nível ${tr.nivel}` : ''}</i></button>${det}</div>`;
   }
 }

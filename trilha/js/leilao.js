@@ -2,6 +2,7 @@
 // Quem chega mais cedo tem mais tempo de olhar o carro antes do martelo. Defeito visto pode ser dito em voz alta, e os rivais baixam o que pagariam;
 // defeito que ninguém viu aparece na oficina, e entra na conta da reforma.
 //   d.leilao = { n: edição, volta: corrida em que o carro vai a leilão de novo }     d.defeitos[id] = o que ele tem de escondido, já com o carro em casa
+import { solto } from './nivel.js';
 import { TURMA } from './turma.js';
 import { TRILHAS } from './trilhas.js';
 import { DEFEITOS } from './defeitos.js';
@@ -13,7 +14,7 @@ const mistura = (l, r) => { const a = [...l]; for (let i = a.length - 1; i > 0; 
 
 export const patio = () => TRILHAS.find(t => t.id === PATIO);
 // tem leilão marcado? Só na carreira, e só enquanto o carro não é seu
-export const marcado = d => !d.livre && !d.meus.includes(LOTE), faltaVoltar = d => Math.max(0, (d.leilao?.volta || 0) - d.n), temHoje = d => marcado(d) && !faltaVoltar(d);
+export const marcado = d => !d.livre && !d.meus.includes(LOTE) && solto(d, LOTE), faltaVoltar = d => Math.max(0, (d.leilao?.volta || 0) - d.n), temHoje = d => marcado(d) && !faltaVoltar(d);
 // o tempo da trilha vira tempo de pátio: ouro olha quatro coisas, quem se arrastou olha uma
 export const olhadas = (t, seg) => { const i = t.medalhas.findIndex(m => seg <= m); return i < 0 ? 1 : 4 - i; };
 // cada edição sorteia dois, três ou quatro defeitos dos seis

@@ -4,6 +4,7 @@
 //   d.perdidos[caminhão] = 1: já pagou por ele, mas ainda está no mato (os de j.resgate, que não se compram)
 //   d.obra[carro] = { et: etapa que a oficina está fazendo, falta: dias } : uma etapa por vez em cada carro. Cada volta para casa conta um dia; viagem conta os dias dela
 //   d.placa[carro] = 1: passou na vistoria e está de placa preta
+import { solto, travaCarro } from './nivel.js';
 import { comDefeitos } from './defeitos.js';
 import { buscaDe, trouxe } from './buscas.js';
 import { JIPES, ANO } from './jipes.js';
@@ -67,7 +68,7 @@ export const montaPerdido = j => j.resgate.pedacos ? Object.assign(monta(j, casc
 // em que trilha ele espera: o de pedaços muda de lugar a cada pedaço entregue
 export const ondeEsta = (d, j) => j.resgate.jeito === 'favores' && d.favor ? null : j.resgate.pedacos ? daVez(d, j.id)?.t : j.resgate.t;
 export const perdidoEm = (d, t) => {
-  const j = !d.livre && t && PERDIDOS.find(q => !d.meus.includes(q.id) && ondeEsta(d, q) === t.id); if (!j) return null; const R = j.resgate, pago = d.perdidos?.[j.id], a = { v: j.id, cor: R.crua.cor, t: t.id, s: 77, resgate: R.jeito, diz: R.onde };
+  const j = !d.livre && t && PERDIDOS.find(q => !d.meus.includes(q.id) && solto(d, q.id) && ondeEsta(d, q) === t.id); if (!j) return null; const R = j.resgate, pago = d.perdidos?.[j.id], a = { v: j.id, cor: R.crua.cor, t: t.id, s: 77, resgate: R.jeito, diz: R.onde };
   if (!R.pedacos) return { ...a, nome: R.antes || j.nome, preco: pago ? 0 : R.preco, ...MEDE[j.id], ...(R.jeito === 'foto' && !d.foto?.achou ? { oculto: 1 } : {}), ...(R.jeito === 'favores' ? { conversa: 1, placa: ['NÃO VENDO', 'nem adianta insistir'] } : {}) };
   const p = daVez(d, j.id), b = { ...a, pedaco: p.id, nome: p.chama, preco: pago ? 0 : p.preco, diz: p.diz }; return p.item ? { ...b, resgate: 'peca', oficina: 1, item: p.item, tam: p.tam, kg: p.kg, placa: p.placa, fala: p.fala, comp: 4.4, larg: 3.6 } : { ...b, ...MEDE[j.id], resgate: 'cambao' };
 };
@@ -91,7 +92,7 @@ export function renovaAchado(d, trilhas, sorte = Math.random) {
   if (a && (d.meus.includes(a.v) || !DADOS[a.v] || !l.some(t => t.id === a.t))) d.achado = null; else if (a && !a.pago && a.ate <= d.n) { d.achado = null; d.achadoEm = d.n + 2 + (sorte() * 3 | 0); }
   if (d.achado || (d.achadoEm || 0) > d.n || !l.length || !d.meus.length) return d.achado || null;
   // o carro que vai atrás não pode pesar mais do que o seu maior aguenta puxar
-  const forte = Math.max(...d.meus.filter(i => anda(d, i)).map(i => { const j = JIPES.find(q => q.id === i); return j ? j.massa : 0; }), 0), vs = SOLTOS.filter(v => !d.meus.includes(v) && DADOS[v].massa <= forte * 1.15); if (!vs.length) return null;
+  const forte = Math.max(...d.meus.filter(i => anda(d, i)).map(i => { const j = JIPES.find(q => q.id === i); return j ? j.massa : 0; }), 0), vs = SOLTOS.filter(v => !d.meus.includes(v) && !travaCarro(d, v) && DADOS[v].massa <= forte * 1.15); if (!vs.length) return null;
   const L = l.filter(t => !(d.quadro || []).some(q => q.t === t.id) && !perdidoEm(d, t)); if (!L.length) return null; const feitas = L.filter(t => d.feitas[t.id]), T = feitas.length && sorte() < 0.6 ? feitas : L;
   const v = vs[sorte() * vs.length | 0], cs = coresDe(JIPES.find(j => j.id === v)); return d.achado = { v, cor: cs[sorte() * cs.length | 0][0], t: T[sorte() * T.length | 0].id, ate: d.n + 7, s: sorte() * 1e6 | 0 };
 }

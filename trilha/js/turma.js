@@ -3,6 +3,7 @@
 //   d.turma[id] = { v: vitórias suas, p: derrotas, levou: 1 depois de ganhar o carro, fugiu: desafios que venceram }
 //   d.melhor3 = { v, p: corridas da série com o Zé Bruno, volta: corrida em que ele topa de novo } (vendeu o carro? foi o próprio Zé Bruno quem comprou, e ele topa outra)
 //   d.rival = { id, t: trilha, cat, din } ou { ..., peca, casa } (casa = o que você põe na mesa), ate: vence quando d.n chegar aqui, final: 1 }
+import { solto } from './nivel.js';
 import { TRILHAS } from './trilhas.js';
 import { JIPES } from './jipes.js';
 import { listaDe, nomeLista, montagemOriginal } from './pecas.js';
@@ -102,7 +103,7 @@ export function acertaDuelo(d, D, ganhou, g) {
 }
 // a melhor de três: barro, pedra e subida, uma corrida por vez. Só aparece com as três trilhas abertas. aberta: (trilha) => bool
 export function serieDe(d, aberta) {
-  const r = DONOS[0], s = d.melhor3 || { v: 0, p: 0 }; if (d.livre || d.meus.includes(r.jipe)) return null; const T = SERIE.trilhas.map(([id]) => TRILHAS.find(t => t.id === id)); if (!T.every(aberta)) return null;
+  const r = DONOS[0], s = d.melhor3 || { v: 0, p: 0 }; if (d.livre || d.meus.includes(r.jipe) || !solto(d, r.jipe)) return null; const T = SERIE.trilhas.map(([id]) => TRILHAS.find(t => t.id === id)); if (!T.every(aberta)) return null;
   const i = s.v + s.p, [t, tipo, v] = SERIE.trilhas[i]; return { r, v: s.v, p: s.p, i, t, tipo, aperto: v, din: SERIE.din, espera: Math.max(0, (s.volta || 0) - d.n) };
 }
 function acertaSerie(d, D, ganhou) {

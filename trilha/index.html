@@ -23,6 +23,7 @@
   <p class="sub">Trilha, atoleiro, duna e guincho pelo Brasil.</p>
   <div id="modo" role="group" aria-label="Modo de jogo"><button data-m="carreira">Carreira</button><button data-m="livre">Livre</button></div>
   <p id="caixa" hidden></p>
+  <button id="abreNv" hidden></button>
   <div id="jipeAtual"><button id="jAnt" aria-label="Jipe anterior">‹</button><div><b id="jNome"></b><p id="jipeDesc"></p></div><button id="jProx" aria-label="Próximo jipe">›</button></div>
   <nav id="portas" aria-label="Onde ir">
     <button id="abreMapa"><b>Mapa</b><span></span></button>
@@ -33,7 +34,7 @@
     <button id="abreLoja"><b>Loja</b><span></span></button>
     <button id="abreOf"><b>Oficina</b><span></span></button>
   </nav>
-  <div id="extras"><button data-cheia hidden>Tela cheia</button><button id="abreCod">Levar meu progresso</button></div>
+  <div id="extras"><button data-cheia hidden>Tela cheia</button><button id="abreCod">Meu progresso</button></div>
 </main>
 
 <section id="mapa" aria-label="Mapa do Brasil" hidden>
@@ -178,8 +179,16 @@
   <div class="linha"><button class="forte" id="prOk">Continuar</button></div>
 </dialog>
 
-<dialog id="codigo">
-  <h2>Levar meu progresso</h2>
+<dialog id="nivelD" aria-labelledby="nvTit">
+  <h2 id="nvTit"></h2>
+  <div id="nvCorpo"></div>
+  <div class="linha"><button class="forte" id="nvSai">Fechar</button></div>
+</dialog>
+
+<dialog id="codigo" aria-labelledby="codTit">
+  <h2 id="codTit">Meu progresso</h2>
+  <div id="codCarreiras"></div>
+  <h3>Levar para outro lugar</h3>
   <p>Dinheiro, jipes, peças e medalhas ficam guardados só neste aparelho e neste endereço. Copie o código daqui e cole na mesma tela do outro lugar.</p>
   <label for="codTexto">Código</label>
   <textarea id="codTexto" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
@@ -193,6 +202,7 @@
   <h2 id="fTit"></h2>
   <p id="fMed"></p>
   <p id="fAbriu"></p>
+  <div id="fNivel" hidden></div>
   <dl id="fNum"></dl>
   <table id="fConta"></table>
   <div class="linha"><button class="forte" id="fLeilao" hidden>Entrar no leilão</button><button class="forte" id="fProx">Próxima trilha</button><button id="fFrete">Serviços</button><button id="fDe">De novo</button><button id="fMenu">Trocar jipe</button></div>

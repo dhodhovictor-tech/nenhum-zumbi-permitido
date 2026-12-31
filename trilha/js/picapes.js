@@ -124,7 +124,7 @@ export const cabine = (k, D) => () => {
   const corte = (U, a, b) => [a, ...U.filter(u => u > a + 0.004 && u < b - 0.004), b];
   const quadro = (f, mat, aG, v0, v1, fr, vid, inv, bm = mat) => { const S = (m, a, b, c, d, e) => malha(m, (x, y) => f(e)(inv ? -x : x, y), corte(T, a, b), V(8).map(t => mix(c, d, t))); const p = fr / X0, q = fr / (yE(zs) - cint);
     S(mat, -1, -aG, 0, 1, 0); S(mat, aG, 1, 0, 1, 0); S(mat, -aG, aG, v1, 1, 0); S(bm, -aG, aG, 0, v0, 0); S('radiador', -aG, -aG + p, v0, v1, 0.002); S('radiador', aG - p, aG, v0, v1, 0.002); S('radiador', -aG + p, aG - p, v1 - q, v1, 0.002); S('radiador', -aG + p, aG - p, v0, v0 + q, 0.002); S(vid, -aG + p, aG - p, v0 + q, v1 - q, 0.001); };
-  quadro(frente, mL, 1 - (D.colA ?? 0.05) / X0, D.vB ?? 0.05, D.vF ?? 0.955, 0.028, 'vidroP', 0, D.vB ? mL : 'plastico');
+  quadro(frente, D.corFrente || mL, 1 - (D.colA ?? 0.05) / X0, D.vB ?? 0.05, D.vF ?? 0.955, 0.028, 'vidroP', 0, D.vB ? D.corFrente || mL : 'plastico');
   if (D.testa) for (const [f, inv] of [[frente, 0], [fundo2, 1]]) malha(mT, (x, y) => f(0.012)(inv ? -x : x, y), T, [D.testa, mix(D.testa, 1, 0.5), 1, 1.004]); // o teto de outra cor desce até em cima dos vidros
   { const [aG, v0, v1] = D.vig || [0.8, 0.12, 0.86]; quadro(fundo2, mL, aG, v0, v1, 0.026, D.vidT || 'vidroF', 1); }
   // laterais

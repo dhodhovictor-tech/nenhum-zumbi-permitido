@@ -15,7 +15,7 @@ export const antigo = j => ANO[j.id] || 0;
 
 // ---- cores de época, por carro: a de fábrica do jogo vem sempre primeiro
 const V = ['#5d6b3a', 'verde oliva'], A = ['#c9c3ae', 'areia'], B = ['#e9e4d2', 'branco antigo'], AC = ['#6f9bb0', 'azul claro'], VM = ['#8e2a1f', 'vermelho colonial'], AM = ['#d9ae4a', 'amarelo ouro'], VC = ['#7d9a86', 'verde água'], C = ['#8b8f8e', 'cinza'], BG = ['#c4a878', 'bege'], AZ = ['#2f6680', 'azul médio'], AE = ['#24405c', 'azul noite'], VE = ['#2f4a35', 'verde garrafa'], P = ['#8f9699', 'prata'], VN = ['#5a1f22', 'vinho'], PR = ['#1f2422', 'preto'], LR = ['#c8672a', 'laranja'], MR = ['#5b3a28', 'marrom café'];
-const DELES = { cinquentao: [AM, V, VM, B, AC, LR], f75: [AZ, B, VC, V, BG, VM], bandeira: [BG, B, V, AC, C, VM], samuca: [B, VM, PR, AZ, P], defender: [VE, B, V, AE, VM, BG], engesa: [V, B, A, AE], javali: [V, B, A, VM], carajas: [B, A, V, P, VM], f1000: [AE, P, VN, B, PR, VE], d20: [B, P, VN, AE, PR], c303: [['#56614a', 'verde militar'], A, B], u406: [V, B, LR, C], u1300: [V, A, B, LR], la1113: [AC, B, VM, V, AM], ee15: [V, A, B], rural: [['#2f77b8', 'azul e branco'], VM, VC, V, BG, C], bandpic: [['#3f8fce', 'azul celeste'], B, BG, V, C, VM], niva: [['#dfe1de', 'branco gelo'], VM, BG, AE, V, AM], baja: [['#d8452a', 'laranja queimado'], AM, AZ, VC, B, PR] };
+const DELES = { f350: [['#a62a1c', 'vermelho candy'], ['#e6e3d8', 'branco wimbledon'], ['#3d6f8f', 'azul bahama'], VE, ['#c9a25a', 'ouro medium'], MR, PR], bronco: [['#2c5f8f', 'azul acapulco'], ['#c75b28', 'laranja'], ['#6d8a4c', 'verde grabber'], AM, VM, PR, ['#7a5636', 'marrom']], cinquentao: [AM, V, VM, B, AC, LR], f75: [AZ, B, VC, V, BG, VM], bandeira: [BG, B, V, AC, C, VM], samuca: [B, VM, PR, AZ, P], defender: [VE, B, V, AE, VM, BG], engesa: [V, B, A, AE], javali: [V, B, A, VM], carajas: [B, A, V, P, VM], f1000: [AE, P, VN, B, PR, VE], d20: [B, P, VN, AE, PR], c303: [['#56614a', 'verde militar'], A, B], u406: [V, B, LR, C], u1300: [V, A, B, LR], la1113: [AC, B, VM, V, AM], ee15: [V, A, B], rural: [['#2f77b8', 'azul e branco'], VM, VC, V, BG, C], bandpic: [['#3f8fce', 'azul celeste'], B, BG, V, C, VM], niva: [['#dfe1de', 'branco gelo'], VM, BG, AE, V, AM], baja: [['#d8452a', 'laranja queimado'], AM, AZ, VC, B, PR] };
 export const coresDe = j => { const l = DELES[j.id] || [], o = l.find(c => c[0] === j.cor) || [j.cor, 'de fábrica']; return [[o[0], o[1]], ...l.filter(c => c[0] !== j.cor)]; };
 export const FAIXAS = [['fx0', 'Lisa'], ['fx1', 'Saia e blusa'], ['fx2', 'Saia baixa'], ['fx3', 'Faixa larga'], ['fx4', 'Faixa dupla'], ['fx5', 'Duas cores de fábrica', 'rural']], CORES_FAIXA = [B, PR, VM, AM, AZ, V, C, LR];
 
@@ -23,15 +23,17 @@ export const FAIXAS = [['fx0', 'Lisa'], ['fx1', 'Saia e blusa'], ['fx2', 'Saia b
 const CAMPOS = GRUPOS.flatMap(g => g.campos.map(c => c[0]));
 const SOLTO = ['cinta', 'patesca', 'prancha', 'hilift', 'bateria', 'vedacao', 'bagageiro', 'galao', 'compressor', 'quebra', 'faixaP', 'retro', 'volante', 'banco', 'adesivo'], TOLERA = { parachoque: ['pc3'], rodas: ['ro4'], guincho: ['gu0', 'gu1', 'gu6', 'gu10'], guinchoT: ['gu0', 'gu10'], luz: ['lu0', 'lu1', 'lu3'], teto: ['te0', 'te2'], frente: ['fr0', 'fr1'] };
 // placa preta: o que tira a originalidade. Devolve os nomes do que está fora
+// o que saiu da fábrica no ano do carro: num antigo que ganha motor novo na obra, não é o que ele tem de série no jogo
+const deFabrica = j => ({ ...montagemOriginal(j), ...j.epoca });
 export function foraDaPlaca(j, m) {
-  const o = montagemOriginal(j), l = CAMPOS.filter(c => m[c] !== o[c] && !SOLTO.includes(c) && !TOLERA[c]?.includes(m[c])).map(c => peca(c, m[c]).nome);
+  const o = deFabrica(j), l = CAMPOS.filter(c => m[c] !== o[c] && !SOLTO.includes(c) && !TOLERA[c]?.includes(m[c])).map(c => peca(c, m[c]).nome);
   if (m.marchas || m.reduzida) l.push('marcha sob medida'); if (!coresDe(j).some(c => c[0] === m.cor)) l.push('cor fora da época'); if (m.corRoda !== o.corRoda) l.push('roda de outra cor'); return l;
 }
 // clássico: antigo com preparo de época. Motor e freio de mão de obra antiga, pneu até 33", nada de eletrônica nem de coilover
-export const MOTORES = ['bf161', 'ohc23', 'g13', 'g16', 'ap18', 'ap20', 'gm41', 'gm151', 'gm250s', 'v8302', 'ford49', 'om324', 'om314', 'om364', 't14b', 'mwm229', 'q20b', 'cbt301', 'mwm229t', 's4t', 'tdi300', 'b30', 'om352', 'om352u'];
+export const MOTORES = ['v302w', 'fe360', 'bf161', 'ohc23', 'g13', 'g16', 'ap18', 'ap20', 'gm41', 'gm151', 'gm250s', 'v8302', 'ford49', 'om324', 'om314', 'om364', 't14b', 'mwm229', 'q20b', 'cbt301', 'mwm229t', 's4t', 'tdi300', 'b30', 'om352', 'om352u'];
 const PODE = { altura: ['al0', 'al2'], amortecedor: ['am0', 'am1'], rodas: ['ro0', 'ro1', 'ro4'], direcao: ['di0'], turbo: ['tb0'], bomba: ['bo0', 'bo1'], intercooler: ['ic0'], luz: ['lu0', 'lu1', 'lu3'], pedal: ['pe0'] };
 export function deEpoca(j, m) {
-  if (!ANO[j.id] || j.cam) return false; const o = montagemOriginal(j); if (m.motor !== o.motor && !MOTORES.includes(m.motor)) return false; if (m.pneu !== o.pneu && peca('pneu', m.pneu).d > 33.6) return false;
+  if (!ANO[j.id] || j.cam) return false; const o = deFabrica(j); if (m.motor !== o.motor && !MOTORES.includes(m.motor)) return false; if (m.pneu !== o.pneu && peca('pneu', m.pneu).d > 33.6) return false;
   if (['bloqD', 'bloqT'].some(c => m[c] !== o[c] && peca(c, m[c]).liga)) return false; return Object.entries(PODE).every(([c, l]) => m[c] === o[c] || l.includes(m[c]));
 }
 

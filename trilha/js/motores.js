@@ -8,6 +8,7 @@
 // tubo     Hz em que o escape ressoa             abafa   Hz até onde o silencioso deixa passar        rouco   sopro do gás dentro do pulso
 // manco    diferença de um cilindro para outro (galope da lenta)                                      valv    tique de válvula e tucho
 // engr     [dentes, volume] distribuição por engrenagem: canta com o giro    helice [pás, volume]     adm     [Hz, volume] ronco de admissão no pé fundo
+// bancos   de que lado do V explode cada cilindro, na ordem      lado    quanto se ouve o outro lado: pouco = mais borbulho
 // turbo    [Hz, volume] do assobio               vol     volume geral
 import { abre, batida, TAXA_B } from './batidas.js';
 import { D as EXPLOSOES } from './explosoes.js';
@@ -24,6 +25,9 @@ export const RONCO = {
   gm250s: { voz: ['v8', 'v8alto', 1], grao: 0.65, solta: 1.1, tubo: 64, abafa: 1150, rouco: 0.5, manco: 0.16, valv: 0.27, helice: [4, 0.12], adm: [200, 0.65], vol: 1.05 }, // tucho mecânico e comando bravo
   b30: { voz: ['cofre', 'mini', 0.92], grao: 0.45, solta: 0.7, tubo: 72, abafa: 760, rouco: 0.24, manco: 0.09, valv: 0.24, helice: [5, 0.13], adm: [230, 0.6], vol: 0.9 }, // Volvo seis em linha: liso, com o ronco dos dois carburadores
   v8302: { voz: ['v8', 'v8alto', 0.95], grao: 0.6, solta: 1, tubo: 44, abafa: 950, rouco: 0.36, manco: 0.1, valv: 0.14, helice: [5, 0.1], adm: [150, 0.6], vol: 1.1, bancos: [0, 1, 0, 0, 1, 0, 1, 1] }, // cada lado explode fora de compasso: é o borbulho do V8
+  v302w: { voz: ['v8', 'ford460', 1.12], grao: 0.56, solta: 1, tubo: 47, abafa: 820, rouco: 0.34, manco: 0.22, valv: 0.16, helice: [5, 0.13], adm: [165, 0.45], vol: 1.02, bancos: [0, 1, 0, 0, 1, 0, 1, 1], lado: 0.08 }, // borbulha mais que o do Maverick: um escape só, e o carburador engolindo
+  fe360: { voz: ['v8', 'ford460', 0.86], grao: 0.62, solta: 1.15, tubo: 38, abafa: 680, rouco: 0.36, manco: 0.27, valv: 0.2, helice: [6, 0.2], adm: [115, 0.55], vol: 1.12, bancos: [0, 1, 0, 0, 1, 0, 1, 1], lado: 0.08 }, // bloco grande: grave, preguiçoso, com a hélice ventando
+  god73: { voz: ['v8', 'ford460', 0.9], grao: 0.7, solta: 0.72, tubo: 41, abafa: 1080, rouco: 0.46, manco: 0.19, valv: 0.1, helice: [7, 0.07], adm: [122, 0.8], vol: 1.2, bancos: [0, 1, 0, 1, 1, 0, 1, 0], lado: 0.05 }, // Godzilla: 7,3 litros redondos na lenta e um trovão quando abre, com a admissão engolindo ar
   // diesel aspirado
   om324: { inj: 'indireta', voz: ['furgao', 0.85], bate: 0.92, bloco: 950, tubo: 48, abafa: 560, rouco: 0.2, manco: 0.24, valv: 0.24, engr: [23, 0.05], helice: [6, 0.2], adm: [130, 0.35], vol: 0.95 },
   om314: { inj: 'direta', voz: ['onibus', 0.82], bate: 1.15, bloco: 640, tubo: 44, abafa: 600, rouco: 0.24, manco: 0.26, valv: 0.24, engr: [23, 0.06], helice: [6, 0.2], adm: [120, 0.35], vol: 1 }, // caminhão 608: martelo grave e lento
@@ -137,7 +141,7 @@ function voltaG(M, p, giro, carga, corte, taxa) {
     if (p.adm[1]) { const w = I * 0.8, v = carga ? 1 : 0.14; for (let i = 0; i < w; i++) adm[anel((t0 + I * 0.3 | 0) + i)] += v * a / queima * Math.sin(Math.PI * i / w) * (0.7 + 0.7 * r()); }
     for (let q = 0; q < 2; q++) { const z = t0 + T * (q ? 0.47 : 0.03) + r() * T * 0.006 | 0, v = p.valv * (0.4 + 1.1 * r()) * (0.45 + 0.55 * frac), w = 16 + 14 * r(); let l = 0; for (let i = 0; i < 150; i++) { const x = r() - 0.5; l += (x - l) * 0.5; tique[anel(z + i)] += v * Math.exp(-i / w) * (x - l) * 2.2; } } // tucho e válvula: clique de ferro, sem nota
   }
-  let E = cano(esc, taxa, p.tubo, 0.5); if (p.bancos) { const b = cano(esc2, taxa, p.tubo * 0.88, 0.5); for (let i = 0; i < n; i++) E[i] += b[i] * 0.5; } // V e boxer: um lado chega mais forte que o outro, e o descompasso aparece
+  let E = cano(esc, taxa, p.tubo, 0.5); if (p.bancos) { const b = cano(esc2, taxa, p.tubo * 0.88, 0.5); for (let i = 0; i < n; i++) E[i] += b[i] * (p.lado ?? 0.5); } // V e boxer: um lado chega mais forte que o outro, e o descompasso aparece
   const fc = p.abafa * (0.72 + 0.4 * carga) * (0.9 + 0.55 * frac), aberto = filtra(E, taxa, 'faixa', fc * 1.6, 0.8); E = filtra(filtra(filtra(E, taxa, 'baixa', fc, 0.8), taxa, 'baixa', fc * 1.7), taxa, 'alta', 34); { const m = filtra(E, taxa, 'alta', 130, 0.6); for (let i = 0; i < n; i++) E[i] = E[i] * 0.62 + m[i] * 0.75; } // o grave fica, mas o corpo do ronco tem que sair até no alto-falante do celular
   const G = filtra(filtra(rg, taxa, 'alta', 190, 0.6), taxa, 'baixa', Math.min(7500, p.abafa * (carga ? 4.6 : 2.6) * (0.8 + 0.7 * frac) + 700), 0.6), A = filtra(filtra(adm, taxa, 'faixa', p.adm[0], 1.1), taxa, 'alta', 60);
   const [pas, vH] = p.helice, chia = new Float32Array(n); if (vH) for (let i = 0; i < n; i++) chia[i] = (r() - 0.5) * (1 + 0.6 * Math.sin(TAU * pas * 2 * i / T)); const H = vH ? filtra(filtra(chia, taxa, 'baixa', 900, 0.6), taxa, 'alta', 180) : chia;

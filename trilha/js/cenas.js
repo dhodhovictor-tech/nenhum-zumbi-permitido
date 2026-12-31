@@ -9,7 +9,7 @@ import { AJUDA, SOCORRO, recompensa } from './eventos.js';
 import { andou, amarra, puxa, acerta, saiu, vao, cava, cavadas, gruda, perto, LONGE, TRANCO } from './reboque.js';
 import { daConta, puxada, doResgate } from './servicos.js';
 import { carrega } from './fretes.js';
-import { montaRancho, acaoAchado, andaAchado, solta as desprende, arruma } from './achados.js';
+import { montaRancho, acaoAchado, andaAchado, solta as desprende, arruma, saiuDaAgua } from './achados.js';
 import { texturas } from './mundo.js';
 
 const lim = (v, a, b) => Math.max(a, Math.min(b, v)), CIMA = new THREE.Vector3(0, 1, 0);
@@ -143,6 +143,7 @@ export class Cenas {
     const c = e.corda, folga = Math.max(0, e.L - d) * 0.25; c.visible = true; c.position.set((A[0] + B[0]) / 2, (A[1] + B[1]) / 2 - folga, (A[2] + B[2]) / 2); c.scale.set(e.cabo ? 0.009 : 0.022, d, e.cabo ? 0.009 : 0.022); c.quaternion.setFromUnitVectors(CIMA, new THREE.Vector3(...D).divideScalar(d));
     const C = this.g.corrida(), { fala } = this.g;
     if (saiu(e, this.t)) {
+      if (e.acude) { this.solta(e); C.puxando = null; return saiuDaAgua(this, e); }
       if (e.g) { e.z = j.p[2]; e.u = j.p[0] - this.t.centro(e.z); e.giro = Math.atan2(j.Z[0], j.Z[2]); e.z1 = e.z + 3.2; e.sai = e.dura = 7; } // agora ele se ajeita na beira e a estrada abre
       if (e.socio) { this.solta(e); this.g.som.nota([523, 659, 784]); return this.clube.soltou(e); }
       const soc = e.t === 'socorro', v = soc ? e.valor : recompensa(this.t.def), mais = soc ? SOCORRO : AJUDA; e.feito = true; e.livre = 2; this.solta(e); C.extras.push([soc ? `Resgate: ${e.nome} de volta na estrada` : `Ajuda: ${e.nome} desatolado`, v]); C.puxando = null; C.ajudas = (C.ajudas || 0) + 1; if (soc) C.salvou = true; this.t.def.medalhas = this.t.def.medalhas.map(m => m + mais); this.g.som.nota([523, 659, 784]);
@@ -163,7 +164,7 @@ export class Cenas {
   // pá em volta das rodas de quem atolou: demora, mas a lama larga um pouco
   cava(e) {
     const { fala, ocupa } = this.g, j = this.g.jipe(), n = cavadas(e); if (Math.abs(j.frente) > 1.2) return fala('Para o jipe primeiro.', 2.5); if (e.presa && e.F > 2500) return fala('Alivia antes: ninguém cava do lado de cabo esticado.', 3);
-    const pr = j.e.prancha && n === 3; ocupa(9, pr ? 'Cavando e calçando com as suas pranchas…' : 'Na pá, tirando a lama da frente das rodas…', () => { cava(e, pr); fala(`Aliviou. A lama agora segura ${(gruda(e) / 9810).toFixed(1).replace('.', ',')} t.${n > 1 ? '' : ' Dali para baixo é só água, não adianta cavar mais.'}`, 4); });
+    const pr = j.e.prancha && n === 3; ocupa(9, pr ? 'Cavando e calçando com as suas pranchas…' : e.acude ? 'Com água no peito, tirando a lama da frente das rodas…' : 'Na pá, tirando a lama da frente das rodas…', () => { cava(e, pr); fala(`Aliviou. A lama agora segura ${(gruda(e) / 9810).toFixed(1).replace('.', ',')} t.${n > 1 ? '' : ' Dali para baixo é só água, não adianta cavar mais.'}`, 4); });
   }
   pesado(e, eu) {
     const k = eu.guincho.forca ? daConta(null, e, eu) : '', t = `${e.nome} carregado com ${(e.com.kg / 1000).toFixed(1).replace('.', ',')} toneladas enterrado no meio da estrada! `;
@@ -178,7 +179,7 @@ export class Cenas {
     const f = e.F / puxada(J.e, e.g); return { falta, l: [lama, ['Cabo', f, f > 0.92 ? 'mau' : f > 0.75 ? 'meio' : 'bom'], [e.desarme ? 'Desarmado' : 'Calor', e.calor, e.desarme || e.calor > 0.8 ? 'mau' : e.calor > 0.5 ? 'meio' : 'bom']] };
   }
   // quem está atolado logo atrás do para-choque traseiro
-  atras(max) { const j = this.g.jipe(); return this.t.eventos.find(e => (e.t === 'atolado' || e.t === 'socorro') && !e.feito && e.j && vao(e, j) > 0.6 && vao(e, j) < max); }
+  atras(max) { const j = this.g.jipe(); return this.t.eventos.find(e => (e.t === 'atolado' || e.t === 'socorro' || e.acude && !e.preco && !e.saiu) && !e.feito && e.j && vao(e, j) > 0.6 && vao(e, j) < max); }
   // botão do guincho com um atolado atrás: o cabo vai para trás por baixo do carro, e a frente ancora na árvore
   guincho() {
     const j = this.g.jipe(), { fala, ocupa } = this.g, C = this.g.corrida(); if (C.puxando) { const e = C.puxando, era = e.cabo; this.solta(e); fala(era ? 'Cabo solto.' : 'Cinta solta.', 2); return true; }
@@ -234,11 +235,11 @@ export class Cenas {
       if (e.t === 'atolado' || e.t === 'socorro') { if (!e.j) continue; const tras = vao(e, j), pa = cavadas(e) && tras > -9 && tras < 20 ? [`Cavar (${cavadas(e)})`, () => this.cava(e)] : []; if (e.presa) return [e.cabo ? 'Soltar o cabo' : 'Soltar a cinta', () => { this.solta(e); fala(e.cabo ? 'Cabo solto.' : 'Cinta solta.', 2); }, ...pa]; if (e.g ? j.e.guincho.forca && tras > 1 && tras < 20 : tras >= perto(j.e) && tras < 20 && j.e.guinchado) return ['Passar o cabo do guincho', () => this.guincho(), ...pa]; if (!e.g && tras > 0.6 && tras < 12) return ['Amarrar a cinta', () => { if (anda) return fala('Para o jipe primeiro.', 2.5); ocupa(6, 'Amarrando a cinta de um gancho no outro…', () => { amarra(e, j); this.g.corrida().puxando = e; fala('Cinta presa. Ré para folgar, e sai no embalo, a uns 10 por hora. Mais que 15 arrebenta.', 5.5); }); }, ...pa]; if (pa.length && !anda) return pa; }
     }
     for (const s of this.igarapes) if (!s.medido && z > s.z0 - 15 && z < s.z0 + 1) return ['Medir a fundura', () => { if (anda) return fala('Para o jipe primeiro.', 2.5); ocupa(5, 'Medindo o igarapé com a vara…', () => this.mede(s)); }];
-    if (this.achado) { const a = acaoAchado(this, this.achado); if (a) return a; if (this.cambao && !anda) return ['Soltar do cambão', () => { desprende(this, this.achado); fala(`O ${this.achado.nome} fica aqui. Se chegar sem ele, volta para o ${this.achado.resgate ? 'mato' : 'rancho'} e espera você.`, 5); }]; }
+    if (this.achado) { const a = acaoAchado(this, this.achado); if (a) return a; if (this.cambao && !anda) return ['Soltar do cambão', () => { desprende(this, this.achado); fala(`O ${this.achado.nome} fica aqui. Se chegar sem ele, volta para o ${this.achado.acude ? 'açude' : this.achado.resgate ? 'mato' : 'rancho'} e espera você.`, 5); }]; }
     return null;
   }
   // chegou de resgate com a estrada fechada: o trator já limpou
-  resgate(z) { let diz = ''; if (this.clube?.ajuda) this.clube.larga(''); for (const e of this.t.eventos) { if (e.t === 'atolado' || e.t === 'socorro') { if (e.presa) this.solta(e); if (e.g && !e.feito && Math.abs(e.z - z) < 26) { e.feito = true; e.giro = 0; e.z1 = e.z - 2; this.arreda(e, 1); diz = 'O trator tirou o caminhão e te devolveu para a estrada. Ela abriu, mas esse resgate já não é seu.'; } continue; } if (['arvore', 'gigante', 'porteira', 'bicho', 'caminhao'].includes(e.t) && !e.feito && Math.abs(e.z - z) < 14) { this.t.resolve(e); e.fazendo = 0; if (e.t === 'arvore') this.deita(e, 1); if (e.t === 'gigante') this.rola(e, 1); if (e.t === 'caminhao') this.encosta(e, 1); if (e.t === 'porteira') e.F.rotation.y = e.l * -1.75; if (e.t === 'bicho') this.espanta(e); } } return diz; }
+  resgate(z) { let diz = ''; if (this.clube?.ajuda) this.clube.larga(''); if (this.achado?.presa) this.solta(this.achado); for (const e of this.t.eventos) { if (e.t === 'atolado' || e.t === 'socorro') { if (e.presa) this.solta(e); if (e.g && !e.feito && Math.abs(e.z - z) < 26) { e.feito = true; e.giro = 0; e.z1 = e.z - 2; this.arreda(e, 1); diz = 'O trator tirou o caminhão e te devolveu para a estrada. Ela abriu, mas esse resgate já não é seu.'; } continue; } if (['arvore', 'gigante', 'porteira', 'bicho', 'caminhao'].includes(e.t) && !e.feito && Math.abs(e.z - z) < 14) { this.t.resolve(e); e.fazendo = 0; if (e.t === 'arvore') this.deita(e, 1); if (e.t === 'gigante') this.rola(e, 1); if (e.t === 'caminhao') this.encosta(e, 1); if (e.t === 'porteira') e.F.rotation.y = e.l * -1.75; if (e.t === 'bicho') this.espanta(e); } } return diz; }
 
   anda(dt) {
     this.clube?.anda(dt); if (this.juiz) this.andaPortas(dt);

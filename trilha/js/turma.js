@@ -1,11 +1,13 @@
 // A turma: sete jipeiros fixos, cada um com seu carro e seu jeito. Sem tela: só regras, para dar para testar no Node.
 // Aparecem nos encontros e desafiam para um duelo numa trilha já aberta, valendo dinheiro ou peça. Ganhou quatro de um deles, o quinto vale o carro.
 //   d.turma[id] = { v: vitórias suas, p: derrotas, levou: 1 depois de ganhar o carro, fugiu: desafios que venceram }
+//   d.melhor3 = { v, p: corridas da série com o Zé Bruno, volta: corrida em que ele topa de novo } (vendeu o carro? foi o próprio Zé Bruno quem comprou, e ele topa outra)
 //   d.rival = { id, t: trilha, cat, din } ou { ..., peca, casa } (casa = o que você põe na mesa), ate: vence quando d.n chegar aqui, final: 1 }
 import { TRILHAS } from './trilhas.js';
 import { JIPES } from './jipes.js';
 import { listaDe, nomeLista, montagemOriginal } from './pecas.js';
 import { encaixa } from './encaixe.js';
+import { guardaPerdido } from './antigos.js';
 import { ANDA, CAT, categorias, dado, poolDe } from './encontro.js';
 const a50 = v => Math.round(v / 50) * 50, lim = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -41,7 +43,15 @@ export const TURMA = [
     cara: { pele: '#7d523a', cabelo: '#111', chapeu: 'palha', corH: '#8a6a3a', camisa: '#22262b', olho: '#111', cicatriz: 1 },
     f: { chama: 'Você e eu. Sem conversa.', final: 'A gaiola eu fiz com as mãos. Se me ganhar outra vez, é sua.', larga: '...', passa: 'Devagar.', cede: 'Vai.', ganha: 'Volta quando estiver pronto.', perde: 'Certo.', enc: 'Hm.', encP: 'Bom.' } },
 ];
-export const quem = id => TURMA.find(r => r.id === id), placar = (d, id) => (d.turma ||= {})[id] ||= { v: 0, p: 0 };
+// ---- fora da turma: gente que não vende o carro por preço nenhum, mas põe o documento na mesa numa melhor de três
+export const DONOS = [
+  { id: 'zebruno', nome: 'Zé Bruno', jipe: 'bronco', cor: '#5e6f78', cats: ['original', 'classico', 'preparado'], forte: PEDRA, fraco: BARRO, m: { altura: 'al2' }, epoca: {},
+    jeito: 'Comprou o Bronco no porto em 1976 e nunca deixou ninguém mais dirigir.', bom: 'Bom de pedra e de subida, sofre no barro.',
+    cara: { pele: '#c98f6a', cabelo: '#dcd8ce', bigode: 1, barba: 1, chapeu: 'palha', corH: '#c2a062', camisa: '#4a5f7a', olho: '#3c4a3c' },
+    f: { chama: 'Vender? Nunca. Mas se me ganhar duas de três, o documento é seu.', larga: 'Cinquenta anos de trilha, eu e ele.', passa: 'Licença, que o velho está inteiro!', cede: 'Vai na frente, eu gosto da vista.', ganha: 'O V8 ainda tem lenha.', perde: 'É. Essa foi sua.', leva: 'Trato é trato. Toma o documento. Ele fuma, o teto vaza e a lataria pede socorro. Cuida dele por mim.', fica: 'Duas para mim. O Bronco volta para casa comigo.' } },
+];
+export const SERIE = { din: 15000, folga: 6, trilhas: [['mirim', 'barro', 1], ['pedreira', 'pedra', 4], ['canastra', 'subida', 3]] };
+export const quem = id => TURMA.find(r => r.id === id) || DONOS.find(r => r.id === id), placar = (d, id) => (d.turma ||= {})[id] ||= { v: 0, p: 0 };
 // o carro da pessoa montado para a categoria em que ela corre
 export const montagemDele = (r, cat) => ({ ...montagemOriginal(JIPES.find(j => j.id === r.jipe)), cor: r.cor, ...(cat === 'original' ? {} : cat === 'classico' ? r.epoca : cat === 'monstro' ? r.bruto || r.m : r.m) });
 
@@ -82,12 +92,24 @@ export function renovaRival(d, T, meus, sorte = Math.random) {
 }
 // fim do duelo: mexe no dinheiro e no placar e devolve as linhas da conta. g = garagem
 export function acertaDuelo(d, D, ganhou, g) {
+  if (D.serie) return acertaSerie(d, D, ganhou);
   const r = quem(D.id), p = placar(d, D.id), linhas = []; let carro = null, peca = null; d.rivalUlt = D.id; d.rival = null; d.rivalEm = d.n + 2;
   if (ganhou) {
     p.v++; if (D.final) { p.levou = 1; const v = valeCarro(r); if (d.meus.includes(r.jipe)) { const x = a50(v.preco * 0.5); d.din += x; linhas.push([`${r.nome} pagou o valor do carro, que você já tem um igual`, x]); } else { d.meus.push(r.jipe); for (const o of [d.tem, d.rest, d.placa]) if (o) delete o[r.jipe]; const j = JIPES.find(q => q.id === r.jipe); d.m.carreira[r.jipe] = { ...montagemDele(r, D.cat), guincho: 'gu0' }; carro = j.nome; } }
     else if (D.peca) { g?.guardaPeca(D.peca, 1); peca = D.nome; linhas.push([`${D.nome}, que era de ${r.nome}, foi para o galpão`, 0]); } else { d.din += D.din; linhas.push([`Aposta ganha de ${r.nome}`, D.din]); }
   } else { p.p++; const x = Math.min(d.din, D.din); d.din -= x; linhas.push([`Aposta perdida para ${r.nome}`, -x]); }
   return { linhas, carro, peca };
+}
+// a melhor de três: barro, pedra e subida, uma corrida por vez. Só aparece com as três trilhas abertas. aberta: (trilha) => bool
+export function serieDe(d, aberta) {
+  const r = DONOS[0], s = d.melhor3 || { v: 0, p: 0 }; if (d.livre || d.meus.includes(r.jipe)) return null; const T = SERIE.trilhas.map(([id]) => TRILHAS.find(t => t.id === id)); if (!T.every(aberta)) return null;
+  const i = s.v + s.p, [t, tipo, v] = SERIE.trilhas[i]; return { r, v: s.v, p: s.p, i, t, tipo, aperto: v, din: SERIE.din, espera: Math.max(0, (s.volta || 0) - d.n) };
+}
+function acertaSerie(d, D, ganhou) {
+  const r = quem(D.id), s = d.melhor3 = { v: 0, p: 0, ...d.melhor3 }, linhas = []; s[ganhou ? 'v' : 'p']++;
+  if (s.v === 2) { d.melhor3 = { v: 0, p: 0, volta: d.n + SERIE.folga + 1 }; guardaPerdido(d, r.jipe); return { linhas: [[`Duas de três: o documento do ${JIPES.find(j => j.id === r.jipe).nome} é seu`, 0]], carro: JIPES.find(j => j.id === r.jipe).nome, obra: 1, peca: null, fala: r.f.leva }; }
+  if (s.p === 2) { const x = Math.min(d.din, D.din); d.din -= x; d.melhor3 = { v: 0, p: 0, volta: d.n + SERIE.folga + 1 }; return { linhas: [[`Duas de três para ${r.nome}`, -x]], carro: null, peca: null, fala: r.f.fica }; }
+  linhas.push([`Melhor de três: você ${s.v}, ${r.nome} ${s.p}`, 0]); return { linhas, carro: null, peca: null };
 }
 export const oQueVale = D => D.final ? `o ${JIPES.find(j => j.id === quem(D.id).jipe).nome} de ${quem(D.id).nome}` : D.peca ? D.nome : '';
 

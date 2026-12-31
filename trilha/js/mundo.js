@@ -290,7 +290,7 @@ export class Mundo {
       mat.customProgramCacheKey = () => 'agua' + vel + esc + claro; return mat;
     };
     const AM = t.def.amazonia, rio = t.def.defesa ? faz('#80603f', 0.94, '.2', '1.', 0.2) : t.def.cha ? faz('#3a1a08', 0.8, '.07', '1.', 0.12) : t.def.cristal ? faz('#1fa596', 0.46, '.07', '1.', 0.09) : faz(AM ? '#1d160d' : '#4d5a48', AM ? 0.9 : 0.78, '.11', '1.', 0.16), poca = faz({ minerio: '#7a3420', roxa: '#6d3a24', preta: '#4a4236', amarela: '#86603a', areia: '#8a7657' }[t.def.solo] || '#7a4c2c', 0.82, '.006', '1.6', 0.03);
-    const barrenta = t.def.defesa ? faz('#80603d', 0.95, '.03', '1.1', 0.09) : t.trechos.some(s => s.agua) && faz({ minerio: '#6b2f1d', roxa: '#5c3220', preta: '#3d3830', amarela: '#765231' }[t.def.solo] || '#6a4529', 0.94, '.012', '1.1', 0.05);
+    const barrenta = t.def.defesa ? faz('#80603d', 0.95, '.03', '1.1', 0.09) : (t.trechos.some(s => s.agua) || t.eventos.some(e => e.acude)) && faz({ minerio: '#6b2f1d', roxa: '#5c3220', preta: '#3d3830', amarela: '#765231' }[t.def.solo] || '#6a4529', 0.94, '.012', '1.1', 0.05);
     const tira = (z0, z1, y, l0, l1, mat, cru) => {
       const dz = l1 - l0 > 60 ? 1.2 : 0.6, N = Math.max(2, Math.ceil((z1 - z0) / dz)), us = []; for (let u = l0; u < l1; u += Math.max(0.5, (Math.abs(u) - 8) * 0.45)) us.push(u); us.push(l1);
       const p = [], uv = [], no = [], ix = [], f = [], K = us.length;

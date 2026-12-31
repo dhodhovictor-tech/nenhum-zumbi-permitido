@@ -65,7 +65,7 @@ export class PorBaixo {
     else { corpo('fundido', 0.33, 0.23, 0.2, 0.035); K.cil([(x + dx) / 2, y + 0.04, z - 0.1], [(x + dx) / 2, y + 0.04, z - 0.125], 0.085, 'acoE', 20); K.coroa([(x + dx) / 2, y + 0.04, z - 0.125], [0, 0, -1], 0.072, 6, 0.007); if (id === 'cxband') K.cil([x + 0.05, y - 0.02, z - 0.1], [x + 0.05, y - 0.02, z - 0.19], 0.05, 'fundido', 16); if (id === 'dana300') K.cx([(x + dx) / 2, y - 0.105, z], [0.24, 0.02, 0.15], 'acoE', 0.004); }
     for (const q of [-1, 1]) { K.cil([dx, y, z + q * 0.1], [dx, y, z + q * 0.17], 0.034, 'acoE', 16); } K.cx([(x + dx) / 2, y - 0.075, z], [0.05, 0.03, 0.05], 'aco', 0.004);
     // freio de mão no eixo de saída nos jipes antigos
-    if (['dana18', 'dana20', 'cxband', 'cxcbt', 'tera'].includes(id)) K.torno([[0, 0.082], [0.045, 0.086], [0.05, 0.08], [0.05, 0]], [dx, y, z - 0.12], [0, 0, -1], 'fundidoE', 22);
+    if (['dana18', 'dana20', 'dana20b', 'cxband', 'cxcbt', 'tera'].includes(id)) K.torno([[0, 0.082], [0.045, 0.086], [0.05, 0.08], [0.05, 0]], [dx, y, z - 0.12], [0, 0, -1], 'fundidoE', 22);
   }
   escape(K, yc) {
     const { ez, zt, e } = this, solto = e.m.escape === 'es1' || e.turboRapido > 1, r = solto ? 0.036 : 0.024, cor = solto ? 'aco' : 'escape', y = this.Y(this.y0 - 0.03), P = [[-0.2, y + 0.12, ez - 0.25], [-0.24, y + 0.02, ez - 0.45], [-0.245, y, 0.2], [-0.245, y, -0.42], [-0.25, y + 0.12, -ez + 0.22], [-0.26, y + 0.16, -ez], [-0.36, y + 0.08, zt + 0.34], [-0.47, y + 0.03, zt + 0.12], [-0.5, y + 0.02, zt - 0.06]];

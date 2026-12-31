@@ -11,5 +11,5 @@ for (const b of TODAS) {
     if (pago || a.tem !== vem || volta === vem || fim === 'traz' && d !== b.dias || fim === 'sem' && d !== diaMec(b) + 1 || a.linhas.some(l => /Etapa|primeira/.test(l[0]))) ok(n + fim + ' ' + op, 0, JSON.stringify({ pago, d, a })); }
   const c = JIPES.filter(j => !naoCabe(j.id, b)); ok(n + 'tem carro que leva; peça grande não vai em jipe fechado', c.length > 5 && (b.item === 'caixa' || b.item === 'motorzinho' || c.length < JIPES.length) && c.every(j => { const e = X.carregado(esp(j.id), { ...q0, busca: { v: b.v, et: b.et, tem: 1 } }), e0 = X.carregado(esp(j.id), q0); return Math.abs(e.massa - e0.massa - b.kg) < 1 && Number.isFinite(e.cg) && e.cg < 2.6 && e.bagagem.peca; }), c.length);
 }
-ok('toda etapa grande da obra tem busca', PERDIDOS.every(j => etapasDe(j).filter(e => e.busca).length >= 3 && etapasDe(j).every(e => !e.busca || e.busca.preco < e.custo)) && TODAS.every(b => etapasDe(J(b.v)).some(e => e.id === b.et)));
+ok('toda etapa grande da obra tem busca', PERDIDOS.every(j => (!j.cam || etapasDe(j).filter(e => e.busca).length >= 3) && etapasDe(j).every(e => !e.busca || e.busca.preco < e.custo)) && TODAS.every(b => etapasDe(J(b.v)).some(e => e.id === b.et)));
 console.log(ruim ? ruim + ' falha(s)' : 'tudo certo'); process.exit(ruim ? 1 : 0);

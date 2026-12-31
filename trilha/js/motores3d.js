@@ -19,6 +19,7 @@ const F = {
   god73: { V: 45, b: PRE, v: 'alu', tc: PLA, al: 'efi', arco: 1, t: '7.3L' },
   v8302: { V: 45, b: tinta('#1f4f9c'), v: 'lata', tc: tinta('#1f4f9c'), al: 'carb', t: 'POWERED BY FORD' }, v643: { V: 45, b: CZE, v: 'lata', tc: PRE, al: 'efi', t: 'VORTEC 4300' },
   amc40: { b: PRE, v: 'alu', tc: ALU, ad: 1, es: 1, al: 'efi', t: '4.0 LITRE' }, ford49: { b: CZE, v: 'lata', tc: CZE, ad: 1, es: 1, al: 'efi', t: 'EFI 4.9L' },
+  m110: { b: CZE, v: 'dohc', tc: ALU, ad: -1, es: 1, al: 'efi', t: 'MERCEDES-BENZ' }, om617: { b: CZE, v: 'mb', tc: ALU, al: 'linha' },
   om324: { b: tinta('#7d8587'), v: 'mb', tc: tinta('#7d8587'), al: 'linha' }, om314: { b: tinta('#7d8587'), v: 'mb', tc: ALU, al: 'linha' }, om364: { b: tinta('#8b9396'), v: 'mb', tc: ALU, al: 'linha' },
   t14b: { b: tinta('#5f6d6e'), v: 'lata', tc: PRE, al: 'linha' }, q20b: { b: tinta('#2b5585'), v: 'lata', tc: tinta('#2b5585'), al: 'rot' }, s4t: { b: tinta('#3c5561'), v: 'lata', tc: tinta('#3c5561'), al: 'rot' }, s4tp: { b: tinta('#33383a'), v: 'alu', tc: ALU, al: 'rot', t: 'S4T PLUS' },
   mwm229: { b: tinta('#50676d'), v: 'ind', tc: tinta('#50676d'), al: 'linha' }, mwm229t: { b: tinta('#50676d'), v: 'ind', tc: ALU, al: 'rot' }, mwm410: { b: tinta('#8a9193'), v: 'ind', tc: ALU, al: 'linha' }, mwm412: { b: tinta('#8a9193'), v: 'ind', tc: PLA, al: 'rail' },

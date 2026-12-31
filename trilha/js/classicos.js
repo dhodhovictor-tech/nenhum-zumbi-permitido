@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { picape, jipao, meio, mole, molda, fachada, topoDe, fundo, aro, barras, tampa, quina, lanterna } from './picapes.js';
 import { caminho, secao, poli } from './carrocerias.js';
 import { aco, lado, antena, lampadas, espelhao, leito } from './pesadas.js';
+import { cir, parafuso } from './lendas2.js';
 
 const PI = Math.PI;
 // quebra-vento: a travessa em pé que separa o vidrinho da frente
@@ -11,36 +12,53 @@ const travessa = (k, D, z0, z1, y0, y1, r = 0.011) => k.par(() => { const X = y 
 // friso de borracha em pedaços, com a linha clara no meio
 const friso = (k, x, y, h, L, m = 'plastico', luz = 'cinza') => k.par(() => { for (const [a, b] of L) { k.caixa(m, 0.018, h, Math.abs(b - a), x, y, (a + b) / 2, 0.007); if (luz) k.caixa(luz, 0.006, h * 0.16, Math.abs(b - a) - 0.03, x + 0.0075, y, (a + b) / 2, 0.002); } });
 
-// ---------------------------------------------------------------- Ford F-1000 4x4 (1992 a 1998)
+// ---------------------------------------------------------------- Ford F-1000 Super Série 4x4 (1995): farol e pisca na mesma altura, grade preta e a faixa no costado
 function f1000(k, e) {
-  const hx = 0.955;
-  return picape(k, e, { hx, xo: 0.985, cs: 1, piso: 0.56, cint: 1.345, teto: 1.92, zt: -2.68, zc: -0.47, zs: 0.4, zp0: 1.06, porta: 0.8, meio: -0.35, maca: 1.225, puxa: 'preto', borda: 1.36, lb: 1.58, F: 2.36, yb: 0.72, yf: 0.8, yp: 0.68, rx: e.r0 + 0.09, ry: e.r0 + 0.1, rec: 0.02, junta: 0.93, estribo: 0, bojo: 0.035, escultura: { quina: 0.45, largo: 0.65 }, antena: 0, espelho: 0,
+  const hx = 0.955, sup = e.m.faixa === 'fx6', q4 = (a, b, y0, y1, r) => mole([[a, y1], [b, y1], [b, y0], [a, y0]], r);
+  return picape(k, e, { hx, xo: 0.985, cs: 1, piso: 0.56, cint: 1.345, teto: 1.92, zt: -2.68, zc: -0.47, zs: 0.4, zp0: 1.06, porta: 0.8, meio: -0.35, maca: 1.225, puxa: 'preto', borda: 1.36, lb: 1.58, F: 2.36, yb: 0.72, yf: 0.8, yp: 0.68, rx: e.r0 + 0.09, ry: e.r0 + 0.1, rec: 0.02, junta: 0.93, estribo: 0, bojo: 0.035, escultura: { quina: 0.45, largo: 0.65 }, antena: 0, espelho: 0, barra: 'preto', barraY: 1.86,
     pk: -0.02, dh: 0.04, dr: 0.012, ombro: 0.045, tomba: 0.2, rr: 0.07, jr: 0.04, jt: 0.06, jan: [[-0.24, 0.8, 0.01, 'A']], vela: 0, colA2: 0.085, bA: 0.1, vig: [0.8, 0.14, 0.84],
     nariz: { z: 2.24, bow: 0.025, R: 0.1, Rz: 0.12, perfil: [[0.5, -0.06], [0.585, 0.03], [0.76, -0.002], [0.85, 0], [1.1, 0], [1.21, -0.015]] },
     capo: { base: [[0, 1.39], [0.5, 1.385], [0.8, 1.36], [0.955, 1.325]], topo: [[0, 1.235], [0.5, 1.23], [0.8, 1.215], [0.955, 1.185]], cai: 2.6, res: (t, v) => 0.014 * Math.exp(-(((t - 0.6) / 0.05) ** 2)) * (1 - v ** 6) }, vincos: [[1.235, 0.012, 0, 0.045], [0.72, 0.008, 0, 0.05]],
     frente(x) {
-      const { C, pc0, simples } = x, fr = C.uq, a = 0.63, L = molda(x, [[a, 1.195], [fr + 0.04, 1.185], [fr + 0.06, 1.0], [a, 1.0]], 0.014), Q = molda(x, [[a, 0.99], [fr + 0.06, 0.99], [fr + 0.055, 0.905], [a, 0.905]], 0.012), G = molda(x, meio([[0.6, 1.2], [0.6, 0.888]]), 0.012);
-      k.par(() => { C.pel('refletor', L, -0.05, -0.03, { ch: 0.001 }); C.em3(0.785, 1.098, -0.006, () => k.farolQ(0, 0, 0, 0.27, 0.15, 'cromo', 0.014)); C.pel('vidro', L, -0.004, 0.005, { ch: 0.004 }); C.moldura(L, 'grafite', 0.006); C.pel('ambar', Q, -0.03, 0.006, { ch: 0.006 }); for (let i = 1; i < 8; i++) C.pel('ambar', [[a + i * 0.046, 0.982], [a + i * 0.046 + 0.004, 0.982], [a + i * 0.046 + 0.004, 0.913], [a + i * 0.046, 0.913]], 0, 0.0085, { ch: 0.001 }); C.moldura(Q, 'grafite', 0.004); });
-      // grade de caixinhas: quatro linhas e seis colunas, prateada, com o oval no meio
-      fundo(C, G, 1); aro(C, 'prata', G, 0.022, -0.05, 0.018, 0.008);
-      for (const y of [1.118, 1.044, 0.97]) barras(C, 'prata', [[y, 0.585]], 0.02, -0.06, 0.012, 0.004);
-      for (const u of [-0.4, -0.2, 0.2, 0.4]) C.pel('prata', [[u - 0.009, 1.185], [u + 0.009, 1.185], [u + 0.009, 0.905], [u - 0.009, 0.905]], -0.06, 0.008, { ch: 0.004 });
-      C.pel('prata', mole(meio([[0.12, 1.082], [0.12, 1.006]]), 0.036), -0.03, 0.016); C.adesivo('fordOval', 0, 1.044, 0.19, 0.076, 0.019);
+      const { C, pc0, simples } = x, a = 0.6, b = 0.805, c = C.uq + 0.075, y0 = 0.962, y1 = 1.196, L = molda(x, [[a, y1], [b, y1], [b, y0], [a, y0]], 0.012), Q = molda(x, [[b + 0.008, y1], [C.uq - 0.06, y1 - 0.006], [c, y1 - 0.034], [c, y0], [b + 0.008, y0]], 0.012), G = molda(x, meio([[a - 0.012, 1.2], [a - 0.012, 0.885]]), 0.012);
+      k.par(() => {
+        // farol: copo espelhado fundo, lâmpada no meio e a lente riscada
+        C.pel('refletor', L, -0.07, -0.05, { ch: 0.001 }); C.forro('refletor', L, 0.02, -0.05, -0.004); C.em3((a + b) / 2, (y0 + y1) / 2, -0.03, () => k.farolQ(0, 0, 0, b - a - 0.03, y1 - y0 - 0.03, 'cromo', 0.014)); C.pel('vidro', L, -0.004, 0.006, { ch: 0.006 }); C.moldura(L, 'plastico', 0.005);
+        // pisca que dobra a quina, com gomos deitados
+        C.pel('ambar', Q, -0.03, 0.006, { ch: 0.007 }); for (let i = 1; i < 10; i++) C.pel('ambar', q4(b + 0.022, c - 0.014, y0 + i * 0.0185, y0 + i * 0.0185 + 0.0035, 0.001), 0, 0.0085, { ch: 0.001 }); C.pel('ambar', q4(C.uq - 0.05, C.uq - 0.046, y0 + 0.012, y1 - 0.045, 0.001), 0, 0.01, { ch: 0.001 }); C.moldura(Q, 'plastico', 0.005);
+      });
+      // grade preta: moldura grossa, quatro travessas deitadas, as colunas recuadas e o oval azul
+      fundo(C, G, 0); aro(C, 'preto', G, 0.024, -0.05, 0.016, 0.007); for (const u of [-0.45, -0.3, -0.15, 0, 0.15, 0.3, 0.45]) C.pel('plastico', q4(u - 0.005, u + 0.005, 0.9, 1.19, 0.001), -0.07, -0.022, { ch: 0.002 });
+      for (const y of [1.137, 1.074, 1.011, 0.948]) { C.pel('preto', mole(meio([[a - 0.03, y + 0.0125], [a - 0.03, y - 0.0125]]), 0.004), -0.055, 0.004, { ch: 0.006 }); C.pel('plastico', mole(meio([[a - 0.03, y - 0.012], [a - 0.03, y - 0.019]]), 0.001), -0.06, -0.012, { ch: 0.001 }); }
+      C.pel('cromo', cir(0, 1.043, 0.1).map(([u, y]) => [u, 1.043 + (y - 1.043) * 0.43]), -0.02, 0.014, { ch: 0.004 }); C.adesivo('fordOval', 0, 1.043, 0.19, 0.076, 0.0165);
       fachada(x, { furos: [L, Q], doMeio: [G] });
       if (!pc0) return simples();
-      // para-choque cromado com a faixa de borracha em cima
-      const u = C.uq + 0.15; C.pel('cromo', mole(meio([[u, 0.835], [u, 0.6], [C.uq - 0.02, 0.565], [0.5, 0.56]]), 0.02), -0.05, 0.105, { ch: 0.018 }); C.pel('plastico', mole(meio([[u + 0.004, 0.842], [u + 0.004, 0.755]]), 0.012), 0.06, 0.122, { ch: 0.01 }); for (const y of [0.822, 0.775]) C.fio('grafite', [[-u, y], [u, y]], 0.004, 0.122); C.adesivo('placa', e.m.guincho === 'gu0' ? 0 : -0.5, 0.665, 0.38, 0.12, 0.125); k.par(() => k.caixa('preto', 0.05, 0.1, 0.26, 0.42, 0.68, C.zq + 0.05, 0.01));
+      // para-choque de aço preto: aba em cima, cara chanfrada, pontas que fecham para trás e os parafusos
+      const u = C.uq + 0.2; C.pel('preto', mole(meio([[u, 0.83], [u + 0.004, 0.752], [u - 0.07, 0.6], [0.5, 0.572]]), 0.02), -0.05, 0.1, { ch: 0.02 }); C.pel('preto', mole(meio([[u + 0.002, 0.822], [u + 0.004, 0.728]]), 0.014), 0.06, 0.116, { ch: 0.014 }); C.fio('plastico', [[-u + 0.02, 0.722], [u - 0.02, 0.722]], 0.004, 0.103);
+      k.par(() => { for (const [q, y] of [[0.36, 0.655], [0.47, 0.655], [0.85, 0.665], [0.7, 0.775]]) parafuso(k, C, q, y, y > 0.72 ? 0.116 : 0.1); k.caixa('preto', 0.05, 0.1, 0.26, 0.42, 0.68, C.zq + 0.05, 0.01); C.fio('plastico', [[C.uq + 0.06, 0.8], [C.uq + 0.06, 0.62]], 0.003, 0.108); }); C.adesivo('placa', e.m.guincho === 'gu0' ? 0 : -0.5, 0.655, 0.38, 0.12, 0.128);
     },
     tras(x) {
-      const { B } = x, a = B.ux(0.855), f = B.uq + 0.07; tampa(x, { y0: 0.66, u: B.ux(0.82), degrau: 'cromo' }); { const m = B.ux(0.915); lanterna(x, mole([[a, 1.225], [f, 1.225], [f, 0.885], [a, 0.885]], 0.016), [[m, 1.135, 0.1, 0.12, 0.044, 'V'], [m, 1.02, 0.1, 0.08, 0.034, 'V'], [m, 0.928, 0.1, 0.06, 0.026, 'B']], { y0: 0.66, u: B.ux(0.82) + 0.008 }); } B.pel('lata', mole(meio([[0.72, 1.14], [0.72, 0.86]]), 0.03), 0, 0.01, { ch: 0.008 }); k.decal('fordE', 0.62, 0.17, 0, 0.99, -2.695, PI);
-      lado(k, 'f1000E', 0.26, 0.073, hx + 0.014, 1.16, 1.06); friso(k, hx + 0.012, 0.815, 0.05, [[1.0, 0.82], [0.78, -0.33], [-0.36, -0.44], [-0.5, -0.98], [-2.02, -2.55]]);
+      const { B } = x, a = B.ux(0.855), f = B.uq + 0.07; tampa(x, { y0: 0.66, u: B.ux(0.82), alca: 'preto', degrau: 'preto' }); { const m = B.ux(0.915); lanterna(x, mole([[a, 1.225], [f, 1.225], [f, 0.885], [a, 0.885]], 0.016), [[m, 1.135, 0.1, 0.12, 0.044, 'V'], [m, 1.02, 0.1, 0.08, 0.034, 'V'], [m, 0.928, 0.1, 0.06, 0.026, 'B']], { y0: 0.66, u: B.ux(0.82) + 0.008 }); } B.pel('lata', mole(meio([[0.72, 1.14], [0.72, 0.86]]), 0.03), 0, 0.01, { ch: 0.008 }); k.decal('fordE', 0.62, 0.17, 0, 0.99, -2.695, PI);
+      lado(k, 'f1000E', 0.235, 0.062, hx + 0.012, 1.262, 1.0); if (!sup) friso(k, hx + 0.012, 0.815, 0.05, [[1.0, 0.82], [0.78, -0.33], [-0.36, -0.44], [-0.5, -0.98], [-2.02, -2.55]]);
       travessa(k, { hx, cint: 1.345, ombro: 0.045, tomba: 0.2 }, 0.37, 0.33, 1.365, 1.79); antena(k, -0.84, 1.34, 0.98, 0.8); leito(k, hx - 0.05, -0.55, -2.62, 0.79);
-      k.par(() => { k.caixa('plastico', 0.09, 0.018, 2.12, hx - 0.05, 1.375, -1.57, 0.008);
-        // espelho cromado no braço de ferro
-        if (e.m.retro === 're1') return k.espelhoR([hx, 1.27, 0.4], [hx + 0.15, 1.47, 0.42]); k.placa('preto', 0.09, 0.05, 0.01, 0.02, hx + 0.004, 1.25, 0.4, PI / 2); k.fio('cromo', [[hx, 1.25, 0.4], [hx + 0.1, 1.3, 0.42], [hx + 0.13, 1.4, 0.42]], 0.01, 8); k.fio('cromo', [[hx - 0.03, 1.4, 0.4], [hx + 0.05, 1.41, 0.42], [hx + 0.13, 1.42, 0.42]], 0.01, 8); k.caixa('cromo', 0.19, 0.15, 0.06, hx + 0.13, 1.5, 0.42, 0.022); k.placa('refletor', 0.165, 0.125, 0.012, 0.006, hx + 0.13, 1.5, 0.388); });
+      // tampinha comprida do tanque, na esquerda
+      k.risco([[-2.29, 1.05], [-2.3, 1.08], [-2.325, 1.095], [-2.35, 1.08], [-2.36, 1.05], [-2.36, 0.93], [-2.35, 0.9], [-2.325, 0.885], [-2.3, 0.9], [-2.29, 0.93], [-2.29, 1.05]], hx + 0.006);
+      k.par(() => {
+        k.caixa('plastico', 0.09, 0.018, 2.12, hx - 0.05, 1.375, -1.57, 0.008);
+        // ganchos da lona por fora da caçamba
+        for (const z of [-0.66, -1.5, -2.46]) { k.placa('preto', 0.075, 0.03, 0.012, 0.005, hx + 0.006, 1.315, z, PI / 2); k.fio('preto', [[hx + 0.006, 1.315, z - 0.02], [hx + 0.03, 1.31, z - 0.03], [hx + 0.034, 1.33, z - 0.055]], 0.008, 6); }
+        // estribo largo de tubo, com as pontas dobradas para dentro
+        const X = hx + 0.075, S = [[X - 0.16, 0.5, 0.92], [X - 0.05, 0.476, 0.84], [X, 0.47, 0.7], [X, 0.47, -0.72], [X - 0.05, 0.476, -0.86], [X - 0.16, 0.5, -0.94]]; k.fio('preto', S, 0.042, 12); k.fio('preto', S.map(([a, y, z]) => [a - 0.085, y - 0.002, z * 0.96]), 0.032, 10); k.caixa('plastico', 0.12, 0.012, 1.42, X - 0.045, 0.507, -0.01, 0.005); for (let i = 0; i < 17; i++) k.caixa('radiador', 0.105, 0.005, 0.02, X - 0.045, 0.514, -0.01 + (i - 8) * 0.082, 0.002); for (const z of [0.66, 0, -0.7]) k.tubo('preto', [hx - 0.32, 0.56, z], [X - 0.06, 0.47, z], 0.016, 8);
+        // para-barro de trás
+        k.caixa('plastico', 0.24, 0.27, 0.012, 0.82, 0.56, -2.2, 0.004);
+        // espelho preto alto, no pé triangular da porta
+        if (e.m.retro === 're1') return k.espelhoR([hx, 1.27, 0.4], [hx + 0.15, 1.47, 0.42]);
+        k.loft('plastico', [[0.375, 0.7], [0.4, 1], [0.44, 1], [0.462, 0.7]].map(([z, f]) => ({ z, p: [[hx - 0.012, 1.262 - 0.012 * f], [hx + 0.014, 1.262 - 0.02 * f], [hx + 0.1, 1.372], [hx + 0.215, 1.372 + 0.01 * f], [hx + 0.215, 1.372 + 0.026 * f], [hx - 0.012, 1.372 + 0.026 * f]] })), 0.6);
+        k.caixa('plastico', 0.176, 0.244, 0.085, hx + 0.152, 1.505, 0.425, 0.034); k.caixa('plastico', 0.146, 0.21, 0.03, hx + 0.152, 1.505, 0.472, 0.013); k.placa('refletor', 0.148, 0.212, 0.022, 0.006, hx + 0.152, 1.505, 0.372);
+      });
       k.tubo('ferro', [-0.62, 0.5, -2.1], [-0.78, 0.46, -2.42], 0.032, 16); k.caixa('preto', 0.1, 0.1, 0.18, 0, 0.56, -2.76, 0.01); k.domo('cromo', 0, 0.62, -2.84, 0.028, 0.03);
     },
-    mais: { largo: 1, banco: 0.08 }, corTeto: 'lata',
+    mais: { largo: 1, banco: 0.08, ...(e.frete || e.bagagem ? {} : { estBaixo: 0, estL: [0.3, 0.8 + e.raio, -0.78] }) }, corTeto: 'lata',
   });
 }
 

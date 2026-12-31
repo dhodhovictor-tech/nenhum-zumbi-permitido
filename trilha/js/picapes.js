@@ -111,9 +111,9 @@ const estribo = (k, D, ez, c) => { const { hx, piso } = D;
 // zA/zs = pé e topo do para-brisa, pk = ponto mais alto do teto, zR/zT = pé e topo da traseira, jan = [[z de trás, z da frente, inclinação atrás, inclinação na frente]]
 export const cabine = (k, D) => () => {
   const { cint, teto } = D, X0 = D.hx - (D.ombro ?? 0.05), tomba = D.tomba ?? 0.2, zA = D.zA ?? D.zp0 - 0.06, zs = D.zs, zR = D.zR, zT = D.zT ?? zR + 0.05, rr = D.rr ?? 0.09, pk = D.pk ?? mix(zs, zT, 0.45), dh = D.dh ?? 0.085, dr = D.dr ?? 0.02, drop = D.drop ?? 0.075, pot = D.potT ?? 4, bA = D.bA ?? 0.14, bT = D.bT ?? 0.07, mT = D.corTeto || 'lata', mL = D.corLado || 'lata';
-  const top = z => z > pk ? teto - dh * ((z - pk) / (zs - pk)) ** 2 : teto - dr * ((pk - z) / (pk - zT)) ** 2, yE = z => top(z) - drop, X = y => X0 - tomba * (y - cint);
+  const top = z => z > pk ? teto - dh * ((z - pk) / (zs - pk)) ** 2 : teto - dr * ((pk - z) / (pk - zT)) ** 2, yE = z => D.beiral ?? top(z) - drop, X = y => X0 - tomba * (y - cint);
   const pilar = y => mix(zA, zs, (y - cint) / (yE(zs) - cint)), tras = y => mix(zR, zT, (y - cint) / (yE(zT + rr) - cint)) + rr;
-  const seca = (a, z) => { const y = yE(z), q = Math.min(1, Math.abs(a)); return [a * X(y), y + drop * Math.sqrt(Math.max(0, 1 - q ** pot)), z]; };
+  const seca = (a, z) => { const y = yE(z), q = Math.min(1, Math.abs(a)); return [a * X(y), y + (D.beiral ? top(z) - y : drop) * Math.sqrt(Math.max(0, 1 - q ** pot)), z]; };
   const T = [...Array(37)].map((_, i) => { const s = i / 18 - 1; return Math.sign(s) * (1 - (1 - Math.abs(s)) ** 1.9); }), V = n => [...Array(n + 1)].map((_, i) => i / n);
   const malha = (m, f, U, W) => { const p = []; for (let i = 0; i < W.length - 1; i++) for (let j = 0; j < U.length - 1; j++) { const a = f(U[j], W[i]), b = f(U[j + 1], W[i]), c = f(U[j], W[i + 1]), d = f(U[j + 1], W[i + 1]); p.push(...a, ...b, ...c, ...b, ...d, ...c); } k.bota(m, geo(p, 0.5)); };
   const zF = a => zs + bT * (1 - Math.abs(a) ** 2.2), arr = a => rr * (1 - Math.sqrt(Math.max(0, 1 - Math.abs(a) ** 7)));
@@ -161,7 +161,7 @@ export function picape(k, e, D) {
   const rec = D.rec || 0, zl = C.zq - rec, yf = D.yf || Math.max(0.55, yR + ry * Math.sqrt(Math.max(0, 1 - ((zl - ez) / rx) ** 2)) + 0.004);
   dupla(k, e, { hx, piso, cint, ez, zt: -B.zq, zc, yR, rx, ry, borda, pb: D.pb || 0.6, porta: D.porta, meio: D.meio, maca: D.maca, puxa: D.puxa || 'lata', nariz: [[zl + (rec > 0.03 ? 0.012 : 0), yf], [zl + (rec > 0.03 ? 0.012 : 0), rec ? cp.lado(zl) : cp.P(1, 1)[1] + 0.02]], linha: [...cp.linha.filter(q => q[0] < zl - 0.02), [D.zp0 - 0.05, cint]], alto: D.alto, jota: D.jota, cs: D.cs, semCama: D.semCama });
   // folga do capô, vinco da porta, abas e estribo
-  for (const s of [1, -1]) { const f = D.junta || 0.86; k.risco3([...Array(33)].map((_, i) => { const q = cp.P(s * f, i / 32 * 0.975); return [q[0], q[1] + 0.0045, q[2]]; })); }
+  for (const s of [1, -1]) { const f = D.junta || 0.86; k.risco3([...Array(33)].map((_, i) => { const q = cp.P(s * (f[1] ? f[0] + (f[1] - f[0]) * i / 32 : f), i / 32 * 0.975); return [q[0], q[1] + 0.0045, q[2]]; })); }
   k.par(() => {
     abas(k, D, { ez, yR, rx, ry, a0 });
     k.risco([[zc + 0.02, cint - 0.01], [zc + 0.02, cint - 0.05]], hx + 0.004);
@@ -502,7 +502,7 @@ export function jipao(k, e, D) {
     k.caixa('couro', 0.6, 0.13, 0.42, 0.32, piso + 0.29, D.banco2 ?? zm - 0.42, 0.05); { const g = new THREE.BoxGeometry(0.6, 0.46, 0.1); g.rotateX(-0.14); g.translate(0.32, piso + 0.54, (D.banco2 ?? zm - 0.42) - 0.22); k.bota('couro', g); }
     if (D.rack && !D.jan && ['te0', 'te3'].includes(e.m.teto) && e.m.bagageiro === 'ba0') { const y = D.teto + 0.045, x = D.lb / 2 - 0.07, a = D.zs - 0.14, b = D.zt + 0.2; k.fio(D.rack, [[x, y - 0.05, a], [x, y + 0.012, a - 0.12], [x, y + 0.012, b + 0.14], [x, y - 0.05, b]], 0.017, 10); k.caixa(D.rack, 0.03, 0.06, 0.07, x, y - 0.02, (a + b) / 2, 0.01); }
   });
-  for (const s of [1, -1]) { const f = D.junta || 0.86; k.risco3([...Array(33)].map((_, i) => { const q = cp.P(s * f, i / 32 * 0.975); return [q[0], q[1] + 0.0045, q[2]]; })); }
+  for (const s of [1, -1]) { const f = D.junta || 0.86; k.risco3([...Array(33)].map((_, i) => { const q = cp.P(s * (f[1] ? f[0] + (f[1] - f[0]) * i / 32 : f), i / 32 * 0.975); return [q[0], q[1] + 0.0045, q[2]]; })); }
   k.caixa('plastico', hx * 1.62, 0.014, 0.12, 0, reta(D.capo.base, 0) + 0.004, D.zp0 - 0.03, 0.005); k.loft('lata', [[D.zp0 - 0.1, hx * 2 - 0.06], [D.zp0 + 0.01, hx * 2 - 0.03]].map(([z, w]) => ({ z, p: secao(w, cint - 0.2, reta(D.capo.base, 0.5) - 0.006, 0.07, 0.012) })), 0.6);
   k.caixa('preto', hx * 1.5, 0.46, 0.05, 0, D.meiaF || 0.8, C.zq - 0.02, 0);
   // pele de trás numa peça só, até embaixo

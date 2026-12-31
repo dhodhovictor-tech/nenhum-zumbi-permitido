@@ -74,6 +74,8 @@ export const PECAS = {
     { id: 'f1c', elet: 1, nome: 'FPT F1C 3.0 16V', info: '4 cilindros, turbodiesel de geometria variável (Iveco Daily)', comb: 'd', cil: 4, cv: 170, rCv: 3500, kgfm: 40.8, rT: 1250, pl: 2800, corte: 4300, lenta: 750, massa: 255, preco: 34000, fab: { bar: 1.6, a: 600, b: 1250, ic: 1 }, ok: 1, c: 72, casa: ['zf6s400'] },
     { id: 'b30', nome: 'Volvo B30A 3.0', info: '6 cilindros, gasolina, dois carburadores (C303)', comb: 'g', cil: 6, cv: 117, rCv: 4250, kgfm: 21, rT: 2500, corte: 5200, lenta: 750, massa: 190, preco: 12500, ok: 1, c: 82, carb: 1, casa: ['zfs418'] },
     // caminhão
+    { id: 'm110', nome: 'Mercedes M110 2.8', info: '6 cilindros em linha, gasolina, dois comandos no cabeçote (280 GE): força lá em cima, gosta de giro', comb: 'g', cil: 6, cv: 156, rCv: 5250, kgfm: 23, rT: 4250, corte: 6000, lenta: 800, massa: 222, preco: 27000, c: 84, casa: ['g1184'] },
+    { id: 'om617', nome: 'Mercedes OM-617 3.0', info: '5 cilindros, diesel aspirado (300 GD): fraco, econômico e quase eterno', comb: 'd', cil: 5, cv: 88, rCv: 4400, kgfm: 17.5, rT: 2400, corte: 4900, lenta: 700, massa: 238, preco: 16500, c: 82, casa: ['g1184'] },
     { id: 'om352u', cam: 1, nome: 'Mercedes OM-352 5.7 do Unimog', info: '6 cilindros, diesel aspirado (Unimog 406)', comb: 'd', cil: 6, cv: 110, rCv: 2550, kgfm: 36, rT: 1600, corte: 2850, lenta: 600, massa: 430, preco: 24000, ok: 1, c: 100, casa: ['ug227', 'ug340', 'g340', 'cl390'] },
     { id: 'om352', cam: 1, nome: 'Mercedes OM-352 5.7', info: '6 cilindros, diesel aspirado (LA-1113, EE-15)', comb: 'd', cil: 6, cv: 130, rCv: 2800, kgfm: 37, rT: 1700, corte: 3100, lenta: 600, massa: 430, preco: 28000, ok: 1, c: 100, casa: ['ug227', 'ug340', 'g340', 'cl390'] },
     { id: 'om352a', cam: 1, nome: 'Mercedes OM-352A 5.7 turbo', info: '6 cilindros, turbodiesel (LA-1313 em diante)', comb: 'd', cil: 6, cv: 156, rCv: 2800, kgfm: 44, rT: 1600, corte: 3100, lenta: 600, massa: 450, preco: 42000, fab: { bar: 0.7, a: 700, b: 1500, ic: 0 }, c: 102, casa: ['ug340', 'g340', 'cl390'] },
@@ -193,6 +195,7 @@ export const PECAS = {
     { id: '10r140', auto: 1, nome: 'Ford 10R140, automático de 10', info: 'O par do Godzilla nas Super Duty: dez marchas e muita folga', m: [4.615, 2.919, 2.132, 1.773, 1.519, 1.277, 1, 0.851, 0.687, 0.632], re: 4.695, seg: 138, massa: 128, preco: 41000, ok: 1, c: 84, casa: ['np205'] },
     { id: 'rfe68', auto: 1, nome: 'Chrysler 68RFE, automático de 6', info: 'Ram 2500 6.7', m: [3.231, 1.837, 1.41, 1, 0.816, 0.625], re: 4.444, seg: 125, massa: 150, preco: 32000, ok: 1, c: 78, casa: ['nv271'] },
     { id: 'zf6s400', nome: 'ZF 6S400, 6 marchas', info: 'Iveco Daily: sexta longa para a estrada', m: [5.373, 3.154, 2.041, 1.365, 1, 0.791], re: 4.838, seg: 49, massa: 62, preco: 13000, ok: 1, c: 56, casa: ['bremach'] },
+    { id: 'g1184', nome: 'Mercedes G1/18-4, 4 marchas', info: 'Classe G: quatro marchas sincronizadas, primeira de 4,05', m: [4.05, 2.23, 1.4, 1], re: 3.64, seg: 40, massa: 50, preco: 6900, ok: 1, c: 44, casa: ['vg080'] },
     { id: 'zfs418', nome: 'ZF S4-18/3, 4 marchas', info: 'Volvo C303', m: [3.83, 2.17, 1.4, 1], re: 4.14, seg: 33, massa: 48, preco: 6200, ok: 1, c: 42, casa: ['fd51'] },
     // caminhão
     { id: 'ug227', cam: 1, nome: 'Mercedes UG 2/27, 6 marchas', info: 'Unimog 406', m: [6.29, 3.45, 2.21, 1.56, 1.24, 1], re: 6.0, seg: 62, massa: 150, preco: 22000, ok: 1, c: 58, casa: ['cxu406'] },
@@ -239,6 +242,7 @@ export const PECAS = {
     { id: 'bw1356', nome: 'BorgWarner 1356', info: 'F-250, F-4000 e Marruá AM300: por alavanca', alta: 1, baixa: 2.69, porte: 1250, seg: 4700, massa: 42, preco: 8800, ok: 1, c: 30 },
     { id: 'nv271', nome: 'New Venture NV271', info: 'Ram 2500: engate elétrico, corrente larga', alta: 1, baixa: 2.72, porte: 1700, seg: 6200, massa: 58, preco: 14500, ok: 1, c: 32 },
     { id: 'bremach', nome: 'Iveco Daily 4x4, três velocidades', info: 'Super-reduzida de 3,86 e tração nas quatro o tempo todo', alta: 1, baixa: 3.86, porte: 1700, seg: 5600, massa: 74, preco: 21000, ok: 1, c: 34 },
+    { id: 'vg080', nome: 'Mercedes VG 080', info: 'Classe G: toda sincronizada, a tração e a reduzida entram com o carro andando', alta: 1, baixa: 2.16, seg: 3200, massa: 52, preco: 8200, ok: 1, c: 24 },
     { id: 'fd51', nome: 'Volvo FD51', info: 'C303: engata a dianteira a vácuo, com o carro andando', alta: 1, baixa: 2.39, seg: 3600, massa: 46, preco: 7500, ok: 1, c: 28 },
     { id: 'cxu406', cam: 1, nome: 'Unimog 406, grupo cascata', info: 'Dentro da carcaça do câmbio: anda no passo de gente a pé', alta: 1, baixa: 5.53, seg: 9000, massa: 60, preco: 16000, ok: 1, c: 8 },
     { id: 'cxu435', cam: 1, nome: 'Unimog 435, grupo de trabalho', info: 'Junto do câmbio: dobra as quatro marchas em oito', alta: 1, baixa: 3.37, seg: 9000, massa: 60, preco: 18000, ok: 1, c: 8 },
@@ -268,6 +272,7 @@ export const PECAS = {
     { id: 'ecbt', nome: 'CBT / Engesa', info: 'Javali: eixo agrícola, com semieixo grosso', cap: 14200, coroa: 9.2, bola: 0.15, massa: 108, preco: 6200, larg: 145, pn: 38.5, hd: 40, ok: 1, rel: [4.11, 5.38] },
     { id: 'jpxd', nome: 'Carraro/GKN central, dianteiro', info: 'Montez: bola presa no chassi, homocinética de curso longo', so: 'dianteiro', ifs: 1, cap: 6900, coroa: 7.6, bola: 0.12, massa: 64, preco: 4400, larg: 144, pn: 33, hd: 35, ok: 1, rel: [4.88, 5.38] },
     { id: 'jpxt', nome: 'Carraro/GKN central, traseiro', info: 'Montez: independente também atrás, nenhuma bola pendurada', so: 'traseiro', ifs: 1, cap: 7600, coroa: 7.6, bola: 0.12, massa: 64, preco: 4400, larg: 144, pn: 33, hd: 35, ok: 1, rel: [4.88, 5.38] },
+    { id: 'emerg', nome: 'Mercedes Classe G', info: 'Eixo de carro que nasceu para o exército: munhão fechado e lugar para o bloqueio de fábrica', cap: 11400, coroa: 8.6, bola: 0.144, massa: 96, preco: 7400, ok: 1, larg: 143, pn: 35, hd: 37, rel: [4.88, 6.17] },
     { id: 'rover', nome: 'Land Rover 24 estrias', info: 'Coroa 8,75", mas homocinética frágil', cap: 8300, coroa: 8.75, bola: 0.142, massa: 92, preco: 4600, larg: 149, pn: 33, hd: 37, rel: [3.54, 4.78] },
     { id: 'ifstoy', nome: 'Toyota 8" independente', info: 'Dianteiro da Hilux de 1998: bola presa no chassi, homocinética em cada roda', so: 'dianteiro', ifs: 1, cap: 7300, coroa: 8, bola: 0.125, massa: 74, preco: 5200, larg: 143, pn: 33, hd: 35, rel: [3.58, 5.29] },
     { id: 'ifsmit', nome: 'Mitsubishi 8" independente', info: 'Dianteiro da L200 e da Triton: carcaça de alumínio presa no chassi', so: 'dianteiro', ifs: 1, cap: 7300, coroa: 8, bola: 0.125, massa: 70, preco: 5400, larg: 147, pn: 33, hd: 35, rel: [3.69, 5.29] },
@@ -325,6 +330,7 @@ export const PECAS = {
     { id: 'bl6', nome: 'Selectraction', info: 'Gurgel e Fusca Baja: uma alavanca freia a roda que patina e a força vai para a outra', trava: 0.72, liga: 1, tras: 1, preco: 900 },
     { id: 'bl7', cam: 1, nome: 'Bloqueio do Unimog', info: 'De fábrica nos pórticos: liga no botão e trava 100%', trava: 1, liga: 1, massa: 6, preco: 9500 },
     { id: 'bl8', nome: 'Bloqueio a vácuo do C303', info: 'De fábrica no pórtico do Volvo: liga no botão e trava 100%', trava: 1, liga: 1, massa: 3, preco: 5400 },
+    { id: 'bl10', nome: 'Bloqueio hidráulico da Mercedes', info: 'De fábrica no Classe G: uma alavanquinha para cada eixo, 100% travado', trava: 1, liga: 1, massa: 3, preco: 5600 },
     { id: 'bl9', nome: 'Bloqueio JPX por alavanca', info: 'De fábrica no Montez: um cabo trava o diferencial em 100%', trava: 1, liga: 1, massa: 2, preco: 2900 },
     { id: 'bl4', nome: 'Soldado', info: 'Barato e bruto: 100% travado, sempre', trava: 1, preco: 350 },
   ],
@@ -437,17 +443,18 @@ export const peca = (campo, id) => { const l = listaDe(campo); return l.find(p =
 
 export function montagemOriginal(j) {
   const m = {}; for (const c in LISTA) m[c] = listaDe(c)[0].id;
-  return { ...m, v: 6, guincho: 'gu1', bloqD: 'bl0', bloqT: 'bl0', ...j.orig, marchas: null, reduzida: null, pressao: 0.7, mola: 1, cor: j.cor, corRoda: j.corRoda || '#d9d0b4', faixa: j.faixa || 'fx0', corF: j.corF || '#e9e4d2' };
+  return { ...m, v: 7, guincho: 'gu1', bloqD: 'bl0', bloqT: 'bl0', ...j.orig, marchas: null, reduzida: null, pressao: 0.7, mola: 1, cor: j.cor, corRoda: j.corRoda || '#d9d0b4', faixa: j.faixa || 'fx0', corF: j.corF || '#e9e4d2' };
 }
 // Conserta montagem salva: peça que sumiu do catálogo volta para a original
 export function acerta(j, m) {
   const o = montagemOriginal(j), r = { ...o, ...(m || {}) };
   // montagem salva antes da versão 3: quem estava com o visual de fábrica ganha o novo de fábrica
   if (m && !m.v) { if (({ cinquentao: '#5d6b3a', bandeira: '#c9c3ae #4a7a4a', samuca: '#d8842a' }[j.id] || '').includes(m.cor)) r.cor = o.cor; if (['#d9d0b4', '#e4e2d8', '#dfe0dc'].includes(m.corRoda)) r.corRoda = o.corRoda; r.frente = o.frente; }
+  if (j.id === 'f1000' && m && !(m.v >= 7) && r.faixa === 'fx0') { r.faixa = o.faixa; r.corF = o.corF; if (r.corRoda === '#a6aaab') r.corRoda = o.corRoda; } // a F-1000 ganhou a faixa da Super Série
   if (PNEU_ANTIGO[r.pneu]) r.pneu = PNEU_ANTIGO[r.pneu];
   if (r.relacao === 4.89) r.relacao = 4.88;
   for (const c in LISTA) if (!listaDe(c).some(p => p.id === r[c])) r[c] = o[c];
-  const antes = r.cambio, cx = r.caixa; repara(j, r, o); r.v = 6; if (r.cambio !== antes) r.marchas = null; if (r.caixa !== cx) r.reduzida = null;
+  const antes = r.cambio, cx = r.caixa; repara(j, r, o); r.v = 7; if (r.cambio !== antes) r.marchas = null; if (r.caixa !== cx) r.reduzida = null;
   const n = peca('cambio', r.cambio).m.length; if (!Array.isArray(r.marchas) || r.marchas.length !== n || !r.marchas.every(v => v >= 0.5 && v <= 9)) r.marchas = null;
   if (!(r.reduzida >= 1.2 && r.reduzida <= 7)) r.reduzida = null; r.pressao = lim(+r.pressao || 0.7, 0.2, 2.4); r.mola = lim(+r.mola || 1, 0.75, 1.35);
   // até a versão 5 o kit somava com o turbo de fábrica; agora entra no lugar dele, então sobe a pressão para ninguém perder força

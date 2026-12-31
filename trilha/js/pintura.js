@@ -51,7 +51,15 @@ export function acaba(m, u, suj, { roda = false, kit = false, lente = false, vid
     if (amassa) { s.uniforms.uAm = amassa; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec4 uAm;').replace('#include <begin_vertex>', '#include <begin_vertex>\n{ float bx=dot(transformed.yz,uAm.xy), pas=max(0.,bx-uAm.z); transformed.yz-=uAm.xy*pas; float ra=length(position.yz)/(uAm.z+uAm.w), es=smoothstep(.25,.95,bx/uAm.z)*smoothstep(.52,.72,ra)*(1.-.55*smoothstep(.86,1.,ra)); transformed.x+=sign(position.x)*es*uAm.w*.95; }'); }
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vL, vLn, vA, vAn; uniform float uSuj, uPo, uAc, uCr; uniform vec4 uCo; uniform sampler2D tRu; uniform highp sampler3D tAO; uniform vec3 uA0, uA1; uniform vec3 uFc, uVe; uniform vec4 uFy; uniform float uFx; float lama, gasto; vec3 dL;${kit ? ' varying vec2 vMr;' : ''}
-      vec4 tri(vec3 p, vec3 w){ return texture2D(tRu,p.zy)*w.x+texture2D(tRu,p.xz)*w.y+texture2D(tRu,p.xy)*w.z; }`)
+      vec4 tri(vec3 p, vec3 w){ return texture2D(tRu,p.zy)*w.x+texture2D(tRu,p.xz)*w.y+texture2D(tRu,p.xy)*w.z; }${tinta ? `
+      float cx(float x,float a,float b,float w){ return smoothstep(a-w,a+w,x)*(1.-smoothstep(b-w,b+w,x)); }
+      // faixa da F-1000 Super Série: filete vivo, banda cinza que contorna os para-lamas e o nome vazado. y desce da cintura, z é o do carro
+      vec4 superS(vec3 p,float y,vec3 cor){ float w=max(fwidth(y),.0012), wz=max(fwidth(p.z),.0012), arc=min(length(vec2((abs(p.z)-1.55)/.575,(y+.935)/.585)),9.), fa=max(fwidth(arc),.002);
+        float fil=cx(y,-.24,-.185,w)*step(p.z,2.14), ban=cx(y,-.515,-.262,w)*smoothstep(1.-fa,1.+fa,arc)*step(p.z,2.14);
+        float u=(p.x>0.?.96-p.z:p.z+.8)/1.06, v=-.31-y, wu=wz/1.06, alto=cx(v,0.,.04,w), fen=cx(v,.055,.095,w), pe=cx(v,.055,.2,w), L=0.;
+        L=max(L,cx(u,0.,.35,wu)*max(alto,cx(u,0.,.29,wu)*fen)); L=max(L,cx(u,0.,.09,wu)*pe); L=max(L,cx(u,.42,.5,wu)*fen); L=max(L,cx(u,.565+max(0.,.04-v)*1.1,.735,wu)*alto); L=max(L,cx(u,.655,.735,wu)*pe);
+        for(int i=0;i<3;i++){ float a=.8+float(i)*.3, c=max(0.,.03-v); L=max(L,cx(u,a+c,a+.25-c,wu)*alto); L=max(L,(cx(u,a,a+.08,wu)+cx(u,a+.17,a+.25,wu))*pe); }
+        float t=clamp((-.262-y)/.253,0.,1.); vec3 cz=mix(vec3(.12,.128,.132),vec3(.27,.283,.288),smoothstep(0.,.85,t)); cz=mix(cz,vec3(.045,.048,.05),L*(1.-smoothstep(.05,.19,v))*.92); return vec4(mix(cz,cor,fil),max(fil,ban)*step(.915,abs(p.x))); }` : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       ${roda ? '' : '// lataria recortada: some o que ficaria dentro do pneu gigante (y, z, raio e lado de dentro)\n if(uCo.z>0.&&abs(vA.x)>uCo.w){ float rc=length(vec2(vA.y-uCo.x,abs(vA.z)-uCo.y)); if(rc<uCo.z&&rc>uCr) discard; }'}
       vec3 pw=pow(abs(normalize(vLn)),vec3(4.)); pw/=pw.x+pw.y+pw.z; vec4 n1=tri(vL*1.3,pw), n2=tri(vL*4.1+.37,pw); float nl=n1.r*.6+n2.r*.4, seca=smoothstep(.35,.7,n1.r); lama=0.; dL=vec3(0.);
@@ -60,7 +68,8 @@ export function acaba(m, u, suj, { roda = false, kit = false, lente = false, vid
       float po=uPo*${roda ? (amassa ? 'uPo*.04' : '.06') : 'smoothstep(.6,.0,vA.y+.4)*.12'}*(.4+n1.r);
       ${lente ? `vec3 vo=normalize(transpose(mat3(viewMatrix)*mat3(1.))*-vViewPosition); vec2 ql=vec2(dot(vL,pw.x>.5?vec3(0.,0.,1.):vec3(1.,0.,0.)),vL.y)*74.-vo.xy*.55; vec2 cl=abs(fract(ql)-.5); float fk=1.-smoothstep(.2,.7,max(fwidth(ql.x),fwidth(ql.y))), pr=max(cl.x,cl.y); diffuseColor.rgb*=mix(1.,.62+.85*smoothstep(.5,.05,pr)*(.82+.36*step(.5,fract(floor(ql.x)*.5+floor(ql.y)*.5)))-.35*smoothstep(.44,.49,pr),fk);` : ''}
       gasto=0.;
-      ${tinta ? `if(uFx>.5){ float yf=vA.y, lt=smoothstep(.45,.75,abs(normalize(vAn).x)), aa=max(fwidth(yf),.0012), q=0., b=uFy.x; // faixa de época, medida da linha da cintura para baixo
+      ${tinta ? `if(uFx>5.5){ vec4 sf=superS(vA,vA.y-uFy.x,uFc); diffuseColor.rgb=mix(diffuseColor.rgb,sf.rgb,sf.a*smoothstep(.45,.75,abs(normalize(vAn).x))); }
+      else if(uFx>.5){ float yf=vA.y, lt=smoothstep(.45,.75,abs(normalize(vAn).x)), aa=max(fwidth(yf),.0012), q=0., b=uFy.x; // faixa de época, medida da linha da cintura para baixo
         if(uFx<1.5) q=smoothstep(-aa,aa,yf-(b-.13)); else if(uFx<2.5) q=1.-smoothstep(-aa,aa,yf-(b-uFy.y*.62)); else if(uFx>4.5){ q=1.-smoothstep(-aa,aa,yf-(b-uFy.z)); float w=.046+.075*clamp((yf-b+.445)/.21,0.,1.)+.22*pow(clamp((yf-b+.24)/.045,0.,1.),2.); if(vA.z>uFy.w) q*=smoothstep(-aa,aa,abs(vA.x)-w); } else if(uFx<3.5) q=lt*smoothstep(-aa,aa,yf-(b-.31))*(1.-smoothstep(-aa,aa,yf-(b-.13)));
         else q=lt*max(smoothstep(-aa,aa,yf-(b-.18))*(1.-smoothstep(-aa,aa,yf-(b-.12))),smoothstep(-aa,aa,yf-(b-.235))*(1.-smoothstep(-aa,aa,yf-(b-.21))));
         diffuseColor.rgb=mix(diffuseColor.rgb,uFc,q); }` : ''}

@@ -393,7 +393,7 @@ torno3(m, L, N = 40, ang = 0.7) { const p = []; for (let i = 0; i < L.length - 1
     this.baixo.mostra(); this.grupo.updateMatrixWorld(); this.u.uInv.value.copy(this.corpo.matrixWorld).invert();
     this.carga?.anda(j, dt);
     const rol = -j.X[1]; this.zeca.rotation.z += (rol * 0.8 - this.zeca.rotation.z) * Math.min(1, dt * 5); this.zeca.rotation.x += (-j.Z[1] * 0.35 - this.zeca.rotation.x) * Math.min(1, dt * 5);
-    const g = j.guincho; this.cabo.visible = this.cinta.visible = !!g; if (this.gancha) this.gancha[1].visible = !g || g.tras; if (this.ganchaT) this.ganchaT[1].visible = !(g?.tras || j.puxaTras);
+    const g = j.guincho; this.cabo.visible = this.cinta.visible = !!g; if (this.gancha) this.gancha[1].visible = (!g || g.tras) && !j.puxaTras?.frente; if (this.ganchaT) this.ganchaT[1].visible = !(g?.tras || j.puxaTras && !j.puxaTras.frente);
     if (g) { const P = new THREE.Vector3(...(g.tras ? j.mundo(0, this.ganchoTY, this.ganchoTZ) : j.mundo(0, this.ganchoY, this.ganchoZ))), A = new THREE.Vector3(...g.A), d = A.clone().sub(P), l = d.length(); this.cabo.position.copy(P).addScaledVector(d, 0.5); this.cabo.scale.y = l; this.cabo.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); this.cinta.position.copy(A); this.cinta.scale.set(g.raio || 0.33, 1, g.raio || 0.33); }
   }
 }

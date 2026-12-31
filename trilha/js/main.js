@@ -7,8 +7,8 @@ import { Loja } from './loja.js';
 import { Mapa, pronto } from './mapa.js';
 import { buscaDe, naoCabe, diaMec } from './buscas.js';
 import { ESTADOS as UFS } from './estados.js';
-import { fretesDe, carrega, Carga, acerto, exige, peso, TIPO, CLASSE, AVISO } from './fretes.js';
-import { renova, servicoDe, resgateDe, daConta, chamadoDe, feito, quemFaz } from './servicos.js';
+import { fretesDe, especiaisDe, levaEspecial, GIGANTES, carrega, Carga, acerto, exige, peso, TIPO, CLASSE, AVISO } from './fretes.js';
+import { renova, servicoDe, resgateDe, pesadoLivre, passaCom, daConta, chamadoDe, feito, quemFaz } from './servicos.js';
 import { Conta, aperta } from './cambio.js';
 import { aberta, total, estrelasDe, recibo, daEstreia, medalhaDe, MED, LEI, conserto } from './carreira.js';
 import { degrau, limite, falta, pede, contaReboque, REBOQUE } from './preparo.js';
@@ -126,20 +126,23 @@ const achadoEm = t => { const p = perdidoEm(oficina.d, t); if (p) return servico
 // a estrada guarda o que passou por ela: só na carreira, e só depois da primeira trilha
 const estradaHoje = t => { const d = oficina.d; return d.livre || !Object.keys(d.feitas).length ? null : ES.estadoDa(t, d.n, d.estrada[t.id]); };
 const doQuadro = t => oficina.d.livre ? null : servicoDe(oficina.d, t, escolha.jipe);
-const ofertas = t => { if (oficina.d.livre) return [...fretesDe(t, 0, escolha.jipe), ...(t.monstro ? [] : [{ ...resgateDe(t, { k: 'L' + t.id, v: LIVRES[t.id.length % 3] }), serve: true }])]; const s = doQuadro(t); return s?.serve ? [s] : []; };
+const ofertas = t => { if (oficina.d.livre) return [...(passaCom(escolha.jipe, t) ? [especiaisDe(t, escolha.jipe), pesadoLivre(t)] : []), ...fretesDe(t, 0, escolha.jipe), ...(t.monstro ? [] : [{ ...resgateDe(t, { k: 'L' + t.id, v: LIVRES[t.id.length % 3] }), serve: true }])]; const s = doQuadro(t); return s?.serve ? [s] : []; };
 const servicoDoDia = (t, q) => ofertas(t).find(s => s.chave === escolha.serv && s.q === q) || null, escolhido = t => servicoDoDia(t, 'frete') || servicoDoDia(t, 'resgate');
 const prazo = n => n <= 1 ? 'some depois da próxima corrida' : `fica mais ${n} corridas`;
+// como cada serviço se chama no cartão; g = só para gigante
+const rotulo = s => s.q === 'resgate' ? s.g ? 'Socorro pesado' : 'Chamado de resgate' : s.g ? 'Carga especial' : TIPO[s.tipo], titulo = s => s.q === 'resgate' ? s.g ? `${s.nome} carregado fechou a estrada` : s.nome + ' atolado' : bonito(s.nome);
+const nomes = l => l.map(id => JIPES.find(j => j.id === id).nome).join(', ').replace(/, ([^,]*)$/, ' ou $1'), quais = s => s.g ? nomes(GIGANTES.filter(id => s.q === 'resgate' || levaEspecial(id, s))) : CLASSE[s.classe];
 const tons = N => (N / 9810).toFixed(1).replace('.', ',');
-const detalhe = s => s.q === 'frete' ? [s.tipo === 'pessoas' ? '' : peso(s.kg), ...exige(s)].filter(Boolean).join(', ') : `${peso(s.kg)}, pede ${tons(s.forca)} t de puxada`;
-const seuGuincho = (t, s) => { const k = daConta(t, s, esp); return k === 'guincho' ? 'O seu guincho dá conta.' : k === 'cava' ? 'O seu guincho só tira se você cavar antes.' : k === 'cinta' ? 'O seu tira na cinta, com jeito.' : esp.guinchado ? `O seu guincho não chega lá${esp.patesca ? '.' : ': patesca dobra a força.'}` : 'O seu está sem guincho para isso.'; };
+const detalhe = s => s.q === 'frete' ? [s.tipo === 'pessoas' ? '' : peso(s.kg), ...exige(s)].filter(Boolean).join(', ') : `${s.g ? `Leva ${s.com.nome}, ` : ''}${peso(s.kg)}${s.g ? ' ao todo' : ''}, pede ${tons(s.forca)} t de puxada`;
+const seuGuincho = (t, s) => { const k = daConta(t, s, esp); if (s.g && !esp.guincho.forca) return 'Precisa de guincho na frente.'; return k === 'guincho' ? 'O seu guincho dá conta.' : k === 'cava' ? 'O seu guincho só tira se você cavar antes.' : k === 'cinta' ? 'O seu tira na cinta, com jeito.' : esp.guinchado ? `O seu guincho não chega lá${esp.patesca ? '.' : ': patesca dobra a força.'}` : 'O seu está sem guincho para isso.'; };
 const cartaoServicos = t => {
   if (!oficina.meu(base)) return ''; const l = ofertas(t), sel = escolhido(t), fora = doQuadro(t);
-  if (!l.length) return fora ? `<div class="fretes"><h3>Frete só de ${CLASSE[fora.classe]}</h3><p>${bonito(fora.nome)}, ${real(fora.valor)}. ${quemFaz(oficina.d, fora, oficina.d.meus).length ? `Você tem ${CLASSE[fora.classe]} na garagem: troque de veículo no menu.` : `${bonito(prazo(fora.dias))}.`}</p></div>` : '';
-  return `<div class="fretes" role="group" aria-label="Serviços nesta trilha"><h3>${oficina.d.livre ? 'Levar um serviço?' : `Tem serviço aqui${l[0].urgente ? ' <em>com pressa, paga mais</em>' : ''}`}</h3>${l.map(f => `<button data-f="${f.chave}" aria-pressed="${f.chave === sel?.chave}"><i>${f.q === 'frete' ? TIPO[f.tipo] : 'Chamado de resgate'}</i><b>${f.q === 'frete' ? bonito(f.nome) : f.nome + ' atolado'}</b><strong>${oficina.d.livre ? '' : real(f.valor)}</strong><span>${detalhe(f)}${f.q === 'resgate' ? `. ${seuGuincho(t, f)}` : ''}</span></button>`).join('')}<p>${oficina.d.livre ? 'No modo livre é só por diversão.' : `Toque para aceitar. ${bonito(prazo(l[0].dias))}.`}</p></div>`;
+  if (!l.length) return fora ? `<div class="fretes"><h3>${fora.g ? rotulo(fora) : `Frete só de ${CLASSE[fora.classe]}`}</h3><p>${titulo(fora)}, ${real(fora.valor)}. ${fora.g ? `É serviço para ${quais(fora)}. ` : ''}${quemFaz(oficina.d, fora, oficina.d.meus).length ? `Você tem ${fora.g ? 'um' : CLASSE[fora.classe]} na garagem: troque de veículo no menu.` : `${bonito(prazo(fora.dias))}.`}</p></div>` : '';
+  return `<div class="fretes" role="group" aria-label="Serviços nesta trilha"><h3>${oficina.d.livre ? 'Levar um serviço?' : `Tem serviço aqui${l[0].urgente ? ' <em>com pressa, paga mais</em>' : ''}`}</h3>${l.map(f => `<button data-f="${f.chave}" aria-pressed="${f.chave === sel?.chave}"><i>${rotulo(f)}</i><b>${titulo(f)}</b><strong>${oficina.d.livre ? '' : real(f.valor)}</strong><span>${detalhe(f)}${f.q === 'resgate' ? `. ${seuGuincho(t, f)}` : ''}</span></button>`).join('')}<p>${oficina.d.livre ? 'No modo livre é só por diversão.' : `Toque para aceitar. ${bonito(prazo(l[0].dias))}.`}</p></div>`;
 };
 const junta = l => l.join(', ').replace(/, ([^,]*)$/, ' e $1');
 const avisoPreparo = t => { const g = degrau(t); if (!g) return ''; const f = oficina.meu(base) ? falta(t, esp) : null; return `<span class="prep"><b>${g > 2 ? 'Sem trator: atolou, acabou.' : `O trator só volta ${limite(t)} vezes.`}</b> Pede ${pede(t)}.${!f ? '' : f.length ? ` No seu falta ${junta(f)}.` : ' O seu está pronto.'}</span>`; };
-const selo = s => s ? `<span class="ped">${s.q === 'resgate' ? `Resgate: ${s.nome}` : `Frete${s.serve ? '' : ' de ' + CLASSE[s.classe]}: ${s.nome}`}, ${real(s.valor)}</span>` : '';
+const selo = s => s ? `<span class="ped">${s.g ? `${rotulo(s)}: ${s.nome}` : s.q === 'resgate' ? `Resgate: ${s.nome}` : `Frete${s.serve ? '' : ' de ' + CLASSE[s.classe]}: ${s.nome}`}, ${real(s.valor)}</span>` : '';
 const seloA = t => { const a = achadoEm(t); return a?.resgate ? `<span class="ped ach">Abandonado no mato: ${a.nome}, ${a.preco ? `${real(a.preco)} para tirar de lá` : 'já pago, falta trazer'}</span>` : a ? `<span class="ped ach">Achado de rancho: ${a.nome}, ${a.preco ? `${real(a.preco)} no estado. ${bonito(prazo(a.dias))}` : 'já pago, falta trazer no cambão'}</span>` : ''; };
 const chao = t => { const e = estradaHoje(t), c = [ES.conta(t, e), e?.paga >= 0.04 ? `Paga ${Math.round(e.paga * 100)}% a mais.` : ''].filter(Boolean).join(' '); return c ? `<span class="chao${e.ruim > 0.45 ? ' ruim' : ''}">${c}</span>` : ''; };
 const cartao = t => {
@@ -171,9 +174,9 @@ function desenhaMenu() {
 let filtro = 'meus'; const queAndam = () => oficina.d.meus.filter(i => funciona(oficina.d, i));
 function desenhaServicos() {
   $('svFiltro').hidden = oficina.d.livre; if (oficina.d.livre) { $('svDiz').textContent = 'Fretes e resgates são da carreira; aqui eles se escolhem direto na trilha. A Defesa Civil treina com quem quiser.'; $('svLista').innerHTML = cartaoDefesa(); return; }
-  const d = oficina.d, l = d.quadro.map(i => { const t = TRILHAS.find(q => q.id === i.t); return { t, s: servicoDe(d, t, escolha.jipe) }; }).map(q => ({ ...q, com: quemFaz(d, q.s, queAndam()) })), faz = l.filter(q => q.com.length), mostra = (filtro === 'meus' ? faz : l).sort((a, b) => (b.s.q === 'resgate') - (a.s.q === 'resgate') || a.s.dias - b.s.dias);
+  const d = oficina.d, l = d.quadro.map(i => { const t = TRILHAS.find(q => q.id === i.t); return { t, s: servicoDe(d, t, escolha.jipe) }; }).map(q => ({ ...q, com: quemFaz(d, q.s, queAndam()) })), faz = l.filter(q => q.com.length), mostra = (filtro === 'meus' ? faz : l).sort((a, b) => (b.s.g || 0) - (a.s.g || 0) || (b.s.q === 'resgate') - (a.s.q === 'resgate') || a.s.dias - b.s.dias);
   $('svDiz').textContent = `Aparecem em algumas trilhas e somem com o tempo. A cada corrida o quadro muda.`; document.querySelectorAll('#svFiltro button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.q === filtro); b.querySelector('span').textContent = b.dataset.q === 'meus' ? faz.length : l.length; });
-  $('svLista').innerHTML = cartaoDefesa() + (mostra.map(({ t, s, com }) => `<button data-t="${t.id}" data-f="${s.chave}" class="${s.q}${com.length ? '' : ' fora'}"><i>${s.q === 'resgate' ? 'Chamado de resgate' : `Frete de ${CLASSE[s.classe]}`}${s.urgente ? ', com pressa' : ''}</i><b>${s.q === 'resgate' ? s.nome + ' atolado' : bonito(s.nome)}</b><strong>${real(s.valor)}</strong><span>${t.nome}, ${t.uf}. ${t.nivel}${d.feitas[t.id] ? ', você já fez' : ', trilha nova para você'}.</span><span>${[detalhe(s), prazo(s.dias)].filter(Boolean).map(bonito).join('. ')}.${com.length ? com.includes(escolha.jipe) ? '' : ` Vai de ${JIPES.find(j => j.id === com[0]).nome}.` : ` Precisa de ${CLASSE[s.classe]}.`}</span></button>`).join('') || '<p>Nenhum frete nem resgate para os seus veículos agora. Faça uma corrida e olhe de novo.</p>');
+  $('svLista').innerHTML = cartaoDefesa() + (mostra.map(({ t, s, com }) => `<button data-t="${t.id}" data-f="${s.chave}" class="${s.q}${s.g ? ' g' : ''}${com.length ? '' : ' fora'}"><i>${s.q === 'resgate' || s.g ? rotulo(s) : `Frete de ${CLASSE[s.classe]}`}${s.urgente ? ', com pressa' : ''}</i><b>${titulo(s)}</b><strong>${real(s.valor)}</strong><span>${t.nome}, ${t.uf}. ${t.nivel}${d.feitas[t.id] ? ', você já fez' : ', trilha nova para você'}.</span><span>${[detalhe(s), prazo(s.dias)].filter(Boolean).map(bonito).join('. ')}.${com.length ? com.includes(escolha.jipe) ? '' : ` Vai de ${JIPES.find(j => j.id === com[0]).nome}.` : ` Precisa de ${quais(s)}.`}</span></button>`).join('') || '<p>Nenhum frete nem resgate para os seus veículos agora. Faça uma corrida e olhe de novo.</p>');
 }
 $('servicos').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; som.liga(); if (b.id === 'svSai') { vai('menu'); $('abreServ').focus(); return; } if (b.dataset.q) { filtro = b.dataset.q; desenhaServicos(); $('svLista').scrollTop = 0; return; } if (b.dataset.defesa) return entraDefesa(b.dataset.defesa); if (!b.dataset.t) return;
@@ -641,7 +644,7 @@ function resgate() {
   }
   corrida.multa += 60; corrida.resgates++; let z = corrida.volta, passou = false; const max = trator();
   corrida.vezes = corrida.ondeR === z ? corrida.vezes + 1 : 1; corrida.ondeR = z; if (max === Infinity && corrida.vezes > 2) { const t = terreno.trechos.find(t => t.t !== 'livre' && t.z1 + 4 > z); if (t && t.z1 + 6 < terreno.chegada) { z = corrida.volta = t.z1 + 4; passou = true; } } // terceira vez no mesmo lugar: o trator atravessa
-  cenas.resgate(jipe.p[2]); if (prova?.tipo === 'trilhao' || viagem) jipe.remenda(); else jipe.conserta(); if (viagem) viagem.caixa -= LEI.trator; corrida.carga?.resgate(); corrida.nq = jipe.quebras.length; jipe.poe(z); cenas.arruma(); modelo.mostra(jipe, 0); cola(); corrida.preso = 0; atualizaFerr(); fala(passou ? 'Terceira vez no mesmo lugar: o trator te puxou até o outro lado. Mais 1 minuto.' : max === Infinity ? 'O trator te tirou de lá. Mais 1 minuto no relógio.' : corrida.resgates < max ? `O trator te devolveu para antes do obstáculo. Volta mais ${max - corrida.resgates} ${max - corrida.resgates > 1 ? 'vezes' : 'vez'}.` : 'Foi a última vez do trator. Atolou de novo, acabou a trilha.', passou || max < 9 ? 4 : 3);
+  const abriu = cenas.resgate(jipe.p[2]); if (prova?.tipo === 'trilhao' || viagem) jipe.remenda(); else jipe.conserta(); if (viagem) viagem.caixa -= LEI.trator; corrida.carga?.resgate(); corrida.nq = jipe.quebras.length; jipe.poe(z); cenas.arruma(); modelo.mostra(jipe, 0); cola(); corrida.preso = 0; atualizaFerr(); fala(abriu ? abriu : passou ? 'Terceira vez no mesmo lugar: o trator te puxou até o outro lado. Mais 1 minuto.' : max === Infinity ? 'O trator te tirou de lá. Mais 1 minuto no relógio.' : corrida.resgates < max ? `O trator te devolveu para antes do obstáculo. Volta mais ${max - corrida.resgates} ${max - corrida.resgates > 1 ? 'vezes' : 'vez'}.` : 'Foi a última vez do trator. Atolou de novo, acabou a trilha.', passou || max < 9 ? 4 : 3);
 }
 const buzina = () => { som.buzina(); cenas?.buzina(); };
 // botão grande que só aparece quando há o que fazer num evento
@@ -778,7 +781,7 @@ function moveCamera(dt) {
 function cuidaCarga(dt) {
   const c = corrida.carga, r = c.passo(jipe, dt), v = Math.round(c.vida), g = c.f.tipo === 'pessoas'; $('cargaP').firstElementChild.textContent = v + '%'; $('cargaP').className = v < 60 ? 'ruim' : v < 88 ? 'meio' : ''; if (!r) return;
   if (r === 'caiu' || r === 'capotou' && !g) { modelo.carga?.perdeu(c.caiu = Math.max(c.caiu, r === 'capotou' ? 2 : 1)); som.x && som.pancada(0.6); }
-  const t = performance.now(); if (r === 'caiu' || r === 'capotou' || t > (c.quieto || 0)) { c.quieto = t + 9000; fala(defesa && r === 'capotou' && g ? 'Capotou com gente a bordo! Ninguém se machucou, mas vai com calma.' : AVISO[r][g ? 0 : 1], 3.5); }
+  const t = performance.now(), E = c.f.especial && { caiu: 'As cintas afrouxaram e a peça andou na caçamba!', capotou: 'Capotou com a peça em cima! Isso vai sair caro.' }[r]; if (E) { c.quieto = t + 9000; return fala(E, 3.5); } if (r === 'caiu' || r === 'capotou' || t > (c.quieto || 0)) { c.quieto = t + 9000; fala(defesa && r === 'capotou' && g ? 'Capotou com gente a bordo! Ninguém se machucou, mas vai com calma.' : AVISO[r][g ? 0 : 1], 3.5); }
 }
 const conta = new Conta($('conta'), [$('marchaN'), $('tModo').firstElementChild], [$('modoN'), $('tModo').lastElementChild]);
 function painel() {
@@ -828,7 +831,7 @@ function quadro(agora) {
   if (estado === 'jogo' || estado === 'fim') {
     leControles(); jipe.anda(dt, ctrl); efeitos(dt); cenas.anda(dt); if (duelo) tocaDuelo(dt); if (defesa) tocaDefesa(dt); verEvento(); puxao();
     if (corrida.ocupado) { corrida.ocupado = Math.max(0, corrida.ocupado - dt); if (!corrida.ocupado) { const f = corrida.aoFim; corrida.aoFim = null; f?.(); atualizaFerr(); } }
-    if (!!(corrida.puxando?.cabo || jipe.guincho?.tras || cenas.clube?.ajuda) !== !!corrida.olhou) { corrida.olhou = !corrida.olhou; orb.a = corrida.olhou ? Math.PI * 0.84 : 0; orb.b = corrida.olhou ? 0.12 : 0; orb.t = 0.6; if (camModo === 2) camModo = 0; } // guincho para trás: a câmera vai ver
+    if (!!(corrida.puxando?.cabo || jipe.guincho?.tras || cenas.clube?.ajuda) !== !!corrida.olhou) { corrida.olhou = !corrida.olhou; orb.a = corrida.olhou ? corrida.puxando?.g ? 0.62 : Math.PI * 0.84 : 0; orb.b = corrida.olhou ? corrida.puxando?.g ? 0.2 : 0.12 : 0; orb.t = 0.6; if (camModo === 2) camModo = 0; } // guincho para trás: a câmera vai ver
     if (!!jipe.guincho !== tinhaGuincho) { tinhaGuincho = !!jipe.guincho; atualizaFerr(); }
     if (estado === 'jogo') {
       if (!corrida.valendo && jipe.p[2] > terreno.largada + 3) corrida.valendo = true; if (corrida.valendo) corrida.t += dt;

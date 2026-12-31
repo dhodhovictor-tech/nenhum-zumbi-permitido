@@ -63,6 +63,21 @@ export const CARGAS = [
   C('telha', 'caminhao', 'pesada', 'paletes de telha', 'telha', 480, [0.86, 0.66, 0.86], [3, 6], { sens: 1.6, b: 0.25 }),
   C('agua', 'caminhao', 'pesada', 'caixas d’água cheias', 'agua', 520, [0.88, 0.78, 0.88], [2, 4], { pilha: 1, tom: 26, b: 0.2 }),
 ];
+// ---- carga especial: uma peça só, que pede peso ou caçamba que caminhão comum não tem. Quem leva sai da conta, não de uma lista: cabe no comprimento, na largura e no peso
+const E = (id, t, item, un, tam, o) => ({ ...C(id, 'caminhao', 'pesada', t, item, un, tam, [1, 1], { um: 1, especial: 1, b: 0.2, ...o }) });
+export const ESPECIAIS = [
+  E('abrigo', 'o posto de saúde móvel', 'abrigo', 2800, [2.12, 1.95, 3.14], { sens: 1.25, tom: 25, agua: 1, b: 0.5 }),
+  E('usina', 'o gerador do hospital', 'usina', 4300, [2, 1.7, 3.3], { sens: 1.25, tom: 25, agua: 1, b: 0.4 }),
+  E('vigas', 'as vigas da ponte nova', 'vigas', 6200, [1.7, 0.72, 4.4], { tom: 28 }),
+  E('trafo', 'o transformador da subestação', 'trafo', 7200, [1.8, 1.9, 2.7], { sens: 1.4, tom: 23, b: 0.4 }),
+  E('escava', 'uma escavadeira', 'escava', 7900, [2.1, 2.3, 4.4], { tom: 25 }),
+  E('esteira', 'um trator de esteira', 'esteira', 8800, [2.1, 2.2, 3.9], { tom: 25, b: 0.25 }),
+];
+export const levaEspecial = (id, c) => { const { classe, cap, leito: q } = cabeNo(id); return classe === 'caminhao' && cap >= c.un && q.a - q.b >= c.tam[2] - 0.02 && q.hw * 2 >= c.tam[0]; };
+export const GIGANTES = Object.keys(VEICULOS).filter(id => ESPECIAIS.some(c => levaEspecial(id, c)));
+// modo livre: uma peça por trilha, a maior das que o caminhão leva reveza com as outras
+export function especiaisDe(t, id) { const l = ESPECIAIS.filter(c => levaEspecial(id, c)), c = l[(t.id.length + (t.premio / 100 | 0)) % l.length]; return { ...deCarga(t, c, id, 1, 0, 'E' + t.id), q: 'frete', g: 1 }; }
+export const acheCarga = id => CARGAS.find(c => c.id === id) || ESPECIAIS.find(c => c.id === id);
 export const TIPO = { pessoas: 'Gente', leve: 'Carga leve', pesada: 'Carga pesada' };
 
 // ---- arrumação: onde vai cada volume dentro de um espaço. Enche da frente para trás, camada por camada; ao lado das caixas de roda a fileira é mais estreita
@@ -111,7 +126,7 @@ export const exige = f => [f.prazo && 'chegar no tempo de prata', f.agua && 'nã
 
 // ---- peso na física. e = jipe montado
 export function carrega(e, f) {
-  if (!f) return e; const v = cabeNo(e.id), kg = f.kg, m = e.massa + kg, dy = e.dy || 0, alto = f.tipo === 'pessoas' ? 0.55 : Math.min(0.6, (f.tam?.[1] || 0.4) * Math.ceil(f.n / 6) * 0.5);
+  if (!f) return e; const v = cabeNo(e.id), kg = f.kg, m = e.massa + kg, dy = e.dy || 0, alto = f.tipo === 'pessoas' ? 0.55 : f.especial ? f.tam[1] * 0.34 : Math.min(0.6, (f.tam?.[1] || 0.4) * Math.ceil(f.n / 6) * 0.5);
   const piso = v.leito ? v.leito.y : f.tipo === 'pessoas' ? 0.65 : f.tipo === 'leve' ? 1.75 : 0.95, hc = piso + dy + alto, folga0 = e.massa * G / 4 / e.mola;
   return { ...e, frete: f, vazio: e.massa, massa: m, cg: (e.massa * e.cg + kg * hc) / m, folga0, mola: Math.max(e.mola * (1 + 0.55 * kg / e.massa), m * G / 4 / (folga0 + 0.055)), hc, pisoC: piso + dy, numeros: { ...e.numeros, massa: e.numeros.massa + kg } };
 }

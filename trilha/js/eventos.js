@@ -63,7 +63,7 @@ export function sorteia(def, { sorte = Math.random, calouro = false, forca = nul
     for (const t of mistura) if (quais.length < n && !(CEU.includes(t) && quais.some(q => CEU.includes(q))) && !(BICHO.includes(t) && quais.some(q => BICHO.includes(q)))) quais.push(t);
   }
   if (achado) quais = quais.filter(t => t !== 'atolado' && t !== 'caminhao').slice(0, forca ? 9 : 1); const sai = achado ? [{ ...achado, t: 'achado', l: 1 }] : []; if (chamado) { // quem chamou fica no miolo da trilha, e o resto do caminho vem mais calmo
-    quais = quais.filter(t => t !== 'atolado').slice(0, forca ? 9 : 1); if (!vagas.length) { let q = PRE; for (const s of def.secoes) { if (s.t === 'livre' && s.len >= 16 && q > PRE + 10) vagas.push([q, s.len]); q += s.len; } if (vagas.length > 1) vagas.pop(); }
+    quais = quais.filter(t => t !== 'atolado' && !(chamado.g && t === 'caminhao')).slice(0, forca ? 9 : 1); if (!vagas.length) { let q = PRE; for (const s of def.secoes) { if (s.t === 'livre' && s.len >= 16 && q > PRE + 10) vagas.push([q, s.len]); q += s.len; } if (vagas.length > 1) vagas.pop(); }
     const n = vagas.length, k = n > 2 ? Math.round(n * (0.35 + sorte() * 0.35)) : n - 1; if (n) { const [z0, len] = vagas.splice(Math.min(n - 1, k), 1)[0]; sai.push({ t: 'socorro', ...chamado, z: z0 + len / 2 + 1, l: sorte() < 0.5 ? -1 : 1 }); } }
   for (const t of quais) {
     if (t === 'enchente') { let q = PRE; const R = []; for (const s of def.secoes) { if (s.t === 'rio' && !s.varia && q > PRE + 20) R.push(q); q += s.len; } if (R.length) { const r = R[sorte() * R.length | 0]; sai.push({ t, z: r - 4, rio: r, l: sorte() < 0.5 ? -1 : 1 }); } continue; }

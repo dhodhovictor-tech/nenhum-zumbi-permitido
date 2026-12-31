@@ -92,7 +92,7 @@ function montaMundo() {
 function abreJipe(comFrete) { const x = viagem || pousando && expd(); if (x) { base = JIPES.find(j => j.id === x.id); return mostraJipe(base, x.m, null, x); } base = JIPES.find(j => j.id === escolha.jipe); mostraJipe(base, oficina.montagem(base), emDefesa() ? comFrete ? DC.remedios(def, base.id) : null : comFrete && !prova && !emDuelo() ? servicoDoDia(def, 'frete') : null); }
 // monta na cena um jipe qualquer, com qualquer montagem (a loja usa para provar peça)
 function mostraJipe(j, m, frete, x) {
-  esp = x ? EX.carregado(monta(j, m), x) : carrega(monta(j, m), frete); Object.assign(esp, oficina.estado(j));
+  esp = x ? EX.carregado(monta(j, m), x) : carrega(monta(j, m), frete); Object.assign(esp, oficina.estado(j)); oficina.cansado(j, esp);
   if (modelo) { modelo.descarta(); mundo.cena.remove(modelo.grupo, modelo.cabo, modelo.cinta); }
   jipe = new Jipe(esp, terreno); modelo = new ModeloJipe(esp, esp.m.cor, jipe.cg);
   jipe.manual = guarda.le('manual', false); acendeModelo();
@@ -112,8 +112,10 @@ function cola() { const { p, Z } = jipe, n = Math.hypot(Z[0], Z[2]) || 1, c = CA
 const real = v => 'R$\u00a0' + v.toLocaleString('pt-BR'), acesso = t => oficina.d.livre || aberta(t, oficina.d.est);
 // serviços: na carreira estão no quadro e aparecem só em algumas trilhas; no modo livre toda trilha tem, sem dinheiro. escolha.serv guarda a chave do escolhido
 // voltou para casa: a oficina andou com as obras, e o que ficou pronto sai na tela do fim
-let pronto1 = ''; const baixa1 = t => t[0].toLowerCase() + t.slice(1), emDias = n => n > 1 ? n + ' dias' : '1 dia', passaDia = n => { pronto1 = oficina.passaDia(Math.max(1, n || 1)).map(q => q.fim ? `O ${q.j.nome} está inteiro outra vez!` : `${oficina.nome(q.j)}, ${baixa1(q.nome)}: a oficina terminou.`).join(' '); }, contaPronto = () => { if (pronto1) $('fAbriu').textContent = `${$('fAbriu').textContent} ${pronto1}`.trim(); pronto1 = ''; };
-const etapaDe = j => { const o = oficina.naOficina(j); return `${baixa1(etapasDe(j).find(e => e.id === o.et).nome)} em ${emDias(o.falta)}`; };
+// o carro voltou da trilha: o que ela gastou nele. O que venceu agora sai na tela do fim
+let venceu = ''; const rodou = () => { venceu = ''; if (oficina.d.livre || corrida.assumiu || !jipe || corrida.rodou) return; corrida.rodou = 1; const l = oficina.rodou(base, esp, jipe.uso, def.km || 20, corrida.t, corrida.partes); oficina.salva(); if (l.length) venceu = `Venceu no ${esp.nome}: ${junta(l.map(i => i.nome.toLowerCase()))}.`; };
+let pronto1 = ''; const baixa1 = t => t[0].toLowerCase() + t.slice(1), emDias = n => n > 1 ? n + ' dias' : '1 dia', passaDia = n => { pronto1 = oficina.passaDia(Math.max(1, n || 1)).map(q => q.fim ? `O ${q.j.nome} está inteiro outra vez!` : `${oficina.nome(q.j)}, ${baixa1(q.nome)}: a oficina terminou.`).join(' '); }, contaPronto = () => { if (venceu) $('fAbriu').textContent = `${$('fAbriu').textContent} ${venceu}`.trim(); venceu = ''; if (pronto1) $('fAbriu').textContent = `${$('fAbriu').textContent} ${pronto1}`.trim(); pronto1 = ''; };
+const etapaDe = j => { const o = oficina.naOficina(j), r = oficina.emRevisao(j); return r && !o ? `revisão pronta em ${emDias(r.falta)}` : `${baixa1(etapasDe(j).find(e => e.id === o.et).nome)} em ${emDias(o.falta)}`; };
 const renovaQuadro = () => { renova(oficina.d, TRILHAS.filter(t => !perdidoEm(oficina.d, t)), oficina.d.meus.filter(i => funciona(oficina.d, i))); renovaAchado(oficina.d, TRILHAS); if (!oficina.d.livre) TU.renovaRival(oficina.d, total(oficina.d.est), oficina.d.meus.filter(i => funciona(oficina.d, i)).map(i => { const j = JIPES.find(q => q.id === i), m = oficina.montagem(j); return { j, m, esp: monta(j, m) }; })); if (!oficina.d.livre) DC.renovaDefesa(oficina.d, oficina.d.meus.filter(i => funciona(oficina.d, i))); oficina.salva(); }; renovaQuadro();
 const LIVRES = ['jimny', 'hilux30', 'la1113'], bonito = s => s && s[0].toUpperCase() + s.slice(1);
 const achadoEm = t => { const p = perdidoEm(oficina.d, t); if (p) return servicoDoDia(t, 'resgate') ? null : p; const a = achadoDe(oficina.d); return a?.t === t.id ? a : null; }, marcaA = a => a ? a.v + a.preco : '';
@@ -144,7 +146,7 @@ const cartao = t => {
 const mapa = new Mapa(TRILHAS.find(t => t.id === escolha.trilha).uf, cartao, () => { const l = TRILHAS.filter(t => t.uf === mapa.uf); if (l.length && !l.some(t => t.id === escolha.trilha)) escolha.trilha = l[0].id; desenhaMapa(); });
 function desenhaMapa() {
   mapa.desenha(oficina.d.livre ? [] : oficina.d.quadro || []); $('mpCeu').textContent = oficina.d.livre || !Object.keys(oficina.d.feitas).length ? '' : ES.tempo(mapa.uf, oficina.d.n); const g = $('largar'), t = TRILHAS.find(t => t.id === escolha.trilha), n = t.estrelas - total(oficina.d.est), tem = oficina.meu(base); g.hidden = !pronto(mapa.uf);
-  const morto = tem && !oficina.anda(base); g.disabled = tem && !acesso(t); g.textContent = !tem ? 'Comprar um jipe na loja' : morto ? oficina.emObra(base) || oficina.naOficina(base) ? 'Em obra: ir à oficina' : 'Sem motor: ir à oficina' : acesso(t) ? (servicoDoDia(t, 'frete') ? 'Carregar e entrar' : servicoDoDia(t, 'resgate') ? 'Atender o chamado' : 'Entrar na trilha') : n === 1 ? 'Falta 1 estrela' : `Faltam ${n} estrelas`;
+  const morto = tem && !oficina.anda(base); g.disabled = tem && !acesso(t); g.textContent = !tem ? 'Comprar um jipe na loja' : morto ? oficina.emRevisao(base) ? 'Na revisão: ir à oficina' : oficina.emObra(base) || oficina.naOficina(base) ? 'Em obra: ir à oficina' : 'Sem motor: ir à oficina' : acesso(t) ? (servicoDoDia(t, 'frete') ? 'Carregar e entrar' : servicoDoDia(t, 'resgate') ? 'Atender o chamado' : 'Entrar na trilha') : n === 1 ? 'Falta 1 estrela' : `Faltam ${n} estrelas`;
 }
 function desenhaMenu() {
   const d = oficina.d, meu = oficina.meu(base), js = oficina.jipes, n = oficina.soltas().reduce((s, q) => s + q.n, 0), S = (i, t, forte) => { $(i).querySelector('span').textContent = t; $(i).classList.toggle('forte', !!forte); };
@@ -156,10 +158,10 @@ function desenhaMenu() {
   { const n = d.livre ? 0 : (d.quadro || []).filter(i => quemFaz(d, servicoDe(d, TRILHAS.find(t => t.id === i.t), escolha.jipe), queAndam()).length).length; S('abreServ', d.livre ? 'Treino da Defesa Civil' : d.defesa ? 'A Defesa Civil está chamando' : n ? `${n} para os seus veículos` : 'Nada para os seus veículos agora'); $('abreServ').classList.toggle('chama', !d.livre && !!d.defesa); $('abreServ').disabled = !meu; }
   const morto = meu && !oficina.anda(base);
   { const E = d.livre ? 4 : PROVAS.filter(p => data(p, d.n).aberta).length; S('abreEnc', d.livre ? 'Provas e duelos, sem dinheiro' : d.rival ? `${TU.quem(d.rival.id).nome} te desafiou` : `${E} provas abertas agora`); $('abreEnc').classList.toggle('chama', !d.livre && !!d.rival); $('abreEnc').disabled = !meu || morto; }
-  if (morto) $('jipeDesc').textContent = oficina.naOficina(base) ? `Na oficina: ${etapaDe(base)}` : oficina.emObra(base) ? 'Ainda em obra. Só anda depois de terminar todas as etapas na oficina.' : 'Achado de rancho: ainda sem motor. Restaure na oficina para andar.'; else if (meu && oficina.placaPreta(base)) $('jipeDesc').textContent += '. Placa preta';
+  if (morto) $('jipeDesc').textContent = oficina.naOficina(base) || oficina.emRevisao(base) ? `Na oficina: ${etapaDe(base)}` : oficina.emObra(base) ? 'Ainda em obra. Só anda depois de terminar todas as etapas na oficina.' : 'Achado de rancho: ainda sem motor. Restaure na oficina para andar.'; else if (meu && oficina.placaPreta(base)) $('jipeDesc').textContent += '. Placa preta';
   desenhaPortaExp(meu, morto);
   S('abreLoja', d.livre ? 'No modo livre tudo já é seu' : 'Veículos, peças e acessórios', !meu); $('abreLoja').disabled = $('ofLoja').hidden = d.livre; $('abreOf').disabled = !meu;
-  const obra = d.livre ? null : Object.entries(d.obra).sort((a, b) => a[1].falta - b[1].falta)[0], jo = obra && JIPES.find(j => j.id === obra[0]); S('abreOf', d.livre ? 'Monte com qualquer peça' : jo ? `${oficina.nome(jo)}: ${etapaDe(jo)}` : n ? `Montar e ver o galpão: ${n} ${n > 1 ? 'peças guardadas' : 'peça guardada'}` : 'Montar e ver o galpão'); if (expd()) { for (const i of ['abreMapa', 'abreServ', 'abreEnc', 'abreLoja', 'abreOf']) { S(i, 'Na volta da expedição'); $(i).disabled = true; } } else $('abreMapa').disabled = false; desenhaMapa();
+  const obra = d.livre ? null : Object.entries({ ...d.serv, ...d.obra }).sort((a, b) => a[1].falta - b[1].falta)[0], jo = obra && JIPES.find(j => j.id === obra[0]); S('abreOf', d.livre ? 'Monte com qualquer peça' : jo ? `${oficina.nome(jo)}: ${etapaDe(jo)}` : n ? `Montar e ver o galpão: ${n} ${n > 1 ? 'peças guardadas' : 'peça guardada'}` : 'Montar e ver o galpão'); if (expd()) { for (const i of ['abreMapa', 'abreServ', 'abreEnc', 'abreLoja', 'abreOf']) { S(i, 'Na volta da expedição'); $(i).disabled = true; } } else $('abreMapa').disabled = false; desenhaMapa();
 }
 // ---- quadro de serviços: tudo o que está aberto agora, e em qual trilha
 let filtro = 'meus'; const queAndam = () => oficina.d.meus.filter(i => funciona(oficina.d, i));
@@ -248,6 +250,7 @@ $('fim').addEventListener('cancel', e => e.preventDefault());
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pausa(); som.x?.suspend(); } else som.x?.resume(); });
 
 function termina() {
+  rodou();
   if (viagem) return fimDaPerna(false); if (prova) return fimDaEtapa(); fimDuelo(true); fimDefesa(true);
   estado = 'fim'; const t = corrida.t + corrida.multa, m = medalhaDe(def, t, corrida.resgates, corrida.quebras), ant = recordes[def.id], fr = corrida.carga && !defesa && acerto(esp.frete, corrida.carga.vida, t <= def.medalhas[1]);
   if (!corrida.assumiu && (!ant || t < ant.t)) { recordes[def.id] = { t, jipe: esp.id, m }; guarda.poe('recordes4', recordes); }
@@ -423,6 +426,7 @@ function fimDaTentativa(porque, tudo) {
   abreFim(metros(p.max), `${porque} Tentativa ${p.tentou} de ${T}. ${p.tentou > 1 ? `Vale a melhor, ${metros(p.melhor)}. ` : ''}Por enquanto você está em ${posto(k)}.`, tabela(l, metros), 'Tentar de novo', 'Desistir');
 }
 function fimDaEtapa() {
+  rodou();
   const p = prova; p.quebras.push(...corrida.partes); p.furos += corrida.furos; if (p.tipo !== 'trilhao') return fechaProva('');
   p.tempos.push(Math.round(corrida.t + corrida.multa)); p.rv.forEach(r => { r.v += resultado('trilhao', p.cat, r, { medalhas: def.medalhas, etapa: p.etapa }); }); p.estrago = jipe.estrago(); p.etapa++; if (p.etapa > 2) return fechaProva('');
   const eu = p.tempos.reduce((a, b) => a + b, 0), l = placar(eu), k = l.findIndex(q => q.eu) + 1, prox = TRILHAS.find(t => t.id === p.ed.cats[p.cat].t[p.etapa]), q = jipe.quebras; som.nota([523, 659, 784]); $('fAbriu').textContent = q.length ? `Segue quebrado: ${junta([...new Set(q)].map(x => x.replace(/[,:].*$/, '')))}.` : 'O carro chegou inteiro.';
@@ -538,6 +542,7 @@ function hilift() { if (!esp.hilift || !parado()) return; if (!jipe.rodas.some(r
 function perdido() { if (prova && def.arena) return fimDaTentativa('Saiu da pista.'); if (corrida.resgates < trator()) return resgate(); corrida.multa += 60; jipe.poe(corrida.volta); cenas.arruma(); jipe.guincho = null; modelo.mostra(jipe, 0); cola(); corrida.preso = 0; }
 // ficou no barro: sem prêmio, sem estrela, e ainda paga o reboque
 function perdeu() {
+  rodou();
   if (viagem) return fimDaPerna(true); fimDuelo(false); if (emDefesa()) return fechouAgua('Ficou no barro', `${def.nome} segurou o ${esp.nome}. O helicóptero buscou quem faltava, e o carro volta de prancha quando a água baixar.`);
   estado = 'fim'; jipe.guincho = null; const d = oficina.d, f = falta(def, esp), foi = Math.round(Math.max(0, Math.min(0.99, (jipe.p[2] - terreno.largada) / (terreno.chegada - terreno.largada))) * 100), conta = d.livre ? 0 : contaReboque(corrida.resgates, LEI.trator, d.din); if (conta) oficina.recebe(-conta);
   $('fTit').textContent = 'Ficou no barro'; $('fMed').textContent = `${def.nome} segurou o ${esp.nome} em ${foi}% do caminho. Sem chegada não tem prêmio nem estrela.`; $('fAbriu').textContent = (duelo ? duelo.texto + ' ' : '') + (f.length ? `Para passar aqui falta ${junta(f)}.` : 'O jipe dá conta. Escolhe melhor a linha e entra com embalo.');

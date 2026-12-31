@@ -47,6 +47,7 @@ export class Jipe {
     this.vira = 0; this.marcha = 'alta'; this.libras = PRESSOES[0]; this.bat = 1; this.semBat = false; this.egt = 250; this.molhou = 0; this.calco = false; this.pneus = []; this.freioMao = false;
     this.guincho = null; this.motor = 1; this.afogando = 0; this.rpm = 0.2; this.pancou = 0; this.agua = 0; this.batida = 0;
     this.sons = { batente: 0, estica: 0, mola: 0, chao: 0, lama: 0, diff: 0, casca: 0, raspa: 0 }; // força de cada pancada desde a última vez que o som olhou (0 a 1)
+    this.uso = { m: 0, pat: 0, emb: 0, fre: 0, lama: 0, sur: 0 }; // o que se gastou nesta trilha: metros, patinada, embreagem, freio, segundos no barro e na água, pancada (desgaste.js)
     this.torta = 0; this.furouRad = this.furouOleo = false; this.amassou = this.raspou = 0; this.dano = [0, 0]; this.cedeu = [0, 0]; this.caiu = null; this.s = {}; this.s2 = {};
   }
 
@@ -135,7 +136,7 @@ export class Jipe {
 
   // Pancada com o carro andando cansa amortecedor, mola e direção, nessa ordem; devagar a mesma pedra não faz mal
   #surra(r, k, seco) { // seco = batida de frente: o amortecedor ajuda menos, e a trilha de entrada perdoa mais
-    const ei = r.frente ? 0 : 1, D = this.dano; if (this.ne > 2) k *= 2 / this.ne; if ((D[ei] += seco ? k * BATE * (this.t.def.preparo || this.t.def.monstro ? 1 : 0.6) / Math.sqrt(this.e.aguenta || 1) : k * SURRA / (this.e.aguenta || 1)) < this.cedeu[ei] + 1) return; const n = ++this.cedeu[ei], lado = ei ? 'traseir' : 'dianteir';
+    const ei = r.frente ? 0 : 1, D = this.dano; if (this.ne > 2) k *= 2 / this.ne; this.uso.sur += k; if ((D[ei] += seco ? k * BATE * (this.t.def.preparo || this.t.def.monstro ? 1 : 0.6) / Math.sqrt(this.e.aguenta || 1) : k * SURRA / (this.e.aguenta || 1)) < this.cedeu[ei] + 1) return; const n = ++this.cedeu[ei], lado = ei ? 'traseir' : 'dianteir';
     if (n === 1) this.quebras.push(`o ${this.e.gaiola ? 'coilover' : 'amortecedor'} ${lado}o`); else if (n === 2) this.quebras.push(this.e.gaiola ? `o braço da suspensão ${lado}a: soltou o terminal` : this.e.ifs && !ei ? 'a mola dianteira' : `o feixe de molas ${lado}o`); else if (n === 3 && !ei) { this.torta = r.x > 0 ? 0.3 : -0.3; this.quebras.push('a barra de direção: entortou e o jipe puxa de lado'); }
     else if (n === 4 && !this.caiu) { this.caiu = r; this.quebras.push(`a ponta de eixo: a roda ${lado}a arrancou e o jipe não anda mais`); }
   }
@@ -323,7 +324,7 @@ export class Jipe {
     if (nr === 4) { const [a1, a2, b1, b2] = W4; if (!e.so2 && !solto(a1, a2) && !solto(b1, b2)) { const d = ((b1.w + b2.w) - (a1.w + a2.w)) / 4 * Math.min(1, dt * 60); a1.w += d; a2.w += d; b1.w -= d; b2.w -= d; } }
     else { let md = 0, n = 0; for (let i = 0; i < nr; i += 2) if (!solto(W4[i], W4[i + 1])) { md += (W4[i].w + W4[i + 1].w) / 2; n++; } // eixo quebrado sai da conta, os outros continuam juntos
       if (n > 1) { md /= n; for (let i = 0; i < nr; i += 2) if (!solto(W4[i], W4[i + 1])) { const d = (md - (W4[i].w + W4[i + 1].w) / 2) * Math.min(1, dt * 60); W4[i].w += d; W4[i + 1].w += d; } } }
-    this.patina = somaDesl / nr;
+    this.patina = somaDesl / nr; { const u = this.uso, V = Math.abs(vf); u.m += V * dt; u.pat += Math.max(0, this.patina - 0.4) * dt; u.emb += patinaEmb / (9000 * e.segEmb) * dt; u.fre += freio * V * dt; if (this.agua > 0.1 || this.rodas[0].fundo > 0.2) u.lama += dt; }
 
     // assoalho e carroceria no chão
     let pan = 0, rala = 0; const S = this.sons, toca = this.toca || (this.toca = []); let nb = -1;

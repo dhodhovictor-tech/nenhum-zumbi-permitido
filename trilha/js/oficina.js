@@ -6,6 +6,7 @@ import { MODELOS, TIPOS } from './pneus.js';
 import { carda } from './encaixe.js';
 import { LEI } from './carreira.js';
 import { Garagem } from './garagem.js';
+import * as DG from './desgaste.js';
 import { ANO, etapasDe, coresDe, FAIXAS, CORES_FAIXA, VISTORIA, valePlaca } from './antigos.js';
 const $ = i => document.getElementById(i), nf = (v, d = 0) => v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }), real = v => 'R$ ' + nf(v);
 export const NOTAS = q => ['Barro', 'pedra', 'areia', 'asfalto', 'contra furo', 'inércia'].map((n, i) => `${n} ${q.notas[i]}`).join(', ');
@@ -72,6 +73,7 @@ export class Oficina extends Garagem {
     if (d.cor) this.pinta('cor', d.cor); if (d.roda) this.pinta('corRoda', d.roda);
     if (d.faixa) this.pinta('faixa', d.faixa); if (d.corf) { const m = this.montagem(); if (m.faixa === 'fx0') return this.recado('Escolha primeiro o desenho da faixa.'); this.pinta('corF', d.corf); }
     if (d.etapa) { const x = this.restaura(this.j, d.etapa); if (!x.ok) return x.t && this.recado(x.t, 6000); this.som.x && this.som.nota([523, 659]); this.desenha(); this.recado(`${x.nome}: a oficina começou e entrega em ${dias(x.dias)}.`, 6000); return; }
+    if (d.rev) { const x = this.revisa(this.j, d.rev.split(',')); if (!x.ok) return x.t && this.recado(x.t, 6000); this.som.x && this.som.nota([523, 659]); this.aoMudar(); this.desenha(); this.recado(x.dias ? `Ficou na oficina: pronto em ${dias(x.dias)}.` : 'Feito, está em dia.', 5000); return; }
     if (d.busca) return this.aoBuscar?.(this.j, d.busca);
     if (d.a === 'vistoria') { if (this.vistoria(this.j)) { this.som.x && this.som.nota([523, 659, 784, 1047]); this.aoMudar(); this.desenha(); this.recado(`Aprovado! O ${this.j.nome} agora roda de placa preta.`, 6000); } return; }
     if (d.loja) { this.aoLoja?.(d.loja); return; }
@@ -99,9 +101,16 @@ export class Oficina extends Garagem {
     const m = this.montagem(), e = monta(this.j, m), av = Object.fromEntries(e.avisos.map(a => [a[0], a[1]]));
     $('ofNome').textContent = this.nome(this.j); $('ofBase').textContent = 'Base: ' + this.j.base;
     if (this.grupo === 'Antigo' && !this.temAntigo()) this.grupo = 'Galpão'; $('ofModo').innerHTML = this.d.livre ? 'Modo livre: todas as peças sem pagar' : `Em caixa <b>${real(this.d.din)}</b>`;
-    const nomes = ['Galpão', ...(this.temAntigo() ? ['Antigo'] : []), 'Ficha', ...GRUPOS.map(g => g.nome), 'Pintura']; $('ofAbas').innerHTML = nomes.map(n => { const g = GRUPOS.find(q => q.nome === n), ruim = g && g.campos.some(c => av[c[0]] || (c[0] === 'dianteiro' && av.eixo)); return `<button data-g="${n}" aria-pressed="${n === this.grupo}">${n === 'Antigo' && this.j.resgate ? 'Obra' : n}${ruim || n === 'Antigo' && this.porFazer(this.j).length ? ' <em aria-label="tem aviso">!</em>' : ''}</button>`; }).join('');
-    $('ofCorpo').innerHTML = this.grupo === 'Galpão' ? this.galpao() : this.grupo === 'Antigo' ? this.antigo() : this.grupo === 'Ficha' ? this.ficha(e, m) : this.grupo === 'Pintura' ? this.pintura(m) : this.pecas(GRUPOS.find(g => g.nome === this.grupo), m, e, av);
+    const temRev = !this.d.livre && this.mexe(this.j); if (this.grupo === 'Revisão' && !temRev) this.grupo = 'Galpão'; const nomes = ['Galpão', ...(temRev ? ['Revisão'] : []), ...(this.temAntigo() ? ['Antigo'] : []), 'Ficha', ...GRUPOS.map(g => g.nome), 'Pintura']; $('ofAbas').innerHTML = nomes.map(n => { const g = GRUPOS.find(q => q.nome === n), ruim = g && g.campos.some(c => av[c[0]] || (c[0] === 'dianteiro' && av.eixo)); return `<button data-g="${n}" aria-pressed="${n === this.grupo}">${n === 'Antigo' && this.j.resgate ? 'Obra' : n}${ruim || n === 'Antigo' && this.porFazer(this.j).length || n === 'Revisão' && !this.emRevisao(this.j) && DG.itensDe(e).some(i => (this.gastoDe(this.j)[i.id] || 0) >= 1) ? ' <em aria-label="tem aviso">!</em>' : ''}</button>`; }).join('');
+    $('ofCorpo').innerHTML = this.grupo === 'Galpão' ? this.galpao() : this.grupo === 'Antigo' ? this.antigo() : this.grupo === 'Revisão' ? this.revisao(e) : this.grupo === 'Ficha' ? this.ficha(e, m) : this.grupo === 'Pintura' ? this.pintura(m) : this.pecas(GRUPOS.find(g => g.nome === this.grupo), m, e, av);
     if (this.grupo === 'Ficha') this.graficos(e, m); this.faixa(e);
+  }
+  // o que cansou neste carro, e quanto custa deixar em dia
+  revisao(e) {
+    const j = this.j, G = this.gastoDe(j), S = this.emRevisao(j), ob = this.naOficina(j), L = DG.itensDe(e), din = this.d.din, faz = DG.porFazer(G, e), tudo = faz.length > 1 ? this.orcamento(j, faz) : null, so = this.orcamento(j, ['rolamento']).urgente, leva = o => o.dias ? `, ${dias(o.dias)}` : '';
+    return `<h3>Revisão</h3><p class="nota">${S ? `Na oficina: fica pronto em ${dias(S.falta)}. Enquanto isso, vá com outro carro.` : `Cada trilha gasta um pouco, e barro, pedra e patinada gastam mais. Você decide se arruma agora ou arrisca mais uma.${so ? ` Como ${this.d.meus.length > 1 ? 'nenhum outro seu está andando' : 'ele é o único'}, a oficina faz na hora e cobra 20% a mais no que levaria dias.` : ''}`}</p>`
+      + (tudo && !S && !ob ? `<button data-rev="${faz.join(',')}" class="forte"${din < tudo.custo ? ' disabled' : ''}>${din < tudo.custo ? `Tudo por ${real(tudo.custo)}: faltam ${real(tudo.custo - din)}` : `Fazer tudo por ${real(tudo.custo)}${leva(tudo)}`}</button>` : '')
+      + L.map(i => { const g = G[i.id] || 0, o = this.orcamento(j, [i.id]), na = S?.ids.includes(i.id), n = DG.estadoDe(g); return `<div class="solta"><span><b>${i.nome}<em class="gasto g${g >= 1 ? 3 : g > 0.75 ? 2 : g > 0.5 ? 1 : 0}">${n}</em></b>${i.diz}.<progress max="1" value="${Math.max(0, 1 - g)}" aria-label="${i.nome}: resta ${Math.round(Math.max(0, 1 - g) * 100)}%"></progress></span><button data-rev="${i.id}"${S || ob || g < 0.1 || din < o.custo ? ' disabled' : ''}>${na ? 'Na oficina' : g < 0.1 ? 'Em dia' : real(o.custo) + leva(o)}</button></div>`; }).join('');
   }
   temAntigo() { return !this.d.livre && !!(ANO[this.j.id] || this.d.rest[this.j.id]); }
   // carro com mais de 30 anos: o que falta restaurar e a vistoria da placa preta

@@ -48,7 +48,7 @@ export const temMotor = (d, id) => d.livre || !d.rest?.[id] || !!d.rest[id].moto
 // a etapa que a oficina está fazendo neste carro, ou nada
 export const naOficina = (d, id) => d.livre ? null : d.obra?.[id] || null;
 // sai da oficina? Carro com etapa em andamento está desmontado e fica. Achado de rancho anda com o motor feito; caminhão de resgate só com a obra inteira. Se não sobrou outro carro que ande, o motor basta: senão não há como juntar o dinheiro da obra
-const inteiro = (d, id) => temMotor(d, id) && !naOficina(d, id) && !(d.rest?.[id] && !d.livre && JIPES.find(j => j.id === id)?.resgate);
+const inteiro = (d, id) => temMotor(d, id) && !naOficina(d, id) && (d.livre || !d.serv?.[id]) && !(d.rest?.[id] && !d.livre && JIPES.find(j => j.id === id)?.resgate);
 export const anda = (d, id) => inteiro(d, id) || temMotor(d, id) && !d.meus.some(i => inteiro(d, i));
 // quanto a restauração por fazer tira do valor de venda (a etapa em andamento já está paga)
 export const desconto = (d, j) => d.livre ? 0 : falta(d.rest?.[j.id]).filter(e => naOficina(d, j.id)?.et !== e).reduce((s, e) => s + (custoEtapa(j, e) - (trouxe(d, j.id, e) ? buscaDe(j.id, e).preco : 0)) * 1.34, 0);
